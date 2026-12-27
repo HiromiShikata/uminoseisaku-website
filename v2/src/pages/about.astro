@@ -1,9 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/document-page.css";
-const mapsApiKey = import.meta.env.GOOGLE_MAPS_API_KEY;
-if (!mapsApiKey)
-  throw new Error("GOOGLE_MAPS_API_KEY is required to build the about page");
+const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京都港区南青山二丁目2番15号")}&output=embed`;
 ---
 
 <BaseLayout
@@ -153,24 +151,19 @@ if (!mapsApiKey)
         <!--// end row -->
       </div>
     </div>
-    <!-- End Contact List --> <!-- Google Map -->
-    <div id="map" class="map"></div>
+    <!-- End Contact List -->
+    <iframe
+      id="map"
+      class="map"
+      src={officeMapUrl}
+      title="Head office location"
+      loading="lazy"
+    ></iframe>
   </div>
   <!-- End Contact --> <!--========== END PAGE LAYOUT ==========-->
   <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
   <!-- JAVASCRIPTS(Load javascripts at bottom, this will reduce page load time) -->
   <!-- CORE PLUGINS -->
-  <!-- PAGE LEVEL PLUGINS -->
-  <script
-    is:inline
-    src={`https://maps.googleapis.com/maps/api/js?key=${mapsApiKey}`}
-  ></script>
-  <!-- PAGE LEVEL SCRIPTS -->
-  <script
-    is:inline
-    src="js/components/google-map.js"
-
-  ></script>
   <script is:inline src="js/founding-years.js"></script>
 
 </BaseLayout>

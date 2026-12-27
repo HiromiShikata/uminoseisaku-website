@@ -268,12 +268,13 @@
 
 .document-page #map,
 #map {
-  background: linear-gradient(135deg, #f6f7f9, #d9dbde);
   border-top: 1px solid var(--color-line);
+  border-inline: 0;
+  border-bottom: 0;
   height: 300px;
   min-height: 300px;
-  position: relative;
   display: block !important;
+  width: 100%;
 }
 
 .document-page .document-content > .document-column > h1,
