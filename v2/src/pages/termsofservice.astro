@@ -119,20 +119,16 @@ import "../styles/document-page.css";
     type="text/javascript"
   ></script>
 <script is:inline type="text/javascript">
-  const markdownTarget = document.getElementById("md");
-  const markdownSource = markdownTarget?.getAttribute("src");
-  if (markdownTarget && markdownSource) {
-    fetch(markdownSource)
-      .then((response) => {
-        if (!response.ok) throw new Error("Markdown request failed");
-        return response.text();
-      })
-      .then((markdown) => {
-        markdownTarget.innerHTML = marked(markdown);
-      })
-      .catch(() => {
-        markdownTarget.textContent = "Failed to load.";
-      });
-  }
+    $(document).ready(function () {
+        const target = $("#md");
+        $.ajax({
+            url: target[0].attributes["src"].value,
+        }).success(function (data) {
+            target.append(marked(data))
+        }).error(function (data) {
+            target.append("Failed to load.")
+        });
+    })
+
 </script>
 </BaseLayout>

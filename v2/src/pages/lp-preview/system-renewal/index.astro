@@ -10,6 +10,11 @@ import "../../../styles/lp-system-renewal.css";
 >
   <Fragment slot="head">
     <meta name="robots" content="noindex,nofollow" />
+    <style is:inline>
+      .hero-form .form-card:has(input[name="kind"][value="download"]:checked) .cover {
+        display: flex;
+      }
+    </style>
   </Fragment>
   <header class="page-note">
     <div class="wrap">

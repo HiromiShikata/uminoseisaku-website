@@ -13,7 +13,7 @@ body {
     -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Yu Gothic", sans-serif;
 }
 body {
-  background: var(--color-line);
+  background: var(--color-white);
 }
 .page {
   width: 210mm;
