@@ -4,6 +4,10 @@ import { join, relative } from "node:path";
 
 const siteDirectory = join(import.meta.dirname, "../../_site");
 const documentsDirectory = join(import.meta.dirname, "../../docs/md");
+const foundingYearsScript = readFileSync(
+  join(import.meta.dirname, "../../docs/js/founding-years.js"),
+  "utf8",
+);
 const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const viewportSizes = [
   { width: 1280, height: 800 },
@@ -123,6 +127,27 @@ const contrastViolations = async (page: import("@playwright/test").Page) =>
   });
 
 test.describe("site rendering", () => {
+  const abortExternalRequests = async (
+    page: import("@playwright/test").Page,
+    mapsScript: string | undefined = undefined,
+  ) => {
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname === "maps.googleapis.com" && mapsScript) {
+        await route.fulfill({
+          contentType: "application/javascript",
+          body: mapsScript,
+        });
+        return;
+      }
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+  };
+
   test("document pages render their pre-migration markdown headings", async ({
     page,
   }) => {
@@ -218,6 +243,83 @@ test.describe("site rendering", () => {
         page.locator("#map").evaluate((element) => element.clientHeight),
       )
       .toBeGreaterThan(0);
+  });
+
+  test("about computes founding years from the browser date", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2027-11-15T00:00:00Z") });
+    await abortExternalRequests(page);
+    await page.goto("/about.html");
+    const staticValues = await page
+      .locator("#years-since-founding")
+      .evaluate((element) => ({
+        yearsSinceFounding: element.textContent,
+        currentBusinessYear: document.querySelector("#current-business-year")
+          ?.textContent,
+        yearsInBusinessJapanese: document.querySelector(
+          "#years-in-business-japanese",
+        )?.textContent,
+        currentBusinessYearJapanese: document.querySelector(
+          "#current-business-year-japanese",
+        )?.textContent,
+      }));
+    const expectedValues = await page.evaluate((script) => {
+      const frame = document.createElement("iframe");
+      frame.hidden = true;
+      document.body.append(frame);
+      frame.contentDocument?.body.insertAdjacentHTML(
+        "beforeend",
+        '<span id="years-since-founding"></span><span id="current-business-year"></span><span id="years-in-business-japanese"></span><span id="current-business-year-japanese"></span>',
+      );
+      (
+        frame.contentWindow as Window & { eval: (code: string) => unknown }
+      ).eval(script);
+      const values = {
+        yearsSinceFounding: frame.contentDocument?.querySelector(
+          "#years-since-founding",
+        )?.textContent,
+        currentBusinessYear: frame.contentDocument?.querySelector(
+          "#current-business-year",
+        )?.textContent,
+        yearsInBusinessJapanese: frame.contentDocument?.querySelector(
+          "#years-in-business-japanese",
+        )?.textContent,
+        currentBusinessYearJapanese: frame.contentDocument?.querySelector(
+          "#current-business-year-japanese",
+        )?.textContent,
+      };
+      frame.remove();
+      return values;
+    }, foundingYearsScript);
+    await expect(page.locator("#years-since-founding")).toHaveText(
+      expectedValues.yearsSinceFounding ?? "",
+    );
+    await expect(page.locator("#current-business-year")).toHaveText(
+      expectedValues.currentBusinessYear ?? "",
+    );
+    await expect(page.locator("#years-in-business-japanese")).toHaveText(
+      expectedValues.yearsInBusinessJapanese ?? "",
+    );
+    await expect(page.locator("#current-business-year-japanese")).toHaveText(
+      expectedValues.currentBusinessYearJapanese ?? "",
+    );
+    expect(staticValues).not.toEqual(expectedValues);
+  });
+
+  test("about constructs a Google Map on the map element", async ({ page }) => {
+    const mapsScript = `window.google = { maps: { LatLng: function(latitude, longitude) { this.lat = () => latitude; this.lng = () => longitude; }, Point: function() {}, Map: function(element) { window.__mapConstructed = element; this.getZoom = () => 14; this.addListener = () => {}; }, InfoWindow: function() { this.setContent = () => {}; this.setPosition = () => {}; this.open = () => {}; }, event: { addDomListener: function(element, eventName, handler) { element.addEventListener(eventName, handler); } } } };`;
+    await abortExternalRequests(page, mapsScript);
+    await page.goto("/about.html");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as Window & { __mapConstructed?: HTMLElement })
+              .__mapConstructed?.id,
+        ),
+      )
+      .toBe("map");
   });
 
   test("index hero has the pre-migration consultation link", async ({

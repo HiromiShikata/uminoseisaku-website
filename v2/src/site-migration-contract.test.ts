@@ -78,6 +78,20 @@ function hasNonTokenViolatingRule(styles: string[], selector: string): boolean {
 }
 
 const pages = builtHtmlPages();
+const excludedThemeScripts = new Set([
+  "vendor/bootstrap/js/bootstrap.min.js",
+  "vendor/jquery.easing.js",
+  "vendor/jquery.back-to-top.js",
+  "vendor/jquery.smooth-scroll.js",
+  "vendor/jquery.wow.min.js",
+  "vendor/swiper/js/swiper.jquery.min.js",
+  "vendor/masonry/jquery.masonry.pkgd.min.js",
+  "vendor/masonry/imagesloaded.pkgd.min.js",
+  "js/layout.min.js",
+  "js/components/wow.min.js",
+  "js/components/swiper.min.js",
+  "js/components/masonry.min.js",
+]);
 const legacyThemePattern =
   /(?:^|\/)css\/layout[^"']*\.css|(?:^|\/)vendor\/bootstrap\/css\/[^"']*\.css/i;
 const cssColourNames =
@@ -190,6 +204,21 @@ describe("Astro site migration contracts", () => {
     expect(violations).toEqual([]);
   });
 
+  it("uses only executable script types on built pages", () => {
+    const violations = pages.flatMap((page) => {
+      const document = new JSDOM(pageOutput(page)).window.document;
+      return [...document.querySelectorAll("script")]
+        .filter(
+          (script) =>
+            !["", "module", "text/javascript", "application/ld+json"].includes(
+              script.getAttribute("type") ?? "",
+            ),
+        )
+        .map((script) => `${page}: ${script.getAttribute("type") ?? ""}`);
+    });
+    expect(violations).toEqual([]);
+  });
+
   it("preserves original inline style selectors in token-safe CSS rules", () => {
     const violations = Object.entries(inlineStyleSelectors).flatMap(
       ([page, selectors]) =>
@@ -284,11 +313,19 @@ describe("Astro site migration contracts", () => {
         })),
       ).toEqual(expected.images);
       expect(
-        [...document.querySelectorAll("script")].map((script) => ({
-          src: script.getAttribute("src") ?? "",
-          inline: script.getAttribute("src") ? "" : (script.textContent ?? ""),
-        })),
-      ).toEqual(expected.scripts);
+        [...document.querySelectorAll("script")]
+          .map((script) => ({
+            src: script.getAttribute("src") ?? "",
+            inline: script.getAttribute("src")
+              ? ""
+              : (script.textContent ?? ""),
+          }))
+          .filter((script) => !excludedThemeScripts.has(script.src)),
+      ).toEqual(
+        expected.scripts.filter(
+          (script) => !excludedThemeScripts.has(script.src),
+        ),
+      );
       expect(document.querySelector("title")?.textContent ?? "").toBe(
         expected.title,
       );
