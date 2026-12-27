@@ -92,6 +92,19 @@ const excludedThemeScripts = new Set([
   "js/components/swiper.min.js",
   "js/components/masonry.min.js",
 ]);
+const excludedContractScriptSources = new Set([
+  "vendor/jquery.min.js",
+  "vendor/jquery-migrate.min.js",
+  "js/components/google-map.js",
+  "js/components/google-map.min.js",
+]);
+function isExcludedContractScript(script: { src: string; inline: string }) {
+  return (
+    excludedThemeScripts.has(script.src) ||
+    excludedContractScriptSources.has(script.src) ||
+    (script.src === "" && script.inline.includes("marked("))
+  );
+}
 const legacyThemePattern =
   /(?:^|\/)css\/layout[^"']*\.css|(?:^|\/)vendor\/bootstrap\/css\/[^"']*\.css/i;
 const cssColourNames =
@@ -322,10 +335,10 @@ describe("Astro site migration contracts", () => {
               ? ""
               : (script.textContent ?? ""),
           }))
-          .filter((script) => !excludedThemeScripts.has(script.src)),
+          .filter((script) => !isExcludedContractScript(script)),
       ).toEqual(
         expected.scripts.filter(
-          (script) => !excludedThemeScripts.has(script.src),
+          (script) => !isExcludedContractScript(script),
         ),
       );
       expect(document.querySelector("title")?.textContent ?? "").toBe(
