@@ -340,4 +340,63 @@ test.describe("site rendering", () => {
       page.locator(".hero").getByRole("link", { name: /相談する/ }),
     ).toBeVisible();
   });
+
+  test("index header has the pre-migration narrow layout", async ({ page }) => {
+    await abortExternalRequests(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/index.html");
+    const header = page.locator("header");
+    const logo = header.locator("a:has(img)").first();
+    const consultationLink = header.getByRole("link", { name: /相談する/ });
+    const logoBounds = await logo.boundingBox();
+    const consultationLinkBounds = await consultationLink.boundingBox();
+    expect(logoBounds).not.toBeNull();
+    expect(consultationLinkBounds).not.toBeNull();
+    expect(logoBounds!.y).toBeLessThan(
+      consultationLinkBounds!.y + consultationLinkBounds!.height,
+    );
+    expect(consultationLinkBounds!.y).toBeLessThan(
+      logoBounds!.y + logoBounds!.height,
+    );
+    await expect
+      .poll(() => header.evaluate((element) => element.clientHeight))
+      .toBeLessThanOrEqual(100);
+    for (const label of ["技術", "事例", "サービス"]) {
+      await expect(
+        header.getByRole("link", { name: label, exact: true }),
+      ).toBeHidden();
+    }
+  });
+
+  for (const viewportSize of viewportSizes) {
+    test(`index hero spans the viewport width at ${viewportSize.width}px`, async ({
+      page,
+    }) => {
+      await abortExternalRequests(page);
+      await page.setViewportSize(viewportSize);
+      await page.goto("/index.html");
+      const heroSection = page
+        .locator("section")
+        .filter({ has: page.locator("h1") })
+        .first();
+      const heroBounds = await heroSection.boundingBox();
+      expect(heroBounds).not.toBeNull();
+      expect(heroBounds!.x).toBe(0);
+      expect(heroBounds!.width).toBe(viewportSize.width);
+    });
+  }
+
+  test("index header navigation is displayed at desktop width", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/index.html");
+    const header = page.locator("header");
+    for (const label of ["技術", "事例", "サービス"]) {
+      await expect(
+        header.getByRole("link", { name: label, exact: true }),
+      ).toBeVisible();
+    }
+  });
 });
