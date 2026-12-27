@@ -7,13 +7,15 @@ const siteDirectory = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../../_site",
 );
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 
 const htmlFiles = globSync("**/*.html", { cwd: siteDirectory })
   .filter(
     (htmlFile) =>
       !htmlFile.startsWith("storybook/") &&
       !htmlFile.startsWith("termux-app/") &&
-      !htmlFile.startsWith("v2/"),
+      !htmlFile.startsWith("v2/") &&
+      htmlFile !== googleSearchConsoleVerificationFile,
   )
   .sort();
 

@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
 const siteRoot = resolve(repositoryRoot, "_site");
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const excludedFromSiteChrome = new Set([
+  googleSearchConsoleVerificationFile,
   "storybook/iframe.html",
   "storybook/index.html",
   "storybook/manifests/components.html",
@@ -13,6 +15,7 @@ const excludedFromSiteChrome = new Set([
   "v2/support/index.html",
 ]);
 const excludedFromGa4 = new Set([
+  googleSearchConsoleVerificationFile,
   "storybook/iframe.html",
   "storybook/index.html",
   "storybook/manifests/components.html",

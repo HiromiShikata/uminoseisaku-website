@@ -13,6 +13,7 @@ import {
 } from "../../docs/js/ga4.js";
 
 const docsDirectory = resolve(__dirname, "../../_site");
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const dataLayerOf = (): unknown[] =>
   (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
 const commandOf = (entry: unknown): unknown[] =>
@@ -291,7 +292,8 @@ describe("public page GA4 wiring", () => {
         !relativePath.startsWith("storybook/") &&
         !relativePath.startsWith("termux-app/") &&
         !relativePath.startsWith("v2/") &&
-        !relativePath.startsWith("v2/astro-assets/")
+        !relativePath.startsWith("v2/astro-assets/") &&
+        relativePath !== googleSearchConsoleVerificationFile
       );
     });
 
@@ -390,7 +392,8 @@ describe("public page GA4 wiring", () => {
         return (
           !relativePath.startsWith("storybook/") &&
           !relativePath.startsWith("termux-app/") &&
-          !relativePath.startsWith("v2/")
+          !relativePath.startsWith("v2/") &&
+          relativePath !== googleSearchConsoleVerificationFile
         );
       },
     );

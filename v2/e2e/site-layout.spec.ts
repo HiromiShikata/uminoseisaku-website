@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const siteDirectory = join(import.meta.dirname, "../../_site");
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const viewportSizes = [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },
@@ -12,7 +13,9 @@ const collectHtmlFiles = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(directory, entry.name);
     if (entry.isDirectory()) return collectHtmlFiles(entryPath);
-    return entry.name.endsWith(".html") && !entryPath.includes("/storybook/")
+    return entry.name.endsWith(".html") &&
+      !entryPath.includes("/storybook/") &&
+      relative(siteDirectory, entryPath) !== googleSearchConsoleVerificationFile
       ? [entryPath]
       : [];
   });
