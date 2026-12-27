@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import characterization from "./test-fixtures/site-characterization.json";
+import inlineStyleSelectors from "./test-fixtures/site-inline-style-selectors.json";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
 const buildDirectory = resolve(repositoryRoot, "v2");
@@ -27,6 +28,53 @@ function builtHtmlPages(): string[] {
 
 function pageOutput(relativePath: string): string {
   return readFileSync(resolve(siteRoot, relativePath), "utf8");
+}
+
+function renderedText(document: Document): string {
+  const body = document.body?.cloneNode(true) as HTMLElement | null;
+  if (!body) return "";
+  body
+    .querySelectorAll("script,style,noscript,template")
+    .forEach((element) => element.remove());
+  return (body?.textContent ?? "").replace(/\s/g, "");
+}
+
+function stylesheetContents(page: string): string[] {
+  const document = new JSDOM(pageOutput(page)).window.document;
+  const inlineStyles = [...document.querySelectorAll("style")].map(
+    (style) => style.textContent ?? "",
+  );
+  const linkedStyles = [
+    ...document.querySelectorAll('link[rel="stylesheet"][href]'),
+  ]
+    .map((link) => link.getAttribute("href")?.split("?")[0] ?? "")
+    .filter((href) => href.endsWith(".css"))
+    .map((href) => {
+      try {
+        return resolve(
+          siteRoot,
+          new URL(href, `https://site.test/${page}`).pathname.slice(1),
+        );
+      } catch {
+        return "";
+      }
+    })
+    .filter((path) => path !== "" && existsSync(path))
+    .map((path) => readFileSync(path, "utf8"));
+  return [...inlineStyles, ...linkedStyles];
+}
+
+function hasNonTokenViolatingRule(styles: string[], selector: string): boolean {
+  const normalizedSelector = selector.replace(/\s/g, "");
+  return styles.some((style) =>
+    [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some((match) => {
+      const normalizedRuleSelector = match[1].replace(/\s/g, "");
+      return (
+        normalizedRuleSelector.includes(normalizedSelector) &&
+        !containsDisallowedColourLiteral(match[2])
+      );
+    }),
+  );
 }
 
 const pages = builtHtmlPages();
@@ -125,6 +173,36 @@ describe("Astro site migration contracts", () => {
     expect([...stylesheetViolations, ...inlineViolations]).toEqual([]);
   });
 
+  it("does not render CSS rule text or page style marker attributes", () => {
+    const cssRuleTextPattern =
+      /(?:^|[\s>])(?:[#.]?[a-z][\w-]*|[#.][\w-]+)(?:\s+(?:[#.]?[a-z][\w-]*|[#.][\w-]+|\*))?\s*\{\s*[\w-]+\s*:\s*[^}]+\}/i;
+    const violations = pages.flatMap((page) => {
+      const document = new JSDOM(pageOutput(page)).window.document;
+      const text = renderedText(document);
+      const pageViolations = [];
+      if (cssRuleTextPattern.test(text))
+        pageViolations.push(`${page}: CSS rule text`);
+      if (document.querySelector("[data-page-style]")) {
+        pageViolations.push(`${page}: data-page-style`);
+      }
+      return pageViolations;
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("preserves original inline style selectors in token-safe CSS rules", () => {
+    const violations = Object.entries(inlineStyleSelectors).flatMap(
+      ([page, selectors]) =>
+        selectors
+          .filter(
+            (selector) =>
+              !hasNonTokenViolatingRule(stylesheetContents(page), selector),
+          )
+          .map((selector) => `${page}: ${selector}`),
+    );
+    expect(violations).toEqual([]);
+  });
+
   it.each([
     {
       styles: "color: var(--color-white); white-space: nowrap",
@@ -181,7 +259,6 @@ describe("Astro site migration contracts", () => {
     (page) => {
       const expected = characterization[page as keyof typeof characterization];
       const document = new JSDOM(pageOutput(page)).window.document;
-      const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
       const forms = [...document.querySelectorAll("form")].map((form) => ({
         action: form.getAttribute("action") ?? "",
         method: (form.getAttribute("method") ?? "get").toLowerCase(),
@@ -193,9 +270,7 @@ describe("Astro site migration contracts", () => {
           }),
         ),
       }));
-      expect(normalize(document.body?.textContent ?? "")).toBe(
-        expected.bodyText,
-      );
+      expect(renderedText(document)).toBe(expected.bodyText);
       expect(
         [...document.querySelectorAll("a")].map(
           (anchor) => anchor.getAttribute("href") ?? "",
