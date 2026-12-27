@@ -132,10 +132,6 @@ jobs:
         working-directory: v2
         run: npx playwright install --with-deps chromium
 
-      - name: Build Astro site
-        working-directory: v2
-        run: npm run build
-
       - name: Run layout e2e tests
         working-directory: v2
         run: npx playwright test
