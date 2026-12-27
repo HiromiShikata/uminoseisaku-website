@@ -73,10 +73,6 @@
         "inline": ""
       },
       {
-        "src": "https://maps.googleapis.com/maps/api/js?key=TEST_MAPS_KEY_0000000000000000000000",
-        "inline": ""
-      },
-      {
         "src": "js/layout.min.js",
         "inline": ""
       },
@@ -93,10 +89,6 @@
         "inline": ""
       },
       {
-        "src": "js/components/google-map.min.js",
-        "inline": ""
-      },
-      {
         "src": "js/founding-years.js",
         "inline": ""
       }
@@ -106,7 +98,6 @@
     "requiredElementIds": [
       "current-business-year",
       "current-business-year-japanese",
-      "map",
       "years-in-business-japanese",
       "years-since-founding"
     ],

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JSDOM } from "jsdom";
@@ -7,9 +6,8 @@ import characterization from "./test-fixtures/site-characterization.json";
 import inlineStyleSelectors from "./test-fixtures/site-inline-style-selectors.json";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
-const buildDirectory = resolve(repositoryRoot, "v2");
 const siteRoot = resolve(repositoryRoot, "_site");
-const sourceRoot = resolve(buildDirectory, "src");
+const sourceRoot = resolve(repositoryRoot, "v2", "src");
 const pagesRoot = resolve(sourceRoot, "pages");
 
 function filesUnder(directory: string): string[] {
@@ -95,8 +93,6 @@ const excludedThemeScripts = new Set([
 const excludedContractScriptSources = new Set([
   "vendor/jquery.min.js",
   "vendor/jquery-migrate.min.js",
-  "js/components/google-map.js",
-  "js/components/google-map.min.js",
 ]);
 function isExcludedContractScript(script: { src: string; inline: string }) {
   return (
@@ -258,43 +254,6 @@ describe("Astro site migration contracts", () => {
       expect(containsDisallowedColourLiteral(styles, true)).toBe(expected);
     },
   );
-
-  it("requires GOOGLE_MAPS_API_KEY for a standalone build", () => {
-    const errorOutputs: string[] = [];
-    try {
-      for (const value of [undefined, ""]) {
-        const environment = { ...process.env };
-        delete environment.GOOGLE_MAPS_API_KEY;
-        if (value !== undefined) environment.GOOGLE_MAPS_API_KEY = value;
-        let errorOutput = "";
-        try {
-          execFileSync("npx", ["astro", "build"], {
-            cwd: buildDirectory,
-            env: environment,
-            stdio: "pipe",
-            timeout: 300000,
-          });
-        } catch (error) {
-          const buildError = error as { stdout?: Buffer; stderr?: Buffer };
-          errorOutput = `${buildError.stdout?.toString() ?? ""}${buildError.stderr?.toString() ?? ""}`;
-        }
-        errorOutputs.push(errorOutput);
-      }
-    } finally {
-      execFileSync("npx", ["astro", "build"], {
-        cwd: buildDirectory,
-        env: {
-          ...process.env,
-          GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
-        },
-        stdio: "pipe",
-        timeout: 300000,
-      });
-    }
-    expect(
-      errorOutputs.every((output) => output.includes("GOOGLE_MAPS_API_KEY")),
-    ).toBe(true);
-  });
 
   it.each(Object.keys(characterization).sort())(
     "preserves the current public contract for %s",

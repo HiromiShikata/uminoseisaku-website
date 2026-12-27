@@ -130,17 +130,9 @@ const contrastViolations = async (page: import("@playwright/test").Page) =>
 test.describe("site rendering", () => {
   const abortExternalRequests = async (
     page: import("@playwright/test").Page,
-    mapsScript: string | undefined = undefined,
   ) => {
     await page.route("**/*", async (route) => {
       const requestUrl = new URL(route.request().url());
-      if (requestUrl.hostname === "maps.googleapis.com" && mapsScript) {
-        await route.fulfill({
-          contentType: "application/javascript",
-          body: mapsScript,
-        });
-        return;
-      }
       if (requestUrl.hostname !== "127.0.0.1") {
         await route.abort();
         return;
@@ -226,25 +218,29 @@ test.describe("site rendering", () => {
     }
   }
 
-  test("about has the pre-migration map container with rendered height", async ({
-    page,
-  }) => {
-    await page.route("**/*", async (route) => {
-      const requestUrl = new URL(route.request().url());
-      if (requestUrl.hostname !== "127.0.0.1") {
-        await route.abort();
-        return;
-      }
-      await route.continue();
+  for (const viewportSize of viewportSizes) {
+    test(`about embeds the keyless office map at ${viewportSize.width}px`, async ({
+      page,
+    }) => {
+      await abortExternalRequests(page);
+      await page.setViewportSize(viewportSize);
+      await page.goto("/about.html");
+      const mapFrames = page.locator("iframe");
+      await expect(mapFrames).toHaveCount(1);
+      await expect(mapFrames).toHaveAttribute(
+        "src",
+        `https://www.google.com/maps?q=${encodeURIComponent("東京都港区南青山二丁目2番15号")}&output=embed`,
+      );
+      await expect(mapFrames).toHaveAttribute("title", /.+/);
+      await expect
+        .poll(() => mapFrames.evaluate((element) => element.clientHeight))
+        .toBeGreaterThanOrEqual(250);
+      await expect(
+        page.locator('script[src*="maps.googleapis.com"]'),
+      ).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText("AIza");
     });
-    await page.goto("/about.html");
-    await expect(page.locator("#map")).toHaveJSProperty("id", "map");
-    await expect
-      .poll(() =>
-        page.locator("#map").evaluate((element) => element.clientHeight),
-      )
-      .toBeGreaterThan(0);
-  });
+  }
 
   test("about computes founding years from the browser date", async ({
     page,
@@ -309,19 +305,49 @@ test.describe("site rendering", () => {
     expect(staticValues).not.toEqual(expectedValues);
   });
 
-  test("about constructs a Google Map on the map element", async ({ page }) => {
-    const mapsScript = `window.google = { maps: { LatLng: function(latitude, longitude) { this.lat = () => latitude; this.lng = () => longitude; }, Point: function() {}, Map: function(element) { window.__mapConstructed = element; this.getZoom = () => 14; this.addListener = () => {}; }, InfoWindow: function() { this.setContent = () => {}; this.setPosition = () => {}; this.open = () => {}; }, event: { addDomListener: function(element, eventName, handler) { element.addEventListener(eventName, handler); } } } };`;
-    await abortExternalRequests(page, mapsScript);
-    await page.goto("/about.html");
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as Window & { __mapConstructed?: HTMLElement })
-              .__mapConstructed?.id,
-        ),
-      )
-      .toBe("map");
+  test("support without an item does not request a markdown document", async ({
+    page,
+  }) => {
+    const markdownRequests: string[] = [];
+    const pageErrors: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/md/")) markdownRequests.push(request.url());
+    });
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await abortExternalRequests(page);
+    await page.goto("/support.html");
+    expect(markdownRequests).toEqual([]);
+    await expect(page.locator("body")).not.toContainText("Failed to load.");
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("support renders the requested markdown and preserves the payment id", async ({
+    page,
+  }) => {
+    const markdownUrl = "https://uminoseisaku.com/md/support-test.md";
+    const markdownRequests: string[] = [];
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.href === markdownUrl) {
+        await route.fulfill({
+          contentType: "text/markdown",
+          body: "# Stub support heading\n\nStub support content.",
+        });
+        return;
+      }
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    page.on("request", (request) => {
+      if (request.url().includes("/md/")) markdownRequests.push(request.url());
+    });
+    await page.goto("/support.html?item=support-test&pbid=payment-id");
+    expect(markdownRequests).toEqual([markdownUrl]);
+    await expect(page.locator("#md")).toContainText("Stub support heading");
+    await expect(page.locator("#pbid")).toHaveValue("payment-id");
   });
 
   test("index hero has the pre-migration consultation link", async ({
