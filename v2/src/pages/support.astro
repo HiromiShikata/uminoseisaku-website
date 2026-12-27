@@ -74,99 +74,30 @@ import "../styles/document-page.css";
   </div>
   <!--========== END PAGE LAYOUT ==========-->
   <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
-  <!-- Back To Top -->
-  <a href="javascript:void(0);" class="js-back-to-top back-to-top">
-    Top
-  </a>
-  <!-- JAVASCRIPTS(Load javascripts at bottom, this will reduce page load time) -->
-  <!-- CORE PLUGINS -->
-  <script type="application/legacy" is:inline src="vendor/jquery.min.js"></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery-migrate.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/bootstrap/js/bootstrap.min.js"
-
-  ></script>
-  <!-- PAGE LEVEL PLUGINS -->
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.easing.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.back-to-top.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.smooth-scroll.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.wow.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/swiper/js/swiper.jquery.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/masonry/jquery.masonry.pkgd.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/masonry/imagesloaded.pkgd.min.js"
-
-  ></script>
-  <!-- PAGE LEVEL SCRIPTS -->
-  <script type="application/legacy" is:inline src="js/layout.min.js"></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/wow.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/swiper.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/masonry.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="/vendor-marked-0.3.17.min.js"
-
-  ></script>
+  <script is:inline src="/vendor-marked-0.3.17.min.js"></script>
   <!-- prettier-ignore -->
-<script type="application/legacy" is:inline>
-    $(document).ready(function () {
-        const searchParams = new URL(location.href).searchParams
-        const target = $("#md");
-        const item = searchParams.get('item')
-        const pbid = searchParams.get('pbid')
-        const url = 'https://uminoseisaku.com/md/'+item+'.md'
-        $('#pbid').val(pbid)
-        $.ajax({
-            url: url,
-        }).success(function (data) {
-            target.append(marked(data))
-        }).error(function (data) {
-            target.append("Failed to load.")
+  <script is:inline>
+    const searchParams = new URL(location.href).searchParams;
+    const target = document.getElementById("md");
+    const item = searchParams.get("item");
+    const paymentButtonId = searchParams.get("pbid");
+    const markdownUrl = item ? `https://uminoseisaku.com/md/${item}.md` : null;
+    if (target && paymentButtonId) {
+      document.getElementById("pbid").value = paymentButtonId;
+    }
+    if (target && markdownUrl) {
+      fetch(markdownUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error("Markdown request failed");
+          return response.text();
+        })
+        .then((markdown) => {
+          target.innerHTML = marked(markdown);
+        })
+        .catch(() => {
+          target.textContent = "Failed to load.";
         });
-    })
-
-</script>
+    }
+  </script>
 
 </BaseLayout>

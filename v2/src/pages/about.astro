@@ -154,89 +154,23 @@ if (!mapsApiKey)
       </div>
     </div>
     <!-- End Contact List --> <!-- Google Map -->
-    <div id="map" class="map height-300" style="display:block;height:300px;min-height:300px"></div>
+    <div id="map" class="map height-300"></div>
   </div>
   <!-- End Contact --> <!--========== END PAGE LAYOUT ==========-->
   <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
-  <!-- Back To Top -->
-  <a href="javascript:void(0);" class="js-back-to-top back-to-top">
-    Top
-  </a>
   <!-- JAVASCRIPTS(Load javascripts at bottom, this will reduce page load time) -->
   <!-- CORE PLUGINS -->
-  <script type="application/legacy" is:inline src="vendor/jquery.min.js"></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery-migrate.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/bootstrap/js/bootstrap.min.js"
-
-  ></script>
   <!-- PAGE LEVEL PLUGINS -->
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.easing.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.back-to-top.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.smooth-scroll.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/jquery.wow.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/swiper/js/swiper.jquery.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/masonry/jquery.masonry.pkgd.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="vendor/masonry/imagesloaded.pkgd.min.js"
-
-  ></script>
-  <script type="application/legacy"
+  <script
     is:inline
     src={`https://maps.googleapis.com/maps/api/js?key=${mapsApiKey}`}
   ></script>
   <!-- PAGE LEVEL SCRIPTS -->
-  <script type="application/legacy" is:inline src="js/layout.min.js"></script>
-  <script type="application/legacy"
+  <script
     is:inline
-    src="js/components/wow.min.js"
+    src="js/components/google-map.js"
 
   ></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/swiper.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/masonry.min.js"
-
-  ></script>
-  <script type="application/legacy"
-    is:inline
-    src="js/components/google-map.min.js"
-
-  ></script>
-  <script type="application/legacy" is:inline src="js/founding-years.js"></script>
+  <script is:inline src="js/founding-years.js"></script>
 
 </BaseLayout>

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/document-page.css";
-import PrivacyPolicyCorporateAdvisory from "../content/privacypolicy-corporate-advisory.md";
 ---
 
 <!-- prettier-ignore -->
@@ -44,93 +43,23 @@ import PrivacyPolicyCorporateAdvisory from "../content/privacypolicy-corporate-a
   </div>
   <!--========== END PAGE LAYOUT ==========-->
   <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
-  <!-- Back To Top -->
-  <a href="javascript:void(0);" class="js-back-to-top back-to-top">
-    Top
-  </a>
-  <!-- JAVASCRIPTS(Load javascripts at bottom, this will reduce page load time) -->
-  <!-- CORE PLUGINS -->
-  <script is:inline src="vendor/jquery.min.js"></script>
-  <script
-    is:inline
-    src="vendor/jquery-migrate.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/bootstrap/js/bootstrap.min.js"
-
-  ></script>
-  <!-- PAGE LEVEL PLUGINS -->
-  <script
-    is:inline
-    src="vendor/jquery.easing.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/jquery.back-to-top.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/jquery.smooth-scroll.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/jquery.wow.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/swiper/js/swiper.jquery.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/masonry/jquery.masonry.pkgd.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="vendor/masonry/imagesloaded.pkgd.min.js"
-
-  ></script>
-  <!-- PAGE LEVEL SCRIPTS -->
-  <script type="application/legacy" is:inline src="js/layout.min.js"></script>
-  <script
-    is:inline
-    src="js/components/wow.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="js/components/swiper.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="js/components/masonry.min.js"
-
-  ></script>
-  <script
-    is:inline
-    src="/vendor-marked-0.3.17.min.js"
-
-  ></script>
-<script is:inline>
-    $(document).ready(function () {
-        const target = $("#md");
-        $.ajax({
-            url: target[0].attributes["src"].value,
-        }).success(function (data) {
-            target.append(marked(data))
-        }).error(function (data) {
-            target.append("Failed to load.")
+  <script is:inline src="/vendor-marked-0.3.17.min.js"></script>
+  <script is:inline>
+    const target = document.getElementById("md");
+    const markdownUrl = target?.getAttribute("src");
+    if (target && markdownUrl) {
+      fetch(markdownUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error("Markdown request failed");
+          return response.text();
+        })
+        .then((markdown) => {
+          target.innerHTML = marked(markdown);
+        })
+        .catch(() => {
+          target.textContent = "Failed to load.";
         });
-    })
-
-</script>
+    }
+  </script>
 
 </BaseLayout>
