@@ -38,6 +38,30 @@ const colourLiteralPattern = new RegExp(
   `#[\\da-fA-F]{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla)\\s*\\(|\\b(?:${cssColourNames.replaceAll(" ", "|")})\\b`,
   "i",
 );
+const allowedColourValuePattern =
+  /\b(?:transparent|currentcolor|inherit|initial|unset|none)\b/gi;
+
+function declarationValues(styles: string, inline: boolean): string[] {
+  const withoutCommentsAndUrls = styles
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/url\([^)]*\)/gi, "");
+  const declarationPattern = inline
+    ? /(?:^|;)\s*([\w-]+)\s*:\s*([^;]*)/g
+    : /(?:^|[;{}])\s*([\w-]+)\s*:\s*([^;{}]*)/g;
+
+  return [...withoutCommentsAndUrls.matchAll(declarationPattern)]
+    .filter(([_, property]) => !property.startsWith("--"))
+    .map(([, _, value]) => value.replace(/var\([^)]*\)/gi, ""));
+}
+
+function containsDisallowedColourLiteral(
+  styles: string,
+  inline = false,
+): boolean {
+  return declarationValues(styles, inline).some((value) =>
+    colourLiteralPattern.test(value.replace(allowedColourValuePattern, "")),
+  );
+}
 
 describe("Astro site migration contracts", () => {
   it("removes hand-written fragments and raw HTML page imports", () => {
@@ -79,7 +103,7 @@ describe("Astro site migration contracts", () => {
     );
     const stylesheetViolations = [...linkedStylesheets].flatMap((path) => {
       if (!existsSync(path)) return [];
-      return colourLiteralPattern.test(readFileSync(path, "utf8"))
+      return containsDisallowedColourLiteral(readFileSync(path, "utf8"))
         ? [path]
         : [];
     });
@@ -89,52 +113,64 @@ describe("Astro site migration contracts", () => {
         ...output.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi),
         ...output.matchAll(/\sstyle=["']([^"']*)["']/gi),
       ];
-      return blocks.some((match) => colourLiteralPattern.test(match[1]))
+      return blocks.some((match) =>
+        containsDisallowedColourLiteral(
+          match[1],
+          match[0].startsWith(" style="),
+        ),
+      )
         ? [page]
         : [];
     });
     expect([...stylesheetViolations, ...inlineViolations]).toEqual([]);
   });
 
+  it.each([
+    {
+      styles: "color: var(--color-white); white-space: nowrap",
+      expected: false,
+    },
+    { styles: "color: #fff", expected: true },
+    { styles: "background: red", expected: true },
+  ])(
+    "detects colour literals in declaration values",
+    ({ styles, expected }) => {
+      expect(containsDisallowedColourLiteral(styles, true)).toBe(expected);
+    },
+  );
+
   it("requires GOOGLE_MAPS_API_KEY for a standalone build", () => {
     const errorOutputs: string[] = [];
-    for (const value of [undefined, ""]) {
-      const environment = { ...process.env };
-      delete environment.GOOGLE_MAPS_API_KEY;
-      if (value !== undefined) environment.GOOGLE_MAPS_API_KEY = value;
-      let errorOutput = "";
-      try {
-        execFileSync("npx", ["astro", "build"], {
-          cwd: buildDirectory,
-          env: environment,
-          stdio: "pipe",
-          timeout: 300000,
-        });
-      } catch (error) {
-        const buildError = error as { stdout?: Buffer; stderr?: Buffer };
-        errorOutput = `${buildError.stdout?.toString() ?? ""}${buildError.stderr?.toString() ?? ""}`;
+    try {
+      for (const value of [undefined, ""]) {
+        const environment = { ...process.env };
+        delete environment.GOOGLE_MAPS_API_KEY;
+        if (value !== undefined) environment.GOOGLE_MAPS_API_KEY = value;
+        let errorOutput = "";
+        try {
+          execFileSync("npx", ["astro", "build"], {
+            cwd: buildDirectory,
+            env: environment,
+            stdio: "pipe",
+            timeout: 300000,
+          });
+        } catch (error) {
+          const buildError = error as { stdout?: Buffer; stderr?: Buffer };
+          errorOutput = `${buildError.stdout?.toString() ?? ""}${buildError.stderr?.toString() ?? ""}`;
+        }
+        errorOutputs.push(errorOutput);
       }
-      errorOutputs.push(errorOutput);
+    } finally {
+      execFileSync("npx", ["astro", "build"], {
+        cwd: buildDirectory,
+        env: {
+          ...process.env,
+          GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
+        },
+        stdio: "pipe",
+        timeout: 300000,
+      });
     }
-
-    execFileSync("npx", ["astro", "build"], {
-      cwd: buildDirectory,
-      env: {
-        ...process.env,
-        GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
-      },
-      stdio: "pipe",
-      timeout: 300000,
-    });
-    execFileSync("npx", ["astro", "build"], {
-      cwd: buildDirectory,
-      env: {
-        ...process.env,
-        GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
-      },
-      stdio: "pipe",
-      timeout: 300000,
-    });
     expect(
       errorOutputs.every((output) => output.includes("GOOGLE_MAPS_API_KEY")),
     ).toBe(true);
