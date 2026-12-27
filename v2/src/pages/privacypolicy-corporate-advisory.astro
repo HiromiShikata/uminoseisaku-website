@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/document-page.css";
 ---
 
 <!-- prettier-ignore -->
@@ -38,7 +39,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
         <div
           id="md"
-          src="https://uminoseisaku.com/md/privacypolicy-corporate-advisory.md"
+          src="/md/privacypolicy-corporate-advisory.md"
         />
       </div>
     </div>
@@ -120,18 +121,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     src="/vendor-marked-0.3.17.min.js"
     type="text/javascript"
   ></script>
-  <!-- prettier-ignore -->
 <script is:inline type="text/javascript">
-    $(document).ready(function () {
-        const target = $("#md");
-        $.ajax({
-            url: target[0].attributes["src"].value,
-        }).success(function (data) {
-            target.append(marked(data))
-        }).error(function (data) {
-            target.append("Failed to load.")
-        });
-    })
-
+  const markdownTarget = document.getElementById("md");
+  const markdownSource = markdownTarget?.getAttribute("src");
+  if (markdownTarget && markdownSource) {
+    fetch(markdownSource)
+      .then((response) => {
+        if (!response.ok) throw new Error("Markdown request failed");
+        return response.text();
+      })
+      .then((markdown) => {
+        markdownTarget.innerHTML = marked(markdown);
+      })
+      .catch(() => {
+        markdownTarget.textContent = "Failed to load.";
+      });
+  }
 </script>
 </BaseLayout>

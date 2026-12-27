@@ -1,0 +1,235 @@
+@page {
+  size: A4;
+  margin: 0;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  color: var(--color-ink-900);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Yu Gothic", sans-serif;
+}
+body {
+  background: var(--color-line);
+}
+.page {
+  width: 210mm;
+  height: 297mm;
+  background: var(--color-white);
+  position: relative;
+  padding: 16mm 17mm 18mm;
+  page-break-after: always;
+  overflow: hidden;
+  font-size: 10.5pt;
+  line-height: 1.7;
+}
+.page:last-child {
+  page-break-after: auto;
+}
+.chapter {
+  font-size: 8.5pt;
+  color: var(--color-ink-700);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--color-grey-100);
+  padding-bottom: 2mm;
+  margin-bottom: 5mm;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.page h1,
+.page h2 {
+  font-size: 22pt;
+  line-height: 1.35;
+  margin: 0 0 5mm;
+  color: var(--color-ink-900);
+}
+.page h1 {
+  font-weight: 800;
+}
+.label {
+  display: inline-block;
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  font-size: 8.5pt;
+  line-height: 1.3;
+  padding: 1mm 2.5mm;
+  margin: 3mm 0 1.5mm;
+  font-weight: 700;
+}
+.line {
+  margin: 1mm 0;
+}
+.bullet {
+  margin: 1mm 0;
+  padding-left: 1.2em;
+}
+.bullet:before {
+  content: "・";
+  margin-left: -1.2em;
+}
+.result {
+  background: var(--color-ink-50);
+  border-left: 3px solid var(--color-accent);
+  padding: 3mm 4mm;
+  margin: 2mm 0;
+}
+.chart {
+  margin: 2mm 0 1mm;
+}
+.chart-title {
+  font-size: 9.5pt;
+  font-weight: 700;
+  margin-bottom: 1mm;
+}
+.bars {
+  display: flex;
+  gap: 6mm;
+  align-items: flex-end;
+  height: 36mm;
+  border-bottom: 1px solid var(--color-grey-200);
+  padding: 0 8mm;
+}
+.bars .bar-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 36mm;
+}
+.bars .bar-wrap > div:last-child {
+  margin-top: 1mm;
+}
+.bar-wrap {
+  flex: 1;
+  text-align: center;
+  font-size: 9pt;
+}
+.bar {
+  background: var(--color-ink-900);
+  min-height: 5mm;
+  border-radius: 2px 2px 0 0;
+}
+.bar.accent {
+  background: var(--color-accent);
+}
+.bar-value {
+  font-weight: 700;
+  margin-bottom: 1mm;
+}
+.arrow {
+  font-size: 15pt;
+  color: var(--color-ink-700);
+  padding-bottom: 7mm;
+}
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  line-height: 1.35;
+  margin: 2mm 0;
+}
+.data th,
+.data td {
+  border: 1px solid var(--color-grey-200);
+  padding: 2mm 2.2mm;
+  vertical-align: top;
+}
+.data th {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  font-weight: 700;
+}
+.data tr:nth-child(even) td {
+  background: var(--color-grey-50);
+}
+.big {
+  font-size: 40pt;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--color-ink-900);
+  background: var(--color-amber-300);
+  padding: 3mm 4mm;
+  border-left: 4px solid var(--color-accent);
+  margin: 2mm 0;
+}
+footer {
+  position: absolute;
+  bottom: 8mm;
+  left: 17mm;
+  right: 17mm;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-grey-100);
+  padding-top: 2mm;
+  font-size: 8.5pt;
+  color: var(--color-ink-700);
+}
+.cover {
+  padding: 0;
+  background: var(--color-white);
+}
+.cover-top {
+  height: 55%;
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  padding: 22mm 17mm;
+}
+.cover-top .small {
+  font-size: 10pt;
+  color: var(--color-white);
+  margin-bottom: 15mm;
+}
+.cover h1 {
+  color: var(--color-white);
+  font-size: 27pt;
+  max-width: 165mm;
+}
+.cover .sub {
+  color: var(--color-accent);
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.cover-bottom {
+  height: 45%;
+  padding: 15mm 17mm;
+  font-size: 13pt;
+  display: flex;
+  align-items: flex-end;
+}
+.cover-bottom strong {
+  font-size: 15pt;
+}
+.profile {
+  display: grid;
+  grid-template-columns: 1fr 38mm;
+  gap: 6mm;
+}
+.qr {
+  width: 34mm;
+  height: 34mm;
+  image-rendering: auto;
+}
+.contact {
+  background: var(--color-ink-50);
+  border-left: 4px solid var(--color-accent);
+  padding: 4mm;
+  margin-top: 4mm;
+}
+.page8 h1,
+.page9 h1,
+.page10 h1 {
+  font-size: 21pt;
+}
+

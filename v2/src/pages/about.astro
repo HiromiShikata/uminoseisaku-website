@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/document-page.css";
 const mapsApiKey = import.meta.env.GOOGLE_MAPS_API_KEY;
 if (!mapsApiKey)
   throw new Error("GOOGLE_MAPS_API_KEY is required to build the about page");
