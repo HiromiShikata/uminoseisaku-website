@@ -7,77 +7,67 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   description="AI社員やらかし博2026にご来場の方向けの、IT何でも相談サポートのご来場特典に関するお問い合わせページです。"
   ga4={true}
 >
-  {" "}
   <Fragment slot="head">
-    {" "}
-    <meta name="robots" content="noindex" />{" "}
-    <link rel="stylesheet" href="expo.css" />{" "}
-  </Fragment>{" "}
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="expo.css" />
+  </Fragment>
   <main>
-    {" "}
     <section class="hero" aria-labelledby="it-support-title">
-      {" "}
-      <p class="eyebrow">AIエージェント博 2026 ご来場の方向け</p>{" "}
+      <p class="eyebrow">AIエージェント博 2026 ご来場の方向け</p>
       <h1 id="it-support-title">
         IT何でも相談サポートのご来場特典（AI社員やらかし博2026）
-      </h1>{" "}
+      </h1>
       <p class="deadline">
         お問い合わせの受付は2026年12月16日（水）17:00まで。
-      </p>{" "}
-    </section>{" "}
+      </p>
+    </section>
     <section class="apply" aria-labelledby="benefit-title">
-      {" "}
-      <h2 id="benefit-title">特典の内容</h2>{" "}
+      <h2 id="benefit-title">特典の内容</h2>
       <dl class="benefit">
-        {" "}
-        <dt>特典</dt>{" "}
+        <dt>特典</dt>
         <dd>
           AIやらかし対策の勉強会（1時間・オンライン・6名まで）。当社のAI社員のやらかし事例をもとに、貴社でAIを使うときに起きやすい失敗と防ぎ方をお話しします。
-        </dd>{" "}
-        <dt>対象</dt>{" "}
+        </dd>
+        <dt>対象</dt>
         <dd>
           2026年12月16日（水）17:00までにお問い合わせのうえ、IT何でも相談サポートをご契約いただいた方。
-        </dd>{" "}
-      </dl>{" "}
-      <h2 id="apply-title">お問い合わせ</h2>{" "}
+        </dd>
+      </dl>
+      <h2 id="apply-title">お問い合わせ</h2>
       <noscript>
         <p class="notice">
           お問い合わせの際は、ブラウザでJavaScriptを有効にしてください。
         </p>
-      </noscript>{" "}
+      </noscript>
       <form id="it-support-form" class="apply-form" novalidate>
-        {" "}
         <div class="field">
-          {" "}
           <label for="company">
             会社名 <span class="req">*</span>
-          </label>{" "}
+          </label>
           <input
             id="company"
             name="company"
             type="text"
             autocomplete="organization"
             required
-          />{" "}
-        </div>{" "}
+          />
+        </div>
         <div class="field">
-          {" "}
           <label for="name">
             お名前 <span class="req">*</span>
-          </label>{" "}
+          </label>
           <input
             id="name"
             name="name"
             type="text"
             autocomplete="name"
             required
-          />{" "}
-        </div>{" "}
+          />
+        </div>
         <div class="field">
-          {" "}
           <label for="email">
             メールアドレス <span class="req">*</span>
-          </label>{" "}
+          </label>
           <input
             id="email"
             name="email"
@@ -85,51 +75,42 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
             inputmode="email"
             autocomplete="email"
             required
-          />{" "}
-        </div>{" "}
+          />
+        </div>
         <div class="field">
-          {" "}
-          <label for="phone">電話番号</label>{" "}
+          <label for="phone">電話番号</label>
           <input
             id="phone"
             name="phone"
             type="tel"
             inputmode="tel"
             autocomplete="tel"
-          />{" "}
-        </div>{" "}
+          />
+        </div>
         <div class="field">
-          {" "}
-          <label for="consultation">ご相談内容</label>{" "}
-          <textarea
-            id="consultation"
-            name="consultation"
-            rows="4"
-          ></textarea>{" "}
-        </div>{" "}
-        <p id="it-support-error" class="error" role="alert" hidden></p>{" "}
+          <label for="consultation">ご相談内容</label>
+          <textarea id="consultation" name="consultation" rows="4"></textarea>
+        </div>
+        <p id="it-support-error" class="error" role="alert" hidden></p>
         <button id="it-support-submit" class="submit" type="submit">
           お問い合わせを送信
-        </button>{" "}
-      </form>{" "}
+        </button>
+      </form>
       <p class="privacy">
-        {" "}
         <a href="https://uminoseisaku.com/privacypolicy.html">
           プライバシーポリシー
-        </a>{" "}
-      </p>{" "}
+        </a>
+      </p>
       <section id="it-support-thanks" class="result" role="status" hidden>
-        {" "}
         <p>
           お問い合わせを受け付けました。内容を確認のうえ、担当者からご連絡します。
-        </p>{" "}
-      </section>{" "}
+        </p>
+      </section>
       <section id="it-support-closed" class="result" role="status" hidden>
-        {" "}
-        <p>ご来場特典に関するお問い合わせの受付は終了しました。</p>{" "}
-      </section>{" "}
-    </section>{" "}
-  </main>{" "}
-  <script is:inline type="module" src="it-support-page.js"></script>{" "}
-  <script is:inline type="module" src="../ga-page.js"></script>{" "}
+        <p>ご来場特典に関するお問い合わせの受付は終了しました。</p>
+      </section>
+    </section>
+  </main>
+  <script is:inline type="module" src="it-support-page.js"></script>
+  <script is:inline type="module" src="../ga-page.js"></script>
 </BaseLayout>

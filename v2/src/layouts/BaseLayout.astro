@@ -6,6 +6,8 @@ import "@fontsource/murecho/700.css";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import "../styles/tokens.css";
+import "../styles/document-page.css";
+import "../styles/lp-preview.css";
 
 type Props = {
   title: string;
@@ -51,13 +53,32 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
       <slot />
     ) : (
       <>
-        {" "}
-        <slot />{" "}
+        <slot />
       </>
     )}
     <SiteFooter />
   </body>
 </html>
+
+<style is:inline>
+  .document-page .container h1 {
+    font-size: 2.5em;
+  }
+
+  .document-page .container h2 {
+    font-size: 1.5em;
+  }
+
+  .data tr:nth-child(even) td {
+    background: var(--color-surface);
+  }
+
+  .hero-form
+    .form-card:has(input[name="kind"][value="download"]:checked)
+    .cover {
+    display: flex;
+  }
+</style>
 
 <style is:global>
   *,
@@ -174,7 +195,6 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     vertical-align: top;
   }
   .container,
-  .content-lg,
   .wrap {
     margin-inline: auto;
     max-width: 100%;
@@ -342,7 +362,6 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
       vertical-align: top;
     }
     .container,
-    .content-lg,
     .wrap {
       margin-inline: auto;
       max-width: 100%;

@@ -1,0 +1,249 @@
+.document-page {
+  margin-inline: auto;
+  max-width: 960px;
+  padding: var(--space-12) var(--space-6);
+  width: 100%;
+}
+
+.document-content,
+.da-container,
+.guide-container {
+  margin-inline: auto;
+  max-width: 880px;
+  padding-inline: var(--space-6);
+  width: 100%;
+}
+
+.document-column {
+  min-width: 0;
+  width: 100%;
+}
+
+.document-page #md {
+  margin-top: var(--space-12);
+}
+
+.document-page #md,
+.document-page #md * {
+  color: var(--color-muted);
+}
+
+.document-page .container * {
+  color: var(--color-muted);
+}
+
+.document-page #md h1 {
+  font-size: 2.5em;
+}
+
+.document-page #md h2 {
+  font-size: 1.5em;
+}
+
+.document-page #md h1,
+.document-page #md h2,
+.document-page #md h3,
+.document-page #md h4,
+.document-page #md p,
+.document-page #md ul,
+.document-page #md ol,
+.document-page #md dl,
+.document-page #md table,
+.document-page #md form {
+  margin-block: 0 var(--space-6);
+}
+
+.document-page #md ul,
+.document-page #md ol {
+  padding-inline-start: var(--space-8);
+}
+
+.document-page #md table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.document-page #md img {
+  height: auto;
+  max-width: 100%;
+}
+
+#portrait {
+  margin-top: var(--space-12);
+}
+
+#portrait dt {
+  margin-top: var(--space-6);
+}
+
+#portrait dd {
+  margin: var(--space-2) 0 0;
+}
+
+.japanese {
+  color: var(--color-muted);
+  font-size: 0.75em;
+  margin-inline-start: var(--space-1);
+}
+
+#contact {
+  margin-top: var(--space-12);
+}
+
+#contact .row {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+#contact .contact-list {
+  list-style: none;
+  padding: 0;
+}
+
+.da-container,
+.guide-container {
+  padding-bottom: var(--space-16);
+  padding-top: var(--space-12);
+}
+
+.da-hero,
+.guide-hero {
+  background: var(--color-hero);
+  color: var(--color-on-hero);
+  margin-inline: calc(var(--space-6) * -1);
+  padding: var(--space-12) var(--space-8);
+}
+
+.da-hero h1,
+.da-hero p,
+.guide-hero h1,
+.guide-hero p {
+  color: var(--color-on-hero);
+}
+
+.da-hero h1,
+.guide-hero h1 {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  margin: 0 0 var(--space-4);
+}
+
+.da-section,
+.guide-section {
+  margin-top: var(--space-12);
+}
+
+.da-section h2,
+.guide-section h2 {
+  border-inline-start: 5px solid var(--color-secondary);
+  font-size: 1.5rem;
+  margin: 0 0 var(--space-4);
+  padding-inline-start: var(--space-3);
+}
+
+.da-table,
+.guide-article table {
+  border-collapse: collapse;
+  margin-block: var(--space-4);
+  width: 100%;
+}
+
+.da-table th,
+.da-table td,
+.guide-article th,
+.guide-article td {
+  border: var(--border-width) solid var(--color-line);
+  padding: var(--space-3);
+  text-align: start;
+  vertical-align: top;
+}
+
+.da-table th,
+.guide-article th {
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.da-form,
+.guide-form {
+  border: var(--border-width) solid var(--color-line);
+  padding: var(--space-6);
+}
+
+.da-form label,
+.guide-form label {
+  display: block;
+  font-weight: 700;
+  margin-block: var(--space-4) var(--space-1);
+}
+
+.da-form input:not([type="checkbox"]),
+.da-form textarea,
+.guide-form input:not([type="checkbox"]),
+.guide-form select,
+.guide-form textarea {
+  width: 100%;
+}
+
+.da-form textarea,
+.guide-form textarea {
+  min-height: 7rem;
+}
+
+.da-form button,
+.guide-button {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: inline-block;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  text-decoration: none;
+}
+
+.guide-button-secondary {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.guide-article h2 {
+  border-bottom: var(--border-width) solid var(--color-line-strong);
+  border-inline-start: 0;
+  margin-top: var(--space-12);
+  padding: 0 0 var(--space-2);
+}
+
+.guide-article h3 {
+  margin-top: var(--space-8);
+}
+
+.guide-article .checklist-item {
+  list-style: none;
+  margin-inline-start: calc(var(--space-6) * -1);
+}
+
+@media (max-width: 600px) {
+  .document-page,
+  .document-content,
+  .da-container,
+  .guide-container {
+    padding-inline: var(--space-4);
+  }
+
+  .da-hero,
+  .guide-hero {
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+  }
+
+  .da-table,
+  .guide-article table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .da-table {
+    white-space: normal;
+  }
+}
