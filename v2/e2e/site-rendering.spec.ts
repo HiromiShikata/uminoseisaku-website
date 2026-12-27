@@ -361,6 +361,18 @@ test.describe("site rendering", () => {
     await expect
       .poll(() => header.evaluate((element) => element.clientHeight))
       .toBeLessThanOrEqual(100);
+    const consultationLinkLayout = await consultationLink.evaluate(
+      (element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return {
+          height: element.getBoundingClientRect().height,
+          rectCount: range.getClientRects().length,
+        };
+      },
+    );
+    expect(consultationLinkLayout.height).toBeLessThan(50);
+    expect(consultationLinkLayout.rectCount).toBe(1);
     for (const label of ["技術", "事例", "サービス"]) {
       await expect(
         header.getByRole("link", { name: label, exact: true }),
@@ -383,6 +395,25 @@ test.describe("site rendering", () => {
       expect(heroBounds).not.toBeNull();
       expect(heroBounds!.x).toBe(0);
       expect(heroBounds!.width).toBe(viewportSize.width);
+    });
+
+    test(`index hero starts below the header at ${viewportSize.width}px`, async ({
+      page,
+    }) => {
+      await abortExternalRequests(page);
+      await page.setViewportSize(viewportSize);
+      await page.goto("/index.html");
+      const headerBounds = await page.locator("header").boundingBox();
+      const heroBounds = await page
+        .locator("section")
+        .filter({ has: page.locator("h1") })
+        .first()
+        .boundingBox();
+      expect(headerBounds).not.toBeNull();
+      expect(heroBounds).not.toBeNull();
+      expect(
+        heroBounds!.y - (headerBounds!.y + headerBounds!.height),
+      ).toBeLessThanOrEqual(1);
     });
   }
 
