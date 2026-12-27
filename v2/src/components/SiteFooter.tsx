@@ -10,6 +10,7 @@ const defaultFooterLinks: SiteFooterLink[] = [
     href: "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.",
   },
   { label: "プライバシーポリシー", href: "/privacypolicy.html" },
+  { label: "利用規約", href: "/termsofservice.html" },
   { label: "会社案内", href: "/about.html" },
   { label: "サービス", href: "/#services" },
 ];
