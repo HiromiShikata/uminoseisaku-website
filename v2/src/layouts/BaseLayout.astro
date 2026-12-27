@@ -130,6 +130,9 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     max-width: 1180px;
     padding: var(--space-12) var(--space-6);
   }
+  main#top {
+    padding-top: 0;
+  }
   main > section,
   main > article,
   main > header {
@@ -266,6 +269,10 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
   }
   .button.small {
     padding: var(--space-1) var(--space-3);
+  }
+  .site-header > .button.small {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .site-footer {
     align-items: center;
