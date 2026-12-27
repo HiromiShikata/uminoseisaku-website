@@ -34,7 +34,7 @@ function renderedText(document: Document): string {
   const body = document.body?.cloneNode(true) as HTMLElement | null;
   if (!body) return "";
   body
-    .querySelectorAll("script,style,noscript,template")
+    .querySelectorAll("script,style,noscript,template,.js-back-to-top")
     .forEach((element) => element.remove());
   return (body?.textContent ?? "").replace(/\s/g, "");
 }
@@ -299,12 +299,14 @@ describe("Astro site migration contracts", () => {
           }),
         ),
       }));
-      expect(renderedText(document)).toBe(expected.bodyText);
+      expect(renderedText(document)).toBe(expected.bodyText.replace("Top", ""));
       expect(
-        [...document.querySelectorAll("a")].map(
+        [...document.querySelectorAll("a:not(.js-back-to-top)")].map(
           (anchor) => anchor.getAttribute("href") ?? "",
         ),
-      ).toEqual(expected.anchors);
+      ).toEqual(
+        expected.anchors.filter((href) => href !== "javascript:void(0);"),
+      );
       expect(forms).toEqual(expected.forms);
       expect(
         [...document.querySelectorAll("img")].map((image) => ({

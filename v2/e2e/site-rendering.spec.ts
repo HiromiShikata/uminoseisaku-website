@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { JSDOM } from "jsdom";
 
 const siteDirectory = join(import.meta.dirname, "../../_site");
 const documentsDirectory = join(import.meta.dirname, "../../docs/md");
@@ -250,20 +251,21 @@ test.describe("site rendering", () => {
   }) => {
     await page.clock.install({ time: new Date("2027-11-15T00:00:00Z") });
     await abortExternalRequests(page);
+    const sourceResponse = await page.request.get("/about.html");
+    const sourceDocument = new JSDOM(await sourceResponse.text()).window.document;
+    const staticValues = {
+      yearsSinceFounding: sourceDocument.querySelector("#years-since-founding")
+        ?.textContent,
+      currentBusinessYear: sourceDocument.querySelector("#current-business-year")
+        ?.textContent,
+      yearsInBusinessJapanese: sourceDocument.querySelector(
+        "#years-in-business-japanese",
+      )?.textContent,
+      currentBusinessYearJapanese: sourceDocument.querySelector(
+        "#current-business-year-japanese",
+      )?.textContent,
+    };
     await page.goto("/about.html");
-    const staticValues = await page
-      .locator("#years-since-founding")
-      .evaluate((element) => ({
-        yearsSinceFounding: element.textContent,
-        currentBusinessYear: document.querySelector("#current-business-year")
-          ?.textContent,
-        yearsInBusinessJapanese: document.querySelector(
-          "#years-in-business-japanese",
-        )?.textContent,
-        currentBusinessYearJapanese: document.querySelector(
-          "#current-business-year-japanese",
-        )?.textContent,
-      }));
     const expectedValues = await page.evaluate((script) => {
       const frame = document.createElement("iframe");
       frame.hidden = true;
