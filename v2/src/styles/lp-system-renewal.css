@@ -750,3 +750,7 @@ h2:after {
 .hero-form .form-card:has(input[name="kind"][value="download"]:checked) .cover {
   display: flex;
 }
+
+.circle { background: #2f5e9e; color: #ffffff; }
+
+.feature-number { color: #2f5e9e; }

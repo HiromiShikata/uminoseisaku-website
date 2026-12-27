@@ -265,3 +265,34 @@
     white-space: normal;
   }
 }
+
+.document-page #map {
+  background: linear-gradient(135deg, #f6f7f9, #d9dbde);
+  border-top: 1px solid var(--color-line);
+  height: 300px;
+  min-height: 300px;
+  position: relative;
+}
+
+.document-page #map::after {
+  color: var(--color-muted);
+  content: "Minamiaoyama, Minato-ku, Tokyo";
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+.document-page .document-content > .document-column > h1,
+.document-page .document-content > .document-column > h2,
+.document-page .document-content > .document-column > h3,
+.document-page .document-content > .document-column > p,
+.document-page .document-content > .document-column > ul,
+.document-page .document-content > .document-column > ol {
+  color: var(--color-text);
+}
+
+.document-page #map {
+  display: block !important;
+  height: 300px !important;
+  min-height: 300px !important;
+}

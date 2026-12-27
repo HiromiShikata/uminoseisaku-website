@@ -1,13 +1,13 @@
 :root {
-  --ma-var(--color-text): var(--color-text);
-  --ma-var(--color-text)-soft: var(--color-text);
-  --ma-var(--color-text): var(--color-text);
-  --ma-page-background: var(--color-text);
-  --ma-text: var(--color-text);
-  --ma-muted-text: var(--color-text);
-  --ma-input-border: var(--color-text);
-  --ma-divider: var(--color-text);
-  --ma-error: var(--color-text);
+  --ma-navy: var(--color-ink-900);
+  --ma-navy-soft: var(--color-grey-50);
+  --ma-white: var(--color-white);
+  --ma-page-background: var(--color-grey-50);
+  --ma-text: var(--color-ink-800);
+  --ma-muted-text: var(--color-muted);
+  --ma-input-border: var(--color-grey-200);
+  --ma-divider: var(--color-grey-200);
+  --ma-error: var(--color-muted);
   --ma-page-top-border-width: 6px;
   --ma-page-header-padding-block: 14px;
 }
@@ -20,18 +20,18 @@
 
 body {
   margin: 0;
-  border-top: var(--ma-page-top-border-width) solid var(--ma-var(--color-text));
+  border-top: var(--ma-page-top-border-width) solid var(--ma-navy);
   background: var(--ma-page-background);
   color: var(--ma-text);
-  font-family: inherit;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   overflow-wrap: anywhere;
 }
 
 .ma-page-header {
   padding: calc(var(--ma-page-header-padding-block) - var(--ma-page-top-border-width)) 16px
     var(--ma-page-header-padding-block);
-  background: var(--ma-var(--color-text));
-  color: var(--ma-var(--color-text));
+  background: var(--ma-navy);
+  color: var(--ma-white);
   font-size: 16px;
   font-weight: 700;
 }
@@ -44,7 +44,7 @@ body {
 
 .ma-page h1 {
   margin: 0 0 16px;
-  color: var(--ma-var(--color-text));
+  color: var(--ma-navy);
   font-size: 22px;
   line-height: 1.4;
 }
@@ -65,31 +65,31 @@ body {
   display: block;
   width: 100%;
   padding: 14px 16px;
-  border: 2px solid var(--ma-var(--color-text));
+  border: 2px solid var(--ma-navy);
   border-radius: 8px;
-  background: var(--ma-var(--color-text));
-  color: var(--ma-var(--color-text));
+  background: var(--ma-white);
+  color: var(--ma-navy);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.5;
   text-align: left;
   text-decoration: none;
-  var(--color-text)-space: normal;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
 .ma-answer-choice-button:focus-visible,
 .ma-send-button:focus-visible {
-  outline: 3px solid var(--ma-var(--color-text));
+  outline: 3px solid var(--ma-navy);
   outline-offset: 2px;
 }
 
 .ma-answer-accepted {
   margin: 0 0 18px;
   padding: 14px;
-  border-left: 4px solid var(--ma-var(--color-text));
+  border-left: 4px solid var(--ma-navy);
   border-radius: 6px;
-  background: var(--ma-var(--color-text)-soft);
+  background: var(--ma-navy-soft);
 }
 
 .ma-page .ma-answer-accepted p {
@@ -139,7 +139,7 @@ body {
 }
 
 .ma-privacy-note a {
-  color: var(--ma-var(--color-text));
+  color: var(--ma-navy);
 }
 
 .ma-contact-form .ma-privacy-policy-consent {
@@ -161,8 +161,8 @@ body {
   padding: 12px 24px;
   border: 0;
   border-radius: 8px;
-  background: var(--ma-var(--color-text));
-  color: var(--ma-var(--color-text));
+  background: var(--ma-navy);
+  color: var(--ma-white);
   font-size: 15px;
   font-weight: 700;
 }
@@ -194,6 +194,6 @@ body {
 }
 
 .ma-deal-summary-label {
-  color: var(--ma-var(--color-text));
+  color: var(--ma-navy);
   font-weight: 700;
 }

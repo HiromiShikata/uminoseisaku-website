@@ -395,3 +395,14 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     }
   }
 </style>
+
+<style is:global>
+  .site-footer span {
+    color: var(--color-on-hero);
+  }
+
+  .hero .badge-closed {
+    background: var(--color-white);
+    color: var(--color-ink-900);
+  }
+</style>

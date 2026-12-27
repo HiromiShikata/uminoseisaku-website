@@ -1,6 +1,6 @@
 .services {
     padding: 100px 0 90px;
-    background-color: var(--color-text);
+    background-color: var(--color-white);
     scroll-margin-top: 80px;
 }
 
@@ -12,11 +12,11 @@
 
 .services-title {
     margin: 0 0 60px;
-    font-family: inherit;
+    font-family: Hind, sans-serif;
     font-size: 30px;
     font-weight: 600;
     line-height: 1.2;
-    color: var(--color-text);
+    color: var(--color-muted);
 }
 
 .services-columns {
@@ -28,16 +28,16 @@
 .services-column {
     min-width: 0;
     padding-top: 16px;
-    border-top: 1px solid var(--color-text);
+    border-top: 1px solid var(--color-grey-200);
 }
 
 .services-column-title {
     margin: 0 0 20px;
-    font-family: inherit;
+    font-family: Hind, sans-serif;
     font-size: 22px;
     font-weight: 700;
     line-height: 1.3;
-    color: var(--color-text);
+    color: var(--color-ink-900);
 }
 
 .services-list {
@@ -46,11 +46,11 @@
 
 .services-list dt {
     margin-top: 20px;
-    font-family: inherit;
+    font-family: Hind, sans-serif;
     font-size: 15px;
     font-weight: 700;
     line-height: 1.6;
-    color: var(--color-text);
+    color: var(--color-ink-900);
 }
 
 .services-list dt:first-child {
@@ -59,10 +59,10 @@
 
 .services-list dd {
     margin: 4px 0 0;
-    font-family: inherit;
+    font-family: Hind, sans-serif;
     font-size: 16px;
     line-height: 1.8;
-    color: var(--color-text);
+    color: var(--color-ink-800);
 }
 
 .services-list ul,
@@ -73,16 +73,16 @@
 }
 
 .services-list a {
-    color: var(--color-text);
+    color: var(--color-blue-600);
     text-decoration: underline;
 }
 
 .services-notes {
     margin-top: 48px;
-    font-family: inherit;
+    font-family: Hind, sans-serif;
     font-size: 16px;
     line-height: 1.8;
-    color: var(--color-text);
+    color: var(--color-ink-800);
 }
 
 @media (max-width: 767px) {
