@@ -1,15 +1,549 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import body from "../../../fragments/lp-preview/assets/umino-ai-agent-development-field-record.html?raw";
-const headExtra =
-  '<meta name="robots" content="noindex,nofollow"><style>\n@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;color:#1a1a2e;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Yu Gothic",sans-serif}body{background:#ddd}.page{width:210mm;height:297mm;background:#fff;position:relative;padding:16mm 17mm 18mm;page-break-after:always;overflow:hidden;font-size:10.5pt;line-height:1.7}.page:last-child{page-break-after:auto}.chapter{font-size:8.5pt;color:#53627d;letter-spacing:.08em;border-bottom:1px solid #d8deea;padding-bottom:2mm;margin-bottom:5mm}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.page h1,.page h2{font-size:22pt;line-height:1.35;margin:0 0 5mm;color:#1a1a2e}.page h1{font-weight:800}.label{display:inline-block;background:#1a1a2e;color:#fff;font-size:8.5pt;line-height:1.3;padding:1mm 2.5mm;margin:3mm 0 1.5mm;font-weight:700}.line{margin:1mm 0}.bullet{margin:1mm 0;padding-left:1.2em}.bullet:before{content:"・";margin-left:-1.2em}.result{background:#eef2f8;border-left:3px solid #f0a500;padding:3mm 4mm;margin:2mm 0}.chart{margin:2mm 0 1mm}.chart-title{font-size:9.5pt;font-weight:700;margin-bottom:1mm}.bars{display:flex;gap:6mm;align-items:flex-end;height:36mm;border-bottom:1px solid #a8b2c6;padding:0 8mm}.bars .bar-wrap{display:flex;flex-direction:column;justify-content:flex-end;height:36mm}.bars .bar-wrap>div:last-child{margin-top:1mm}.bar-wrap{flex:1;text-align:center;font-size:9pt}.bar{background:#1a1a2e;min-height:5mm;border-radius:2px 2px 0 0}.bar.accent{background:#f0a500}.bar-value{font-weight:700;margin-bottom:1mm}.arrow{font-size:15pt;color:#53627d;padding-bottom:7mm}.data{width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.35;margin:2mm 0}.data th,.data td{border:1px solid #b9c3d4;padding:2mm 2.2mm;vertical-align:top}.data th{background:#1a1a2e;color:#fff;font-weight:700}.data tr:nth-child(even) td{background:#f5f7fa}.big{font-size:40pt;line-height:1.15;font-weight:800;color:#1a1a2e;background:#f7f2e6;padding:3mm 4mm;border-left:4px solid #f0a500;margin:2mm 0}footer{position:absolute;bottom:8mm;left:17mm;right:17mm;display:flex;justify-content:space-between;border-top:1px solid #d8deea;padding-top:2mm;font-size:8.5pt;color:#53627d}.cover{padding:0;background:#fff}.cover-top{height:55%;background:#1a1a2e;color:#fff;padding:22mm 17mm}.cover-top .small{font-size:10pt;color:#fff;margin-bottom:15mm}.cover h1{color:#fff;font-size:27pt;max-width:165mm}.cover .sub{color:#f0a500;font-size:15pt;font-weight:700;line-height:1.5}.cover-bottom{height:45%;padding:15mm 17mm;font-size:13pt;display:flex;align-items:flex-end}.cover-bottom strong{font-size:15pt}.profile{display:grid;grid-template-columns:1fr 38mm;gap:6mm}.qr{width:34mm;height:34mm;image-rendering:auto}.contact{background:#eef2f8;border-left:4px solid #f0a500;padding:4mm;margin-top:4mm}.page8 h1,.page9 h1,.page10 h1{font-size:21pt}\n</style>';
 ---
 
 <BaseLayout
   title="AIエージェントを組み込んだ受託開発の実測記録"
   description=""
   ga4={true}
-  headExtra={headExtra}
+  trimSlot={true}
 >
-  <Fragment set:html={body} />
+  {" "}
+  <Fragment slot="head">
+    {" "}
+    <meta name="robots" content="noindex,nofollow" />{" "}
+  </Fragment>
+  <section class="page cover">
+    <div class="cover-top">
+      <div class="small">発注をご検討中の企業のご担当者様へ</div>
+      <h1>AIエージェントを組み込んだ受託開発の実測記録</h1>
+      <div class="sub">4つのプロジェクトの5つの数字と、その数字が出た条件</div>
+    </div>
+    <div class="cover-bottom">
+      <div>
+        <strong>海野制作株式会社 志方 裕美／2026年11月</strong>
+      </div>
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>1</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">この資料の要点</div>
+    <h2>この資料の要点（1枚で読めるように）</h2>
+    <div class="line">
+      この資料は、志方が2022年から2026年に担当した開発のうち、数字で比べられる4つのプロジェクトの5つの数字をまとめたものです。AとEは同じ製品の別の数字です。数字は、作業の記録から数えたものです。取引先の名前は、守秘のため業種で書いています。
+    </div>
+    <div class="line"></div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>プロジェクト</th>
+          <th>変わったこと</th>
+          <th>前</th>
+          <th>後</th>
+          <th>期間と条件</th>
+        </tr>
+      </thead>
+      <tbody>
+        {" "}
+        <tr>
+          <td>A. AI営業支援SaaS</td>
+          <td>1日に反映できた機能追加・修正の件数</td>
+          <td>平均約3件</td>
+          <td>平均約13件（最大50件）</td>
+          <td>2025年8〜11月と2026年1〜3月の比較。AIエージェント導入の前後</td>
+        </tr>{" "}
+        <tr>
+          <td>B. ナレッジ共有・人材育成SaaS</td>
+          <td>リリースの間隔</td>
+          <td>2週間に1回</td>
+          <td>2日に1回〜毎日</td>
+          <td>2025年4月から。エンジニア常時1.5名程度</td>
+        </tr>{" "}
+        <tr>
+          <td>C. 米国向け教育SaaS</td>
+          <td>開発の量と期間</td>
+          <td>―</td>
+          <td>2名・4か月で約11万行、45種類のデータ</td>
+          <td>2022年11月〜2023年。うち約4.5万行は自作ツールで自動生成</td>
+        </tr>{" "}
+        <tr>
+          <td>D. 医療分野の専門家マッチングサービス</td>
+          <td>帳票PDF 1件の作成時間</td>
+          <td>20秒以上</td>
+          <td>2〜3秒</td>
+          <td>2026年。サービスを止めずに変更</td>
+        </tr>{" "}
+        <tr>
+          <td>E. AI営業支援SaaS（Aと同じ製品）</td>
+          <td>AIエージェントの作業の成功率</td>
+          <td>60〜70%</td>
+          <td>ほぼ100%</td>
+          <td>2024年から。モデルの月ごとの評価と切り替えを含む</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="line">
+      各プロジェクトの詳細は
+      3〜7ページにあります。8ページは、開発会社の見積もりを比べるときに、この経験から確かめていただきたい点です。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>2</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">
+      A. AIエージェントで、1日に反映できる件数を約4倍にした
+    </div>
+    <h2>AIエージェントで、1日に反映できる件数を約4倍にした</h2>
+    <div class="label">状況</div>
+    <div>
+      営業支援のAI製品を開発するスタートアップです。志方はエンジニアリングマネージャー兼リードエンジニアとして、2024年から担当しています。チームは最大16名でした。
+    </div>
+    <div class="chart">
+      <div class="chart-title">
+        1日の平均反映件数 2025年8〜11月 約3件 → 2026年1〜3月 約13件
+      </div>
+      <div class="bars">
+        <div class="bar-wrap">
+          <div class="bar-value">約3件</div>
+          <div class="bar" style="height:4.8mm"></div>
+          <div>2025年8〜11月</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="bar-wrap">
+          <div class="bar-value">約13件</div>
+          <div class="bar accent" style="height:21mm"></div>
+          <div>2026年1〜3月</div>
+        </div>
+      </div>
+    </div>
+    <div class="label">したこと</div>
+    <div class="bullet">
+      最大20のAIエージェントが、同じ製品のコードを24時間並行して開発する体制を作りました。
+    </div>
+    <div class="bullet">
+      AIへの指示は、作業の種類ごとの手順書として書きました。
+    </div>
+    <div class="bullet">
+      すべての変更は、自動の検査（書き方の検査、型の検査、画面を通した動作の検査）と確認を通ってから反映する決まりにしました。
+    </div>
+    <div class="bullet">
+      コードの構成に関するルールは、文書に書くだけにせず、自動の検査とフォルダーと名前の決まりで守られるようにしました。
+    </div>
+    <div class="label">結果</div>
+    <div class="result">
+      2025年8月から2026年3月の8か月で、1,284件の機能追加・修正を反映しました。最も多い日は50件でした。
+    </div>
+    <div class="label">この数字が出た条件</div>
+    <div class="bullet">
+      件数は「反映された変更の数」で、1件の大きさはそろっていません。
+    </div>
+    <div class="bullet">
+      AIエージェントの運用は、志方1名が担いました。検査のルールが整っていない製品では、同じ速さは出ません。まず検査の仕組みを整える期間が必要です。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>3</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">B. リリースの間隔を、2週間に1回から毎日へ</div>
+    <h2>リリースの間隔を、2週間に1回から毎日へ</h2>
+    <div class="label">状況</div>
+    <div>
+      ロジスティクス分野のスタートアップが提供する、ナレッジ共有・人材育成のSaaSです。エンジニアは常時1.5名程度、プロダクトマネージャー1名の小さなチームでした。志方は2025年4月から、週2〜3日の稼働で担当しています。
+    </div>
+    <div class="chart">
+      <div class="chart-title">リリースの間隔 2週間に1回 → 2日に1回〜毎日</div>
+      <div class="bars">
+        <div class="bar-wrap">
+          <div class="bar-value">2週間に1回</div>
+          <div class="bar" style="height:5mm"></div>
+          <div>2週間に1回</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="bar-wrap">
+          <div class="bar-value">2日に1回〜毎日</div>
+          <div class="bar accent" style="height:35mm"></div>
+          <div>2日に1回〜毎日</div>
+        </div>
+      </div>
+    </div>
+    <div class="label">したこと</div>
+    <div class="bullet">
+      変更を小さく分けて、毎日本番に出せる進め方に変えました。
+    </div>
+    <div class="bullet">
+      作りかけの機能を画面に出さないまま本番に入れられる切り替えの仕組みを入れ、大量の変更がぶつからないようにしました。
+    </div>
+    <div class="bullet">
+      作業ごとに確認用の環境を自動で作り、約20の環境で動作を確かめられるようにしました。
+    </div>
+    <div class="bullet">
+      AIが書いたコードに、自動で指摘を返す仕組みを入れ、確認の負荷を下げました。
+    </div>
+    <div class="label">結果</div>
+    <div class="result">
+      <div class="bullet">
+        1日に反映できた機能追加・修正は、以前の平均1.5件から、多い日には50件になりました（Aとは別の製品です）。
+      </div>
+      <div class="bullet">
+        サービスは公開から1年足らずで、年間経常収益（ARR）約7,500万円に成長しました。営業担当者の方からは「改善が追いきれないほど早い」と言われました。
+      </div>
+    </div>
+    <div class="label">この数字が出た条件</div>
+    <div class="bullet">
+      年間経常収益は事業全体の成果で、開発だけの成果ではありません。
+    </div>
+    <div class="bullet">
+      毎日のリリースには、自動テストが揃っていることが前提です。テストがない製品では、先にテストを作る期間が要ります。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>4</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">
+      C. 2名・4か月で、45種類のデータを扱うSaaSをリリース
+    </div>
+    <h2>2名・4か月で、45種類のデータを扱うSaaSをリリース</h2>
+    <div class="label">状況</div>
+    <div>
+      教育系スタートアップの米国子会社が、幼児向けのプログラミング教育の製品を新しく作る案件です。志方はリードエンジニアとして、2名の体制で担当しました。
+    </div>
+    <div class="big">約11万行／うち約4.5万行は自動生成／4か月</div>
+    <div class="label">したこと</div>
+    <div class="bullet">
+      扱うデータの種類と関係を先に厳密に決め、45種類のデータとして設計しました。
+    </div>
+    <div class="bullet">
+      決まった形のコード（データの読み書き、画面とサーバーの間の定義）は、自作の生成ツールで作りました。このツールの一部はオープンソースとして公開しています。
+    </div>
+    <div class="bullet">
+      担当者は、生成できない業務の処理だけを実装しました。
+    </div>
+    <div class="label">結果</div>
+    <div class="result">
+      4か月でリリースしました。製品は日本の親会社でも販売されています。
+    </div>
+    <div class="label">この数字が出た条件</div>
+    <div>
+      自動生成が効くのは、データの設計が先に固まる場合です。要件が大きく動く時期には、先に試作で確かめます。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>5</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">D. 帳票PDFの作成時間を、20秒以上から2〜3秒へ</div>
+    <h2>帳票PDFの作成時間を、20秒以上から2〜3秒へ</h2>
+    <div class="label">状況</div>
+    <div>
+      医療分野の専門家と依頼者をつなぐサービスです。志方は2026年4月から、週3日の稼働で、画面、サーバー、インフラを担当しています。
+    </div>
+    <div class="chart">
+      <div class="chart-title">帳票PDF 1件の作成時間 20秒以上 → 2〜3秒</div>
+      <div class="bars">
+        <div class="bar-wrap">
+          <div class="bar-value">20秒以上</div>
+          <div class="bar" style="height:21mm"></div>
+          <div>前</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="bar-wrap">
+          <div class="bar-value">2〜3秒</div>
+          <div class="bar accent" style="height:3.15mm"></div>
+          <div>後</div>
+        </div>
+      </div>
+    </div>
+    <div class="label">したこと</div>
+    <div class="bullet">
+      帳票を作るたびに行っていたフォントの準備を、サーバーの準備段階に移しました。
+    </div>
+    <div class="bullet">
+      本番に出す前に、26件の自動テストがすべて通ることを条件にしました。
+    </div>
+    <div class="label">結果</div>
+    <div class="result">
+      <div class="bullet">作成時間は約10分の1になりました。</div>
+      <div class="bullet">
+        同時に作成すると60秒以上かかり、30秒のタイムアウトが発生していた問題も解消しました。
+      </div>
+      <div class="bullet">変更は、サービスを止めずに行いました。</div>
+    </div>
+    <div class="label">この事例から言えること</div>
+    <span class="sr-only">
+      この事例から言えること:
+      この件では、帳票を作るたびにくり返していた準備の処理が遅さの原因でした。その処理を移すだけで、作り直さずに速くなりました。
+    </span>
+    <div>
+      この件では、帳票を作るたびにくり返していた準備の処理が遅さの原因でした。その処理を移すだけで、作り直さずに速くなりました。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>6</span>
+    </footer>
+  </section>{" "}
+  <section class="page">
+    <div class="chapter">
+      E. AIエージェントの作業の成功率を、60〜70%からほぼ100%へ
+    </div>
+    <h2>AIエージェントの作業の成功率を、60〜70%からほぼ100%へ</h2>
+    <div class="label">状況</div>
+    <div>
+      3ページのAと同じ、営業支援のAI製品です。AIが自律して作業を進める機能の成功率が60〜70%で、製品として安定しませんでした。
+    </div>
+    <div class="chart">
+      <div class="chart-title">作業の成功率 60〜70% → ほぼ100%</div>
+      <div class="bars">
+        <div class="bar-wrap">
+          <div class="bar-value">60〜70%</div>
+          <div class="bar" style="height:14.7mm"></div>
+          <div>前</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="bar-wrap">
+          <div class="bar-value">ほぼ100%</div>
+          <div class="bar accent" style="height:21mm"></div>
+          <div>後</div>
+        </div>
+      </div>
+    </div>
+    <div class="label">したこと</div>
+    <div class="bullet">
+      データと手順の管理は、型を厳密に検査する言語（Go）で決まった処理として作り、AIに任せる処理（Python）と分けました。
+    </div>
+    <div class="bullet">
+      同時に数千件を処理する必要があったため、利用量に応じて費用が決まるサーバーの構成にしました。
+    </div>
+    <div class="bullet">
+      処理の順番待ちの仕組みが上限に達したため、順番待ちの部分を自作して上限を超えられるようにしました。
+    </div>
+    <div class="bullet">
+      AIのモデルを毎月、性能と費用で比較し、用途に合うモデルに切り替えました。
+    </div>
+    <div class="label">結果</div>
+    <div class="result">
+      <div class="bullet">作業の成功率はほぼ100%になりました。</div>
+      <div class="bullet">
+        サーバーの処理を低コストのサーバーに移し、使うメモリを見直して、その費用を約20%下げました。
+      </div>
+    </div>
+    <div class="label">この数字が出た条件</div>
+    <span class="sr-only">
+      この数字の条件（注意）:
+      成功率の数え方は製品ごとに異なり、ほかの製品にそのまま当てはまる値ではありません。
+    </span>
+    <div>
+      成功率の数え方は製品ごとに異なり、ほかの製品にそのまま当てはまる値ではありません。
+    </div>
+    <div class="label">この事例から言えること</div>
+    <span class="sr-only">
+      この事例から言えること:
+      AIの精度の問題は、AIに任せる範囲を狭めると解ける場合があります。AIに任せる前に、決まった処理で書ける部分を切り出します。
+    </span>
+    <div>
+      AIの精度の問題は、AIに任せる範囲を狭めると解ける場合があります。AIに任せる前に、決まった処理で書ける部分を切り出します。
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>7</span>
+    </footer>
+  </section>{" "}
+  <section class="page page8">
+    <div class="chapter">開発会社の見積もりを比べるときに確かめたい 10の点</div>
+    <h1>開発会社の見積もりを比べるときに確かめたい 10の点</h1>
+    <span class="sr-only">
+      導入（1 行）:
+      上の5件で数字が出たか出なかったかを分けた点です。見積もりの打ち合わせで、そのまま質問としてお使いください。
+    </span>
+    <div class="line">
+      上の5件で数字が出たか出なかったかを分けた点です。見積もりの打ち合わせで、そのまま質問としてお使いください。
+    </div>
+    <div class="line"></div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>確かめる点</th>
+          <th>開発会社への質問</th>
+          <th>注意が要る答え</th>
+        </tr>
+      </thead>
+      <tbody>
+        {" "}
+        <tr>
+          <td>1. 作るものの範囲</td>
+          <td>見積もりに含まれない機能は何ですか？</td>
+          <td>「詳細は進めながら決めます」だけで、含まないものの一覧がない</td>
+        </tr>
+        <tr>
+          <td>2. 受け入れの条件</td>
+          <td>何をもって完成とし、誰がどう確かめますか？</td>
+          <td>完成の条件が文書にない</td>
+        </tr>
+        <tr>
+          <td>3. 費用の決まり方</td>
+          <td>作業時間が増えたら、費用は増えますか？</td>
+          <td>月の単価×月数で、完成の約束がない</td>
+        </tr>
+        <tr>
+          <td>4. 動くものを見る時期</td>
+          <td>最初に動く画面を見られるのはいつですか？</td>
+          <td>最後まで動くものを見られない</td>
+        </tr>
+        <tr>
+          <td>5. リリースの間隔</td>
+          <td>本番に出す間隔はどのくらいですか？</td>
+          <td>数か月に1回の一括リリースだけ</td>
+        </tr>
+        <tr>
+          <td>6. 自動テスト</td>
+          <td>自動テストはどの範囲に作り、納品物に含みますか？</td>
+          <td>テストは手作業だけ、または納品物に含まない</td>
+        </tr>
+        <tr>
+          <td>7. 担当者</td>
+          <td>相談した人が、設計と開発にも関わりますか？</td>
+          <td>営業の後、知らない担当者に引き継がれる</td>
+        </tr>
+        <tr>
+          <td>8. 既存システム</td>
+          <td>今のシステムを、見積もりの前に調べますか？</td>
+          <td>調べずに全面作り直しの金額だけ出る</td>
+        </tr>
+        <tr>
+          <td>9. AIの使い方</td>
+          <td>AIに任せる部分と、任せない部分はどこですか？</td>
+          <td>すべてAIで自動化できると言い切る</td>
+        </tr>
+        <tr>
+          <td>10. 納品後</td>
+          <td>納品後の改修は、誰がどの契約で受けますか？</td>
+          <td>作った人以外が保守し、中身がわからない</td>
+        </tr>
+      </tbody>
+    </table>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>8</span>
+    </footer>
+  </section>{" "}
+  <section class="page page9">
+    <div class="chapter">海野制作株式会社のご依頼をお受けする条件</div>
+    <h1>ご依頼をお受けする条件</h1>
+    <div class="line"></div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th>内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>対象</td>
+          <td>
+            業務システム、Webサービス、スマートフォンアプリ、生成AIを組み込んだシステムの開発と、既存システムの作り直し
+          </td>
+        </tr>
+        <tr>
+          <td>規模</td>
+          <td>300万円から2,000万円規模の開発を中心にお受けしています</td>
+        </tr>
+        <tr>
+          <td>契約</td>
+          <td>
+            成果物と金額を決める請負契約です。作業時間や月数で費用が増える契約（準委任、SES）はお受けしていません
+          </td>
+        </tr>
+        <tr>
+          <td>金額に含むもの</td>
+          <td>合意した範囲の設計、開発、テスト、リリースの作業</td>
+        </tr>
+        <tr>
+          <td>含まないもの</td>
+          <td>
+            合意の後の追加と変更（別にお見積もり）、クラウドやAIの利用料（お客様のご契約）、納品後の保守と改修（別の契約）
+          </td>
+        </tr>
+        <tr>
+          <td>担当</td>
+          <td>担当の志方が、相談から設計、開発、納品まで直接担当します</td>
+        </tr>
+        <tr>
+          <td>進め方</td>
+          <td>
+            無料相談（1時間・オンライン）→ 要件の整理とお見積もり →
+            開発（動く画面を早い段階からお見せします）→ 納品と運用
+          </td>
+        </tr>
+        <tr>
+          <td>打ち合わせ</td>
+          <td>オンラインの会議とメール</td>
+        </tr>
+        <tr>
+          <td>秘密保持</td>
+          <td>相談の前に秘密保持契約を結ぶこともできます</td>
+        </tr>
+      </tbody>
+    </table>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>9</span>
+    </footer>
+  </section>{" "}
+  <section class="page page10">
+    <div class="chapter">担当者のプロフィールと無料相談</div>
+    <h1>担当者のプロフィールと無料相談</h1>
+    <div class="profile">
+      <span class="sr-only">https://github.com/HiromiShikata.png</span>
+      <div>
+        <div class="line">志方 裕美（しかた ひろみ）／海野制作株式会社</div>
+        <div class="label">経歴</div>
+        <div class="bullet">
+          ソフトウェア開発19年。スタートアップから大手メーカーまで、フルスタックの開発とエンジニアリングマネージャーを担当
+        </div>
+        <div class="bullet">
+          開発組織を3名から35名に拡大し、運営費を国内採用の場合の約1/3に抑えた経験
+        </div>
+        <div class="bullet">
+          16名のフルリモートチームを、定例会議なしで運営し、マネジメントの時間を1日2.5時間程度に抑えた
+        </div>
+        <div class="bullet">
+          責任者が退いた後の製造業向けSaaSの開発組織を立て直し、技術的な負債の解消をチームで進める体制に移して、最初の課題を3週間で解消した
+        </div>
+        <div class="bullet">
+          最大20のAIエージェントが24時間並行して開発する体制を、自社で構築・運用中
+        </div>
+      </div>
+      <div>
+        <img
+          class="qr"
+          src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEUAAAD///+l2Z/dAAAAAnRSTlP//8i138cAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAEDSURBVGiB7ZXRDcNADELZf2kqBfD5qkodgDhNdMEvPwi74L/CS3QTUOXlEZbaR4wxOuBBttpGSDGDW+0l1vkl5swZpF4iqxe2C1vtI7xbv64fO7mDSO2BuuUuQuLjDvVg3joJNQJy0OtXRLgnKC5yxD5iu6XisIVEMPvEk6DJURfB04ZShN2rI3SdvyE6UtvTIiL3ycwJVSNBztLF7JXFlxGEx4iZJp/0RR1hxzDOcWg0Er4zRbR/WTt1hMPDBIeaLoWqkEg5PEkO4RS1EfA8ecuo5Ucl4aBMY1nHSkLaqHFRH9cS0g3Qe6aYOB5dr4VEJur01mrpI1SnsVuFxJ96iWbiA4FPBRVX23JEAAAAAElFTkSuQmCC"
+          alt="予約用QRコード"
+        />
+      </div>
+    </div>
+    <div class="contact">
+      <div class="label">無料相談</div>
+      <h2>1時間の無料相談（オンライン）</h2>
+      <div>
+        <span class="sr-only">本文: </span>
+        この資料の内容を、御社の案件に当てはめるとどうなるかをお話しします。相談の後に営業の電話はしません。
+      </div>
+      <div class="line">https://calendar.app.google/kyuVrUq3Kqu7JhfMA</div>
+      <div class="line">shikata@uminoseisaku.com</div>
+    </div>
+    <footer>
+      <span>海野制作株式会社</span>
+      <span>10</span>
+    </footer>
+  </section>{" "}
 </BaseLayout>

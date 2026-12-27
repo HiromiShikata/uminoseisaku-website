@@ -1,9 +1,145 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import body from "../../../fragments/expo2026/giveaway/index.html?raw";
-const headExtra = '<link rel="stylesheet" href="./giveaway.css">';
 ---
 
-<BaseLayout title="ご来場特典" description="" ga4={true} headExtra={headExtra}>
-  <Fragment set:html={body} />
+<BaseLayout title="ご来場特典" description="" ga4={true}>
+  {" "}
+  <Fragment slot="head">
+    {" "}
+    <link rel="stylesheet" href="./giveaway.css" />{" "}
+  </Fragment>{" "}
+  <header class="hero">
+    {" "}
+    <div class="hero-inner">
+      {" "}
+      <svg class="flag" viewBox="0 0 600 30" aria-hidden="true">
+        {" "}
+        <path
+          d="M0 12 Q150 30 300 12 T600 12"
+          fill="none"
+          stroke="#7fa6dc"
+          stroke-width="3"
+        />{" "}
+        <path
+          d="M40 11l22 4-13 12-18-8zM130 20l22 2-7 13-21-5zM220 20l22-2 7 13-21 5zM310 12l22-4 9 12-18 8zM400 2l22 4-2 15-22-3zM490 2l22-2 10 12-21 7z"
+          fill="#2f5ea8"
+        />{" "}
+        <path
+          d="M62 15l22 3-10 12-20-6zM152 22l22 0-5 12-22-3zM242 18l22-4 8 12-20 7zM332 8l22-5 9 11-18 9zM422 4l22 0 3 14-22 1zM512 1l22 3 4 14-22 3z"
+          fill="#f4eee2"
+        />{" "}
+      </svg>{" "}
+      <div class="hero-kicker">AI社員</div>{" "}
+      <div class="hero-title">やらかし博2026</div>{" "}
+      <div class="badge">ご来場特典</div>{" "}
+    </div>{" "}
+  </header>{" "}
+  <!-- prettier-ignore -->{" "}
+  <main class="list-main">
+    <h1>ブース備品をお譲りします</h1>
+    <div class="list-grid">
+      <article class="card">
+        <img src="img/B09KR9ZJZT.jpg" alt="台車" />
+        <h2>台車</h2>
+        <p>税込 14,300円</p>
+        <a href="./B09KR9ZJZT/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0DNJ9Z9QT.jpg" alt="はさみ" />
+        <h2>はさみ</h2>
+        <p>税込 482円</p>
+        <a href="./B0DNJ9Z9QT/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0825Y61Y7.jpg" alt="クリップボード" />
+        <h2>クリップボード</h2>
+        <p>税込 1,790円</p>
+        <a href="./B0825Y61Y7/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0DF78DF6Q.jpg" alt="スチールラック5段" />
+        <h2>スチールラック5段</h2>
+        <p>税込 13,813円</p>
+        <a href="./B0DF78DF6Q/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B09PMLJ8VN.jpg" alt="名刺スタンド縦型" />
+        <h2>名刺スタンド縦型</h2>
+        <p>税込 1,399円</p>
+        <a href="./B09PMLJ8VN/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0FNMMLH4J.jpg" alt="USB-Cケーブル" />
+        <h2>USB-Cケーブル</h2>
+        <p>税込 1,980円</p>
+        <a href="./B0FNMMLH4J/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0G526QWFG.jpg" alt="USB-C分岐器2口" />
+        <h2>USB-C分岐器2口</h2>
+        <p>税込 749円</p>
+        <a href="./B0G526QWFG/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0CY8D7LS5.jpg" alt="ローダースタンド" />
+        <h2>ローダースタンド</h2>
+        <p>税込 1,799円</p>
+        <a href="./B0CY8D7LS5/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B07CBP9FFT.jpg" alt="電源タップ" />
+        <h2>電源タップ</h2>
+        <p>税込 1,700円</p>
+        <a href="./B07CBP9FFT/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0G69ZRMJW.jpg" alt="アクリル名刺入れ" />
+        <h2>アクリル名刺入れ</h2>
+        <p>税込 1,299円</p>
+        <a href="./B0G69ZRMJW/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0G525PDPX.jpg" alt="USB-C分岐器3口" />
+        <h2>USB-C分岐器3口</h2>
+        <p>税込 899円</p>
+        <a href="./B0G525PDPX/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0FK39WCG8.jpg" alt="ディスプレイスタンド" />
+        <h2>ディスプレイスタンド</h2>
+        <p>税込 1,980円</p>
+        <a href="./B0FK39WCG8/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0GX12JQVQ.jpg" alt="カフェテーブル" />
+        <h2>カフェテーブル</h2>
+        <p>税込 8,243円</p>
+        <a href="./B0GX12JQVQ/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B08V4W9P6K.jpg" alt="収納スツール" />
+        <h2>収納スツール</h2>
+        <p>税込 4,980円</p>
+        <a href="./B08V4W9P6K/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0BR6PVKJV.jpg" alt="カウンターテーブルセット" />
+        <h2>カウンターテーブルセット</h2>
+        <p>税込 10,479円</p>
+        <a href="./B0BR6PVKJV/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B09PMN664N.jpg" alt="名刺スタンド横型" />
+        <h2>名刺スタンド横型</h2>
+        <p>税込 1,399円</p>
+        <a href="./B09PMN664N/">詳細を見る</a>
+      </article>
+      <article class="card">
+        <img src="img/B0B8G8TJXL.jpg" alt="カウンターテーブル100cm" />
+        <h2>カウンターテーブル100cm</h2>
+        <p>税込 8,530円</p>
+        <a href="./B0B8G8TJXL/">詳細を見る</a>
+      </article>
+    </div>
+  </main>{" "}
 </BaseLayout>

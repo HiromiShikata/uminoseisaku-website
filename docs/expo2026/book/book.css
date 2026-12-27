@@ -5,7 +5,7 @@
 .booking h2 {
   margin: 0 0 16px;
   padding-left: 12px;
-  border-left: 5px solid var(--color-blue);
+  border-left: 5px solid var(--color-var(--color-text));
   color: var(--color-ink);
   font-size: 20px;
 }
@@ -14,11 +14,11 @@
   display: block;
   width: 100%;
   min-height: 760px;
-  border: 1px solid #d9dbde;
+  border: 1px solid var(--color-text);
   border-radius: 8px;
   background: var(--color-paper);
 }
 
 .badge-closed {
-  background: #d9dbde;
+  background: var(--color-text);
 }

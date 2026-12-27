@@ -91,6 +91,8 @@ jobs:
       - name: Build Astro site
         if: steps.scope.outputs.v2_changed == 'true'
         working-directory: v2
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ vars.GOOGLE_MAPS_API_KEY }}
         run: npm run build
 
       - name: Build Storybook
@@ -122,6 +124,8 @@ jobs:
 
       - name: Build Astro site
         working-directory: v2
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ vars.GOOGLE_MAPS_API_KEY }}
         run: npm run build
 
       - name: Install Chromium

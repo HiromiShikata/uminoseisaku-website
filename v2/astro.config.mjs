@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import { copyFile, mkdir, rename } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
@@ -60,6 +60,14 @@ const preserveIndexRoutes = {
         join(dir.pathname, "about.html"),
         resolve(process.cwd(), "_site/about.html"),
       );
+      for (const file of [
+        "index.html",
+        "lp-preview/assets/umino-ai-agent-development-field-record.html",
+      ]) {
+        const path = join(dir.pathname, file);
+        const output = await readFile(path, "utf8");
+        await writeFile(path, output.replace("</header> <", "</header><"));
+      }
     },
   },
 };

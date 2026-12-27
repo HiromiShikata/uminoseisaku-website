@@ -1,14 +1,255 @@
 ---
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import body from "../../../../fragments/expo2026/giveaway/B0CY8D7LS5/index.html?raw";
-const headExtra = '<link rel="stylesheet" href="../giveaway.css">';
 ---
 
 <BaseLayout
   title="ブース備品のローダースタンドをお譲りします"
   description=""
   ga4={true}
-  headExtra={headExtra}
 >
-  <Fragment set:html={body} />
+  {" "}
+  <Fragment slot="head">
+    {" "}
+    <link rel="stylesheet" href="../giveaway.css" />{" "}
+  </Fragment>{" "}
+  <header class="hero">
+    {" "}
+    <div class="hero-inner">
+      {" "}
+      <svg class="flag" viewBox="0 0 600 30" aria-hidden="true">
+        {" "}
+        <path
+          d="M0 12 Q150 30 300 12 T600 12"
+          fill="none"
+          stroke="#7fa6dc"
+          stroke-width="3"
+        />{" "}
+        <path
+          d="M40 11l22 4-13 12-18-8zM130 20l22 2-7 13-21-5zM220 20l22-2 7 13-21 5zM310 12l22-4 9 12-18 8zM400 2l22 4-2 15-22-3zM490 2l22-2 10 12-21 7z"
+          fill="#2f5ea8"
+        />{" "}
+        <path
+          d="M62 15l22 3-10 12-20-6zM152 22l22 0-5 12-22-3zM242 18l22-4 8 12-20 7zM332 8l22-5 9 11-18 9zM422 4l22 0 3 14-22 1zM512 1l22 3 4 14-22 3z"
+          fill="#f4eee2"
+        />{" "}
+      </svg>{" "}
+      <div class="hero-kicker">AI社員</div>{" "}
+      <div class="hero-title">やらかし博2026</div>{" "}
+      <div class="badge">ご来場特典</div>{" "}
+    </div>{" "}
+  </header>{" "}
+  <!-- prettier-ignore -->{" "}
+  <main>
+    <a class="back-link" href="../index.html">
+      一覧へ戻る
+    </a>
+    <h1>ブース備品のローダースタンドをお譲りします</h1>
+    <p class="lead">
+      AI社員やらかし博2026のご来場特典として、展示会のブースで使用した備品をお譲りいたします。ほかの品へのご応募は、一覧ページからお選びください。
+    </p>
+    <section>
+      <h2>商品情報</h2>
+      <img
+        class="product-photo"
+        src="../img/B0CY8D7LS5.jpg"
+        alt="ローダースタンド"
+      />
+      <dl class="product-info">
+        <dt>商品名</dt>
+        <dd>ローダースタンド</dd>
+        <dt>Amazon 商品ページ</dt>
+        <dd>
+          スペックは、
+          <a
+            href="https://www.amazon.co.jp/dp/B0CY8D7LS5"
+            title="EOMMOE 　ローダースタンド　20個セット"
+            target="_blank"
+            rel="noopener"
+          >
+            Amazon 商品ページ
+          </a>
+          でご確認いただけます。
+        </dd>
+        <dt>Amazon 一般販売価格</dt>
+        <dd>税込 1,799円</dd>
+        <dt>お譲りする数</dt>
+        <dd>1点</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>ご応募フォーム</h2>
+      <p class="form-intro">
+        品は、展示会の終了後に会場から直接お送りいたします。お届け先をご入力のうえ、「この品に応募する」を押してください。ご応募は、お一人様1品につき1回に限ります。
+      </p>
+      <form id="giveaway-form">
+        <input type="hidden" name="item" value="ローダースタンド" />
+        <div class="item-fixed">
+          <strong>ご応募の品</strong>
+          <br />
+          ローダースタンド
+          <small class="help">このページの品にご応募いただけます。</small>
+        </div>
+        <div>
+          <label for="name">
+            氏名（必須）<small class="help">例：海野 太郎</small>
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            inputmode="text"
+            required
+          />
+        </div>
+        <div>
+          <label for="company">
+            会社名（必須）<small class="help">例：海野制作株式会社</small>
+          </label>
+          <input
+            id="company"
+            name="company"
+            type="text"
+            autocomplete="organization"
+            inputmode="text"
+            required
+          />
+        </div>
+        <div>
+          <label for="department">
+            部署・役職（任意）
+            <small class="help">例：情報システム部 部長</small>
+          </label>
+          <input
+            id="department"
+            name="department"
+            type="text"
+            autocomplete="organization"
+            inputmode="text"
+          />
+        </div>
+        <div>
+          <label for="email">メールアドレス（必須）</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+          />
+        </div>
+        <div>
+          <label for="phone">
+            電話番号（必須）
+            <small class="help">お届けに関するご連絡に使用いたします。</small>
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            inputmode="numeric"
+            required
+          />
+        </div>
+        <div>
+          <label for="postalCode">
+            郵便番号（必須）
+            <small class="help">ハイフンなしの7桁　例：1070062</small>
+          </label>
+          <input
+            id="postalCode"
+            name="postalCode"
+            type="text"
+            autocomplete="postal-code"
+            inputmode="numeric"
+            required
+          />
+        </div>
+        <div>
+          <label for="address">
+            住所（必須）
+            <small class="help">都道府県から建物名・部屋番号まで</small>
+          </label>
+          <input
+            id="address"
+            name="address"
+            type="text"
+            autocomplete="street-address"
+            inputmode="text"
+            required
+          />
+        </div>
+        <p class="notice">
+          お預かりした個人情報は適切に管理し、お譲りする品の発送ならびに当社のプロモーション、キャンペーン、イベントなどのご案内の目的以外には使用いたしません。
+        </p>
+        <p class="notice">
+          今回ご入力いただいたご住所は、今後のキャンペーンに利用いたします。
+        </p>
+        <label class="consent">
+          <input name="consent" type="checkbox" required />
+          <span>
+            <span class="sr-only">
+              海野制作株式会社の「プライバシーポリシー」に同意のうえ、応募いたします
+            </span>
+            海野制作株式会社の「
+            <a
+              href="https://uminoseisaku.com/privacypolicy.html"
+              target="_blank"
+              rel="noopener"
+            >
+              プライバシーポリシー
+            </a>
+            」に同意のうえ、応募いたします
+          </span>
+        </label>
+        <button type="submit">この品に応募する</button>
+        <p id="form-error" role="alert" hidden></p>
+      </form>
+      <p id="closed-message" class="closed" hidden>
+        ご応募の受付は終了いたしました
+      </p>
+    </section>
+    <section>
+      <h2>応募規約</h2>
+      <div class="terms">
+        <p class="terms-item">1. お一人様1品につき、1回のご応募に限ります。</p>
+        <p class="terms-item">
+          2. ご応募の締切は、2026年12月16日
+          16時00分までといたします。締切後のご応募はお受けできません。
+        </p>
+        <p class="terms-item">
+          3.
+          ご応募数がお譲りする数を上回る場合は、2026年12月16日に抽選でお譲りする方を決定いたします。
+        </p>
+        <p class="terms-item">
+          4.
+          お譲りする方へのお知らせは、品の発送をもって代えさせていただきます。ご応募時のメールアドレス宛には、ご連絡いたしません。
+        </p>
+        <p class="terms-item">5. 送料は着払いにてご負担をお願いいたします。</p>
+        <p class="terms-item">
+          6. 品は、展示会の終了後に会場から直接お送りいたします。
+        </p>
+        <p class="terms-item">
+          7.
+          お譲りする品は展示会で使用したものです。現状のままお送りいたします。
+        </p>
+        <p class="terms-item">
+          8. お渡し後の返品および交換は、お受けいたしかねます。
+        </p>
+        <p class="terms-item">
+          9.
+          お届け先の不備などによりお届けできない場合は、お譲りを取り消させていただくことがあります。
+        </p>
+        <p class="terms-item">
+          10. 本企画の内容は、当社の判断により変更または中止する場合があります。
+        </p>
+        <p class="terms-item">
+          11. ご来場、ご購入、ご商談は、ご応募の条件ではありません。
+        </p>
+      </div>
+    </section>
+  </main>{" "}
+  <script is:inline type="module" src="../giveaway-page.js"></script>{" "}
 </BaseLayout>

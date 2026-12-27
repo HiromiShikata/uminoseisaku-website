@@ -10,11 +10,11 @@ import "../styles/tokens.css";
 type Props = {
   title: string;
   description: string;
-  headExtra?: string;
   ga4?: boolean;
+  trimSlot?: boolean;
 };
 
-const { title, description, headExtra = "", ga4 = false } = Astro.props;
+const { title, description, ga4 = false, trimSlot = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -24,12 +24,37 @@ const { title, description, headExtra = "", ga4 = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <Fragment set:html={headExtra} />
-    {ga4 && <script type="module" src="/js/ga4-init.js"></script>}
+    <slot name="head" />
+    {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
   <body>
-    <SiteHeader />
-    <slot />
+    {trimSlot ? (
+      <header class="site-header">
+        <a class="site-brand" href="/#top">
+          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+        </a>
+        <nav aria-label="メインナビゲーション">
+          <a href="/#technology">技術</a>
+          <a href="/#cases">事例</a>
+          <a href="/#services">サービス</a>
+          <a href="/#information">技術情報</a>
+          <a href="/#company">会社概要</a>
+        </nav>
+        <a class="button small" href="mailto:contact@uminoseisaku.com">
+          相談する
+        </a>
+      </header>
+    ) : (
+      <SiteHeader />
+    )}
+    {trimSlot ? (
+      <slot />
+    ) : (
+      <>
+        {" "}
+        <slot />{" "}
+      </>
+    )}
     <SiteFooter />
   </body>
 </html>
@@ -97,6 +122,96 @@ const { title, description, headExtra = "", ga4 = false } = Astro.props;
   :focus-visible {
     outline: var(--focus-width) solid var(--color-blue-600);
     outline-offset: 2px;
+  }
+
+  main {
+    display: block;
+    margin-inline: auto;
+    max-width: 1180px;
+    padding: var(--space-12) var(--space-6);
+  }
+  main > section,
+  main > article,
+  main > header {
+    max-width: 100%;
+  }
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+  form,
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    border: var(--border-width) solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    font: inherit;
+    padding: var(--space-2) var(--space-3);
+  }
+  button {
+    background: var(--color-primary);
+    border: 0;
+    color: var(--color-on-primary);
+    cursor: pointer;
+    padding: var(--space-3) var(--space-6);
+  }
+  table {
+    border-collapse: collapse;
+    max-width: 100%;
+  }
+  th,
+  td {
+    border: var(--border-width) solid var(--color-line);
+    padding: var(--space-2);
+    text-align: left;
+    vertical-align: top;
+  }
+  .container,
+  .content-lg,
+  .wrap {
+    margin-inline: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+  .row,
+  .service-grid,
+  .case-grid,
+  .feature-grid,
+  .list-grid,
+  .approaches,
+  .tech-rows {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .card,
+  .approach,
+  .case,
+  .services-column,
+  .form-card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-line);
+    padding: var(--space-6);
+  }
+  .hero {
+    background: var(--color-hero);
+    color: var(--color-on-hero);
+    padding: var(--space-12) var(--space-6);
+  }
+  .hero-inner,
+  .hero .wrap {
+    margin-inline: auto;
+    max-width: 1180px;
+  }
+  .site-header + main {
+    margin-top: 0;
   }
 
   .site-header {
@@ -177,6 +292,96 @@ const { title, description, headExtra = "", ga4 = false } = Astro.props;
     width: 100%;
   }
   @media (max-width: 760px) {
+    main {
+      display: block;
+      margin-inline: auto;
+      max-width: 1180px;
+      padding: var(--space-12) var(--space-6);
+    }
+    main > section,
+    main > article,
+    main > header {
+      max-width: 100%;
+    }
+    img,
+    svg,
+    video {
+      max-width: 100%;
+    }
+    form,
+    input,
+    select,
+    textarea,
+    button {
+      max-width: 100%;
+    }
+    input,
+    select,
+    textarea {
+      border: var(--border-width) solid var(--color-line-strong);
+      border-radius: var(--radius-control);
+      font: inherit;
+      padding: var(--space-2) var(--space-3);
+    }
+    button {
+      background: var(--color-primary);
+      border: 0;
+      color: var(--color-on-primary);
+      cursor: pointer;
+      padding: var(--space-3) var(--space-6);
+    }
+    table {
+      border-collapse: collapse;
+      max-width: 100%;
+    }
+    th,
+    td {
+      border: var(--border-width) solid var(--color-line);
+      padding: var(--space-2);
+      text-align: left;
+      vertical-align: top;
+    }
+    .container,
+    .content-lg,
+    .wrap {
+      margin-inline: auto;
+      max-width: 100%;
+      width: 100%;
+    }
+    .row,
+    .service-grid,
+    .case-grid,
+    .feature-grid,
+    .list-grid,
+    .approaches,
+    .tech-rows {
+      display: grid;
+      gap: var(--space-6);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    }
+    .card,
+    .approach,
+    .case,
+    .services-column,
+    .form-card {
+      background: var(--color-surface);
+      border: var(--border-width) solid var(--color-line);
+      padding: var(--space-6);
+    }
+    .hero {
+      background: var(--color-hero);
+      color: var(--color-on-hero);
+      padding: var(--space-12) var(--space-6);
+    }
+    .hero-inner,
+    .hero .wrap {
+      margin-inline: auto;
+      max-width: 1180px;
+    }
+    .site-header + main {
+      margin-top: 0;
+    }
+
     .site-header {
       align-items: flex-start;
       flex-wrap: wrap;

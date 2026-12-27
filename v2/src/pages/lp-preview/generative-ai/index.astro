@@ -1,15 +1,505 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import body from "../../../fragments/lp-preview/generative-ai/index.html?raw";
-const headExtra =
-  '<meta name="robots" content="noindex,nofollow"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#1a1a2e;line-height:1.8;font-size:16px}a{color:inherit}.wrap{max-width:1100px;margin:auto;padding:0 24px}section{padding:96px 0}h1,h2,h3,p,ul,ol{margin-top:0}h1{font-size:clamp(28px,4vw,44px);line-height:1.35;margin:12px 0 22px}h2{font-size:32px;line-height:1.4;margin-bottom:40px}h2:after{content:"";display:block;width:52px;height:4px;background:#f0a500;margin-top:14px}.hero{background:#1a1a2e;color:#fff;padding:120px 0}.hero .wrap{max-width:1100px}.eyebrow{color:#f0a500;font-weight:700}.lead{font-size:18px;max-width:760px}.buttons{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 12px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:18px 32px;border-radius:8px;background:#f0a500;color:#1a1a2e;text-decoration:none;font-weight:700;font-size:16px}.btn:after{content:" →"}.btn.secondary{background:transparent;color:#fff;border:2px solid #fff}.microcopy{font-size:13px;color:#fff}.number-band{padding:0;background:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #ddd}.stat{padding:28px 20px;border-right:1px solid #ddd}.stat:last-child{border-right:0}.stat-number{display:block;white-space:nowrap;font-size:48px;line-height:1.1;font-weight:800;color:#1a1a2e}.stat-label{display:block;color:#666;font-size:13px;line-height:1.5;margin-top:10px}.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.check-card{background:#f4f5f7;padding:20px;border-radius:10px;display:flex;gap:14px;align-items:flex-start}.check-icon{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#f0a500;color:#1a1a2e;display:grid;place-items:center;font-weight:800}.feature-grid,.case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{border:1px solid #e1e3e7;border-radius:12px;padding:26px;background:#fff}.feature-number{font-size:42px;font-weight:800;color:#f0a500;line-height:1}.case-tag{display:inline-block;background:#e8eef7;color:#1a1a2e;border-radius:999px;padding:4px 10px;font-size:12px}.case-headline{font-size:28px;font-weight:800;color:#1a1a2e;line-height:1.3;margin:18px 0}.case-row{margin:12px 0}.case-row .label{display:block;color:#777;font-size:12px;font-weight:700}.chip{display:inline-block;border:1px solid #c9d1dd;border-radius:999px;padding:2px 8px;font-size:12px;margin:3px 2px 0 0}.profile-grid{display:grid;grid-template-columns:280px 1fr;gap:30px;align-items:start}.profile-name{background:#222844;color:#fff;padding:28px;font-size:24px;font-weight:700}.profile ul{padding-left:22px}.profile blockquote{margin:28px 0 0;padding:20px 24px;border-left:5px solid #f0a500;background:#fff8e6}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}.timeline:before{content:"";position:absolute;top:24px;left:9%;right:9%;height:2px;background:#f0a500}.timeline-step{position:relative;text-align:center}.circle{width:48px;height:48px;border-radius:50%;background:#f0a500;color:#1a1a2e;display:grid;place-items:center;font-weight:800;margin:0 auto 14px;position:relative}.cost-compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}.cost-box{padding:22px;border-radius:10px;background:#f7f8fa}.cost-box h3{margin-bottom:12px}.cost-box p{margin:0}.faq-item{padding:20px 0;border-bottom:1px solid #ddd}.q{font-weight:800;font-size:18px}.q-badge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1a1a2e;color:#fff;margin-right:8px}.answer{margin:8px 0 0 36px}.final-cta{background:#1a1a2e;color:#fff}.final-cta h2{color:#fff}.form-card{max-width:640px;margin:auto;background:#fff;color:#1a1a2e;padding:24px;border-radius:12px;min-width:0}.form-card label{display:block;font-weight:700;margin-top:12px}.badge{font-size:11px;background:#f0a500;padding:2px 6px;border-radius:4px;margin-left:6px}.form-card input,.form-card textarea{display:block;width:100%;padding:12px;border:1px solid #ccd0d8;border-radius:6px;font:inherit;margin-top:6px}.form-card textarea{min-height:0}.form-card fieldset{border:0;padding:0;margin:0}.kind-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kind-options label{border:1px solid #ccd0d8;border-radius:8px;padding:12px;text-align:center;cursor:pointer;margin:0}.kind-options input{position:absolute;opacity:0;width:1px;height:1px}.kind-options input:checked+span{font-weight:800;color:#1a1a2e}.kind-options label:has(input:checked){border-color:#f0a500;background:#fff8e6}.submit{width:100%;border:0;cursor:pointer;margin-top:16px}.field-error{color:#b42318;font-size:13px}.sticky{display:inline-flex;position:fixed;right:24px;bottom:24px;left:auto;z-index:20;background:#f0a500;color:#1a1a2e;border-radius:999px;padding:16px 24px;text-align:center}.page-note{height:64px;padding:0;background:#f7f8fa;display:flex;align-items:center}@media(min-width:960px){.stat-number{font-size:56px}}@media(max-width:700px){section{padding:64px 0}.hero{padding:72px 0}.stats{grid-template-columns:1fr}.stat{border-right:0}.stat:not(:last-child){border-bottom:1px solid #ddd}.check-grid,.feature-grid,.case-grid,.profile-grid,.cost-compare{grid-template-columns:1fr}.timeline{grid-template-columns:1fr;text-align:left}.timeline:before{top:24px;bottom:24px;left:23px;width:2px;height:auto;right:auto}.timeline-step{display:grid;grid-template-columns:48px 1fr;gap:14px;text-align:left}.circle{margin:0}.timeline-step p,.timeline-step h3{grid-column:2}.sticky{display:inline-flex;right:0;bottom:0;left:0;border-radius:0}.lead{font-size:16px}.form-card{padding:22px}.wrap{padding:0 20px}.btn{padding:16px 20px;font-size:15px;white-space:nowrap}}\n.availability{padding:0;margin:24px 0 8px}.availability-label{font-size:14px;line-height:1.4;white-space:nowrap;margin:0 0 8px;color:inherit}.availability h2:after{display:none}.availability .chip{border-color:#f0a500;padding:5px 10px}.availability .chip.scarce{background:#f0a500;color:#1a1a2e;font-weight:800}.availability-chips{display:flex;flex-wrap:wrap;gap:6px}.profile-name div:last-child{font-size:15px}@media(max-width:600px){body{font-size:15px;line-height:1.7}section{padding:48px 0}.hero{padding:48px 0}.wrap{padding:0 20px}h2{font-size:24px;margin-bottom:24px}.page-note{padding:12px 0;height:48px}.page-note strong{font-size:14px}.hero h1{font-size:26px;line-height:1.4}.lead{font-size:15px}.buttons{display:block;margin:24px 0 12px}.buttons .btn{width:100%;height:52px;padding:0;font-size:15px}.microcopy{font-size:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{min-width:0;padding:20px 8px;border-right:1px solid #ddd}.stat:nth-child(2n){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid #ddd}.stat-number{font-size:36px;white-space:normal;word-break:keep-all}.stat-label{font-size:13px;color:#4a4a5a}.profile-name{padding:20px;font-size:24px}.profile-name small{font-size:17px}.profile-name div:last-child{font-size:15px}.form-card .kind-options label{font-size:14px;white-space:nowrap;min-height:48px;display:flex;align-items:center;justify-content:center}.form-card label{font-size:15px}.form-card input,.form-card textarea{min-height:48px}.submit{min-height:52px}.closing{padding-bottom:52px}.sticky{height:52px;min-height:48px;padding:0 24px}.availability{padding:0;margin:20px 0 0}.availability-label{font-size:14px;margin-bottom:8px}.availability .chip{font-size:14px}.case-row .label{font-size:15px}.chip,.case-tag{font-size:13px}}.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,480px);gap:48px;align-items:start}.hero-copy{min-width:0}.hero-form{min-width:0}.hero-form .form-card{margin:0}.cover{margin:0 0 20px;display:flex;align-items:center;gap:16px}.cover img{display:block;width:160px;height:auto}.cover figcaption{font-size:13px;line-height:1.5}.closing{background:#1a1a2e;color:#fff}.closing h2{color:#fff}.closing .btn{margin-top:24px}@media(max-width:959px){.hero-grid{display:block}.hero-form{margin-top:32px}}@media(min-width:960px){.hero{padding:28px 0}.hero .wrap{max-width:1180px}.hero-form .form-card{padding:16px}.hero-form .form-card label{margin-top:4px}.hero-form .form-card input,.hero-form .form-card textarea{padding:8px;margin-top:4px}.hero-form .submit{margin-top:8px}.hero-copy .buttons{align-items:center}}@media(min-width:960px){.hero-form .form-card .cover{display:none}}@media(max-width:959px){.hero-form .form-card .cover{display:none;flex:1 1 auto;min-width:0;width:auto;margin:0 0 12px;gap:12px}.hero-form .form-card:has(input[name="kind"][value="download"]:checked) .cover{display:flex}.hero-form .form-card .cover img{width:88px;height:124px;flex:0 0 88px}.hero-form .form-card .cover figcaption{display:block;min-width:0;flex:1;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}@media(min-width:960px){.hero-copy .buttons{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.hero-copy .buttons .btn{width:100%;white-space:nowrap;justify-content:center}}</style>';
 ---
 
 <BaseLayout
   title="生成AIを、試作で終わらせず、業務で毎日使えるシステムに。"
   description=""
   ga4={true}
-  headExtra={headExtra}
 >
-  <Fragment set:html={body} />
+  {" "}
+  <Fragment slot="head">
+    {" "}
+    <meta name="robots" content="noindex,nofollow" />{" "}
+  </Fragment>{" "}
+  <header class="page-note">
+    {" "}
+    <div class="wrap">
+      <strong>海野制作株式会社</strong>
+    </div>{" "}
+  </header>{" "}
+  <!-- prettier-ignore -->{" "}
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">生成AIを組み込んだシステムの受託開発</p>
+            <h1>生成AIを、試作で終わらせず、業務で毎日使えるシステムに。</h1>
+            <p class="lead">
+              生成AIを使った営業支援SaaSを、研究開発から製品のリリースまで手がけた志方が直接担当します。データの管理や計算は決まった処理で作り、結果の揺れを許容できる処理だけをAIに任せる設計で、AIエージェントの作業の成功率を60〜70%からほぼ100%に上げました。
+            </p>
+            <div class="buttons">
+              <a
+                class="btn"
+                href="#company"
+                data-focus-first
+                data-select-kind="consultation"
+              >
+                無料で相談する（1時間・オンライン）
+              </a>
+              <a
+                class="btn secondary"
+                href="#inquiry"
+                data-select-kind="download"
+              >
+                実測データの資料をダウンロード
+              </a>
+            </div>
+            <section class="availability" data-availability>
+              <h2 class="availability-label label">
+                受付状況（2026年11月29日時点）
+              </h2>
+              <div class="availability-chips">
+                <span class="chip scarce" data-month>
+                  2027年1月 残り1枠
+                </span>
+                <span class="chip" data-month>
+                  2027年2月 残り3枠
+                </span>
+                <span class="chip" data-month>
+                  2027年3月 残り8枠
+                </span>
+              </div>
+            </section>
+            <p class="microcopy">
+              担当エンジニアが直接対応します。営業電話はしません。
+            </p>
+          </div>
+          <div class="hero-form">
+            <div class="form-card" id="inquiry">
+              <form
+                id="inquiry-form"
+                method="post"
+                data-page-slug="generative-ai"
+                novalidate
+              >
+                <figure class="cover">
+                  <img
+                    src="/lp-preview/assets/umino-ai-agent-development-field-record-cover.webp"
+                    width="160"
+                    height="226"
+                    loading="lazy"
+                    alt="資料の表紙：AIエージェントを組み込んだ受託開発の実測記録"
+                  />
+                  <figcaption>
+                    PDF・10ページ／4つのプロジェクトの5つの数字
+                  </figcaption>
+                </figure>
+                <fieldset>
+                  <legend>種類</legend>
+                  <div class="kind-options">
+                    <label>
+                      <input
+                        type="radio"
+                        name="kind"
+                        value="consultation"
+                        checked
+                      />
+                      <span>無料相談</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="kind" value="download" />
+                      <span>資料ダウンロード</span>
+                    </label>
+                  </div>
+                </fieldset>
+                <label for="company">
+                  会社名<span class="badge">必須</span>
+                </label>
+                <input id="company" name="company" required />
+                <p class="field-error" id="company-error"></p>
+                <label for="name">
+                  お名前<span class="badge">必須</span>
+                </label>
+                <input id="name" name="name" required />
+                <p class="field-error" id="name-error"></p>
+                <label for="email">
+                  メールアドレス<span class="badge">必須</span>
+                </label>
+                <input id="email" name="email" type="email" required />
+                <p class="field-error" id="email-error"></p>
+                <label for="message">
+                  ご相談の内容<span class="badge">任意</span>
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="3"
+                  placeholder="例：紙とExcelで管理している受注業務をシステムにしたい。来年4月までに使い始めたい。"
+                ></textarea>
+                <p class="field-error" id="message-error"></p>
+                <button class="btn submit" type="submit">
+                  送信する
+                </button>
+                <p id="form-status" role="alert"></p>
+              </form>
+              <script
+                is:inline
+                src="/lp-preview/assets/lp-form.js?v=20261129-3"
+                defer
+              ></script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="number-band" class="number-band">
+      <div class="wrap">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-number">19年</span>
+            <span class="stat-label">
+              志方のソフトウェア開発とエンジニアリングマネージャーの経験
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">約4倍</span>
+            <span class="stat-label">
+              AI営業支援SaaSで、AIエージェントの導入の前後に1日に反映できた機能追加・修正の件数（2025年8〜11月の平均約3件
+              → 2026年1〜3月の平均約13件）
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">2名・4か月</span>
+            <span class="stat-label">
+              45種類のデータを扱う米国向けSaaSを設計からリリースまで
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">約1/10</span>
+            <span class="stat-label">
+              帳票PDFの作成時間（1件20秒以上 → 2〜3秒）
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>こんな状況ではありませんか</h2>
+        <div class="check-grid">
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>
+              ChatGPTを試したが、業務のどこに組み込めばよいかわからない
+            </span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>試作は作ったが、精度が安定せず本番に出せない</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>社内の文書やデータを使って答えるAIを作りたい</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>AIの利用料がどれだけかかるか見積もれない</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>AIに任せてよい業務と、任せてはいけない業務を分けたい</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>既存の業務システムとAIをつなぎたい</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>進め方の特徴</h2>
+        <div class="feature-grid">
+          <article class="card">
+            <div class="feature-number">01</div>
+            <h3>AIに任せる部分を絞ります</h3>
+            <p>
+              結果の揺れを許容できる処理だけをAIに任せ、データの管理や計算は型を厳密に検査する言語で決まった処理として作ります。担当したAIエージェントの開発では、この分け方で作業の成功率を60〜70%からほぼ100%に上げました。
+            </p>
+          </article>
+          <article class="card">
+            <div class="feature-number">02</div>
+            <h3>モデルを毎月見直します</h3>
+            <p>
+              AIのモデルは性能と価格が毎月変わります。月ごとに性能と費用を比べ、用途に合うモデルに切り替える運用を続けてきました。
+            </p>
+          </article>
+          <article class="card">
+            <div class="feature-number">03</div>
+            <h3>AIを使わない方がよい場合は、そうお伝えします</h3>
+            <p>
+              決まった手順で済む業務には、AIを使わない作り方をご提案します。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>実績</h2>
+        <div class="case-grid">
+          <article class="card">
+            <span class="case-tag">
+              AI営業支援SaaS（営業支援系AIスタートアップ）
+            </span>
+            <div class="case-headline">60〜70%からほぼ100%</div>
+            <div class="case-row">
+              <span class="label">結果</span>
+              AIエージェントの作業の成功率を60〜70%からほぼ100%に引き上げ、サーバー処理の費用を約20%削減しました。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>
+              チーム16名のエンジニアリングマネージャー兼リードエンジニア、2024年から
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              研究開発の成果を製品にし、数千件を同時に処理できる仕組みを設計しました。AIのモデルを毎月評価して切り替えました。
+            </div>
+            <div>
+              <span class="chip">Go</span>
+              <span class="chip">Python</span>
+              <span class="chip">OpenAI API</span>
+              <span class="chip">Anthropic API</span>
+              <span class="chip">AWS</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="case-tag">
+              マネージャー業務を代行するAIエージェントの試作（AI企業の子会社）
+            </span>
+            <div class="case-headline">1か月で試作を完成</div>
+            <div class="case-row">
+              <span class="label">結果</span>
+              1か月で試作を完成させ、作業の成功率は90%以上でした。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>週3日、1か月
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              クライアント企業のマネージャー向けのAIエージェントを設計し、作りました。AIの判断を担う部分と、AIが使う機能の部分を分け、機能の部分を自動テストで確かめる構成にしました。
+            </div>
+            <div>
+              <span class="chip">Python</span>
+              <span class="chip">AutoGen</span>
+              <span class="chip">OpenAI</span>
+              <span class="chip">Gemini</span>
+              <span class="chip">React</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="case-tag">
+              AIエージェントによる開発体制（同じAI営業支援SaaS）
+            </span>
+            <div class="case-headline">平均約3件から平均約13件へ</div>
+            <div class="case-row">
+              <span class="label">結果</span>
+              1日に反映できた機能追加・修正は、AIエージェントの導入前（2025年8〜11月）の平均約3件から、導入後（2026年1〜3月）の平均約13件になりました。8か月で1,284件を反映しました。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>
+              志方1名がAIエージェントを運用、2025年8月〜2026年3月
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              最大20のAIエージェントが同じ製品を24時間並行して開発する体制を作りました。すべての変更は、自動テストと確認を通ったものだけを反映しました。
+            </div>
+            <div>
+              <span class="chip">Claude Code</span>
+              <span class="chip">GitHub Actions</span>
+              <span class="chip">TypeScript</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="profile">
+      <div class="wrap">
+        <h2>担当者プロフィール</h2>
+        <div class="profile-grid">
+          <div class="profile-name">
+            <div>志方 裕美</div>
+            <small>しかた ひろみ</small>
+            <div>海野制作株式会社</div>
+          </div>
+          <ul>
+            <li>
+              ソフトウェア開発19年。スタートアップから大手メーカーまで、フルスタックの開発とエンジニアリングマネージャーを担当
+            </li>
+            <li>
+              開発組織を3名から35名に拡大し、運営費を国内採用の場合の約1/3に抑えた経験
+            </li>
+            <li>
+              16名のフルリモートチームを、定例会議なしで運営する仕組みを構築
+            </li>
+            <li>
+              最大20のAIエージェントが24時間並行して開発する体制を、自社で構築・運用中
+            </li>
+          </ul>
+        </div>
+        <blockquote>
+          「ご相談では、まず作るものの優先順位を整理します。最初の版に入れないものを決めることが、費用と期間を守る一番の方法です。」
+        </blockquote>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>進め方と期間</h2>
+        <div class="timeline">
+          <div class="timeline-step">
+            <div class="circle">01</div>
+            <div>
+              <h3>無料相談（1時間・オンライン）</h3>
+              <p>
+                課題、時期、ご予算感をお聞きし、進め方の案と、概算の幅をその場でお話しします。
+              </p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">02</div>
+            <div>
+              <h3>要件の整理とお見積もり</h3>
+              <p>
+                作るもの、受け入れの条件、納期を文書にし、固定の金額でお見積もりします。
+              </p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">03</div>
+            <div>
+              <h3>開発</h3>
+              <p>動く画面を早い段階からお見せし、確かめながら進めます。</p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">04</div>
+            <div>
+              <h3>納品と運用</h3>
+              <p>
+                受け入れの確認の後に納品します。運用と改修の契約も、別にお受けします。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>費用の考え方</h2>
+        <p>300万円から2,000万円規模の開発を中心にお受けしています。</p>
+        <p>
+          費用は、作るものの範囲、つなぐ既存システムの数、求める品質の水準、納期で決まります。
+        </p>
+        <div class="cost-compare">
+          <div class="cost-box">
+            <h3>✓ 含むもの</h3>
+            <p>合意した範囲の設計、開発、テスト、リリースの作業。</p>
+          </div>
+          <div class="cost-box">
+            <h3>− 含まないもの</h3>
+            <ul>
+              <li>合意の後の追加と変更（別にお見積もりします）</li>
+              <li>
+                クラウドやAIの利用料（お客様のご契約でお支払いいただきます）
+              </li>
+              <li>納品後の保守と改修（別の契約です）</li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          作業時間や月数で費用が増える契約（準委任、SES）は、お受けしていません。
+        </p>
+        <p>
+          無料相談の後、概算の幅をお伝えし、要件の整理の後に固定の金額でお見積もりします。
+        </p>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>よくある質問</h2>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>相談だけでも大丈夫ですか？
+          </div>
+          <p class="answer">
+            <strong>A</strong>{" "}
+            はい。1時間の相談は無料です。相談の後に営業の電話はしません。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>秘密保持契約は結べますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。相談の前に結ぶこともできます。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>打ち合わせはどのように行いますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> オンラインの会議とメールで行います。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>契約の形は何ですか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> 成果物と金額を決める請負契約です。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>納品後の改修もお願いできますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。別の契約でお受けします。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>AIの利用料はどのくらいかかりますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong>{" "}
+            使い方と件数で大きく変わります。相談の段階で、想定の件数から月々の目安をお出しします。
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="closing">
+      <div class="wrap">
+        <h2>まずは1時間、課題をお聞かせください</h2>
+        <p>
+          相談の後2営業日以内に、進め方の案と概算の幅をメールでお送りします。
+        </p>
+        <div class="availability" data-availability>
+          <h2 class="availability-label label">
+            受付状況（2026年11月29日時点）
+          </h2>
+          <div class="availability-chips">
+            <span class="chip scarce" data-month>
+              2027年1月 残り1枠
+            </span>
+            <span class="chip" data-month>
+              2027年2月 残り3枠
+            </span>
+            <span class="chip" data-month>
+              2027年3月 残り8枠
+            </span>
+          </div>
+        </div>
+        <a class="btn" href="#inquiry" data-select-kind="consultation">
+          無料で相談する（1時間・オンライン）
+        </a>
+      </div>
+    </section>
+    <a class="btn sticky" href="#inquiry" data-select-kind="consultation">
+      無料で相談する
+    </a>
+  </main>{" "}
 </BaseLayout>
