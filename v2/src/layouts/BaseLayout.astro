@@ -1,10 +1,20 @@
 ---
+import "@fontsource/libre-caslon-text/400.css";
+import "@fontsource/zen-old-mincho/500.css";
+import "@fontsource/murecho/400.css";
+import "@fontsource/murecho/700.css";
+import { SiteHeader } from "../components/SiteHeader";
+import { SiteFooter } from "../components/SiteFooter";
+import "../styles/tokens.css";
+
 type Props = {
   title: string;
   description: string;
+  headExtra?: string;
+  ga4?: boolean;
 };
 
-const { title, description } = Astro.props;
+const { title, description, headExtra = "", ga4 = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -12,37 +22,174 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
     <title>{title}</title>
-    <script type="module" src="/js/ga4-init.js"></script>
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html {
-        scroll-behavior: smooth;
-        font-family:
-          'Helvetica Neue',
-          Arial,
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      body {
-        overflow-x: hidden;
-      }
-
-      section[id] {
-        scroll-margin-top: 72px;
-      }
-    </style>
+    <meta name="description" content={description} />
+    <Fragment set:html={headExtra} />
+    {ga4 && <script type="module" src="/js/ga4-init.js"></script>}
   </head>
   <body>
+    <SiteHeader />
     <slot />
+    <SiteFooter />
   </body>
 </html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "Murecho", "Hiragino Sans", sans-serif;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Libre Caslon Text", "Zen Old Mincho", serif;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-size: 39px;
+    line-height: 1.35;
+  }
+  h2 {
+    font-size: 31px;
+    line-height: 1.4;
+  }
+  h3 {
+    font-size: 25px;
+    line-height: 1.5;
+  }
+  h4 {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--color-link);
+  }
+  button,
+  .button {
+    border-radius: var(--radius-control);
+    font:
+      700 16px/1.5 "Murecho",
+      "Hiragino Sans",
+      sans-serif;
+    letter-spacing: 0.04em;
+  }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+
+  .site-header {
+    align-items: center;
+    background: var(--color-white);
+    border-bottom: var(--border-width) solid var(--color-line);
+    display: flex;
+    gap: var(--space-6);
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+    position: relative;
+    z-index: 10;
+  }
+  .site-brand img {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
+  .site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .site-header nav a,
+  .footer-links a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .site-header nav a:hover,
+  .footer-links a:hover {
+    color: var(--color-secondary);
+  }
+  .button {
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    color: var(--color-on-primary);
+    padding: var(--space-2) var(--space-4);
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--color-ink-800);
+  }
+  .button:active {
+    background: var(--color-ink-700);
+  }
+  .button:disabled,
+  .button[aria-disabled="true"] {
+    background: var(--color-grey-100);
+    color: var(--color-grey-600);
+  }
+  .button.small {
+    padding: var(--space-1) var(--space-3);
+  }
+  .site-footer {
+    align-items: center;
+    background: var(--color-ink-900);
+    color: var(--color-on-hero);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    justify-content: space-between;
+    padding: var(--space-12) var(--space-6);
+  }
+  .site-footer img {
+    filter: brightness(0) invert(1);
+    height: 32px;
+    width: auto;
+  }
+  .site-footer .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .site-footer .footer-links a {
+    color: var(--color-on-hero);
+  }
+  .site-footer span {
+    width: 100%;
+  }
+  @media (max-width: 760px) {
+    .site-header {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .site-header nav {
+      order: 3;
+      width: 100%;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    h2 {
+      font-size: 27px;
+    }
+  }
+</style>

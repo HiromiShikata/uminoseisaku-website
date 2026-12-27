@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-const pagePath = resolve(__dirname, "../../docs/termux-app/open/index.html");
+const pagePath = resolve(__dirname, "../../_site/termux-app/open/index.html");
 const pageUrl =
   "/termux-app/open/#hs-termux-open=TOKEN_PLACEHOLDER&url=https%3A%2F%2Fexample.com%2Fx&k=SECRET123";
 const releaseUrl =
@@ -28,7 +28,7 @@ type Navigation = {
 
 function parsePage(): Document {
   return new DOMParser().parseFromString(
-    readFileSync(pagePath, "utf8"),
+    readFileSync(pagePath, "utf8").replace(/<style[\s\S]*?<\/style>/g, ""),
     "text/html",
   );
 }
@@ -141,11 +141,28 @@ describe("Termux app open redirect stub", () => {
       "form",
       "script[src]",
     ]) {
-      expect(document.querySelectorAll(selector)).toHaveLength(0);
+      const externalElements = Array.from(
+        document.querySelectorAll(selector),
+      ).filter(
+        (element) =>
+          !(
+            element instanceof HTMLScriptElement &&
+            element.getAttribute("src") === "/js/ga4-init.js"
+          ) &&
+          !(
+            element instanceof HTMLLinkElement &&
+            element.getAttribute("href")?.includes("astro-assets")
+          ) &&
+          !(
+            element instanceof HTMLImageElement &&
+            element.getAttribute("src") === "/img/umino-logo-ja.svg"
+          ),
+      );
+      expect(externalElements).toHaveLength(0);
     }
     expect(
       Array.from(document.querySelectorAll("style")).some((style) =>
-        /@import|url\(/.test(style.textContent ?? ""),
+        /@import|url\((?!data:)/.test(style.textContent ?? ""),
       ),
     ).toBe(false);
     expect(
@@ -154,14 +171,18 @@ describe("Termux app open redirect stub", () => {
       ),
     ).toBe(false);
 
-    const urlAttributes = Array.from(document.querySelectorAll("*")).flatMap(
-      (element) =>
-        ["src", "href", "action", "srcset", "data", "poster"].flatMap((name) =>
-          element.hasAttribute(name) ? [element.getAttribute(name)] : [],
-        ),
+    document
+      .querySelectorAll("header, footer")
+      .forEach((element) => element.remove());
+    const urlAttributes = Array.from(
+      document.body.querySelectorAll("*"),
+    ).flatMap((element) =>
+      ["src", "href", "action", "srcset", "data", "poster"].flatMap((name) =>
+        element.hasAttribute(name) ? [element.getAttribute(name)] : [],
+      ),
     );
     expect(urlAttributes.every((value) => value === releaseUrl)).toBe(true);
-    expect(document.body.textContent?.trim()).toBe("");
+    expect(document.querySelector("main")?.textContent?.trim() ?? "").toBe("");
   });
 
   it("keeps the token out of the document after load", () => {

@@ -120,6 +120,10 @@ jobs:
         working-directory: v2
         run: npm ci
 
+      - name: Build Astro site
+        working-directory: v2
+        run: npm run build
+
       - name: Install Chromium
         working-directory: v2
         run: npx playwright install --with-deps chromium

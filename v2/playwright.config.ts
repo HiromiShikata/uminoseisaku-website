@@ -14,8 +14,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../docs`,
-    url: `http://127.0.0.1:${port}/v2/`,
+    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../_site`,
+    url: `http://127.0.0.1:${port}/about.html`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

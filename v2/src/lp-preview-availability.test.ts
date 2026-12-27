@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const root = resolve(__dirname, "../../docs/lp-preview");
+const root = resolve(__dirname, "../../_site/lp-preview");
 const availabilityHeading = "受付状況（2026年11月29日時点）";
 const months = ["2027年1月 残り1枠", "2027年2月 残り3枠", "2027年3月 残り8枠"];
 const landingPages = [

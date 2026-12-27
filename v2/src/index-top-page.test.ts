@@ -3,11 +3,13 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CONTACT_EVENT_NAME, startGa4 } from "../../docs/js/ga4.js";
 
-const indexPath = resolve(__dirname, "../../docs/index.html");
+const indexPath = resolve(__dirname, "../../_site/index.html");
 
 const loadTopPage = (): void => {
   document.open();
-  document.write(readFileSync(indexPath, "utf8"));
+  document.write(
+    readFileSync(indexPath, "utf8").replace(/<style[\s\S]*?<\/style>/g, ""),
+  );
   document.close();
 };
 
@@ -79,12 +81,12 @@ describe("docs/index.html top page: approved mock content", () => {
     expect(
       document.querySelectorAll("#information .updates article"),
     ).toHaveLength(6);
-    expect(
-      document.querySelector("#information summary")?.textContent,
-    ).toBe("すべて見る");
-    expect(
-      document.querySelector("#information .count")?.textContent,
-    ).toBe("技術情報更新のお知らせ");
+    expect(document.querySelector("#information summary")?.textContent).toBe(
+      "すべて見る",
+    );
+    expect(document.querySelector("#information .count")?.textContent).toBe(
+      "技術情報更新のお知らせ",
+    );
   });
 
   it("shows three services and no individual price tables", () => {

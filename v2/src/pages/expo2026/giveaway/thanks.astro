@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import body from "../../../fragments/expo2026/giveaway/thanks.html?raw";
+const headExtra = '<link rel="stylesheet" href="./giveaway.css">';
+---
+
+<BaseLayout title="ご来場特典" description="" ga4={true} headExtra={headExtra}>
+  <Fragment set:html={body} />
+</BaseLayout>

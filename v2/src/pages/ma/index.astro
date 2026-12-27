@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import body from "../../fragments/ma/index.html?raw";
+const headExtra =
+  '<meta name="robots" content="noindex">\n\n<link rel="stylesheet" href="assets/ma.css">\n<script type="module" src="assets/ma.js"></script>';
+---
+
+<BaseLayout title="ご案内" description="" ga4={true} headExtra={headExtra}>
+  <Fragment set:html={body} />
+</BaseLayout>

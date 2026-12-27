@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import body from "../../../../fragments/lp-preview/thanks/consultation/index.html?raw";
+const headExtra =
+  "<meta name=\"robots\" content=\"noindex,nofollow\"><script async src=\"https://www.googletagmanager.com/gtag/js?id=AW-10894247126\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10894247126');</script><script>gtag('event','conversion',{'send_to':'AW-10894247126/_tTiCMPdvr8dENaJ5Moo'});</script><style>*{box-sizing:border-box}body{margin:0;font-family:\"Noto Sans JP\",\"Hiragino Sans\",sans-serif;color:#1a1a2e;line-height:1.8;background:#f7f8fa}.band{background:#1a1a2e;color:#fff;padding:96px 24px 72px}.wrap{max-width:760px;margin:auto}.card{background:#fff;max-width:640px;margin:-28px auto 0;padding:36px;border-radius:12px;box-shadow:0 10px 30px #1a1a2e18}.btn{display:inline-flex;background:#f0a500;color:#1a1a2e;text-decoration:none;padding:18px 32px;border-radius:8px;font-weight:700;margin:16px 0}.btn:after{content:\" →\"}@media(max-width:600px){.band{padding:64px 20px 52px}.card{margin:-20px 20px 0;padding:24px}h1{font-size:28px}}.availability{margin:0 0 20px}.availability.label{font-size:14px}.availability-label{font-size:14px;line-height:1.4;white-space:nowrap;margin:0 0 8px}.availability-chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-block;border:1px solid #c9d1dd;border-radius:999px;padding:5px 10px;font-size:15px}.chip.scarce{border-color:#f0a500;background:#f0a500;color:#1a1a2e;font-weight:800}@media(max-width:600px){body{font-size:15px;line-height:1.7}.btn{min-height:48px;align-items:center}.availability{margin-bottom:20px}.availability-label{font-size:14px}.card{padding:24px 20px}}</style>";
+---
+
+<BaseLayout
+  title="ご相談のお申し込みを受け付けました"
+  description=""
+  ga4={true}
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
@@ -7,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 await definePDFJSModule(() => import("pdfjs-dist/legacy/build/pdf.mjs"));
 
-const assetsRoot = resolve(__dirname, "../../docs/lp-preview/assets");
+const assetsRoot = resolve(__dirname, "../../_site/lp-preview/assets");
 const materialHtmlPath = join(
   assetsRoot,
   "umino-ai-agent-development-field-record.html",
@@ -115,9 +116,7 @@ describe("downloadable material", () => {
       Buffer.from((image?.src ?? "").split(",")[1] ?? "", "base64"),
     );
     const result = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
-    expect(result?.data).toBe(
-      "https://calendar.app.google/kyuVrUq3Kqu7JhfMA",
-    );
+    expect(result?.data).toBe("https://calendar.app.google/kyuVrUq3Kqu7JhfMA");
   });
 
   it("ships a ten-page A4 PDF and removes every old PDF reference", async () => {
@@ -133,16 +132,60 @@ describe("downloadable material", () => {
     expect(Math.abs(viewport.width - 595)).toBeLessThanOrEqual(1);
     expect(Math.abs(viewport.height - 842)).toBeLessThanOrEqual(1);
     expect(() => statSync(join(assetsRoot, oldPdfName))).toThrow();
-    const treeRoots = [resolve(__dirname, "../../docs"), resolve(__dirname)];
+    const treeRoots = [resolve(__dirname, "../../_site"), resolve(__dirname)];
     const references: string[] = [];
-    const visit = (directory: string): void => {
-      for (const name of readdirSync(directory)) {
-        const path = join(directory, name);
-        if (statSync(path).isDirectory()) visit(path);
-        else if (readFileSync(path).includes(oldPdfName)) references.push(path);
+    const containsOldPdfName = async (path: string): Promise<boolean> => {
+      if (statSync(path).size <= 5_000_000) {
+        return readFileSync(path).includes(oldPdfName);
+      }
+      const oldPdfNameBytes = Buffer.from(oldPdfName);
+      const handle = await open(path, "r");
+      const chunk = Buffer.allocUnsafe(64 * 1024);
+      const remainder = Buffer.allocUnsafe(oldPdfNameBytes.length - 1);
+      const combined = Buffer.allocUnsafe(
+        chunk.length + oldPdfNameBytes.length,
+      );
+      let remainderLength = 0;
+      try {
+        let position = 0;
+        while (true) {
+          const { bytesRead } = await handle.read(
+            chunk,
+            0,
+            chunk.length,
+            position,
+          );
+          if (bytesRead === 0) return false;
+          position += bytesRead;
+          remainder.copy(combined, 0, 0, remainderLength);
+          chunk.copy(combined, remainderLength, 0, bytesRead);
+          const combinedLength = remainderLength + bytesRead;
+          if (combined.subarray(0, combinedLength).includes(oldPdfNameBytes)) {
+            return true;
+          }
+          remainderLength = Math.min(
+            oldPdfNameBytes.length - 1,
+            combinedLength,
+          );
+          combined.copy(
+            remainder,
+            0,
+            combinedLength - remainderLength,
+            combinedLength,
+          );
+        }
+      } finally {
+        await handle.close();
       }
     };
-    treeRoots.forEach(visit);
+    const visit = async (directory: string): Promise<void> => {
+      for (const name of readdirSync(directory)) {
+        const path = join(directory, name);
+        if (statSync(path).isDirectory()) await visit(path);
+        else if (await containsOldPdfName(path)) references.push(path);
+      }
+    };
+    for (const root of treeRoots) await visit(root);
     expect(references).toEqual([]);
   });
 

@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import body from "../../fragments/expo2026/index.html?raw";
+const headExtra =
+  '<meta name="robots" content="noindex" />\n    \n    \n    <link rel="stylesheet" href="expo.css" />';
+---
+
+<BaseLayout
+  ga4={true}
+  title="IT何でも相談サポート 1か月無料チケットのお申し込み | 海野制作株式会社"
+  description="AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートの1か月無料チケットのお申し込みページです。"
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

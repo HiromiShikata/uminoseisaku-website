@@ -1,0 +1,15 @@
+import { execFileSync } from "node:child_process";
+
+export default function globalSetup(): void {
+  process.env.NODE_OPTIONS = [
+    process.env.NODE_OPTIONS,
+    "--max-old-space-size=4096",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  execFileSync("npx", ["astro", "build"], {
+    cwd: import.meta.dirname,
+    timeout: 300000,
+    stdio: "pipe",
+  });
+}

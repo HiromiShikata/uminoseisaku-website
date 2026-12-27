@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import body from "../../../fragments/expo2026/letter/index.html?raw";
+const headExtra =
+  '<meta name="robots" content="noindex" />\n    \n    <link rel="stylesheet" href="../expo.css" />\n    <link rel="stylesheet" href="../book/book.css" />\n    <link rel="stylesheet" href="letter.css" />';
+---
+
+<BaseLayout
+  title="AIエージェント博 2026 ブースご来場のお手紙を受け取られた方へ | 海野制作株式会社"
+  description=""
+  ga4={true}
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

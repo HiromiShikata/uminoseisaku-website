@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import body from "../../../fragments/expo2026/it-support/index.html?raw";
+const headExtra =
+  '<meta name="robots" content="noindex" />\n    \n    \n    <link rel="stylesheet" href="expo.css" />';
+---
+
+<BaseLayout
+  ga4={true}
+  title="IT何でも相談サポートのご来場特典（AI社員やらかし博2026）| 海野制作株式会社"
+  description="AI社員やらかし博2026にご来場の方向けの、IT何でも相談サポートのご来場特典に関するお問い合わせページです。"
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

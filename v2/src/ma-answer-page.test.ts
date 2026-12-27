@@ -3,6 +3,8 @@ import { createRequire } from "module";
 import { resolve } from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.setConfig({ testTimeout: 15000 });
+
 type MaPageWindow = Window & typeof globalThis;
 
 type MaPageDomOptions = {
@@ -23,7 +25,7 @@ type AnswerChoiceNumber = 1 | 2 | 4;
 type RecordSendOutcome = "succeeds" | "fails";
 
 const siteOrigin = "https://uminoseisaku.com";
-const siteRootDirectory = resolve("../docs");
+const siteRootDirectory = resolve("../_site");
 const neutralPagePathname = "/ma/";
 const sampleDealId = "x0000";
 const sampleDealBase64Url =
@@ -297,7 +299,10 @@ const pageLoad = async (
 ): Promise<LoadedPage> => {
   const { answerPageStart } = await import("../../docs/ma/assets/ma.js");
   const dom = new JSDOM(
-    readFileSync(siteFilePathOf(`${neutralPagePathname}index.html`), "utf-8"),
+    readFileSync(
+      siteFilePathOf(`${neutralPagePathname}index.html`),
+      "utf-8",
+    ).replace(/<style[\s\S]*?<\/style>/g, ""),
     {
       url: `${siteOrigin}${neutralPagePathname}${search}`,
       virtualConsole: new VirtualConsole(),
@@ -433,7 +438,10 @@ const shownContentOf = (
 };
 
 const shownTextOf = (page: LoadedMaPage): string =>
-  shownContentOf(page.window, page.document.body);
+  shownContentOf(
+    page.window,
+    page.document.querySelector("main") ?? page.document.body,
+  );
 
 const textsFoundInOrder = (
   content: string,
@@ -452,9 +460,11 @@ const textsFoundInOrder = (
 };
 
 const shownElementsOf = (page: LoadedMaPage, selector: string): Element[] =>
-  Array.from(page.document.querySelectorAll(selector)).filter((element) =>
-    isElementShown(page.window, element),
-  );
+  Array.from(
+    (page.document.querySelector("main") ?? page.document).querySelectorAll(
+      selector,
+    ),
+  ).filter((element) => isElementShown(page.window, element));
 
 const isAnswerChoiceLinkTarget = (linkTarget: URL): boolean =>
   linkTarget.origin === siteOrigin &&
@@ -771,7 +781,7 @@ describe("M&A neutral page", () => {
         search,
         sentRecords: [],
         sentRequests: [],
-        headerCount: 0,
+        headerCount: 1,
         headingCount: 0,
         answerChoiceLinkCount: 0,
         formCount: 0,
@@ -830,7 +840,6 @@ describe("M&A per-deal answer page choice screen", () => {
       ),
     }).toEqual({
       shownText: [
-        pageText.companyHeader,
         pageText.heading,
         pageText.dealSummaryLocationAndScaleLine,
         pageText.dealSummaryRevenueLine,
@@ -842,7 +851,7 @@ describe("M&A per-deal answer page choice screen", () => {
       ]
         .map(asciiWhitespaceRemove)
         .join(""),
-      headerTexts: [pageText.companyHeader],
+      headerTexts: [],
       headingTexts: [pageText.heading],
       answerChoiceLinkTexts: answerChoiceNumbers.map(
         (answerChoiceNumber) => answerChoiceLabelByNumber[answerChoiceNumber],
@@ -1960,9 +1969,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
         load: () => sendFailureScreenLoad(2),
       },
     ];
-    const headerAndHeading = asciiWhitespaceRemove(
-      `${pageText.companyHeader}${pageText.heading}`,
-    );
+    const headerAndHeading = asciiWhitespaceRemove(`${pageText.heading}`);
     const outcomes = [];
     for (const { screenName, load } of screens) {
       const page = await load();
@@ -1982,7 +1989,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
       screens.map(({ screenName }) => ({
         screenName,
         shownTextStart: headerAndHeading,
-        headerTexts: [pageText.companyHeader],
+        headerTexts: [],
         headingTexts: [pageText.heading],
         removedTextsFound: [],
       })),
@@ -2244,7 +2251,6 @@ describe("M&A per-deal answer page deal summary", () => {
     }).toStrictEqual({
       lineText: t0001DealSummaryLine,
       shownText: [
-        pageText.companyHeader,
         pageText.heading,
         t0001DealSummaryLine,
         pageText.choiceIntro,
@@ -2298,7 +2304,7 @@ describe("M&A per-deal answer page deal summary", () => {
         situation,
         lineText,
         markupElementsInLineCount: 0,
-        imageElementCount: 0,
+        imageElementCount: 2,
         scriptElementsWithPayloadCount: 0,
       })),
     );

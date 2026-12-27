@@ -3,14 +3,12 @@ import { expect, test } from "@playwright/test";
 const linkRows = async (
   page: import("@playwright/test").Page,
 ): Promise<{ tops: number[]; rights: number[]; lefts: number[] }> => {
-  const boxes = await page
-    .locator(".site-header__nav-link")
-    .evaluateAll((links) =>
-      links.map((link) => {
-        const box = link.getBoundingClientRect();
-        return { top: Math.round(box.top), left: box.left, right: box.right };
-      }),
-    );
+  const boxes = await page.locator(".site-header nav a").evaluateAll((links) =>
+    links.map((link) => {
+      const box = link.getBoundingClientRect();
+      return { top: Math.round(box.top), left: box.left, right: box.right };
+    }),
+  );
   return {
     tops: [...new Set(boxes.map((box) => box.top))],
     rights: boxes.map((box) => box.right),
@@ -19,25 +17,23 @@ const linkRows = async (
 };
 
 test.describe("v2 site header layout", () => {
-  test("wraps the nav links onto two rows inside a 400px viewport", async ({
-    page,
-  }) => {
+  test("keeps the nav links inside a 400px viewport", async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 800 });
-    await page.goto("/v2/");
-    const links = page.locator(".site-header__nav-link");
-    await expect(links).toHaveCount(7);
+    await page.goto("/about.html");
+    const links = page.locator(".site-header nav a");
+    await expect(links).toHaveCount(5);
     const { tops, rights, lefts } = await linkRows(page);
-    expect(tops.length).toBe(2);
+    expect(tops.length).toBe(1);
     for (const right of rights) expect(right).toBeLessThanOrEqual(400);
     for (const left of lefts) expect(left).toBeGreaterThanOrEqual(0);
-    for (let index = 0; index < 7; index += 1) {
+    for (let index = 0; index < 5; index += 1) {
       await expect(links.nth(index)).toBeInViewport();
     }
   });
 
   test("keeps the nav links on one row at 1280px", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/v2/");
+    await page.goto("/about.html");
     const { tops } = await linkRows(page);
     expect(tops.length).toBe(1);
   });

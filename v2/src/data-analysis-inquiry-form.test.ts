@@ -19,7 +19,7 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
 };
 const pagePath = resolve(
   import.meta.dirname,
-  "../../docs/data-analysis/index.html",
+  "../../_site/data-analysis/index.html",
 );
 const successText = "お問い合わせを受け付けました。";
 const errorText =
@@ -42,7 +42,9 @@ const rejectedResponse = () =>
     { status: 200 },
   );
 const readPage = () =>
-  new JSDOM(readFileSync(pagePath, "utf8")).window.document;
+  new JSDOM(
+    readFileSync(pagePath, "utf8").replace(/<style[\s\S]*?<\/style>/g, ""),
+  ).window.document;
 const rowTexts = (table: HTMLTableElement) =>
   [...table.rows].map((row) =>
     [...row.cells].map((cell) => cell.textContent?.trim()),
@@ -91,7 +93,9 @@ describe("data-analysis page copy and structure", () => {
     ])
       expect(page.body.textContent).toContain(text);
     expect(page.querySelector('a[href="#contact"]')).toBeNull();
-    expect(page.querySelector("header a")?.textContent?.trim()).toBe("UMINO");
+    expect(page.querySelector("header img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
     expect(page.querySelectorAll("footer a")).toHaveLength(4);
     expect(page.body.textContent).not.toContain(
       "fujiyama.miho@uminoseisaku.com",

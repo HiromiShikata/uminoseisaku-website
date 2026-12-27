@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import body from "../fragments/termsofservice.html?raw";
+const headExtra =
+  '<meta http-equiv="X-UA-Compatible" content="IE=edge">\n    \n    \n    <meta content="" name="author"/>\n\n    <!-- GLOBAL MANDATORY STYLES -->\n    <link href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700" rel="stylesheet" type="text/css">\n    <link href="vendor/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css"/>\n    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css"/>\n\n    <!-- PAGE LEVEL PLUGIN STYLES -->\n    <link href="css/animate.css" rel="stylesheet">\n    <link href="vendor/swiper/css/swiper.min.css" rel="stylesheet" type="text/css"/>\n\n    <!-- THEME STYLES -->\n    <link href="css/layout.min.css" rel="stylesheet" type="text/css"/>\n\n    <!-- Favicon -->\n    <link rel="shortcut icon" href="favicon.ico"/>';
+---
+
+<BaseLayout
+  title="Terms of Service | UMINO Seisaku Inc."
+  description=""
+  ga4={true}
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

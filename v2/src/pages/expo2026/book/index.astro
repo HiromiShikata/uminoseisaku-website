@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import body from "../../../fragments/expo2026/book/index.html?raw";
+const headExtra =
+  '<meta name="robots" content="noindex" />\n    \n    \n    <link rel="stylesheet" href="../expo.css" />\n    <link rel="stylesheet" href="book.css" />';
+---
+
+<BaseLayout
+  ga4={true}
+  title="IT何でも相談のご予約 | 海野制作株式会社"
+  description="AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートのご予約ページです。"
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

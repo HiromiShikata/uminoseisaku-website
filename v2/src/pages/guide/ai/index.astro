@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import body from "../../../fragments/guide/ai/index.html?raw";
+const headExtra =
+  '<meta http-equiv="X-UA-Compatible" content="IE=edge" />\n    \n    \n    <link\n      href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700"\n      rel="stylesheet"\n      type="text/css"\n    />\n    <link\n      href="../../vendor/bootstrap/css/bootstrap.min.css"\n      rel="stylesheet"\n      type="text/css"\n    />\n    <link href="../../css/layout.min.css" rel="stylesheet" type="text/css" />\n    <link href="guide.css" rel="stylesheet" type="text/css" />\n    <link rel="shortcut icon" href="../../favicon.ico" />';
+---
+
+<BaseLayout
+  ga4={true}
+  title="中小企業が生成AIを業務に組み込む手順と費用の目安 | UMINO Seisaku Inc."
+  description="生成AIを業務に組み込む手順と、費用の見積もりの考え方を整理した資料をお送りします。"
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import body from "../../fragments/data-analysis/index.html?raw";
+const headExtra =
+  '<meta http-equiv="X-UA-Compatible" content="IE=edge" />\n    \n    \n    <link\n      href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700"\n      rel="stylesheet"\n      type="text/css"\n    />\n    <link\n      href="../../vendor/bootstrap/css/bootstrap.min.css"\n      rel="stylesheet"\n      type="text/css"\n    />\n    <link href="../../css/layout.min.css" rel="stylesheet" type="text/css" />\n    <link href="style.css" rel="stylesheet" type="text/css" />\n    <link rel="shortcut icon" href="../../favicon.ico" />';
+---
+
+<BaseLayout
+  ga4={true}
+  title="データ分析サービス｜海野制作株式会社"
+  description="業務の課題に沿ってデータを分析し、分析報告書、集計表、オンライン報告会を提供します。4工程一式で税抜120万円です。お申し込みまで費用はかかりません。"
+  headExtra={headExtra}
+>
+  <Fragment set:html={body} />
+</BaseLayout>

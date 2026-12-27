@@ -30,7 +30,10 @@ const makeHandler = (overrides: {
   const onAccepted = vi.fn();
   const onClosed = vi.fn();
   const fetchImpl =
-    overrides.fetchImpl ?? vi.fn<FetchLike>(async () => new Response(JSON.stringify({ result: "ok" })));
+    overrides.fetchImpl ??
+    vi.fn<FetchLike>(
+      async () => new Response(JSON.stringify({ result: "ok" })),
+    );
   const handler = createSubmitHandler({
     readInput: () => ({ ...validInput, ...overrides.input }),
     errorElement,
