@@ -7,7 +7,7 @@ export type SiteFooterProps = {
 const defaultFooterLinks: SiteFooterLink[] = [
   {
     label: "Subscribe to Our Newsletter",
-    href: "mailto:subscribe-request@uminoseisaku.com",
+    href: "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.",
   },
   { label: "プライバシーポリシー", href: "/privacypolicy.html" },
   { label: "会社案内", href: "/about.html" },

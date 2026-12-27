@@ -11,7 +11,7 @@ const pageCandidates = {
   termsofservice: ["termsofservice/index.html", "termsofservice.html"],
 };
 const subscribeHref =
-  "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.";
+  "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&amp;body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.";
 
 function pageOutput(candidates: string[]): string {
   const relativePath = candidates.find((candidate) =>
