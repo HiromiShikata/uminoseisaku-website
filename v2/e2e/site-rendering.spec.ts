@@ -1,0 +1,239 @@
+import { expect, test } from "@playwright/test";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const siteDirectory = join(import.meta.dirname, "../../_site");
+const documentsDirectory = join(import.meta.dirname, "../../docs/md");
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
+const viewportSizes = [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+];
+
+const collectHtmlFiles = (directory: string): string[] =>
+  readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = join(directory, entry.name);
+    if (entry.isDirectory()) return collectHtmlFiles(entryPath);
+    return entry.name.endsWith(".html") &&
+      !entryPath.includes("/storybook/") &&
+      relative(siteDirectory, entryPath) !== googleSearchConsoleVerificationFile
+      ? [entryPath]
+      : [];
+  });
+
+const sitePages = collectHtmlFiles(siteDirectory)
+  .filter((filePath) => readFileSync(filePath, "utf8").includes("site-footer"))
+  .map((filePath) => `/${relative(siteDirectory, filePath)}`)
+  .sort();
+
+const documentPages = {
+  "/privacypolicy.html": "privacypolicy.md",
+  "/privacypolicy-en.html": "privacypolicy-en.md",
+  "/privacypolicy-corporate-advisory.html":
+    "privacypolicy-corporate-advisory.md",
+  "/termsofservice.html": "termsofservice.md",
+} as const;
+
+const markdownHeadings = (fileName: string) =>
+  readFileSync(join(documentsDirectory, fileName), "utf8")
+    .split("\n")
+    .filter((line) => /^#{1,2} /.test(line))
+    .map((line) => line.replace(/^#{1,2} /, "").trim())
+    .slice(0, 4);
+
+const contrastViolations = async (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const isVisible = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      const rectangle = element.getBoundingClientRect();
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        Number(style.opacity) !== 0 &&
+        rectangle.width > 0 &&
+        rectangle.height > 0
+      );
+    };
+    const parseColor = (value: string) => {
+      const match = value.match(
+        /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)$/,
+      );
+      if (!match) return null;
+      const alpha = match[4] === undefined ? 1 : Number(match[4]);
+      return alpha === 0
+        ? null
+        : [Number(match[1]), Number(match[2]), Number(match[3])];
+    };
+    const relativeLuminance = (color: number[]) =>
+      color
+        .map((channel) => {
+          const normalized = channel / 255;
+          return normalized <= 0.03928
+            ? normalized / 12.92
+            : ((normalized + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce(
+          (luminance, channel, index) =>
+            luminance + channel * [0.2126, 0.7152, 0.0722][index],
+          0,
+        );
+    const violations: { tagName: string; text: string; ratio: number }[] = [];
+    for (const element of document.querySelectorAll<HTMLElement>("*")) {
+      if (!isVisible(element)) continue;
+      if (
+        [...element.childNodes].every(
+          (node) =>
+            node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim(),
+        )
+      ) {
+        continue;
+      }
+      let backgroundElement: HTMLElement | null = element;
+      let backgroundColor: number[] | null = null;
+      let hasBackgroundImage = false;
+      while (backgroundElement) {
+        const style = getComputedStyle(backgroundElement);
+        if (style.backgroundImage !== "none") {
+          hasBackgroundImage = true;
+          break;
+        }
+        backgroundColor = parseColor(style.backgroundColor);
+        if (backgroundColor) break;
+        backgroundElement = backgroundElement.parentElement;
+      }
+      if (hasBackgroundImage) continue;
+      const textColor = parseColor(getComputedStyle(element).color);
+      if (!textColor) continue;
+      const textLuminance = relativeLuminance(textColor);
+      const backgroundLuminance = relativeLuminance(
+        backgroundColor ?? [255, 255, 255],
+      );
+      const ratio =
+        (Math.max(textLuminance, backgroundLuminance) + 0.05) /
+        (Math.min(textLuminance, backgroundLuminance) + 0.05);
+      if (ratio < 3) {
+        violations.push({
+          tagName: element.tagName.toLowerCase(),
+          text: element.innerText.trim().replace(/\s+/g, " ").slice(0, 100),
+          ratio: Number(ratio.toFixed(2)),
+        });
+      }
+    }
+    return violations;
+  });
+
+test.describe("site rendering", () => {
+  test("document pages render their pre-migration markdown headings", async ({
+    page,
+  }) => {
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    const missingHeadings: { page: string; heading: string }[] = [];
+    for (const [sitePage, documentFile] of Object.entries(documentPages)) {
+      await page.goto(sitePage);
+      for (const heading of markdownHeadings(documentFile)) {
+        const headingLocator = page.getByText(heading, { exact: true }).first();
+        if (
+          !(await headingLocator.count()) ||
+          !(await headingLocator.isVisible())
+        ) {
+          missingHeadings.push({ page: sitePage, heading });
+        }
+      }
+    }
+    expect(missingHeadings).toEqual([]);
+  });
+
+  test("every site page loads without uncaught page errors", async ({
+    page,
+  }) => {
+    const pageErrors: { page: string; message: string }[] = [];
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    for (const sitePage of sitePages) {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(sitePage);
+      pageErrors.push(
+        ...errors
+          .filter(
+            (message) =>
+              !message.includes("Failed to load resource") &&
+              !message.includes("net::ERR_FAILED"),
+          )
+          .map((message) => ({ page: sitePage, message })),
+      );
+      page.removeAllListeners("pageerror");
+    }
+    expect(pageErrors).toEqual([]);
+  });
+
+  for (const viewportSize of viewportSizes) {
+    for (const sitePage of sitePages) {
+      test(`${sitePage} has readable visible text at ${viewportSize.width}px`, async ({
+        page,
+      }) => {
+        await page.route("**/*", async (route) => {
+          const requestUrl = new URL(route.request().url());
+          if (requestUrl.hostname !== "127.0.0.1") {
+            await route.abort();
+            return;
+          }
+          await route.continue();
+        });
+        await page.setViewportSize(viewportSize);
+        await page.goto(sitePage);
+        expect(await contrastViolations(page)).toEqual([]);
+      });
+    }
+  }
+
+  test("about has the pre-migration map container with rendered height", async ({
+    page,
+  }) => {
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto("/about.html");
+    await expect(page.locator("#map")).toHaveJSProperty("id", "map");
+    await expect
+      .poll(() =>
+        page.locator("#map").evaluate((element) => element.clientHeight),
+      )
+      .toBeGreaterThan(0);
+  });
+
+  test("index hero has the pre-migration consultation link", async ({
+    page,
+  }) => {
+    await page.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname !== "127.0.0.1") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    await page.goto("/index.html");
+    await expect(
+      page.locator(".hero").getByRole("link", { name: /相談する/ }),
+    ).toBeVisible();
+  });
+});
