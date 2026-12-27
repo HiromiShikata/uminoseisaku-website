@@ -118,7 +118,7 @@ if (!mapsApiKey)
           <div class="document-column">
             <h3>
               Minamiaoyama
-              <span class="text-uppercase margin-l-20">Head Office</span>
+              <span class="office-label">Head Office</span>
             </h3>
             <p></p>
             <ul class="list-unstyled contact-list">
@@ -135,7 +135,7 @@ if (!mapsApiKey)
           <!-- End Contact List --> <!-- Contact List -->
           <div class="document-column">
             <h3>
-              Roppongi<span class="text-uppercase margin-l-20">Operation</span>
+              Roppongi<span class="office-label">Operation</span>
             </h3>
             <p></p>
             <ul class="list-unstyled contact-list">
@@ -174,3 +174,15 @@ if (!mapsApiKey)
   <script is:inline src="js/founding-years.js"></script>
 
 </BaseLayout>
+
+<style is:global>
+  #contact .document-section { background: var(--color-surface); }
+  #contact .document-content { margin-inline: auto; max-width: 880px; padding-block: var(--space-12); }
+  #contact .document-column h3 { color: var(--color-text); margin: 0 0 var(--space-4); }
+  .office-label { color: var(--color-muted); display: inline-block; font-family: inherit; font-size: 0.75em; font-weight: 700; margin-inline-start: var(--space-4); text-transform: uppercase; vertical-align: middle; }
+  #contact .contact-list { color: var(--color-muted); margin: 0; }
+  @media (max-width: 600px) {
+    #contact .document-content { padding-block: var(--space-8); }
+    .office-label { display: block; margin-inline-start: 0; margin-top: var(--space-1); }
+  }
+</style>
