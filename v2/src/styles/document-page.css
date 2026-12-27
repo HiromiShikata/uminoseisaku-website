@@ -273,6 +273,7 @@
   height: 300px;
   min-height: 300px;
   position: relative;
+  display: block !important;
 }
 
 .document-page .document-content > .document-column > h1,
@@ -284,9 +285,3 @@
   color: var(--color-text);
 }
 
-.document-page #map,
-#map {
-  display: block !important;
-  height: 300px !important;
-  min-height: 300px !important;
-}
