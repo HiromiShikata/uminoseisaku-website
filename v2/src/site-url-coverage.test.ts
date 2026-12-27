@@ -85,7 +85,9 @@ describe("Astro site URL coverage", () => {
   );
 
   it("preserves required public files", () => {
-    expect(existsSync(resolve(siteRoot, "CNAME"))).toBe(false);
+    expect(readFileSync(resolve(siteRoot, "CNAME"), "utf8")).toBe(
+      "uminoseisaku.com",
+    );
     expect(existsSync(resolve(siteRoot, "robots.txt"))).toBe(true);
     expect(existsSync(resolve(siteRoot, ".well-known/assetlinks.json"))).toBe(
       true,

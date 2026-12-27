@@ -1,0 +1,206 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+import characterization from "./test-fixtures/site-characterization.json";
+
+const repositoryRoot = resolve(__dirname, "..", "..");
+const buildDirectory = resolve(repositoryRoot, "v2");
+const siteRoot = resolve(repositoryRoot, "_site");
+const sourceRoot = resolve(buildDirectory, "src");
+const pagesRoot = resolve(sourceRoot, "pages");
+
+function filesUnder(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name);
+    return entry.isDirectory() ? filesUnder(path) : [path];
+  });
+}
+
+function builtHtmlPages(): string[] {
+  return filesUnder(siteRoot)
+    .filter((path) => path.endsWith(".html"))
+    .map((path) => path.slice(siteRoot.length + 1).replaceAll("\\", "/"))
+    .filter((path) => !path.startsWith("storybook/"));
+}
+
+function pageOutput(relativePath: string): string {
+  return readFileSync(resolve(siteRoot, relativePath), "utf8");
+}
+
+const pages = builtHtmlPages();
+const legacyThemePattern =
+  /(?:^|\/)css\/layout[^"']*\.css|(?:^|\/)vendor\/bootstrap\/css\/[^"']*\.css/i;
+const cssColourNames =
+  "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgrey darkgreen darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray grey green greenyellow honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgrey lightgreen lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen transparent";
+const colourLiteralPattern = new RegExp(
+  `#[\\da-fA-F]{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla)\\s*\\(|\\b(?:${cssColourNames.replaceAll(" ", "|")})\\b`,
+  "i",
+);
+
+describe("Astro site migration contracts", () => {
+  it("removes hand-written fragments and raw HTML page imports", () => {
+    expect(existsSync(resolve(sourceRoot, "fragments"))).toBe(false);
+    const rawImports = filesUnder(pagesRoot)
+      .filter((path) => path.endsWith(".astro"))
+      .flatMap((path) => {
+        const source = readFileSync(path, "utf8");
+        return source.includes("?raw") ? [path] : [];
+      });
+    expect(rawImports).toEqual([]);
+  });
+
+  it("does not link legacy theme stylesheets", () => {
+    const violations = pages.flatMap((page) =>
+      [...pageOutput(page).matchAll(/<link[^>]+href=["']([^"']+\.css)["']/gi)]
+        .filter((match) => legacyThemePattern.test(match[1]))
+        .map((match) => `${page}: ${match[1]}`),
+    );
+    expect(violations).toEqual([]);
+  });
+
+  it("keeps linked and inline styles on the token colour system", () => {
+    const linkedStylesheets = new Set(
+      pages.flatMap((page) =>
+        [...pageOutput(page).matchAll(/<link[^>]+href=["']([^"']+\.css)["']/gi)]
+          .map((match) => match[1].split("?")[0])
+          .filter(
+            (href) =>
+              !href.includes("astro-assets/") && !href.includes("vendor/"),
+          )
+          .map((href) =>
+            resolve(
+              siteRoot,
+              new URL(href, `https://site.test/${page}`).pathname.slice(1),
+            ),
+          ),
+      ),
+    );
+    const stylesheetViolations = [...linkedStylesheets].flatMap((path) => {
+      if (!existsSync(path)) return [];
+      return colourLiteralPattern.test(readFileSync(path, "utf8"))
+        ? [path]
+        : [];
+    });
+    const inlineViolations = pages.flatMap((page) => {
+      const output = pageOutput(page);
+      const blocks = [
+        ...output.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi),
+        ...output.matchAll(/\sstyle=["']([^"']*)["']/gi),
+      ];
+      return blocks.some((match) => colourLiteralPattern.test(match[1]))
+        ? [page]
+        : [];
+    });
+    expect([...stylesheetViolations, ...inlineViolations]).toEqual([]);
+  });
+
+  it("requires GOOGLE_MAPS_API_KEY for a standalone build", () => {
+    const errorOutputs: string[] = [];
+    for (const value of [undefined, ""]) {
+      const environment = { ...process.env };
+      delete environment.GOOGLE_MAPS_API_KEY;
+      if (value !== undefined) environment.GOOGLE_MAPS_API_KEY = value;
+      let errorOutput = "";
+      try {
+        execFileSync("npx", ["astro", "build"], {
+          cwd: buildDirectory,
+          env: environment,
+          stdio: "pipe",
+          timeout: 300000,
+        });
+      } catch (error) {
+        const buildError = error as { stdout?: Buffer; stderr?: Buffer };
+        errorOutput = `${buildError.stdout?.toString() ?? ""}${buildError.stderr?.toString() ?? ""}`;
+      }
+      errorOutputs.push(errorOutput);
+    }
+
+    execFileSync("npx", ["astro", "build"], {
+      cwd: buildDirectory,
+      env: {
+        ...process.env,
+        GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
+      },
+      stdio: "pipe",
+      timeout: 300000,
+    });
+    execFileSync("npx", ["astro", "build"], {
+      cwd: buildDirectory,
+      env: {
+        ...process.env,
+        GOOGLE_MAPS_API_KEY: "TEST_MAPS_KEY_0000000000000000000000",
+      },
+      stdio: "pipe",
+      timeout: 300000,
+    });
+    expect(
+      errorOutputs.every((output) => output.includes("GOOGLE_MAPS_API_KEY")),
+    ).toBe(true);
+  });
+
+  it.each(Object.keys(characterization).sort())(
+    "preserves the current public contract for %s",
+    (page) => {
+      const expected = characterization[page as keyof typeof characterization];
+      const document = new JSDOM(pageOutput(page)).window.document;
+      const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+      const forms = [...document.querySelectorAll("form")].map((form) => ({
+        action: form.getAttribute("action") ?? "",
+        method: (form.getAttribute("method") ?? "get").toLowerCase(),
+        fields: [...form.querySelectorAll("input,select,textarea,button")].map(
+          (field) => ({
+            tag: field.tagName.toLowerCase(),
+            name: field.getAttribute("name") ?? "",
+            type: field.getAttribute("type") ?? "",
+          }),
+        ),
+      }));
+      expect(normalize(document.body?.textContent ?? "")).toBe(
+        expected.bodyText,
+      );
+      expect(
+        [...document.querySelectorAll("a")].map(
+          (anchor) => anchor.getAttribute("href") ?? "",
+        ),
+      ).toEqual(expected.anchors);
+      expect(forms).toEqual(expected.forms);
+      expect(
+        [...document.querySelectorAll("img")].map((image) => ({
+          src: image.getAttribute("src") ?? "",
+          alt: image.getAttribute("alt") ?? "",
+        })),
+      ).toEqual(expected.images);
+      expect(
+        [...document.querySelectorAll("script")].map((script) => ({
+          src: script.getAttribute("src") ?? "",
+          inline: script.getAttribute("src") ? "" : (script.textContent ?? ""),
+        })),
+      ).toEqual(expected.scripts);
+      expect(document.querySelector("title")?.textContent ?? "").toBe(
+        expected.title,
+      );
+      expect(
+        document
+          .querySelector('meta[name="description"]')
+          ?.getAttribute("content") ?? "",
+      ).toBe(expected.metaDescription);
+      for (const id of expected.requiredElementIds)
+        expect(
+          document.getElementById(id),
+          `${page} missing #${id}`,
+        ).not.toBeNull();
+      for (const className of expected.requiredClassNames)
+        expect(
+          document.querySelector(`.${className}`),
+          `${page} missing .${className}`,
+        ).not.toBeNull();
+      for (const dataAttribute of expected.requiredDataAttributes)
+        expect(
+          document.querySelector(`[${dataAttribute}]`),
+          `${page} missing [${dataAttribute}]`,
+        ).not.toBeNull();
+    },
+  );
+});
