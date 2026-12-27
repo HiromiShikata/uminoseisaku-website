@@ -96,7 +96,7 @@ describe("data-analysis page copy and structure", () => {
     expect(page.querySelector("header img")?.getAttribute("alt")).toBe(
       "海野制作株式会社",
     );
-    expect(page.querySelectorAll("footer a")).toHaveLength(4);
+    expect(page.querySelectorAll("footer a")).toHaveLength(5);
     expect(page.body.textContent).not.toContain(
       "fujiyama.miho@uminoseisaku.com",
     );
