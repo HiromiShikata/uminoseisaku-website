@@ -1,4 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +14,30 @@ type SiteUrlCase = {
 
 const repositoryRoot = resolve(__dirname, "..", "..");
 const siteRoot = resolve(repositoryRoot, "_site");
+const htmlFilesUnder = (directory: string): string[] =>
+  readdirSync(directory).flatMap((entry) => {
+    const path = resolve(directory, entry);
+    if (statSync(path).isDirectory()) return htmlFilesUnder(path);
+    return path.endsWith(".html") ? [path] : [];
+  });
+
+const preMigrationNoindexPages = [
+  "expo2026/book/index.html",
+  "expo2026/index.html",
+  "expo2026/it-support/index.html",
+  "expo2026/letter/index.html",
+  "guide/ai/guide-7k2f9.html",
+  "guide/ai/thanks.html",
+  "lp-preview/assets/umino-ai-agent-development-field-record.html",
+  "lp-preview/generative-ai/index.html",
+  "lp-preview/system-development/index.html",
+  "lp-preview/system-renewal/index.html",
+  "lp-preview/thanks/consultation/index.html",
+  "lp-preview/thanks/download/index.html",
+  "ma/index.html",
+  "termux-app/open/index.html",
+];
+
 const siteUrlCases: SiteUrlCase[] = [
   { sourcePath: "about.html" },
   { sourcePath: "data-analysis/index.html" },
@@ -85,14 +114,32 @@ describe("Astro site URL coverage", () => {
   );
 
   it("preserves required public files", () => {
+    expect(existsSync(resolve(siteRoot, "CNAME"))).toBe(true);
     expect(readFileSync(resolve(siteRoot, "CNAME"), "utf8")).toBe(
       "uminoseisaku.com",
     );
+    expect(
+      readFileSync(resolve(siteRoot, "google8ac6c2c5c02c79f8.html"), "utf8"),
+    ).toBe("google-site-verification: google8ac6c2c5c02c79f8.html");
     expect(existsSync(resolve(siteRoot, "robots.txt"))).toBe(true);
     expect(existsSync(resolve(siteRoot, ".well-known/assetlinks.json"))).toBe(
       true,
     );
     expect(existsSync(resolve(siteRoot, "js/ga4-init.js"))).toBe(true);
+  });
+
+  it("keeps the pre-migration robots noindex page set", () => {
+    const noindexPages = htmlFilesUnder(siteRoot)
+      .filter((htmlFile) => {
+        const html = readFileSync(htmlFile, "utf8");
+        return /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)/i.test(
+          html,
+        );
+      })
+      .map((htmlFile) => htmlFile.slice(siteRoot.length + 1))
+      .sort();
+
+    expect(noindexPages).toEqual([...preMigrationNoindexPages].sort());
   });
 
   it("keeps only the two redirect files under v2", () => {

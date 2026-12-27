@@ -3,26 +3,36 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { globSync } from "glob";
 
-const docsDirectory = resolve(
+const siteDirectory = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../../docs/v2",
+  "../../_site",
 );
 
-const htmlFiles = globSync("**/*.html", { cwd: docsDirectory }).sort();
+const htmlFiles = globSync("**/*.html", { cwd: siteDirectory })
+  .filter(
+    (htmlFile) =>
+      !htmlFile.startsWith("storybook/") &&
+      !htmlFile.startsWith("termux-app/") &&
+      !htmlFile.startsWith("v2/"),
+  )
+  .sort();
 
-test("renders the GA4 initializer in every v2 page head", async ({ page }) => {
-  expect(htmlFiles).not.toHaveLength(0);
+test(
+  "renders the GA4 initializer in every opted-in page head",
+  async ({ page }) => {
+    expect(htmlFiles).not.toHaveLength(0);
 
-  for (const htmlFile of htmlFiles) {
-    const pagePath =
-      htmlFile === "index.html"
-        ? ""
-        : htmlFile.endsWith("/index.html")
-          ? htmlFile.slice(0, -"index.html".length)
-          : htmlFile;
-    await page.goto(`/v2/${pagePath}`);
-    await expect(
-      page.locator('head script[type="module"][src="/js/ga4-init.js"]'),
-    ).toHaveCount(1);
-  }
-});
+    for (const htmlFile of htmlFiles) {
+      const pagePath =
+        htmlFile === "index.html"
+          ? ""
+          : htmlFile.endsWith("/index.html")
+            ? htmlFile.slice(0, -"index.html".length)
+            : htmlFile;
+      await page.goto(`/${pagePath}`);
+      await expect(
+        page.locator('head script[type="module"][src="/js/ga4-init.js"]'),
+      ).toHaveCount(1);
+    }
+  },
+);

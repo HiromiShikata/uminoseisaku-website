@@ -7,7 +7,7 @@ type RobotsGroup = {
   disallows: string[];
 };
 
-const robotsPath = resolve(__dirname, "../../docs/robots.txt");
+const robotsPath = resolve(__dirname, "../../_site/robots.txt");
 
 function parseRobotsGroups(content: string): RobotsGroup[] {
   const groups: RobotsGroup[] = [];
@@ -62,6 +62,10 @@ function isPathAllowed(groups: RobotsGroup[], path: string): boolean {
 }
 
 describe("robots.txt rules", () => {
+  it("does not contain a Disallow directive", () => {
+    expect(readFileSync(robotsPath, "utf8")).not.toMatch(/^\s*disallow\s*:/im);
+  });
+
   it("allows crawling of every page", () => {
     const groups = parseRobotsGroups(readFileSync(robotsPath, "utf8"));
 
