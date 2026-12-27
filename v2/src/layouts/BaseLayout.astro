@@ -5,6 +5,7 @@ import "@fontsource/murecho/400.css";
 import "@fontsource/murecho/700.css";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import "../styles/site-chrome.css";
 import "../styles/tokens.css";
 
 type Props = {
@@ -201,7 +202,10 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
   .hero {
     background: var(--color-hero);
     color: var(--color-on-hero);
+    margin-left: calc((100% - 100vw) / 2);
+    max-width: none;
     padding: var(--space-12) var(--space-6);
+    width: 100vw;
   }
   .hero-inner,
   .hero .wrap {
@@ -386,6 +390,19 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     .site-header nav {
       order: 3;
       width: 100%;
+    }
+    .site-header {
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    .site-header nav {
+      left: 0;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      visibility: hidden;
+      width: max-content;
     }
     h1 {
       font-size: 32px;

@@ -1,0 +1,138 @@
+@import "@fontsource/libre-caslon-text/400.css";
+@import "@fontsource/zen-old-mincho/500.css";
+@import "@fontsource/murecho/400.css";
+@import "@fontsource/murecho/700.css";
+@import "./tokens.css";
+
+html {
+  font-family: "Murecho", "Hiragino Sans", sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+}
+
+button,
+.button {
+  border-radius: var(--radius-control);
+  font:
+    700 16px/1.5 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.site-header {
+  align-items: center;
+  background: var(--color-white);
+  border-bottom: var(--border-width) solid var(--color-line);
+  display: flex;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+  position: relative;
+  z-index: 10;
+}
+
+.site-brand img {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-header nav a,
+.footer-links a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+.footer-links a:hover {
+  color: var(--color-secondary);
+}
+
+.button {
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  color: var(--color-on-primary);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--color-ink-800);
+}
+
+.button:active {
+  background: var(--color-ink-700);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: var(--color-grey-100);
+  color: var(--color-grey-600);
+}
+
+.button.small {
+  padding: var(--space-1) var(--space-3);
+}
+
+.site-footer {
+  align-items: center;
+  background: var(--color-ink-900);
+  color: var(--color-on-hero);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-6);
+}
+
+.site-footer img {
+  filter: brightness(0) invert(1);
+  height: 32px;
+  width: auto;
+}
+
+.site-footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-footer .footer-links a {
+  color: var(--color-on-hero);
+}
+
+.site-footer span {
+  color: var(--color-on-hero);
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    flex-wrap: nowrap;
+  }
+
+  .site-header nav {
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    visibility: hidden;
+    width: max-content;
+  }
+}
