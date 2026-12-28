@@ -46,6 +46,23 @@ const markdownHeadings = (fileName: string) =>
     .map((line) => line.replace(/^#{1,2} /, "").trim())
     .slice(0, 4);
 
+const markdownUrls = (markdown: string) =>
+  [
+    ...markdown.matchAll(/https?:\/\/[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+/g),
+  ].map((match) => match[0]);
+
+const markdownEmailAddresses = (markdown: string) =>
+  [...markdown.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)].map(
+    (match) => match[0],
+  );
+
+const markdownUrlsFollowedByJapaneseText = (markdown: string) =>
+  [
+    ...markdown.matchAll(
+      /https?:\/\/[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+(?=[\u3040-\u30ff\u4e00-\u9fff])/g,
+    ),
+  ].map((match) => match[0]);
+
 const contrastViolations = async (page: import("@playwright/test").Page) =>
   page.evaluate(() => {
     const isVisible = (element: HTMLElement) => {
@@ -166,6 +183,74 @@ test.describe("site rendering", () => {
       }
     }
     expect(missingHeadings).toEqual([]);
+  });
+
+  test("every markdown document keeps bare URL links limited to the URL", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.goto("/privacypolicy.html");
+    const renderedDocuments = await page.evaluate(
+      async (fileNames) => {
+        const marked = (
+          window as unknown as Window & { marked: (markdown: string) => string }
+        ).marked;
+        const documents = [];
+        for (const fileName of fileNames) {
+          const markdown = await (await fetch(`/md/${fileName}`)).text();
+          const container = document.createElement("div");
+          container.innerHTML = marked(markdown);
+          documents.push({
+            fileName,
+            links: [...container.querySelectorAll("a")].map((link) => ({
+              href: link.getAttribute("href"),
+              text: link.textContent,
+            })),
+          });
+        }
+        return documents;
+      },
+      readdirSync(documentsDirectory).filter((fileName) =>
+        fileName.endsWith(".md"),
+      ),
+    );
+
+    for (const document of renderedDocuments) {
+      const markdown = readFileSync(
+        join(documentsDirectory, document.fileName),
+        "utf8",
+      );
+      const expectedLinks = [
+        ...markdownUrls(markdown).map((url) => ({ href: url, text: url })),
+        ...markdownEmailAddresses(markdown).map((email) => ({
+          href: `mailto:${email}`,
+          text: email,
+        })),
+      ];
+      expect(document.links).toEqual(expectedLinks);
+
+      for (const url of markdownUrlsFollowedByJapaneseText(markdown)) {
+        expect(document.links).toContainEqual({ href: url, text: url });
+      }
+    }
+  });
+
+  test("privacy policy intro keeps its visible text and exact site link", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/privacypolicy.html");
+    const intro = page.locator("#md p").first();
+    await expect(intro).toHaveText(
+      "海野制作株式会社（以下「当社」といいます。）は、当社が運営するウェブサイト（https://uminoseisaku.com）、当社が実施するプレゼントのキャンペーン、お問い合わせなど、当社の各サービスにおいて取得する個人情報の取扱いについて、以下のとおり定めます。本ポリシーは、個人情報の保護に関する当社の基本方針でもあります。",
+    );
+    await expect(intro.locator("a")).toHaveCount(1);
+    await expect(intro.locator("a")).toHaveText("https://uminoseisaku.com");
+    await expect(intro.locator("a")).toHaveAttribute(
+      "href",
+      "https://uminoseisaku.com",
+    );
   });
 
   test("every site page loads without uncaught page errors", async ({
