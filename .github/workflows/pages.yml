@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'pages-build/**', 'v2/**', '.github/workflows/pages.yml']
+    paths: ["docs/**", "v2/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -43,10 +43,6 @@ jobs:
         run: npm run build-storybook
       - name: Add Storybook to the Pages site
         run: cp -R v2/storybook-static _site/storybook
-      - name: Fill the Google Maps API key
-        env:
-          GOOGLE_MAPS_API_KEY: ${{ vars.GOOGLE_MAPS_API_KEY }}
-        run: bash pages-build/fill-google-maps-api-key.sh _site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
