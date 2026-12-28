@@ -93,12 +93,19 @@ const excludedThemeScripts = new Set([
 const excludedContractScriptSources = new Set([
   "vendor/jquery.min.js",
   "vendor/jquery-migrate.min.js",
+  "js/founding-years.js",
 ]);
+const foundingYearsScriptPath = resolve(
+  sourceRoot,
+  "scripts",
+  "founding-years.js",
+);
 function isExcludedContractScript(script: { src: string; inline: string }) {
   return (
     excludedThemeScripts.has(script.src) ||
     excludedContractScriptSources.has(script.src) ||
-    (script.src === "" && script.inline.includes("marked("))
+    (script.src === "" && script.inline.includes("marked(")) ||
+    (script.src === "" && script.inline.includes("years-in-business"))
   );
 }
 const legacyThemePattern =
@@ -144,6 +151,31 @@ describe("Astro site migration contracts", () => {
         return source.includes("?raw") ? [path] : [];
       });
     expect(rawImports).toEqual([]);
+  });
+
+  it("does not load the page assets replaced by the Astro sources", () => {
+    const replacedAssetPattern =
+      /(?:^|\/)(?:css\/(?:services|top)\.css|js\/founding-years\.js)$/;
+    const violations = pages.flatMap((page) => {
+      const document = new JSDOM(pageOutput(page)).window.document;
+      return [...document.querySelectorAll("link[href],script[src]")]
+        .map(
+          (element) =>
+            element.getAttribute("href") ?? element.getAttribute("src") ?? "",
+        )
+        .filter((url) => replacedAssetPattern.test(url))
+        .map((url) => `${page}: ${url}`);
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("inlines the founding years script into the about page", () => {
+    const document = new JSDOM(pageOutput("about.html")).window.document;
+    expect(
+      [...document.querySelectorAll("script:not([src])")].map(
+        (script) => script.textContent,
+      ),
+    ).toContain(readFileSync(foundingYearsScriptPath, "utf8"));
   });
 
   it("does not link legacy theme stylesheets", () => {

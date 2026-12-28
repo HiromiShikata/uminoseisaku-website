@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 const siteDirectory = join(import.meta.dirname, "../../_site");
 const documentsDirectory = join(import.meta.dirname, "../../docs/md");
 const foundingYearsScript = readFileSync(
-  join(import.meta.dirname, "../../docs/js/founding-years.js"),
+  join(import.meta.dirname, "../src/scripts/founding-years.js"),
   "utf8",
 );
 const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";

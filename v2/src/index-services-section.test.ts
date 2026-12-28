@@ -207,8 +207,22 @@ describe("docs/index.html services section", () => {
     expect(normalize(footerLink?.textContent)).toBe("サービス");
   });
 
-  it("loads the services stylesheet from the served css directory", () => {
-    expect(page.querySelector("link[href='css/services.css']")).not.toBeNull();
-    expect(existsSync(resolve(docsDirectory, "css/services.css"))).toBe(true);
+  it("styles the services section from the bundled site styles", () => {
+    expect(page.querySelector("link[href='css/services.css']")).toBeNull();
+    expect(page.querySelector("link[href='css/top.css']")).toBeNull();
+    const bundledStyles = Array.from(
+      page.querySelectorAll("link[rel='stylesheet'][href^='/astro-assets/']"),
+    ).map((link) =>
+      readFileSync(
+        resolve(docsDirectory, `.${link.getAttribute("href") ?? ""}`),
+        "utf8",
+      ),
+    );
+    const inlineStyles = Array.from(page.querySelectorAll("style")).map(
+      (style) => style.textContent ?? "",
+    );
+    expect([...bundledStyles, ...inlineStyles].join("")).toContain(
+      ".services-container",
+    );
   });
 });
