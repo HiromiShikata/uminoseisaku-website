@@ -235,3 +235,13 @@ body main > .hero {
     font-size: 28px;
   }
 }
+
+body.expo-page main,
+body.expo-page .hero {
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+body.expo-page main h2 {
+  line-height: inherit;
+}

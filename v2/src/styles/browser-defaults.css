@@ -1,0 +1,31 @@
+:where(body > :not(.site-header, .site-footer)) {
+  letter-spacing: normal;
+}
+
+:where(body > :not(.site-header, .site-footer)) :is(h1, h2, h3, h4) {
+  letter-spacing: normal;
+}
+
+:where(body > :not(.site-header, .site-footer)) h1 {
+  font-size: 2em;
+  line-height: inherit;
+}
+
+:where(body > :not(.site-header, .site-footer)) h2 {
+  font-size: 1.5em;
+  line-height: inherit;
+}
+
+:where(body > :not(.site-header, .site-footer)) h3 {
+  font-size: 1.17em;
+  line-height: inherit;
+}
+
+:where(body > :not(.site-header, .site-footer)) button {
+  font-family: revert;
+  line-height: revert;
+}
+
+:where(body > main) {
+  width: 100%;
+}

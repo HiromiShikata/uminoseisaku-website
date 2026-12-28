@@ -197,3 +197,10 @@ body {
   color: var(--ma-navy);
   font-weight: 700;
 }
+
+body.ma-body main.ma-page {
+  width: 100%;
+  max-width: 560px;
+  line-height: normal;
+  letter-spacing: normal;
+}

@@ -1007,14 +1007,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     margin-inline: 0;
     max-width: none;
   }
-  .tech-rows { gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tech-rows > div { align-items: center; border-bottom: var(--border-width) solid var(--color-line); display: grid; gap: var(--space-4); grid-template-columns: 150px minmax(0, 1fr); min-width: 0; padding: var(--space-4) 0; }
-  .tech-rows h3 { font-family: "Murecho", "Hiragino Sans", sans-serif; font-size: 1rem; font-weight: 500; line-height: 1.5; margin: 0; }
-  .updates h3 { font-family: inherit; font-weight: 400; }
-  .tech-rows .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-  .tech-rows .tags span { border: var(--border-width) solid var(--color-line); padding: var(--space-1) var(--space-2); white-space: nowrap; }
-  @media (max-width: 760px) {
-    .tech-rows { grid-template-columns: 1fr; }
-    .tech-rows > div { grid-template-columns: minmax(120px, 0.4fr) minmax(0, 1fr); }
-  }
+  .tech-rows h3 { line-height: inherit; }
+  .updates h3 { font-family: inherit; font-weight: 400; line-height: inherit; }
 </style>
