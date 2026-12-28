@@ -95,6 +95,15 @@ const {
     line-height: 1.8;
   }
 
+  body.expo-page {
+    background: var(--color-grey-50);
+  }
+
+  body.ma-body,
+  body.lp-thanks-page {
+    background: var(--color-page-background);
+  }
+
   h1,
   h2,
   h3,
@@ -215,6 +224,12 @@ const {
     margin-top: 0;
   }
 
+  body.giveaway-page main {
+    margin-inline: auto;
+    padding: 48px 0 56px;
+    width: min(720px, calc(100% - 32px));
+  }
+
   #top .hero-inner {
     max-width: 1200px;
     width: calc(100% - 80px);
@@ -331,6 +346,10 @@ const {
     width: 100%;
   }
   @media (max-width: 760px) {
+    body.giveaway-page main {
+      padding: 34px 0 56px;
+    }
+
     main {
       display: block;
       margin-inline: auto;

@@ -150,3 +150,12 @@ button,
     padding-inline: 5px;
   }
 }
+
+.company {
+  margin-left: calc((100% - 100vw) / 2);
+  width: 100vw;
+}
+
+body.giveaway-page .site-header {
+  display: none;
+}
