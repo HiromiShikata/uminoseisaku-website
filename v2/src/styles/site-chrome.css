@@ -133,6 +133,7 @@ button,
     gap: 4px;
     justify-content: center;
     min-width: 0;
+    flex-wrap: nowrap;
     white-space: nowrap;
   }
 
