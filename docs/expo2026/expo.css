@@ -7,10 +7,10 @@
   --color-paper: var(--color-white);
   --color-page: var(--color-grey-50);
   --color-line: var(--color-grey-200);
-  --color-text: var(--color-text);
   --color-error: var(--color-muted);
-  --font-body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic",
-    "Noto Sans JP", system-ui, sans-serif;
+  --font-body:
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP",
+    system-ui, sans-serif;
 }
 
 * {
@@ -19,17 +19,26 @@
 
 body {
   margin: 0;
-  background: var(--color-page);
+  background: var(--color-white);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.7;
 }
 
-main {
-  max-width: 640px;
+body main {
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   padding: 0 16px 48px;
+  background: var(--color-grey-50);
+}
+
+body main > section,
+body main > .hero {
+  width: 100%;
+  max-width: 608px;
+  margin-inline: auto;
 }
 
 .site-header {
@@ -44,11 +53,14 @@ main {
   height: auto;
 }
 
-.hero {
+body main > .hero {
   background: var(--color-ink);
   color: var(--color-paper);
   padding: 28px 20px;
-  margin: 20px 0 0;
+  width: auto;
+  margin-inline: auto;
+  margin-top: 20px;
+  box-sizing: border-box;
   border-radius: 8px;
   border-top: 6px solid var(--color-amber);
 }
@@ -209,11 +221,11 @@ main {
 }
 
 @media (min-width: 768px) {
-  main {
+  body main {
     padding-bottom: 72px;
   }
 
-  .hero {
+  main > .hero {
     padding: 40px 36px;
   }
 
