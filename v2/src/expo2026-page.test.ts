@@ -45,7 +45,9 @@ describe("expo 2026 page", () => {
       "お申し込みが10社を超えた場合は、抽選を行います。",
       "会期 2026年12月15日（火）・16日（水）／会場 新宿住友ビル 三角広場 1F メインエリア 海野制作株式会社ブース",
     ]);
-    expect(document.querySelector("h2")?.textContent?.trim()).toBe("お申し込み");
+    expect(document.querySelector("h2")?.textContent?.trim()).toBe(
+      "お申し込み",
+    );
     expect(
       Array.from(
         document.querySelectorAll(".apply label, .apply button, .privacy a"),
