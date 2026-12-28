@@ -1,0 +1,215 @@
+/* Brand colors: 墨紺 #1B2A41, 青 #2F5E9E. */
+.data-analysis-page {
+  font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: #1b2a41;
+  background: #fff;
+  line-height: 1.8;
+  margin: 0;
+  padding-top: 70px;
+}
+.data-analysis-page p,
+.data-analysis-page li,
+.data-analysis-page label {
+  color: #1b2a41;
+}
+.data-analysis-page .header a {
+  color: #1b2a41;
+}
+.data-analysis-page a {
+  color: #2f5e9e;
+}
+.da-container {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 20px 48px;
+}
+.da-hero {
+  background: #1b2a41;
+  color: #fff;
+  margin: 0 -20px;
+  padding: 56px 28px;
+}
+.da-hero h1 {
+  font-size: 30px;
+  line-height: 1.4;
+  margin: 0 0 16px;
+  color: #fff;
+}
+.da-hero p {
+  margin: 0 0 16px;
+  color: #fff;
+}
+.da-hero a {
+  color: #fff;
+}
+.da-button {
+  display: inline-block;
+  background: #fff;
+  color: #1b2a41;
+  border: 0;
+  border-radius: 4px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.da-hero a.da-button {
+  color: #1b2a41;
+}
+.da-section {
+  padding: 40px 0 0;
+}
+.da-section h2 {
+  font-size: 22px;
+  border-left: 5px solid #2f5e9e;
+  padding-left: 12px;
+  margin: 0 0 20px;
+  color: #1b2a41;
+}
+.da-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.da-table th,
+.da-table td {
+  border: 1px solid #c9d2de;
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.da-table thead th {
+  background: #1b2a41;
+  color: #fff;
+}
+.da-pricing tbody tr:last-child th,
+.da-pricing tbody tr:last-child td {
+  font-weight: 700;
+  background: #eef2f7;
+}
+.da-section ol {
+  padding-left: 1.5em;
+}
+.da-form {
+  border: 1px solid #c9d2de;
+  border-radius: 6px;
+  padding: 24px;
+}
+.da-form label {
+  display: block;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.da-form label span {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #2f5e9e;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.da-form input[type="text"],
+.da-form input[type="email"],
+.da-form input[type="tel"],
+.da-form textarea {
+  width: 100%;
+  border: 1px solid #9aa8ba;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 16px;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+}
+.da-form textarea {
+  min-height: 100px;
+}
+.da-form input[name="website"] {
+  position: absolute;
+  left: -9999px;
+}
+.da-form input[name="consent"] {
+  width: auto;
+  margin: 0 6px 0 0;
+}
+.da-form label:has(input[name="consent"]) {
+  font-weight: 400;
+}
+.da-form button {
+  display: block;
+  margin: 8px auto 0;
+  background: #1b2a41;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.da-form button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.da-form [role="status"] {
+  color: #1b2a41;
+  font-weight: 600;
+}
+.da-form [role="alert"] {
+  color: #b00020;
+  font-weight: 600;
+}
+.da-footer {
+  background: #eef2f7;
+  text-align: center;
+  padding: 24px 16px;
+  font-size: 14px;
+}
+.da-footer a {
+  margin: 0 10px;
+}
+@media (max-width: 600px) {
+  .da-hero {
+    margin: 0 -20px;
+    padding: 40px 20px;
+  }
+  .da-hero h1 {
+    font-size: 24px;
+  }
+  .da-table,
+  .da-table tbody,
+  .da-table tr,
+  .da-table td,
+  .da-table th {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .da-table thead {
+    display: none;
+  }
+  .da-table tr {
+    border: 1px solid #c9d2de;
+    margin-bottom: 12px;
+  }
+  .da-table td,
+  .da-table th {
+    border: 0;
+    padding: 8px 12px 8px 120px;
+    position: relative;
+    min-height: 42px;
+  }
+  .da-table td::before,
+  .da-table th::before {
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    width: 100px;
+    font-weight: 600;
+  }
+  .da-table td::before {
+    content: attr(data-label);
+  }
+}

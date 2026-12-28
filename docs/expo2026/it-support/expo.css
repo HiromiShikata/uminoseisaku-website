@@ -1,0 +1,223 @@
+:root {
+  --color-ink: #1b2a41;
+  --color-blue: #2f5e9e;
+  --color-blue-dark: #224677;
+  --color-amber: #f2c46d;
+  --color-amber-tint: #fef9f1;
+  --color-paper: #ffffff;
+  --color-page: #f6f7f9;
+  --color-line: #bdbfc3;
+  --color-text: #282c33;
+  --color-error: #a4403a;
+  --font-body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic",
+    "Noto Sans JP", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.site-header {
+  background: var(--color-paper);
+  padding: 14px 16px;
+  border-bottom: 1px solid #d9dbde;
+}
+
+.site-header img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.hero {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 28px 20px;
+  margin: 20px 0 0;
+  border-radius: 8px;
+  border-top: 6px solid var(--color-amber);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-amber);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 14px;
+  background: var(--color-amber);
+  color: var(--color-ink);
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.deadline,
+.lottery,
+.event {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.deadline {
+  font-weight: 700;
+}
+
+.event {
+  margin-bottom: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+}
+
+.apply {
+  margin-top: 28px;
+}
+
+.apply h2 {
+  margin: 0 0 16px;
+  padding-left: 12px;
+  border-left: 5px solid var(--color-blue);
+  color: var(--color-ink);
+  font-size: 20px;
+}
+
+.apply-form {
+  background: var(--color-paper);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #d9dbde;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-ink);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.req {
+  color: var(--color-error);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-paper);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 1px;
+  border-color: var(--color-blue);
+}
+
+.submit {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-blue);
+  color: var(--color-paper);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--color-blue-dark);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.notice {
+  padding: 12px;
+  background: var(--color-amber-tint);
+  border: 1px solid var(--color-amber);
+  border-radius: 6px;
+}
+
+.privacy {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.privacy a {
+  color: var(--color-blue);
+}
+
+.result {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-paper);
+  border-left: 5px solid var(--color-blue);
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+@media (min-width: 768px) {
+  main {
+    padding-bottom: 72px;
+  }
+
+  .hero {
+    padding: 40px 36px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+}

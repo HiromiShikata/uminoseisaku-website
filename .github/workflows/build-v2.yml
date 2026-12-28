@@ -1,0 +1,54 @@
+name: Build v2 site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'v2/**'
+      - '.github/workflows/build-v2.yml'
+
+concurrency:
+  group: v2-generated-docs-${{ github.ref }}
+  queue: max
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.GH_TOKEN }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Clean previous build output
+        run: rm -rf docs/v2
+
+      - name: Build Astro site
+        working-directory: v2
+        run: npm run build
+
+      - uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
+        with:
+          commit_message: 'build: rebuild docs/v2 from v2/ source'
+          file_pattern: 'docs/v2/**'
