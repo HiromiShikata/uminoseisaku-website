@@ -68,12 +68,15 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style is:global>
-  body {
+  main {
     background: var(--color-grey-50);
+    max-width: none;
+    padding: 0 16px 48px;
   }
 
-  body main {
-    max-width: 640px;
-    padding: 0 16px 48px;
+  main > section {
+    margin-inline: auto;
+    max-width: 608px;
+    width: 100%;
   }
 </style>
