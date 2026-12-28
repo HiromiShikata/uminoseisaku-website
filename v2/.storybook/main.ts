@@ -10,7 +10,7 @@ const config: StorybookConfig = {
     name: "@storybook/react-vite",
     options: {},
   },
-  staticDirs: [{ from: "../../docs", to: "/" }],
+  staticDirs: [{ from: "../../docs/img", to: "/img" }],
   typescript: {
     reactDocgen: false,
   },

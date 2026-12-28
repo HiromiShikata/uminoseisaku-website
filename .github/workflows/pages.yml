@@ -35,14 +35,9 @@ jobs:
       - name: Install Astro site dependencies
         working-directory: v2
         run: npm ci
-      - name: Build the Astro site
+      - name: Build the Astro site and Storybook
         working-directory: v2
-        run: npm run build
-      - name: Build Storybook
-        working-directory: v2
-        run: npm run build-storybook
-      - name: Add Storybook to the Pages site
-        run: cp -R v2/storybook-static _site/storybook
+        run: npm run build:pages
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

@@ -7,7 +7,7 @@ export default function globalSetup(): void {
   ]
     .filter(Boolean)
     .join(" ");
-  execFileSync("npx", ["astro", "build"], {
+  execFileSync("npm", ["run", "build:pages"], {
     cwd: import.meta.dirname,
     timeout: 300000,
     env: process.env,
