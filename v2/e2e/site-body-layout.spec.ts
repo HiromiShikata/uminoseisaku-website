@@ -381,6 +381,128 @@ test.describe("site body layout", () => {
             '-apple-system, BlinkMacSystemFont, "Noto Sans JP", "Yu Gothic", sans-serif',
         });
       });
+
+      test("company offices and lists keep the reference alignment and markers", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto("/about.html");
+        const officeRects = await page
+          .locator(".document-column")
+          .evaluateAll((elements) =>
+            elements.slice(-2).map((element) => {
+              const rectangle = element.getBoundingClientRect();
+              return { left: rectangle.left, top: rectangle.top };
+            }),
+          );
+        if (viewport.width > 760) {
+          expect(Math.abs(officeRects[0].top - officeRects[1].top)).toBeLessThanOrEqual(1);
+          expect(officeRects[0].left).not.toBe(officeRects[1].left);
+        } else {
+          expect(officeRects[1].top).toBeGreaterThan(officeRects[0].top);
+        }
+        const listMarkers = await page
+          .locator(".document-list, dl")
+          .evaluateAll((elements) =>
+            elements.map((element) => getComputedStyle(element).listStyleType),
+          );
+        expect(listMarkers.every((marker) => marker === "none")).toBe(true);
+      });
+
+      test("data analysis heading boxes extend beyond their tables", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto("/data-analysis/");
+        const alignment = await page
+          .locator(".da-section")
+          .first()
+          .evaluate((section) => {
+            const heading = section.querySelector("h2")!.getBoundingClientRect();
+            const table = section.querySelector("table")!.getBoundingClientRect();
+            return {
+              headingLeft: heading.left,
+              headingRight: heading.right,
+              tableLeft: table.left,
+              tableRight: table.right,
+            };
+          });
+        if (viewport.width > 760) {
+          expect(alignment).toEqual({
+            headingLeft: 200,
+            headingRight: 1080,
+            tableLeft: 220,
+            tableRight: 1060,
+          });
+        } else {
+          expect(alignment).toEqual({
+            headingLeft: 16,
+            headingRight: 374,
+            tableLeft: 20,
+            tableRight: 370,
+          });
+        }
+      });
+
+      test("giveaway heading stays on one desktop line", async ({ page }) => {
+        await abortExternalRequests(page);
+        await page.goto("/expo2026/giveaway/");
+        const heading = await page.locator(".list-main > h1").evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            height: element.getBoundingClientRect().height,
+            lineHeight: Number.parseFloat(style.lineHeight),
+          };
+        });
+        if (viewport.width > 760) {
+          expect(heading.height).toBeCloseTo(heading.lineHeight, 0);
+        }
+      });
+
+      test("home technical headings use the reference font and weight", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto("/");
+        const styles = await page
+          .locator(".updates article h3, .tech-rows > div h3")
+          .evaluateAll((elements) =>
+            elements.map((element) => {
+              const style = getComputedStyle(element);
+              return { font: style.fontFamily, weight: style.fontWeight };
+            }),
+          );
+        expect(styles.length).toBeGreaterThan(0);
+        expect(styles.every(({ font, weight }) => font.includes("Murecho") && weight === "400")).toBe(true);
+      });
+
+      test("short landing pages preserve the reference background and card", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        for (const path of ["/ma/", "/lp-preview/thanks/consultation/"]) {
+          await page.goto(path);
+          expect(await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+            "rgb(247, 248, 250)",
+          );
+        }
+        const card = page.locator("main.card");
+        await expect(card).toHaveCSS("border-top-width", "1px");
+        await expect(card).not.toHaveCSS("box-shadow", "none");
+      });
+
+      test("short pages keep the footer at or below the viewport bottom", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        for (const path of ["/ma/", "/support.html"]) {
+          await page.goto(path);
+          const footerBottom = await page
+            .locator(".site-footer")
+            .evaluate((element) => element.getBoundingClientRect().bottom);
+          expect(footerBottom).toBeGreaterThanOrEqual(viewport.height);
+        }
+      });
     });
   }
 });
