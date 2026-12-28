@@ -206,6 +206,17 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     margin-top: 0;
   }
 
+  #top .hero-inner {
+    max-width: 1200px;
+    width: calc(100% - 80px);
+  }
+
+  @media (max-width: 900px) {
+    #top .hero-inner {
+      width: auto;
+    }
+  }
+
   .site-header {
     align-items: center;
     background: var(--color-white);

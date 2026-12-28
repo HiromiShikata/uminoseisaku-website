@@ -291,7 +291,7 @@
 }
 
 .data-analysis-page .da-section h2 {
-  margin-inline: -20px;
+  margin-bottom: 20px;
 }
 
 .data-analysis-page .da-table td::before {
@@ -315,7 +315,7 @@
 
 @media (max-width: 600px) {
   .data-analysis-page .da-section h2 {
-    margin-inline: 0;
+    margin-bottom: 20px;
   }
 }
 

@@ -6,3 +6,11 @@ main { width:min(720px,calc(100% - 32px)); margin:0 auto; padding:34px 0 56px; }
 @media (min-width:600px) { .hero { padding:30px 24px 34px; } main { padding-top:48px; } }
 
 @media (max-width: 760px) { .list-grid { gap: 16px; } }
+.giveaway-page .hero { padding: 30px 24px 34px; }
+.giveaway-page .list-main > h1 { white-space: nowrap; }
+body.giveaway-page main.list-main { padding: 48px 0 56px; }
+@media (max-width: 760px) {
+  .giveaway-page .hero { padding: 24px 20px 28px; }
+  .giveaway-page .list-main > h1 { white-space: normal; }
+  body.giveaway-page main.list-main { padding: 34px 0 56px; }
+}
