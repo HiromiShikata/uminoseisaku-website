@@ -617,7 +617,9 @@ test.describe("site rendering", () => {
     ).toBeVisible();
   });
 
-  test("index header has the pre-migration narrow layout", async ({ page }) => {
+  test("index header shows every common link in the narrow layout", async ({
+    page,
+  }) => {
     await abortExternalRequests(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/index.html");
@@ -649,10 +651,10 @@ test.describe("site rendering", () => {
     );
     expect(consultationLinkLayout.height).toBeLessThan(50);
     expect(consultationLinkLayout.rectCount).toBe(1);
-    for (const label of ["技術", "事例", "サービス"]) {
+    for (const label of ["技術", "事例", "サービス", "技術情報", "会社概要"]) {
       await expect(
         header.getByRole("link", { name: label, exact: true }),
-      ).toBeHidden();
+      ).toBeVisible();
     }
   });
 
