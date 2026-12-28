@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 const repositoryRoot = resolve(__dirname, "..", "..");
 const siteRoot = resolve(repositoryRoot, "_site");
 const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
+const markdownRedirectPages = readdirSync(resolve(repositoryRoot, "docs", "md"))
+  .filter((fileName) => fileName.endsWith(".md"))
+  .map((fileName) => `md/${fileName.slice(0, -".md".length)}.html`);
 const excludedFromSiteChrome = new Set([
+  ...markdownRedirectPages,
   googleSearchConsoleVerificationFile,
   "storybook/iframe.html",
   "storybook/index.html",

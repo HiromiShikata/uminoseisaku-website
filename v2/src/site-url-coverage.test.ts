@@ -1,9 +1,4 @@
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -78,6 +73,30 @@ const siteUrlCases: SiteUrlCase[] = [
   { sourcePath: "lp-preview/thanks/consultation/index.html" },
   { sourcePath: "lp-preview/thanks/download/index.html" },
   { sourcePath: "ma/index.html" },
+  {
+    sourcePath: "md/ci-test.html",
+    redirectTarget: "/support.html?item=ci-test",
+  },
+  {
+    sourcePath: "md/gmail-label-script.html",
+    redirectTarget: "/support.html?item=gmail-label-script",
+  },
+  {
+    sourcePath: "md/privacypolicy-corporate-advisory.html",
+    redirectTarget: "/privacypolicy-corporate-advisory.html",
+  },
+  {
+    sourcePath: "md/privacypolicy-en.html",
+    redirectTarget: "/privacypolicy-en.html",
+  },
+  {
+    sourcePath: "md/privacypolicy.html",
+    redirectTarget: "/privacypolicy.html",
+  },
+  {
+    sourcePath: "md/termsofservice.html",
+    redirectTarget: "/termsofservice.html",
+  },
   { sourcePath: "privacypolicy-corporate-advisory.html" },
   { sourcePath: "privacypolicy-en.html" },
   { sourcePath: "privacypolicy.html" },
@@ -91,6 +110,20 @@ const siteUrlCases: SiteUrlCase[] = [
   { sourcePath: "v2/support/index.html", redirectTarget: "/support.html" },
 ];
 
+const markdownNames = readdirSync(resolve(repositoryRoot, "docs", "md"))
+  .filter((fileName) => fileName.endsWith(".md"))
+  .map((fileName) => fileName.slice(0, -".md".length));
+
+const refreshTarget = (sourcePath: string): string | undefined =>
+  readFileSync(resolve(siteRoot, sourcePath), "utf8").match(
+    /<meta\s+http-equiv="refresh"\s+content="0;url=([^"]*)"/i,
+  )?.[1];
+
+const servedFile = (url: string): string => {
+  const path = url.split("?")[0];
+  return resolve(siteRoot, path === "/" ? "index.html" : path.slice(1));
+};
+
 describe("Astro site URL coverage", () => {
   it.each(siteUrlCases)(
     "serves $sourcePath",
@@ -99,17 +132,19 @@ describe("Astro site URL coverage", () => {
       expect(existsSync(outputPath)).toBe(true);
 
       if (redirectTarget) {
-        const output = readFileSync(outputPath, "utf8");
-        expect(output).toMatch(
-          new RegExp(
-            `<meta\\s+http-equiv=["']refresh["'][^>]*content=["'][^"']*url=${redirectTarget.replace("/", "\\/")}`,
-            "i",
-          ),
-        );
-        expect(existsSync(resolve(siteRoot, redirectTarget.slice(1)))).toBe(
-          true,
-        );
+        expect(refreshTarget(sourcePath)).toBe(redirectTarget);
+        expect(existsSync(servedFile(redirectTarget))).toBe(true);
       }
+    },
+  );
+
+  it.each(markdownNames)(
+    "redirects the .html URL of md/%s.md to a page showing it",
+    (name) => {
+      expect(existsSync(resolve(siteRoot, `md/${name}.md`))).toBe(true);
+      const target = refreshTarget(`md/${name}.html`);
+      expect([`/${name}.html`, `/support.html?item=${name}`]).toContain(target);
+      expect(existsSync(servedFile(target ?? ""))).toBe(true);
     },
   );
 
