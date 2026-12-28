@@ -11,6 +11,7 @@
   --font-body:
     "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP",
     system-ui, sans-serif;
+  --expo-event-border: rgba(255, 255, 255, 0.25);
 }
 
 * {
@@ -27,6 +28,7 @@ body {
 }
 
 body main {
+  display: flow-root;
   width: 100%;
   max-width: none;
   margin: 0 auto;
@@ -104,7 +106,7 @@ body main > .hero {
 .event {
   margin-bottom: 0;
   padding-top: 12px;
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--expo-event-border);
   font-size: 14px;
 }
 
@@ -124,7 +126,7 @@ body main > .hero {
   background: var(--color-paper);
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid var(--color-grey-200);
+  border: 1px solid var(--color-grey-100);
 }
 
 .field {
@@ -225,7 +227,7 @@ body main > .hero {
     padding-bottom: 72px;
   }
 
-  main > .hero {
+  body main > .hero {
     padding: 40px 36px;
   }
 
