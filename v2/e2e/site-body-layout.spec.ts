@@ -159,12 +159,12 @@ test.describe("site body layout", () => {
         await abortExternalRequests(page);
         await page.goto("/data-analysis/");
         const alignment = await page
-          .locator(".da-section")
-          .first()
-          .evaluate((section) => {
-            const heading = section
-              .querySelector("h2")!
+          .locator(".da-container")
+          .evaluate((container) => {
+            const heading = container
+              .querySelector(".da-hero")!
               .getBoundingClientRect();
+            const section = container.querySelector(".da-section")!;
             const table = section
               .querySelector("table")!
               .getBoundingClientRect();
@@ -173,8 +173,8 @@ test.describe("site body layout", () => {
               rightDifference: Math.abs(heading.right - table.right),
             };
           });
-        expect(alignment.leftDifference).toBe(viewport.width > 760 ? 20 : 0);
-        expect(alignment.rightDifference).toBe(viewport.width > 760 ? 20 : 0);
+        expect(alignment.leftDifference).toBe(20);
+        expect(alignment.rightDifference).toBe(20);
       });
 
       test("support purchase control has no extra border", async ({ page }) => {
@@ -344,12 +344,12 @@ test.describe("site body layout", () => {
         expect(officeRects).toEqual(
           viewport.width > 760
             ? [
-                { left: 70, top: officeRects[0].top },
-                { left: 655, top: officeRects[1].top },
+                { left: 55, top: officeRects[0].top },
+                { left: 640, top: officeRects[1].top },
               ]
             : [
-                { left: 15, top: officeRects[0].top },
-                { left: 15, top: officeRects[1].top },
+                { left: 0, top: officeRects[0].top },
+                { left: 0, top: officeRects[1].top },
               ],
         );
         expect(Math.abs(officeRects[0].top - officeRects[1].top)).toBe(
@@ -378,15 +378,15 @@ test.describe("site body layout", () => {
           viewport.width > 760
             ? [
                 {
-                  left: 70,
-                  right: 625,
+                  left: 55,
+                  right: 640,
                   textLeft: 70,
                   headingWeight: "700",
                   listStyle: "none",
                 },
                 {
-                  left: 655,
-                  right: 1210,
+                  left: 640,
+                  right: 1225,
                   textLeft: 655,
                   headingWeight: "700",
                   listStyle: "none",
@@ -394,15 +394,15 @@ test.describe("site body layout", () => {
               ]
             : [
                 {
-                  left: 15,
-                  right: 375,
+                  left: 0,
+                  right: 390,
                   textLeft: 15,
                   headingWeight: "700",
                   listStyle: "none",
                 },
                 {
-                  left: 15,
-                  right: 375,
+                  left: 0,
+                  right: 390,
                   textLeft: 15,
                   headingWeight: "700",
                   listStyle: "none",
@@ -417,7 +417,7 @@ test.describe("site body layout", () => {
         expect(listMarkers.every((marker) => marker === "none")).toBe(true);
       });
 
-      test("data analysis heading boxes extend beyond their tables", async ({
+      test("data analysis section headings align with their tables and the hero extends beyond them", async ({
         page,
       }) => {
         await abortExternalRequests(page);
@@ -441,8 +441,8 @@ test.describe("site body layout", () => {
           });
         if (viewport.width > 760) {
           expect(alignment).toEqual({
-            headingLeft: 200,
-            headingRight: 1080,
+            headingLeft: 220,
+            headingRight: 1060,
             tableLeft: 220,
             tableRight: 1060,
           });
@@ -454,6 +454,15 @@ test.describe("site body layout", () => {
             tableRight: 370,
           });
         }
+        const hero = await page.locator(".da-hero").evaluate((element) => {
+          const rectangle = element.getBoundingClientRect();
+          return { left: rectangle.left, right: rectangle.right };
+        });
+        expect(hero).toEqual(
+          viewport.width > 760
+            ? { left: 200, right: 1080 }
+            : { left: 0, right: 390 },
+        );
       });
 
       test("giveaway heading stays on one desktop line", async ({ page }) => {
@@ -590,9 +599,7 @@ test.describe("field record mobile paper layout", () => {
       "/lp-preview/assets/umino-ai-agent-development-field-record.html",
     );
     const liveRatios = [
-      0.4550408719346049,
-      0.7815935356572395,
-      0.6289110213285728,
+      0.4550408719346049, 0.7815935356572395, 0.6289110213285728,
     ];
     const tables = await page.locator(".page:has(table)").evaluateAll((pages) =>
       pages.map((page) => {

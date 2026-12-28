@@ -33,12 +33,12 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
   <div id="portrait" class="document-page">
     <!-- Contact List -->
     <div class="">
-      <div class="document-content container">
+      <div class="document-content content-lg container">
         <div>
-          <div class="document-column">
+          <div class="document-column col-lg-12 sm-margin-b-50">
             <h2>Company portrait</h2>
             <p></p>
-            <dl class="document-list">
+            <dl class="list-unstyled document-list">
               <dt>Company Name</dt>
               <dd>
                 Umino Seisaku Inc.
@@ -91,7 +91,7 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
               <dd>Mizuho Bank</dd>
               <dt>Our Main Partners</dt>
               <dd>
-                <ul class="document-list">
+                <ul class="list-unstyled document-list">
                   <li>geechs Inc.</li>
                   <li>aimfactory Inc.</li>
                 </ul>
@@ -109,14 +109,14 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
   <!-- Contact -->
   <div id="contact">
     <!-- Contact List -->
-    <div class="document-section">
-      <div class="document-content container">
+    <div class="document-section section-seperator bg-color-sky-light">
+      <div class="document-content content-lg container">
         <div class="row">
           <!-- Contact List -->
-          <div class="document-column">
+          <div class="document-column col-sm-6 sm-margin-b-50">
             <h3>
               Minamiaoyama
-              <span class="office-label">Head Office</span>
+              <span class="office-label text-uppercase margin-l-20">Head Office</span>
             </h3>
             <p></p>
             <ul class="list-unstyled contact-list">
@@ -131,9 +131,9 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
             </ul>
           </div>
           <!-- End Contact List --> <!-- Contact List -->
-          <div class="document-column">
+          <div class="document-column col-sm-6 sm-margin-b-50">
             <h3>
-              Roppongi<span class="office-label">Operation</span>
+              Roppongi<span class="office-label text-uppercase margin-l-20">Operation</span>
             </h3>
             <p></p>
             <ul class="list-unstyled contact-list">
@@ -154,7 +154,7 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
     <!-- End Contact List -->
     <iframe
       id="map"
-      class="map"
+      class="map height-300"
       src={officeMapUrl}
       title="Head office location"
     ></iframe>
@@ -167,16 +167,3 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
 
 </BaseLayout>
 
-<style is:global>
-  #contact .document-section { background: var(--color-surface); }
-  #contact .document-content { margin-inline: auto; max-width: 1170px; padding: var(--space-12) 15px; width: 100%; }
-  #contact .document-column h3 { color: var(--color-text); margin: 0 0 var(--space-4); }
-  .office-label { color: var(--color-muted); display: inline-block; font-family: inherit; font-size: 0.75em; font-weight: 700; margin-inline-start: var(--space-4); text-transform: uppercase; vertical-align: middle; }
-  #contact .contact-list { color: var(--color-muted); list-style: none; margin: 0; padding: 0; }
-  #contact .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
-  #contact .document-column h3 { font-weight: 700; }
-  @media (max-width: 600px) {
-    #contact .document-content { padding-block: var(--space-8); }
-    .office-label { display: block; margin-inline-start: 0; margin-top: var(--space-1); }
-  }
-</style>
