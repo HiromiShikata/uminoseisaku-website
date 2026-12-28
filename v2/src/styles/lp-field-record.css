@@ -22,9 +22,11 @@ body {
   max-width: none;
   width: 210mm;
 }
-.field-record-page .data {
-  font-size: 9.25pt;
-  line-height: 1.45;
+.field-record-page .page {
+  letter-spacing: normal;
+}
+.field-record-page .data th {
+  text-align: center;
 }
 .page {
   width: 210mm;
@@ -243,4 +245,3 @@ body {
 .page10 h1 {
   font-size: 21pt;
 }
-
