@@ -18,7 +18,7 @@ const { JSDOM } = require("jsdom") as {
 };
 
 const execFileAsync = promisify(execFile);
-const externalUrl = "http://external-send.test/relay";
+const externalUrl = "http://external-send.invalid/relay";
 const blockedExternalHosts = ["192.0.2.1", "2001:db8::1"] as const;
 const dns = require("node:dns") as typeof import("node:dns");
 const originalDnsLookup = dns.lookup;
