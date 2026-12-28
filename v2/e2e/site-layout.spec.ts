@@ -46,8 +46,8 @@ const liveBodyBackgrounds: Record<string, string> = {
   "/lp-preview/generative-ai.html": "rgba(0, 0, 0, 0)",
   "/lp-preview/system-development.html": "rgba(0, 0, 0, 0)",
   "/lp-preview/system-renewal.html": "rgba(0, 0, 0, 0)",
-  "/lp-preview/thanks/consultation.html": "rgb(247, 248, 250)",
-  "/lp-preview/thanks/download.html": "rgb(247, 248, 250)",
+  "/lp-preview/thanks/consultation/index.html": "rgb(247, 248, 250)",
+  "/lp-preview/thanks/download/index.html": "rgb(247, 248, 250)",
   "/ma/index.html": "rgb(247, 248, 250)",
 };
 
