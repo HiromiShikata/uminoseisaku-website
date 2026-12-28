@@ -151,6 +151,19 @@ button,
   }
 }
 
+@media (max-width: 420px) {
+  header.site-header {
+    flex-wrap: wrap;
+    padding-block: 6px;
+    row-gap: 2px;
+  }
+
+  header.site-header nav {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
 .company {
   margin-left: calc((100% - 100vw) / 2);
   width: 100vw;
