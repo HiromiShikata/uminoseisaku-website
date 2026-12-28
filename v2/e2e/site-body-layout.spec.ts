@@ -497,3 +497,42 @@ test.describe("data analysis mobile table", () => {
     ).toBe(true);
   });
 });
+
+test.describe("field record mobile paper layout", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("keeps tables within their page footers and at the reference proportions", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.goto(
+      "/lp-preview/assets/umino-ai-agent-development-field-record.html",
+    );
+    const liveRatios = [
+      0.4550408719346049,
+      0.7815935356572395,
+      0.6289110213285728,
+    ];
+    const tables = await page.locator(".page:has(table)").evaluateAll((pages) =>
+      pages.map((page) => {
+        const table = page.querySelector("table")!;
+        const footer = page.querySelector("footer")!;
+        const tableRectangle = table.getBoundingClientRect();
+        const footerRectangle = footer.getBoundingClientRect();
+        return {
+          footerTop: footerRectangle.top,
+          ratio: tableRectangle.height / tableRectangle.width,
+          tableBottom: tableRectangle.bottom,
+        };
+      }),
+    );
+
+    expect(tables).toHaveLength(liveRatios.length);
+    for (const [index, table] of tables.entries()) {
+      expect(table.tableBottom).toBeLessThanOrEqual(table.footerTop);
+      expect(
+        Math.abs(table.ratio - liveRatios[index]) / liveRatios[index],
+      ).toBeLessThanOrEqual(0.05);
+    }
+  });
+});
