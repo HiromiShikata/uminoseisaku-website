@@ -1,0 +1,133 @@
+name: Vitest
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'v2/**'
+      - 'docs/ma/**'
+      - 'docs/guide/ai/**'
+      - 'docs/js/**'
+      - 'docs/expo2026/**'
+      - 'docs/data-analysis/**'
+      - '.github/workflows/vitest.yml'
+  pull_request:
+    paths:
+      - 'v2/**'
+      - 'docs/ma/**'
+      - 'docs/guide/ai/**'
+      - 'docs/js/**'
+      - 'docs/expo2026/**'
+      - 'docs/data-analysis/**'
+      - '.github/workflows/vitest.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vitest-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Install osv-scanner
+        env:
+          OSV_SCANNER_VERSION: v2.6.0
+          OSV_SCANNER_SHA256: >-
+            ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108
+        run: |
+          set -euo pipefail
+          OSV_SCANNER_URL="https://github.com/google/osv-scanner/releases/download"
+          OSV_SCANNER_URL="${OSV_SCANNER_URL}/${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          mkdir -p "$HOME/.local/bin"
+          curl --max-time 60 -sSfL --retry 3 --retry-all-errors \
+            "$OSV_SCANNER_URL" \
+            -o "$HOME/.local/bin/osv-scanner"
+          printf '%s  %s\n' "$OSV_SCANNER_SHA256" \
+            "$HOME/.local/bin/osv-scanner" | sha256sum --check
+          chmod +x "$HOME/.local/bin/osv-scanner"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/osv-scanner" --version
+
+      - name: Run tests
+        working-directory: v2
+        run: npm test
+
+      # Pull request only: the build jobs ran on v2/** changes before this job
+      # merged them. HEAD is the pull request merge commit, so HEAD^1 is the base.
+      - name: Detect v2 changes
+        id: scope
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- v2 .github/workflows/vitest.yml; then
+            echo "v2_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v2_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Astro site
+        if: steps.scope.outputs.v2_changed == 'true'
+        working-directory: v2
+        run: npm run build
+
+      - name: Build Storybook
+        if: steps.scope.outputs.v2_changed == 'true'
+        working-directory: v2
+        run: npm run build-storybook
+
+  layout-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: v2
+        run: npx playwright install --with-deps chromium
+
+      - name: Build Astro site
+        working-directory: v2
+        run: npm run build
+
+      - name: Run layout e2e tests
+        working-directory: v2
+        run: npx playwright test
