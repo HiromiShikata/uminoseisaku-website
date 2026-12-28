@@ -155,6 +155,16 @@ describe("Astro site migration contracts", () => {
     expect(violations).toEqual([]);
   });
 
+  it("does not link or ship animate.css", () => {
+    const linkedPages = pages.filter((page) =>
+      [
+        ...pageOutput(page).matchAll(/<link[^>]+href=["']([^"']+\.css)["']/gi),
+      ].some((match) => match[1].split("?")[0].endsWith("css/animate.css")),
+    );
+    expect(linkedPages).toEqual([]);
+    expect(existsSync(resolve(siteRoot, "css/animate.css"))).toBe(false);
+  });
+
   it("keeps linked and inline styles on the token colour system", () => {
     const linkedStylesheets = new Set(
       pages.flatMap((page) =>
