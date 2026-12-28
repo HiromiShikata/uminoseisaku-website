@@ -379,58 +379,98 @@ test.describe("site rendering", () => {
     }
   });
 
-  test("expo booking uses the intended token colors for booking accents", async ({
-    page,
-  }) => {
+  test("expo booking preserves the base visual criteria", async ({ page }) => {
     await abortExternalRequests(page);
-    await page.goto("/expo2026/book/");
-    const styles = await page.evaluate(() => {
-      const resolveTokenColor = (token: string) => {
-        const probe = document.createElement("span");
-        probe.style.color = `var(${token})`;
-        document.body.append(probe);
-        const color = getComputedStyle(probe).color;
-        probe.remove();
-        return color;
-      };
-      const bookingHeading = getComputedStyle(
-        document.querySelector(".booking h2")!,
+    for (const viewport of viewportSizes) {
+      await page.setViewportSize(viewport);
+      await page.goto("/expo2026/book/");
+      const styles = await page.evaluate(() => {
+        const resolveTokenColor = (token: string) => {
+          const probe = document.createElement("span");
+          probe.style.color = `var(${token})`;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+        const bookingHeading = getComputedStyle(
+          document.querySelector(".booking h2")!,
+        );
+        const bookingIframe = getComputedStyle(
+          document.querySelector(".booking-iframe")!,
+        );
+        const closedBadge = getComputedStyle(
+          document.querySelector(".badge-closed")!,
+        );
+        const event = getComputedStyle(document.querySelector(".hero .event")!);
+        const hero = getComputedStyle(document.querySelector(".hero")!);
+        const headerBounds = document
+          .querySelector(".site-header")!
+          .getBoundingClientRect();
+        const mainBounds = document
+          .querySelector("main")!
+          .getBoundingClientRect();
+        return {
+          bookingHeading: {
+            width: bookingHeading.borderLeftWidth,
+            style: bookingHeading.borderLeftStyle,
+            color: bookingHeading.borderLeftColor,
+          },
+          bookingIframe: {
+            width: bookingIframe.borderTopWidth,
+            style: bookingIframe.borderTopStyle,
+            color: bookingIframe.borderTopColor,
+          },
+          closedBadge: closedBadge.backgroundColor,
+          event: {
+            width: event.borderTopWidth,
+            style: event.borderTopStyle,
+            color: event.borderTopColor,
+          },
+          hero: {
+            paddingTop: hero.paddingTop,
+            paddingRight: hero.paddingRight,
+            paddingBottom: hero.paddingBottom,
+            paddingLeft: hero.paddingLeft,
+          },
+          headerBottom: headerBounds.bottom,
+          mainTop: mainBounds.top,
+          expected: {
+            blue: resolveTokenColor("--color-blue-600"),
+            grey: resolveTokenColor("--color-grey-100"),
+          },
+        };
+      });
+      expect(styles.bookingHeading).toEqual({
+        width: "5px",
+        style: "solid",
+        color: styles.expected.blue,
+      });
+      expect(styles.bookingIframe).toEqual({
+        width: "1px",
+        style: "solid",
+        color: styles.expected.grey,
+      });
+      expect(styles.closedBadge).toBe(styles.expected.grey);
+      expect(styles.event).toEqual({
+        width: "1px",
+        style: "solid",
+        color: "rgba(255, 255, 255, 0.25)",
+      });
+      expect({
+        top: styles.hero.paddingTop,
+        right: styles.hero.paddingRight,
+        bottom: styles.hero.paddingBottom,
+        left: styles.hero.paddingLeft,
+      }).toEqual(
+        viewport.width === 1280
+          ? { top: "40px", right: "36px", bottom: "40px", left: "36px" }
+          : { top: "28px", right: "20px", bottom: "28px", left: "20px" },
       );
-      const bookingIframe = getComputedStyle(
-        document.querySelector(".booking-iframe")!,
-      );
-      const closedBadge = getComputedStyle(
-        document.querySelector(".badge-closed")!,
-      );
-      return {
-        bookingHeading: {
-          width: bookingHeading.borderLeftWidth,
-          style: bookingHeading.borderLeftStyle,
-          color: bookingHeading.borderLeftColor,
-        },
-        bookingIframe: {
-          width: bookingIframe.borderTopWidth,
-          style: bookingIframe.borderTopStyle,
-          color: bookingIframe.borderTopColor,
-        },
-        closedBadge: closedBadge.backgroundColor,
-        expected: {
-          blue: resolveTokenColor("--color-blue-600"),
-          grey: resolveTokenColor("--color-grey-200"),
-        },
-      };
-    });
-    expect(styles.bookingHeading).toEqual({
-      width: "5px",
-      style: "solid",
-      color: styles.expected.blue,
-    });
-    expect(styles.bookingIframe).toEqual({
-      width: "1px",
-      style: "solid",
-      color: styles.expected.grey,
-    });
-    expect(styles.closedBadge).toBe(styles.expected.grey);
+      expect(
+        Math.abs(styles.mainTop - styles.headerBottom),
+      ).toBeLessThanOrEqual(0.01);
+    }
   });
 
   test("about computes founding years from the browser date", async ({
