@@ -1,0 +1,239 @@
+body.guide-page {
+  font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: #222;
+  background: #fff;
+  padding-top: 80px;
+  line-height: 1.8;
+}
+.guide-container {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+.guide-hero h1 {
+  font-size: 30px;
+  line-height: 1.4;
+  margin: 8px 0 16px;
+  font-weight: 700;
+}
+.guide-lead {
+  font-size: 17px;
+  color: #444;
+  margin-bottom: 32px;
+}
+.guide-section {
+  margin: 32px 0;
+}
+.guide-section h2 {
+  font-size: 20px;
+  border-left: 5px solid #5b8a94;
+  padding-left: 10px;
+  margin-bottom: 12px;
+}
+.guide-section ul {
+  padding-left: 1.4em;
+}
+.guide-form {
+  position: relative;
+  background: #f4f7f8;
+  border: 1px solid #d5dfe2;
+  border-radius: 6px;
+  padding: 24px;
+  margin-top: 24px;
+}
+.guide-form .field {
+  margin-bottom: 16px;
+}
+.guide-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.guide-form .required-mark {
+  color: #b03a2e;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.guide-form input[type="text"],
+.guide-form input[type="email"],
+.guide-form select,
+.guide-form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 16px;
+  border: 1px solid #b7c5c9;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+}
+.guide-form textarea {
+  min-height: 96px;
+}
+.guide-form .consent {
+  background: #fff;
+  border: 1px solid #b7c5c9;
+  border-radius: 4px;
+  padding: 12px;
+  font-size: 14px;
+}
+.guide-form .consent label {
+  font-weight: 400;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.guide-form .consent input {
+  margin-top: 6px;
+  flex: none;
+}
+.guide-button {
+  display: inline-block;
+  background: #5b8a94;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 14px 28px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+.guide-button[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+.guide-button-secondary {
+  background: #fff;
+  color: #3b6670;
+  border: 2px solid #5b8a94;
+}
+.guide-error {
+  background: #fdecea;
+  color: #8a1f14;
+  border: 1px solid #e8a79e;
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.guide-error[hidden] {
+  display: none;
+}
+.guide-form .hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+.guide-sender {
+  font-size: 14px;
+  color: #555;
+  margin-top: 16px;
+}
+.guide-footer {
+  border-top: 1px solid #d5dfe2;
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+}
+.guide-footer a {
+  margin: 0 8px;
+}
+
+.guide-article h1 {
+  font-size: 28px;
+  margin-bottom: 24px;
+}
+.guide-article h2 {
+  font-size: 22px;
+  margin-top: 40px;
+  border-bottom: 2px solid #5b8a94;
+  padding-bottom: 4px;
+}
+.guide-article h3 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+.guide-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 15px;
+}
+.guide-article th,
+.guide-article td {
+  border: 1px solid #b7c5c9;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-article th {
+  background: #eaf1f3;
+}
+.guide-article a {
+  word-break: break-all;
+}
+.guide-article .checklist-item {
+  list-style: none;
+  margin-left: -1.2em;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+@media print {
+  body.guide-page {
+    padding-top: 0;
+    font-size: 11pt;
+    line-height: 1.6;
+  }
+  .guide-container {
+    padding: 0;
+    max-width: none;
+  }
+  .no-print,
+  .navbar-fixed-top,
+  .guide-footer .no-print {
+    display: none !important;
+  }
+  .guide-section h2,
+  .guide-article h2,
+  .guide-article h3 {
+    break-after: avoid;
+  }
+  .guide-article table,
+  .guide-article tr {
+    break-inside: avoid;
+  }
+  .guide-article a[href^="http"]::after {
+    content: none;
+  }
+}
+.survey-section form {
+  display: grid;
+  gap: 10px;
+}
+.survey-section label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.download-section {
+  align-items: center;
+}
+.download-section a {
+  margin-left: 8px;
+}
+.booking-section iframe {
+  display: block;
+  border: 1px solid #d5dfe2;
+  margin: 16px 0;
+}
