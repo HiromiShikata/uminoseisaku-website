@@ -386,13 +386,6 @@ h2:after {
   padding: 16px 24px;
   text-align: center;
 }
-.page-note {
-  height: 64px;
-  padding: 0;
-  background: var(--color-grey-50);
-  display: flex;
-  align-items: center;
-}
 @media (min-width: 960px) {
   .stat-number {
     font-size: 56px;
@@ -517,13 +510,6 @@ h2:after {
   h2 {
     font-size: 24px;
     margin-bottom: 24px;
-  }
-  .page-note {
-    padding: 12px 0;
-    height: 48px;
-  }
-  .page-note strong {
-    font-size: 14px;
   }
   .hero h1 {
     font-size: 26px;
