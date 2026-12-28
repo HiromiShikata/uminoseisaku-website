@@ -346,10 +346,14 @@ test.describe("site rendering", () => {
     expect(
       Math.abs(bookingBounds!.x + bookingBounds!.width / 2 - 1280 / 2),
     ).toBeLessThanOrEqual(1);
-    await expect(page.locator("body")).toHaveCSS(
+    await expect(page.locator("main")).toHaveCSS(
       "background-color",
       "rgb(246, 247, 249)",
     );
+    const mainBounds = await page.locator("main").boundingBox();
+    expect(mainBounds).not.toBeNull();
+    expect(mainBounds!.x).toBe(0);
+    expect(mainBounds!.width).toBe(1280);
   });
 
   test("about computes founding years from the browser date", async ({
