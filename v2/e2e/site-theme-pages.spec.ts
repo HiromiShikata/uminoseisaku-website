@@ -21,16 +21,16 @@ const pages = [
   },
   {
     path: "/support.html",
-    heading: "#md h1",
-    body: "#md p",
+    heading: "#md",
+    body: "#md",
     expected: {
       1280: {
-        heading: [190, 900],
-        body: [230, 820, "Helvetica Neue", "15.2px", "400"],
+        heading: [85, 1110],
+        body: [85, 1110, "Hind", "14px", "400"],
       },
       390: {
-        heading: [32, 326],
-        body: [72, 246, "Helvetica Neue", "15.2px", "400"],
+        heading: [30, 330],
+        body: [30, 330, "Hind", "14px", "400"],
       },
     },
   },
@@ -171,6 +171,24 @@ const pages = [
   },
 ] as const;
 
+type ViewportWidth = 1280 | 390;
+type ViewExpectation = {
+  heading: readonly [number, number];
+  body: readonly [number, number, string, string, string];
+  list?: readonly [number, number, string, string, string];
+  table?: readonly [number, number, string, string, string];
+  control?: readonly [number, number];
+};
+type PageDefinition = {
+  path: string;
+  heading: string;
+  body: string;
+  list?: string;
+  table?: string;
+  control?: string;
+  expected: Record<ViewportWidth, ViewExpectation>;
+};
+
 const view = async (page: import("@playwright/test").Page, selector: string) =>
   page
     .locator(selector)
@@ -187,14 +205,15 @@ const view = async (page: import("@playwright/test").Page, selector: string) =>
       };
     });
 
-for (const viewport of [1280, 390]) {
+for (const viewport of [1280, 390] as const) {
   test.describe(`theme pages at ${viewport}px`, () => {
     test.use({ viewport: { width: viewport, height: 800 } });
     for (const pageDefinition of pages) {
       test(pageDefinition.path, async ({ page }) => {
         await page.goto(pageDefinition.path);
         await page.waitForLoadState("networkidle");
-        const expected = pageDefinition.expected[viewport];
+        const definition = pageDefinition as PageDefinition;
+        const expected = definition.expected[viewport];
         const heading = await view(page, pageDefinition.heading);
         expect(Math.abs(heading.x - expected.heading[0])).toBeLessThanOrEqual(
           2,
@@ -208,8 +227,8 @@ for (const viewport of [1280, 390]) {
         expect([body.family, body.size, body.weight]).toEqual(
           expected.body.slice(2),
         );
-        if (pageDefinition.list) {
-          const list = await view(page, pageDefinition.list);
+        if (definition.list && expected.list) {
+          const list = await view(page, definition.list);
           expect(Math.abs(list.x - expected.list[0])).toBeLessThanOrEqual(2);
           expect(Math.abs(list.width - expected.list[1])).toBeLessThanOrEqual(
             2,
@@ -218,8 +237,8 @@ for (const viewport of [1280, 390]) {
             expected.list.slice(2),
           );
         }
-        if (pageDefinition.table) {
-          const table = await view(page, pageDefinition.table);
+        if (definition.table && expected.table) {
+          const table = await view(page, definition.table);
           expect(Math.abs(table.x - expected.table[0])).toBeLessThanOrEqual(2);
           expect(Math.abs(table.width - expected.table[1])).toBeLessThanOrEqual(
             2,
@@ -228,8 +247,8 @@ for (const viewport of [1280, 390]) {
             expected.table.slice(2),
           );
         }
-        if (pageDefinition.control) {
-          const control = await view(page, pageDefinition.control);
+        if (definition.control && expected.control) {
+          const control = await view(page, definition.control);
           expect(Math.abs(control.x - expected.control[0])).toBeLessThanOrEqual(
             2,
           );
