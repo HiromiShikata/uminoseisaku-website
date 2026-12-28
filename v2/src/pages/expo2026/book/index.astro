@@ -66,3 +66,14 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   </main>
   <script is:inline type="module" src="book-page.js"></script>
 </BaseLayout>
+
+<style is:global>
+  body {
+    background: var(--color-grey-50);
+  }
+
+  body main {
+    max-width: 640px;
+    padding: 0 16px 48px;
+  }
+</style>
