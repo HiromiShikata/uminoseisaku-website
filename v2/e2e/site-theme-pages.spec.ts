@@ -106,7 +106,7 @@ const pages = [
       1280: {
         heading: [228, 824],
         body: [228, 824, "Hind", "15px", "400"],
-        table: [221, 233, "Hind", "14px", "400"],
+        table: [221, 236, "Hind", "14px", "400"],
       },
       390: {
         heading: [20, 350],

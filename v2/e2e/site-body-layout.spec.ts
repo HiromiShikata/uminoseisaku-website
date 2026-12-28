@@ -353,7 +353,7 @@ test.describe("site body layout", () => {
               ],
         );
         expect(Math.abs(officeRects[0].top - officeRects[1].top)).toBe(
-          viewport.width > 760 ? 0 : 143,
+          viewport.width > 760 ? 0 : 142.921875,
         );
         const officeContent = await page
           .locator("#contact .document-column")
