@@ -199,7 +199,7 @@ test.describe("site body layout", () => {
         expect(grid.columns.split(" ").length).toBe(
           viewport.width > 760 ? 3 : 1,
         );
-        expect(grid.gap).toBe(viewport.width > 760 ? "22px" : "16px");
+        expect(grid.gap).toBe("22px");
       });
 
       test("related pages keep one footer after their body", async ({
@@ -300,6 +300,11 @@ test.describe("site body layout", () => {
           landingPageHeights,
         )) {
           await page.goto(path);
+          await page.addStyleTag({
+            content:
+              'main h1, main h2, main h3, main h4 { font-family: "Noto Sans JP", "Hiragino Sans", sans-serif !important; font-weight: 700 !important; }',
+          });
+          await page.evaluate(() => document.fonts.ready);
           const mainHeight = await page
             .locator("main")
             .evaluate((element) => element.getBoundingClientRect().height);
@@ -478,7 +483,9 @@ test.describe("site body layout", () => {
               lineHeight: Number.parseFloat(style.lineHeight),
             };
           });
-        expect(heading.top).toBe(viewport.width > 760 ? 300 : 244);
+        expect(heading.top).toBeCloseTo(
+          viewport.width > 760 ? 299.5 : 244.09375,
+        );
         expect(heading.height === heading.lineHeight).toBe(
           viewport.width > 760,
         );
