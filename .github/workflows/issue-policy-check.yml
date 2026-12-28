@@ -1,0 +1,32 @@
+name: Issue creation policy check
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/issue-policy-check.yml
+
+concurrency:
+  group: issue-policy-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Create one test issue with the workflow token
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+          gh api --include --method POST "repos/$REPO/issues" -f title='Issue creation policy check' > response.txt 2> error.txt
+          rc=$?
+          echo "--- response ---"
+          cat response.txt
+          echo "--- stderr ---"
+          cat error.txt
+          echo "--- exit code: $rc ---"
+          exit $rc
