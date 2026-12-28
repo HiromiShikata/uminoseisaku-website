@@ -1,131 +1,139 @@
-.document-page {
+.theme-body {
+  color: var(--color-text);
+  font-family: Hind, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.theme-body .document-page {
   margin-inline: auto;
   max-width: 1200px;
-  padding: var(--space-12) 0;
+  padding: var(--space-12) 15px;
   width: 100%;
 }
 
-.document-page .document-content,
-.document-page .container {
+.theme-body .document-page .document-content,
+.theme-body .document-page .container {
   margin-inline: auto;
   max-width: 1170px;
   padding-inline: 15px;
   width: 100%;
 }
 
-.document-page .document-column {
+.theme-body .document-page .document-column {
   min-width: 0;
   width: 100%;
 }
 
-.document-page .document-list,
-.document-page .contact-list,
-#contact .contact-list {
+.theme-body .document-page .document-list,
+.theme-body .document-page .contact-list,
+.theme-body #contact .contact-list {
   list-style: none;
   padding-inline-start: 0;
 }
 
-body:has(.document-page),
-body:has(#privacypolicy) {
-  font-family: Hind, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-body:has(.document-page) h1,
-body:has(.document-page) h2,
-body:has(.document-page) h3,
-body:has(#privacypolicy) h1,
-body:has(#privacypolicy) h2,
-body:has(#privacypolicy) h3 {
+.theme-body h1,
+.theme-body h2,
+.theme-body h3 {
   font-family: Hind, Arial, sans-serif;
   font-weight: 700;
 }
 
-body:has(.document-page) h1,
-body:has(#privacypolicy) h1 { font-size: 35px; }
-body:has(.document-page) h2,
-body:has(#privacypolicy) h2 { font-size: 21px; }
+.theme-body h1 { font-size: 35px; }
+.theme-body h2 { font-size: 21px; }
 
-body:has(.document-page) dt { font-weight: 700; }
-body:has(.document-page) dd { margin-left: 50px; }
-#portrait .document-content { padding-inline: 30px; }
+.theme-body dt { font-weight: 700; }
+.theme-body dd { margin-left: 50px; }
+.theme-body #portrait .document-content { padding-inline: 30px; }
 #portrait h2 { font-size: 30px; }
 #contact .document-column h3 { font-size: 22px; }
 #contact .office-label { font-size: 14px; font-weight: 400; }
 
-.document-page #md {
+.theme-body .document-page #md {
   margin-top: var(--space-12);
-  padding-inline: 15px;
+  margin-inline: 15px;
 }
 
-.document-page #md,
-.document-page #md * {
+.theme-body .document-page #md,
+.theme-body .document-page #md * {
   color: var(--color-muted);
 }
 
-.document-page .container * {
+.theme-body .document-page .container * {
   color: var(--color-muted);
 }
 
-.document-page .container h1,
-.document-page #md h1 {
+.theme-body .document-page .container h1,
+.theme-body .document-page #md h1 {
   font-size: 2.5em;
 }
 
-.document-page .container h2,
-.document-page #md h2 {
+.theme-body .document-page .container h2,
+.theme-body .document-page #md h2 {
   font-size: 1.5em;
 }
 
-.document-page #md h1,
-.document-page #md h2,
-.document-page #md h3,
-.document-page #md h4,
-.document-page #md p,
-.document-page #md ul,
-.document-page #md ol,
-.document-page #md dl,
-.document-page #md table,
-.document-page #md form {
+.theme-body .document-page #md h1,
+.theme-body .document-page #md h2,
+.theme-body .document-page #md h3,
+.theme-body .document-page #md h4,
+.theme-body .document-page #md p,
+.theme-body .document-page #md ul,
+.theme-body .document-page #md ol,
+.theme-body .document-page #md dl,
+.theme-body .document-page #md table,
+.theme-body .document-page #md form {
   margin-block: 0 var(--space-6);
 }
 
-.document-page #md ul,
-.document-page #md ol {
-  padding-inline-start: var(--space-8);
+.theme-body .document-page #md ul,
+.theme-body .document-page #md ol {
+  padding-inline-start: 40px;
 }
 
-.document-page #md table {
+.theme-body .document-page #md ul {
+  padding-inline-start: 80px;
+}
+
+.theme-body #portrait dl > dd {
+  margin-right: 50px;
+}
+
+.theme-body #portrait ul.document-list > li {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.theme-body .document-page #md table {
   display: block;
   overflow-x: auto;
   width: 100%;
 }
 
-.document-page #md img {
+.theme-body .document-page #md img {
   height: auto;
   max-width: 100%;
 }
 
-.document-page #portrait {
+.theme-body .document-page #portrait {
   margin-top: var(--space-12);
 }
 
-.document-page #portrait dt {
+.theme-body .document-page #portrait dt {
   margin-top: var(--space-6);
 }
 
-.document-page #portrait dd {
+.theme-body .document-page #portrait dd {
   margin: var(--space-2) 0 0;
 }
 
-.document-page .japanese {
+.theme-body .document-page .japanese {
   color: var(--color-muted);
   font-size: 0.75em;
   margin-inline-start: var(--space-1);
 }
 
-.document-page #contact {
+.theme-body .document-page #contact {
   margin-top: var(--space-12);
 }
 
@@ -137,12 +145,12 @@ body:has(.document-page) dd { margin-left: 50px; }
 
 #contact .document-content { max-width: 1170px; }
 
-.document-page #contact .contact-list {
+.theme-body .document-page #contact .contact-list {
   list-style: none;
   padding: 0;
 }
 
-.document-page .data tr:nth-child(even) td {
+.theme-body .document-page .data tr:nth-child(even) td {
   background: var(--color-surface);
 }
 
@@ -283,22 +291,20 @@ body:has(.document-page) dd { margin-left: 50px; }
 }
 
 @media (max-width: 600px) {
-  .document-page,
+  .theme-body .document-page,
   .da-container,
   .guide-container {
     padding-inline: var(--space-4);
   }
 
-  .document-page .document-content,
-  .document-page .container {
+  .theme-body .document-page .document-content,
+  .theme-body .document-page .container {
     padding-inline: var(--space-4);
   }
 
-  body:has(.document-page) h1,
-  body:has(#privacypolicy) h1 { font-size: 28px; }
-  body:has(.document-page) h2,
-  body:has(#privacypolicy) h2 { font-size: 21px; }
-  #portrait .document-content { padding-inline: 15px; }
+  .theme-body h1 { font-size: 28px; }
+  .theme-body h2 { font-size: 21px; }
+  .theme-body #portrait .document-content { padding-inline: 15px; }
   .data-analysis-page .da-section h2 {
     left: 0;
     width: 100%;
@@ -367,7 +373,7 @@ body:has(.document-page) dd { margin-left: 50px; }
   }
 }
 
-.document-page #map,
+.theme-body .document-page #map,
 #map {
   border-top: 1px solid var(--color-line);
   border-inline: 0;

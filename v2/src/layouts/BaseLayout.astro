@@ -7,6 +7,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import "../styles/site-chrome.css";
 import "../styles/tokens.css";
+import "../styles/theme-body.css";
 
 type Props = {
   title: string;
@@ -14,9 +15,17 @@ type Props = {
   ga4?: boolean;
   trimSlot?: boolean;
   bodyClass?: string;
+  bodyWrapperClass?: string;
 };
 
-const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = Astro.props;
+const {
+  title,
+  description,
+  ga4 = false,
+  trimSlot = false,
+  bodyClass = "",
+  bodyWrapperClass = "",
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -29,7 +38,7 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     <slot name="head" />
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass || undefined}>
     {trimSlot ? (
       <header class="site-header">
         <a class="site-brand" href="/#top">
@@ -49,12 +58,12 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     ) : (
       <SiteHeader />
     )}
-    {trimSlot ? (
-      <slot />
-    ) : (
-      <>
+    {bodyWrapperClass ? (
+      <div class={bodyWrapperClass}>
         <slot />
-      </>
+      </div>
+    ) : (
+      <slot />
     )}
     <SiteFooter />
   </body>
@@ -395,25 +404,27 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     }
 
     .site-header {
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
-    .site-header nav {
-      order: 3;
-      width: 100%;
-    }
-    .site-header {
       align-items: center;
       flex-wrap: nowrap;
+      gap: 4px;
+      padding-inline: 8px;
     }
     .site-header nav {
-      left: 0;
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-      top: 0;
-      visibility: hidden;
-      width: max-content;
+      flex: 1 1 auto;
+      gap: 4px;
+      justify-content: center;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .site-header nav a {
+      font-size: 10px;
+    }
+    .site-brand img {
+      height: 24px;
+    }
+    .site-header > .button.small {
+      font-size: 10px;
+      padding-inline: 5px;
     }
     h1 {
       font-size: 32px;

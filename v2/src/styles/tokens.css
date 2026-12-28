@@ -25,6 +25,9 @@
   --color-hero: var(--color-ink-900);
   --color-on-hero: var(--color-white);
   --color-accent: var(--color-amber-300);
+  --color-on-hero-soft: color-mix(in srgb, var(--color-white) 13%, transparent);
+  --color-on-hero-muted: color-mix(in srgb, var(--color-white) 40%, transparent);
+  --color-print-background: rgb(221 221 221);
   --radius-card: 0;
   --radius-control: 2px;
   --border-width: 1px;
