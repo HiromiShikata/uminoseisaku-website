@@ -317,6 +317,11 @@ test.describe("site rendering", () => {
         `https://www.google.com/maps?q=${encodeURIComponent("東京都港区南青山二丁目2番15号")}&output=embed`,
       );
       await expect(mapFrames).toHaveAttribute("title", /.+/);
+      expect(await mapFrames.getAttribute("loading")).not.toBe("lazy");
+      const mapBounds = await mapFrames.boundingBox();
+      expect(mapBounds).not.toBeNull();
+      expect(mapBounds!.width).toBeGreaterThan(0);
+      expect(mapBounds!.height).toBeGreaterThanOrEqual(250);
       await expect
         .poll(() => mapFrames.evaluate((element) => element.clientHeight))
         .toBeGreaterThanOrEqual(250);
@@ -326,6 +331,26 @@ test.describe("site rendering", () => {
       await expect(page.locator("body")).not.toContainText("AIza");
     });
   }
+
+  test("expo booking keeps the live desktop card layout", async ({ page }) => {
+    await abortExternalRequests(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/expo2026/book/");
+    const bookingFrame = page.locator(".booking-iframe");
+    const bookingBounds = await bookingFrame.boundingBox();
+    expect(bookingBounds).not.toBeNull();
+    expect(bookingBounds!.x).toBeGreaterThan(0);
+    expect(bookingBounds!.x + bookingBounds!.width).toBeLessThan(1280);
+    expect(bookingBounds!.width).toBeGreaterThanOrEqual(580);
+    expect(bookingBounds!.width).toBeLessThanOrEqual(640);
+    expect(
+      Math.abs(bookingBounds!.x + bookingBounds!.width / 2 - 1280 / 2),
+    ).toBeLessThanOrEqual(1);
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(246, 247, 249)",
+    );
+  });
 
   test("about computes founding years from the browser date", async ({
     page,
