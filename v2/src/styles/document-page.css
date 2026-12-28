@@ -1,15 +1,15 @@
 .document-page {
   margin-inline: auto;
-  max-width: 960px;
-  padding: var(--space-12) var(--space-6);
+  max-width: 1200px;
+  padding: var(--space-12) 0;
   width: 100%;
 }
 
 .document-page .document-content,
 .document-page .container {
   margin-inline: auto;
-  max-width: 880px;
-  padding-inline: var(--space-6);
+  max-width: 1170px;
+  padding-inline: 15px;
   width: 100%;
 }
 
@@ -25,8 +25,38 @@
   padding-inline-start: 0;
 }
 
+body:has(.document-page),
+body:has(#privacypolicy) {
+  font-family: Hind, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body:has(.document-page) h1,
+body:has(.document-page) h2,
+body:has(.document-page) h3,
+body:has(#privacypolicy) h1,
+body:has(#privacypolicy) h2,
+body:has(#privacypolicy) h3 {
+  font-family: Hind, Arial, sans-serif;
+  font-weight: 700;
+}
+
+body:has(.document-page) h1,
+body:has(#privacypolicy) h1 { font-size: 35px; }
+body:has(.document-page) h2,
+body:has(#privacypolicy) h2 { font-size: 21px; }
+
+body:has(.document-page) dt { font-weight: 700; }
+body:has(.document-page) dd { margin-left: 50px; }
+#portrait .document-content { padding-inline: 30px; }
+#portrait h2 { font-size: 30px; }
+#contact .document-column h3 { font-size: 22px; }
+#contact .office-label { font-size: 14px; font-weight: 400; }
+
 .document-page #md {
   margin-top: var(--space-12);
+  padding-inline: 15px;
 }
 
 .document-page #md,
@@ -105,6 +135,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+#contact .document-content { max-width: 1170px; }
+
 .document-page #contact .contact-list {
   list-style: none;
   padding: 0;
@@ -160,6 +192,12 @@
   font-size: 1.5rem;
   margin: 0 0 var(--space-4);
   padding-inline-start: var(--space-3);
+}
+
+.data-analysis-page .da-section h2 {
+  position: relative;
+  left: -20px;
+  width: calc(100% + 40px);
 }
 
 .da-table,
@@ -254,6 +292,16 @@
   .document-page .document-content,
   .document-page .container {
     padding-inline: var(--space-4);
+  }
+
+  body:has(.document-page) h1,
+  body:has(#privacypolicy) h1 { font-size: 28px; }
+  body:has(.document-page) h2,
+  body:has(#privacypolicy) h2 { font-size: 21px; }
+  #portrait .document-content { padding-inline: 15px; }
+  .data-analysis-page .da-section h2 {
+    left: 0;
+    width: 100%;
   }
 
   #contact .row {

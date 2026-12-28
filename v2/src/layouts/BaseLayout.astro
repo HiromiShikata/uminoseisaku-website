@@ -211,9 +211,20 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     width: calc(100% - 80px);
   }
 
+  #top .hero {
+    height: 476px;
+    min-height: 476px;
+    padding: 0;
+  }
+
   @media (max-width: 900px) {
     #top .hero-inner {
       width: auto;
+    }
+
+    #top .hero {
+      height: 462px;
+      min-height: 462px;
     }
   }
 
@@ -284,15 +295,16 @@ const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = As
     margin-top: var(--space-6);
   }
   body:has(.ma-page) > .site-footer,
-  body:has(#privacypolicy) > .site-footer { margin-top: auto; }
+  body:has(#privacypolicy) > .site-footer,
+  body:has(#contact) > .site-footer { margin-top: auto; }
   body.ma-body,
   body.lp-thanks-page {
     background: var(--color-page-background);
   }
   body.lp-thanks-page .card {
-    border: 1px solid var(--color-grey-200);
     box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
+  body.expo-page { background: var(--color-grey-50); }
   .site-footer img {
     filter: brightness(0) invert(1);
     height: 32px;

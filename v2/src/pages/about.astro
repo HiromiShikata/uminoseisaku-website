@@ -8,7 +8,6 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
   title="Company portrait | UMINO Seisaku Inc."
   description=""
   ga4={true}
-  bodyClass="document-body"
 >
   <Fragment slot="head">
     <link
@@ -169,7 +168,7 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
 
 <style is:global>
   #contact .document-section { background: var(--color-surface); }
-  #contact .document-content { margin-inline: auto; max-width: 880px; padding-block: var(--space-12); }
+  #contact .document-content { margin-inline: auto; max-width: 1170px; padding: var(--space-12) 15px; width: 100%; }
   #contact .document-column h3 { color: var(--color-text); margin: 0 0 var(--space-4); }
   .office-label { color: var(--color-muted); display: inline-block; font-family: inherit; font-size: 0.75em; font-weight: 700; margin-inline-start: var(--space-4); text-transform: uppercase; vertical-align: middle; }
   #contact .contact-list { color: var(--color-muted); margin: 0; }

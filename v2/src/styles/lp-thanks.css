@@ -23,7 +23,7 @@ body {
   margin: -28px auto 0;
   padding: 36px;
   border-radius: 12px;
-  box-shadow: 0 10px 30px var(--color-ink-900) 18;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   margin-bottom: var(--space-6);
 }
 .btn {
