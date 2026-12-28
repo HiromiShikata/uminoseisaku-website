@@ -1,0 +1,23 @@
+---
+import RedirectLayout from "../../layouts/RedirectLayout.astro";
+
+export function getStaticPaths() {
+  const rootPages = Object.keys(import.meta.glob("../*.astro"));
+  return Object.keys(import.meta.glob("../../../../docs/md/*.md")).map(
+    (markdownPath) => {
+      const name = markdownPath.slice(
+        markdownPath.lastIndexOf("/") + 1,
+        -".md".length,
+      );
+      const target = rootPages.includes(`../${name}.astro`)
+        ? `/${name}.html`
+        : `/support.html?item=${name}`;
+      return { params: { name }, props: { target } };
+    },
+  );
+}
+
+const { target } = Astro.props;
+---
+
+<RedirectLayout target={target} linkText="移動先のページを開く" />
