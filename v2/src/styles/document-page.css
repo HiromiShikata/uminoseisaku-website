@@ -18,6 +18,13 @@
   width: 100%;
 }
 
+.document-page .document-list,
+.document-page .contact-list,
+#contact .contact-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
 .document-page #md {
   margin-top: var(--space-12);
 }
@@ -92,10 +99,10 @@
   margin-top: var(--space-12);
 }
 
-.document-page #contact .row {
+#contact .row {
   display: grid;
   gap: var(--space-8);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .document-page #contact .contact-list {
@@ -249,6 +256,10 @@
     padding-inline: var(--space-4);
   }
 
+  #contact .row {
+    grid-template-columns: 1fr;
+  }
+
   .da-hero,
   .guide-hero {
     margin-inline: calc(var(--space-4) * -1);
@@ -263,6 +274,48 @@
 
   .da-table {
     white-space: normal;
+  }
+
+  .data-analysis-page .da-section h2 {
+    margin-inline: 0;
+  }
+
+  .data-analysis-page .da-table td {
+    padding-left: 120px;
+  }
+}
+
+.data-analysis-page .da-container {
+  max-width: 880px;
+  padding-inline: 20px;
+}
+
+.data-analysis-page .da-section h2 {
+  margin-inline: -20px;
+}
+
+.data-analysis-page .da-table td::before {
+  box-sizing: border-box;
+}
+
+.guide-page .guide-hero {
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.guide-page .guide-hero h1,
+.guide-page .guide-hero p {
+  color: var(--color-text);
+}
+
+.guide-page .guide-article h1 {
+  margin: 0 0 24px;
+}
+
+@media (max-width: 600px) {
+  .data-analysis-page .da-section h2 {
+    margin-inline: 0;
   }
 }
 

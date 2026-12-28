@@ -18,6 +18,14 @@ body {
 .site-body {
   margin: 0;
 }
+.field-record-page main > .page {
+  max-width: none;
+  width: 210mm;
+}
+.field-record-page .data {
+  font-size: 9.25pt;
+  line-height: 1.45;
+}
 .page {
   width: 210mm;
   height: 297mm;

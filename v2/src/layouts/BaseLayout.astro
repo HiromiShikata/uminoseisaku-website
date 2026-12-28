@@ -13,9 +13,10 @@ type Props = {
   description: string;
   ga4?: boolean;
   trimSlot?: boolean;
+  bodyClass?: string;
 };
 
-const { title, description, ga4 = false, trimSlot = false } = Astro.props;
+const { title, description, ga4 = false, trimSlot = false, bodyClass = "" } = Astro.props;
 ---
 
 <!doctype html>
@@ -28,7 +29,7 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     <slot name="head" />
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
-  <body>
+  <body class={bodyClass}>
     {trimSlot ? (
       <header class="site-header">
         <a class="site-brand" href="/#top">
@@ -74,7 +75,10 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
   }
 
   body {
+    display: flex;
+    flex-direction: column;
     margin: 0;
+    min-height: 100vh;
     overflow-x: hidden;
     background: var(--color-bg);
     color: var(--color-text);
@@ -267,6 +271,16 @@ const { title, description, ga4 = false, trimSlot = false } = Astro.props;
     justify-content: space-between;
     padding: var(--space-12) var(--space-6);
     margin-top: var(--space-6);
+  }
+  body:has(.ma-page) > .site-footer,
+  body:has(#privacypolicy) > .site-footer { margin-top: auto; }
+  body.ma-body,
+  body.lp-thanks-page {
+    background: var(--color-page-background);
+  }
+  body.lp-thanks-page .card {
+    border: 1px solid var(--color-grey-200);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
   .site-footer img {
     filter: brightness(0) invert(1);
