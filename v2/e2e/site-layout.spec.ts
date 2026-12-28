@@ -36,6 +36,21 @@ const originalBuildExceptions: Record<
   },
 };
 
+const liveBodyBackgrounds: Record<string, string> = {
+  "/expo2026.html": "rgb(246, 247, 249)",
+  "/expo2026/book.html": "rgb(246, 247, 249)",
+  "/expo2026/it-support.html": "rgb(246, 247, 249)",
+  "/expo2026/letter.html": "rgb(246, 247, 249)",
+  "/lp-preview/assets/umino-ai-agent-development-field-record.html":
+    "rgb(221, 221, 221)",
+  "/lp-preview/generative-ai.html": "rgba(0, 0, 0, 0)",
+  "/lp-preview/system-development.html": "rgba(0, 0, 0, 0)",
+  "/lp-preview/system-renewal.html": "rgba(0, 0, 0, 0)",
+  "/lp-preview/thanks/consultation.html": "rgb(247, 248, 250)",
+  "/lp-preview/thanks/download.html": "rgb(247, 248, 250)",
+  "/ma.html": "rgb(247, 248, 250)",
+};
+
 const layoutViolations = async (page: import("@playwright/test").Page) =>
   page.evaluate(() => {
     const footer = document.querySelector<HTMLElement>(".site-footer");
@@ -129,7 +144,9 @@ test.describe("site layout with the shared footer", () => {
             violations.contentBottom ?? 0,
           );
         }
-        expect(violations.bodyBackgroundColor).toBe("rgb(255, 255, 255)");
+        expect(violations.bodyBackgroundColor).toBe(
+          liveBodyBackgrounds[sitePage] ?? "rgb(255, 255, 255)",
+        );
         if (!exceptions.horizontalOverflow) {
           expect(violations.documentScrollWidth).toBeLessThanOrEqual(
             viewportSize.width,

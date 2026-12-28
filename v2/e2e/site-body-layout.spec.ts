@@ -90,6 +90,16 @@ test.describe("site body layout", () => {
           const style = getComputedStyle(element, "::after");
           return [style.borderTopColor, style.borderRightColor];
         });
+        const heroRectangle = await page
+          .locator(".hero")
+          .evaluate((element) => {
+            const rectangle = element.getBoundingClientRect();
+            return {
+              height: rectangle.height,
+              left: rectangle.left,
+              width: rectangle.width,
+            };
+          });
 
         expect(approaches.columns.split(" ").length).toBe(
           viewport.width > 760 ? 4 : 1,
@@ -107,6 +117,11 @@ test.describe("site body layout", () => {
           "rgba(255, 255, 255, 0.13)",
           "rgba(255, 255, 255, 0.4)",
         ]);
+        expect(heroRectangle).toEqual({
+          height: viewport.width > 760 ? 476 : 462,
+          left: 0,
+          width: viewport.width,
+        });
       });
 
       test("the field record keeps its paper background and one separated footer", async ({
@@ -326,14 +341,74 @@ test.describe("site body layout", () => {
               return { left: rectangle.left, top: rectangle.top };
             }),
           );
-        if (viewport.width > 760) {
-          expect(
-            Math.abs(officeRects[0].top - officeRects[1].top),
-          ).toBeLessThanOrEqual(1);
-          expect(officeRects[0].left).not.toBe(officeRects[1].left);
-        } else {
-          expect(officeRects[1].top).toBeGreaterThan(officeRects[0].top);
-        }
+        expect(officeRects).toEqual(
+          viewport.width > 760
+            ? [
+                { left: 70, top: officeRects[0].top },
+                { left: 655, top: officeRects[1].top },
+              ]
+            : [
+                { left: 15, top: officeRects[0].top },
+                { left: 15, top: officeRects[1].top },
+              ],
+        );
+        expect(Math.abs(officeRects[0].top - officeRects[1].top)).toBe(
+          viewport.width > 760 ? 0 : 143,
+        );
+        const officeContent = await page
+          .locator("#contact .document-column")
+          .evaluateAll((columns) =>
+            columns.map((column) => {
+              const rectangle = column.getBoundingClientRect();
+              const textRectangles = [...column.querySelectorAll("h3, li")].map(
+                (element) => element.getBoundingClientRect(),
+              );
+              return {
+                left: rectangle.left,
+                right: rectangle.right,
+                textLeft: Math.min(...textRectangles.map(({ left }) => left)),
+                headingWeight: getComputedStyle(column.querySelector("h3")!)
+                  .fontWeight,
+                listStyle: getComputedStyle(column.querySelector("ul")!)
+                  .listStyleType,
+              };
+            }),
+          );
+        expect(officeContent).toEqual(
+          viewport.width > 760
+            ? [
+                {
+                  left: 70,
+                  right: 625,
+                  textLeft: 70,
+                  headingWeight: "700",
+                  listStyle: "none",
+                },
+                {
+                  left: 655,
+                  right: 1210,
+                  textLeft: 655,
+                  headingWeight: "700",
+                  listStyle: "none",
+                },
+              ]
+            : [
+                {
+                  left: 15,
+                  right: 375,
+                  textLeft: 15,
+                  headingWeight: "700",
+                  listStyle: "none",
+                },
+                {
+                  left: 15,
+                  right: 375,
+                  textLeft: 15,
+                  headingWeight: "700",
+                  listStyle: "none",
+                },
+              ],
+        );
         const listMarkers = await page
           .locator(".document-list, .contact-list")
           .evaluateAll((elements) =>
@@ -390,12 +465,14 @@ test.describe("site body layout", () => {
             const style = getComputedStyle(element);
             return {
               height: element.getBoundingClientRect().height,
+              top: element.getBoundingClientRect().top,
               lineHeight: Number.parseFloat(style.lineHeight),
             };
           });
-        if (viewport.width > 760) {
-          expect(heading.height).toBeCloseTo(heading.lineHeight, 0);
-        }
+        expect(heading.top).toBe(viewport.width > 760 ? 300 : 244);
+        expect(heading.height === heading.lineHeight).toBe(
+          viewport.width > 760,
+        );
       });
 
       test("home technical headings use the reference font and weight", async ({
@@ -435,7 +512,11 @@ test.describe("site body layout", () => {
         page,
       }) => {
         await abortExternalRequests(page);
-        for (const path of ["/ma/", "/lp-preview/thanks/consultation/"]) {
+        for (const path of [
+          "/ma/",
+          "/lp-preview/thanks/consultation/",
+          "/lp-preview/thanks/download/",
+        ]) {
           await page.goto(path);
           expect(
             await page
@@ -444,7 +525,7 @@ test.describe("site body layout", () => {
           ).toBe("rgb(247, 248, 250)");
         }
         const card = page.locator("main.card");
-        await expect(card).toHaveCSS("border-top-width", "1px");
+        await expect(card).toHaveCSS("border-top-width", "0px");
         await expect(card).not.toHaveCSS("box-shadow", "none");
       });
 
