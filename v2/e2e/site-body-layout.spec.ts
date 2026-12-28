@@ -477,9 +477,12 @@ test.describe("site body layout", () => {
           .locator(".list-main > h1")
           .evaluate((element) => {
             const style = getComputedStyle(element);
+            const header = document.querySelector("header.site-header")!;
             return {
               height: element.getBoundingClientRect().height,
-              top: element.getBoundingClientRect().top,
+              top:
+                element.getBoundingClientRect().top -
+                header.getBoundingClientRect().height,
               lineHeight: Number.parseFloat(style.lineHeight),
             };
           });
