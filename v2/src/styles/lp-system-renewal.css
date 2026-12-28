@@ -219,7 +219,7 @@ h2:after {
   margin: 28px 0 0;
   padding: 20px 24px;
   border-left: 5px solid var(--color-accent);
-  background: var(--color-white) 8e6;
+  background: color-mix(in srgb, var(--color-accent) 15%, var(--color-white));
 }
 .timeline {
   display: grid;
@@ -361,7 +361,7 @@ h2:after {
 }
 .kind-options label:has(input:checked) {
   border-color: var(--color-accent);
-  background: var(--color-white) 8e6;
+  background: color-mix(in srgb, var(--color-accent) 15%, var(--color-white));
 }
 .submit {
   width: 100%;
