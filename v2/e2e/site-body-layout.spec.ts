@@ -35,6 +35,21 @@ const readLayout = (page: import("@playwright/test").Page, selector: string) =>
     };
   });
 
+const readComputedStyles = async (
+  page: import("@playwright/test").Page,
+  selector: string,
+  properties: string[],
+) =>
+  page.locator(selector).evaluate((element, styleProperties) => {
+    const style = getComputedStyle(element);
+    return Object.fromEntries(
+      styleProperties.map((property) => [
+        property,
+        style.getPropertyValue(property),
+      ]),
+    );
+  }, properties);
+
 const assertFooterAfterContent = async (
   page: import("@playwright/test").Page,
 ) => {
@@ -188,6 +203,183 @@ test.describe("site body layout", () => {
           await page.goto(path);
           await assertFooterAfterContent(page);
         }
+      });
+
+      test("home and data analysis typography keeps the reference body styles", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto("/");
+        expect(
+          await readComputedStyles(page, ".hero-inner", ["margin", "padding"]),
+        ).toEqual({
+          margin: viewport.width > 760 ? "0px 40px" : "0px",
+          padding: viewport.width > 760 ? "88px 0px 72px" : "64px 24px 56px",
+        });
+        expect(
+          await readComputedStyles(page, ".tech-rows > div", ["font-weight"]),
+        ).toEqual({ "font-weight": "400" });
+
+        await page.goto("/data-analysis/");
+        expect(
+          await readComputedStyles(page, ".da-section h2", [
+            "font-size",
+            "font-weight",
+            "line-height",
+            "margin",
+            "padding",
+          ]),
+        ).toEqual({
+          "font-size": "22px",
+          "font-weight": "700",
+          "line-height": "30.8px",
+          margin: "0px 0px 20px",
+          padding: "0px 0px 0px 12px",
+        });
+      });
+
+      test("guide pages use the reference white title layout and body typography", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        for (const path of ["/guide/ai/", "/guide/ai/thanks.html"]) {
+          await page.goto(path);
+          expect(
+            await readComputedStyles(page, ".guide-hero", [
+              "background-color",
+              "padding",
+              "margin",
+              "font-family",
+            ]),
+          ).toEqual({
+            "background-color": "rgba(0, 0, 0, 0)",
+            padding: "0px",
+            margin: "0px",
+            "font-family":
+              'Hind, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif',
+          });
+          expect(
+            await readComputedStyles(page, ".guide-hero h1", [
+              "font-size",
+              "font-weight",
+              "line-height",
+              "letter-spacing",
+              "font-family",
+            ]),
+          ).toEqual({
+            "font-size": "30px",
+            "font-weight": "700",
+            "line-height": "42px",
+            "letter-spacing": "normal",
+            "font-family": "Hind, sans-serif",
+          });
+        }
+
+        await page.goto("/guide/ai/guide-7k2f9.html");
+        expect(
+          await readComputedStyles(page, "main h1", [
+            "font-size",
+            "font-weight",
+            "line-height",
+            "margin",
+            "font-family",
+          ]),
+        ).toEqual({
+          "font-size": "28px",
+          "font-weight": "700",
+          "line-height": "39.2px",
+          margin: "0px 0px 24px",
+          "font-family": "Hind, sans-serif",
+        });
+      });
+
+      test("giveaway and landing pages retain reference columns, spacing, and type", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto("/expo2026/giveaway/");
+        expect(
+          await readComputedStyles(page, ".hero", [
+            "background-color",
+            "padding",
+          ]),
+        ).toEqual({
+          "background-color": "rgb(19, 33, 61)",
+          padding: viewport.width > 760 ? "30px 24px 34px" : "24px 20px 28px",
+        });
+        expect(
+          await readComputedStyles(page, "h1", [
+            "font-size",
+            "font-weight",
+            "line-height",
+            "font-family",
+          ]),
+        ).toEqual({
+          "font-size": viewport.width > 760 ? "60px" : "39px",
+          "font-weight": "700",
+          "line-height": viewport.width > 760 ? "81px" : "52.65px",
+          "font-family": "GiveawaySerif, serif",
+        });
+
+        await page.goto("/expo2026/giveaway/B07CBP9FFT/");
+        expect(
+          await readComputedStyles(page, "main", ["padding", "display", "gap"]),
+        ).toEqual({
+          padding: viewport.width > 760 ? "48px 0px 56px" : "34px 0px 56px",
+          display: "block",
+          gap: "normal",
+        });
+
+        const landingPageHeights = {
+          "/lp-preview/generative-ai/": viewport.width > 760 ? 6297.7 : 8999.8,
+          "/lp-preview/system-development/":
+            viewport.width > 760 ? 6371.1 : 9039.1,
+          "/lp-preview/system-renewal/": viewport.width > 760 ? 6304.3 : 8784.5,
+        };
+        for (const [path, expectedHeight] of Object.entries(
+          landingPageHeights,
+        )) {
+          await page.goto(path);
+          expect(
+            await readComputedStyles(page, ".hero", ["background-color"]),
+          ).toEqual({ "background-color": "rgb(26, 26, 46)" });
+          expect(
+            await readComputedStyles(page, ".hero h1", [
+              "font-weight",
+              "letter-spacing",
+              "font-family",
+            ]),
+          ).toEqual({
+            "font-weight": "700",
+            "letter-spacing": "normal",
+            "font-family": '"Noto Sans JP", "Hiragino Sans", sans-serif',
+          });
+          const mainHeight = await page
+            .locator("main")
+            .evaluate((element) => element.getBoundingClientRect().height);
+          expect(mainHeight).toBeCloseTo(expectedHeight, 0);
+        }
+      });
+
+      test("field record keeps the reference paper background", async ({
+        page,
+      }) => {
+        await abortExternalRequests(page);
+        await page.goto(
+          "/lp-preview/assets/umino-ai-agent-development-field-record.html",
+        );
+        expect(
+          await readComputedStyles(page, "body", [
+            "background-color",
+            "font-size",
+            "font-family",
+          ]),
+        ).toEqual({
+          "background-color": "rgb(221, 221, 221)",
+          "font-size": "16px",
+          "font-family":
+            '-apple-system, BlinkMacSystemFont, "Noto Sans JP", "Yu Gothic", sans-serif',
+        });
       });
     });
   }
