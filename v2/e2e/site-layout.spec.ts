@@ -37,10 +37,10 @@ const originalBuildExceptions: Record<
 };
 
 const liveBodyBackgrounds: Record<string, string> = {
-  "/expo2026.html": "rgb(246, 247, 249)",
-  "/expo2026/book.html": "rgb(246, 247, 249)",
-  "/expo2026/it-support.html": "rgb(246, 247, 249)",
-  "/expo2026/letter.html": "rgb(246, 247, 249)",
+  "/expo2026/index.html": "rgb(246, 247, 249)",
+  "/expo2026/book/index.html": "rgb(246, 247, 249)",
+  "/expo2026/it-support/index.html": "rgb(246, 247, 249)",
+  "/expo2026/letter/index.html": "rgb(246, 247, 249)",
   "/lp-preview/assets/umino-ai-agent-development-field-record.html":
     "rgb(221, 221, 221)",
   "/lp-preview/generative-ai.html": "rgba(0, 0, 0, 0)",
@@ -48,7 +48,7 @@ const liveBodyBackgrounds: Record<string, string> = {
   "/lp-preview/system-renewal.html": "rgba(0, 0, 0, 0)",
   "/lp-preview/thanks/consultation.html": "rgb(247, 248, 250)",
   "/lp-preview/thanks/download.html": "rgb(247, 248, 250)",
-  "/ma.html": "rgb(247, 248, 250)",
+  "/ma/index.html": "rgb(247, 248, 250)",
 };
 
 const layoutViolations = async (page: import("@playwright/test").Page) =>
