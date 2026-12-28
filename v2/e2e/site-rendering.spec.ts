@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { JSDOM } from "jsdom";
@@ -349,12 +349,13 @@ test.describe("site rendering", () => {
           height: layout.height,
         });
         await page.goto(pageDefinition.path);
-        for (const [cardName, card] of (pageDefinition.hasBookingIframe
+        const cards: [string, Locator][] = pageDefinition.hasBookingIframe
           ? [
               ["hero", page.locator(".hero")],
               ["booking iframe", page.locator(".booking-iframe")],
             ]
-          : [["hero", page.locator(".hero")]]) as const) {
+          : [["hero", page.locator(".hero")]];
+        for (const [cardName, card] of cards) {
           const bounds = await card.boundingBox();
           expect(bounds).not.toBeNull();
           expect(
