@@ -334,18 +334,33 @@ test.describe("site rendering", () => {
 
   test("expo booking keeps the live desktop card layout", async ({ page }) => {
     await abortExternalRequests(page);
+    for (const layout of [
+      { width: 1280, height: 800, x: 336, cardWidth: 608 },
+      { width: 390, height: 844, x: 16, cardWidth: 358 },
+    ]) {
+      await page.setViewportSize({
+        width: layout.width,
+        height: layout.height,
+      });
+      await page.goto("/expo2026/book/");
+      for (const [cardName, card] of [
+        ["hero", page.locator(".hero")],
+        ["booking iframe", page.locator(".booking-iframe")],
+      ] as const) {
+        const bounds = await card.boundingBox();
+        expect(bounds).not.toBeNull();
+        expect(
+          Math.abs(bounds!.x - layout.x),
+          `${cardName} x`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(bounds!.width - layout.cardWidth),
+          `${cardName} width`,
+        ).toBeLessThanOrEqual(1);
+      }
+    }
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/expo2026/book/");
-    const bookingFrame = page.locator(".booking-iframe");
-    const bookingBounds = await bookingFrame.boundingBox();
-    expect(bookingBounds).not.toBeNull();
-    expect(bookingBounds!.x).toBeGreaterThan(0);
-    expect(bookingBounds!.x + bookingBounds!.width).toBeLessThan(1280);
-    expect(bookingBounds!.width).toBeGreaterThanOrEqual(580);
-    expect(bookingBounds!.width).toBeLessThanOrEqual(640);
-    expect(
-      Math.abs(bookingBounds!.x + bookingBounds!.width / 2 - 1280 / 2),
-    ).toBeLessThanOrEqual(1);
     await expect(page.locator("main")).toHaveCSS(
       "background-color",
       "rgb(246, 247, 249)",
