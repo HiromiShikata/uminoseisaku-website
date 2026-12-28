@@ -379,18 +379,74 @@ test.describe("site rendering", () => {
     }
   });
 
+  test("expo booking uses the intended token colors for booking accents", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.goto("/expo2026/book/");
+    const styles = await page.evaluate(() => {
+      const resolveTokenColor = (token: string) => {
+        const probe = document.createElement("span");
+        probe.style.color = `var(${token})`;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const bookingHeading = getComputedStyle(
+        document.querySelector(".booking h2")!,
+      );
+      const bookingIframe = getComputedStyle(
+        document.querySelector(".booking-iframe")!,
+      );
+      const closedBadge = getComputedStyle(
+        document.querySelector(".badge-closed")!,
+      );
+      return {
+        bookingHeading: {
+          width: bookingHeading.borderLeftWidth,
+          style: bookingHeading.borderLeftStyle,
+          color: bookingHeading.borderLeftColor,
+        },
+        bookingIframe: {
+          width: bookingIframe.borderTopWidth,
+          style: bookingIframe.borderTopStyle,
+          color: bookingIframe.borderTopColor,
+        },
+        closedBadge: closedBadge.backgroundColor,
+        expected: {
+          blue: resolveTokenColor("--color-blue-600"),
+          grey: resolveTokenColor("--color-grey-200"),
+        },
+      };
+    });
+    expect(styles.bookingHeading).toEqual({
+      width: "5px",
+      style: "solid",
+      color: styles.expected.blue,
+    });
+    expect(styles.bookingIframe).toEqual({
+      width: "1px",
+      style: "solid",
+      color: styles.expected.grey,
+    });
+    expect(styles.closedBadge).toBe(styles.expected.grey);
+  });
+
   test("about computes founding years from the browser date", async ({
     page,
   }) => {
     await page.clock.install({ time: new Date("2027-11-15T00:00:00Z") });
     await abortExternalRequests(page);
     const sourceResponse = await page.request.get("/about.html");
-    const sourceDocument = new JSDOM(await sourceResponse.text()).window.document;
+    const sourceDocument = new JSDOM(await sourceResponse.text()).window
+      .document;
     const staticValues = {
       yearsSinceFounding: sourceDocument.querySelector("#years-since-founding")
         ?.textContent,
-      currentBusinessYear: sourceDocument.querySelector("#current-business-year")
-        ?.textContent,
+      currentBusinessYear: sourceDocument.querySelector(
+        "#current-business-year",
+      )?.textContent,
       yearsInBusinessJapanese: sourceDocument.querySelector(
         "#years-in-business-japanese",
       )?.textContent,
