@@ -165,6 +165,31 @@ describe("AI guide thank-you fallbacks and recording", () => {
 });
 
 describe("AI guide thank-you page", () => {
+  it("keeps the approved document cover, measured results, conditions, and consultation link", () => {
+    const html = readFileSync(resolve(__dirname, "../../_site/guide/ai/guide-7k2f9.html"), "utf8");
+    const document = new DOMParser().parseFromString(html, "text/html");
+    expect(document.querySelector(".cover")).not.toBeNull();
+    expect(document.querySelector(".cover h1")?.textContent ?? "").toContain("中小企業が");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 A");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 B");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 C");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 D");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 E");
+    expect(document.body.textContent).toContain("2名・4か月で約11万行、45種類のデータ");
+    expect(document.body.textContent).toContain("平均約13件（最大50件）");
+    expect(document.body.textContent).toContain("2日に1回〜毎日");
+    expect(document.body.textContent).toContain("20秒以上");
+    expect(document.body.textContent).toContain("ほぼ100%");
+    expect(document.body.textContent).toContain("GPT-4が公開された時期から");
+    expect(document.body.textContent).toContain("無料相談（30分・オンライン）");
+    expect(document.body.textContent).toContain("お客様の課題をお伺いし、一番大きな課題を1つ解消します。");
+    expect(document.body.textContent).not.toContain("1時間");
+    expect(document.body.textContent).not.toContain("2,930");
+    expect(document.body.textContent).not.toContain("生成AIをどこに組み込むと");
+    expect([...document.querySelectorAll("a")].map((anchor) => anchor.getAttribute("href"))).not.toContain("/guide/ai/");
+    expect([...document.querySelectorAll("a")].map((anchor) => anchor.getAttribute("href"))).toContain("https://calendar.app.google/ToZgJyJXy7GNN57M6");
+  });
+
   it("keeps noindex on the thank-you and guide document pages", () => {
     for (const relativePath of ["guide/ai/thanks.html", "guide/ai/guide-7k2f9.html"]) {
       const html = readFileSync(resolve(__dirname, "../../_site", relativePath), "utf8");

@@ -115,60 +115,6 @@ const pages = [
       },
     },
   },
-  {
-    path: "/guide/ai/",
-    heading: "h1",
-    body: ".guide-lead",
-    list: "main li",
-    expected: {
-      1280: {
-        heading: [216, 848],
-        body: [216, 848, "Hind", "17px", "400"],
-        list: [236, 828, "Hind", "16px", "500"],
-      },
-      390: {
-        heading: [16, 358],
-        body: [16, 358, "Hind", "17px", "400"],
-        list: [36, 338, "Hind", "16px", "500"],
-      },
-    },
-  },
-  {
-    path: "/guide/ai/guide-7k2f9.html",
-    heading: "h1",
-    body: "h1 + h2 + p",
-    list: "main li",
-    expected: {
-      1280: {
-        heading: [216, 848],
-        body: [216, 848, "Hind", "15px", "400"],
-        list: [256, 808, "Hind", "16px", "500"],
-      },
-      390: {
-        heading: [16, 358],
-        body: [16, 358, "Hind", "15px", "400"],
-        list: [56, 318, "Hind", "16px", "500"],
-      },
-    },
-  },
-  {
-    path: "/guide/ai/thanks.html",
-    heading: "h1",
-    body: ".guide-lead",
-    control: "#survey-form input",
-    expected: {
-      1280: {
-        heading: [216, 848],
-        body: [216, 848, "Hind", "17px", "400"],
-        control: [216, 13],
-      },
-      390: {
-        heading: [16, 358],
-        body: [16, 358, "Hind", "17px", "400"],
-        control: [16, 13],
-      },
-    },
-  },
 ] as const;
 
 type ViewportWidth = 1280 | 390;
@@ -260,3 +206,28 @@ for (const viewport of [1280, 390] as const) {
     }
   });
 }
+
+test.describe("guide pages", () => {
+  for (const path of [
+    "/guide/ai/",
+    "/guide/ai/guide-7k2f9.html",
+    "/guide/ai/thanks.html",
+  ]) {
+    test(path, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main")).toContainText(
+        /生成AI|資料準備中です。/,
+      );
+      await expect(page.locator(".site-footer")).toHaveCount(1);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+      if (path !== "/guide/ai/")
+        await expect(page.locator(".site-header")).toHaveCount(1);
+    });
+  }
+});

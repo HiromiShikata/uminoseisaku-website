@@ -101,6 +101,21 @@ test.describe("shared header and footer on every page", () => {
       for (const viewportSize of viewportSizes) {
         await page.setViewportSize(viewportSize);
         const label = `${path} at ${viewportSize.width}px`;
+        if (path === "/guide/ai/index.html") {
+          await expect(page.locator("header.site-header")).toHaveCount(0);
+          await expect(page.locator("footer.site-footer")).toHaveCount(1);
+          await expect(page.locator("footer.site-footer a")).toHaveCount(0);
+          const footerBottom = await page
+            .locator(".site-footer")
+            .evaluate(
+              (element) =>
+                element.getBoundingClientRect().bottom + window.scrollY,
+            );
+          expect(footerBottom, label).toBeGreaterThanOrEqual(
+            viewportSize.height - 0.5,
+          );
+          continue;
+        }
         expect
           .soft(await measureChrome(page), label)
           .toEqual(referenceMeasurements.get(viewportSize.width));

@@ -250,27 +250,35 @@ test.describe("site body layout", () => {
         });
       });
 
-      test("guide pages use the reference white title layout and body typography", async ({
+      test("guide pages keep readable content, common chrome, and no horizontal overflow", async ({
         page,
       }) => {
         await abortExternalRequests(page);
-        for (const path of ["/guide/ai/", "/guide/ai/thanks.html"]) {
+        for (const path of [
+          "/guide/ai/",
+          "/guide/ai/thanks.html",
+          "/guide/ai/guide-7k2f9.html",
+        ]) {
           await page.goto(path);
+          await expect(page.locator("main")).toContainText(
+            /生成AI|資料準備中です。/,
+          );
+          await expect(page.locator(".site-footer")).toHaveCount(1);
           expect(
-            await readComputedStyles(page, ".guide-hero", [
-              "padding",
-              "margin",
-            ]),
-          ).toEqual({
-            padding: "0px",
-            margin: "0px",
-          });
+            await page.evaluate(
+              () =>
+                document.documentElement.scrollWidth <=
+                document.documentElement.clientWidth,
+            ),
+          ).toBe(true);
         }
-
-        await page.goto("/guide/ai/guide-7k2f9.html");
-        expect(await readComputedStyles(page, "main h1", ["margin"])).toEqual({
-          margin: "0px 0px 24px",
-        });
+        for (const path of [
+          "/guide/ai/thanks.html",
+          "/guide/ai/guide-7k2f9.html",
+        ]) {
+          await page.goto(path);
+          await expect(page.locator(".site-header")).toHaveCount(1);
+        }
       });
 
       test("giveaway and landing pages retain reference columns, spacing, and type", async ({

@@ -88,3 +88,15 @@ test("shows the booking page link to a direct visitor without an application", a
   await expect(page.locator("a[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']")).toHaveCount(1);
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
 });
+
+test("keeps the guide document inside the viewport at every supported width", async ({ page }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    await route.abort();
+  });
+  await page.goto("/guide/ai/guide-7k2f9.html");
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});

@@ -103,6 +103,12 @@ describe("guide AI thanks survey failure handling", () => {
         company: "海野制作株式会社",
         name: "山田 太郎",
         email: "taro@example.com",
+        utm: {
+          utm_campaign: null,
+          utm_content: null,
+          utm_medium: null,
+          utm_source: null,
+        },
       },
       pageUrl,
       search: "",
