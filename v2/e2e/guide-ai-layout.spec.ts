@@ -1,37 +1,67 @@
 import { expect, test } from "@playwright/test";
 
-const relay = "https://script.google.com/macros/s/AKfycbzrl9R462XH1-QRWkArmJ8YXPCNeqscDQF9_NBdRmA7CcRJO0qdcsUZPRdi5SIgdegC/exec";
-const slots = [1, 2, 3, 4].map((day) => ({ start: `2027-01-0${day + 4}T04:00:00.000Z`, end: `2027-01-0${day + 4}T04:30:00.000Z` }));
+const relay =
+  "https://script.google.com/macros/s/AKfycbzrl9R462XH1-QRWkArmJ8YXPCNeqscDQF9_NBdRmA7CcRJO0qdcsUZPRdi5SIgdegC/exec";
+const slots = [1, 2, 3, 4].map((day) => ({
+  start: `2027-01-0${day + 4}T04:00:00.000Z`,
+  end: `2027-01-0${day + 4}T04:30:00.000Z`,
+}));
 const viewports = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ];
 const widths = [360, 390, 768, 1440];
-const titleWords = ["中小企業が", "生成AIを", "業務に", "組み込む", "手順と", "費用の", "目安"];
+const titleWords = [
+  "中小企業が",
+  "生成AIを",
+  "業務に",
+  "組み込む",
+  "手順と",
+  "費用の",
+  "目安",
+];
 
-test("keeps the lead form in the first viewport and prevents horizontal overflow", async ({ page }) => {
+test("keeps the lead form in the first viewport and prevents horizontal overflow", async ({
+  page,
+}) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
     await route.abort();
   });
   await page.goto("/guide/ai/");
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    for (const selector of ["#company", "#name", "#email", "#consent", "#lead-submit"]) {
+    for (const selector of [
+      "#company",
+      "#name",
+      "#email",
+      "#consent",
+      "#lead-submit",
+    ]) {
       const box = await page.locator(selector).boundingBox();
       expect(box?.y).toBeGreaterThanOrEqual(0);
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+        viewport.height,
+      );
     }
   }
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
   }
 });
 
 test("keeps every title word on one line at each width", async ({ page }) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
     await route.abort();
   });
   await page.goto("/guide/ai/");
@@ -40,14 +70,21 @@ test("keeps every title word on one line at each width", async ({ page }) => {
     for (const word of titleWords) {
       const lines = await page.evaluate((text) => {
         const heading = document.querySelector("h1");
-        const walker = document.createTreeWalker(heading!, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(
+          heading!,
+          NodeFilter.SHOW_TEXT,
+        );
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const index = node.textContent?.indexOf(text) ?? -1;
           if (index < 0) continue;
           const range = document.createRange();
           range.setStart(node, index);
           range.setEnd(node, index + text.length);
-          return new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size;
+          return new Set(
+            Array.from(range.getClientRects()).map((rect) =>
+              Math.round(rect.top),
+            ),
+          ).size;
         }
         return -1;
       }, word);
@@ -56,13 +93,35 @@ test("keeps every title word on one line at each width", async ({ page }) => {
   }
 });
 
-test("keeps the weekday booking buttons in the first viewport without horizontal overflow", async ({ page }) => {
+test("keeps the weekday booking buttons in the first viewport without horizontal overflow", async ({
+  page,
+}) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
-    if (route.request().url().startsWith(relay)) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: 200, offeredWeek: { from: "2027-01-04", to: "2027-01-08" }, slots }) });
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    if (route.request().url().startsWith(relay))
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: 200,
+          offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
+          slots,
+        }),
+      });
     await route.abort();
   });
-  await page.addInitScript(() => sessionStorage.setItem("uminoLeadSession", JSON.stringify({ sessionId: "fixture-session", company: "テスト株式会社", name: "山田太郎", email: "taro@example.com" })));
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "uminoLeadSession",
+      JSON.stringify({
+        sessionId: "fixture-session",
+        company: "テスト株式会社",
+        name: "山田太郎",
+        email: "taro@example.com",
+      }),
+    ),
+  );
   await page.goto("/guide/ai/thanks.html");
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
@@ -70,33 +129,54 @@ test("keeps the weekday booking buttons in the first viewport without horizontal
     for (const button of await page.locator("button[data-slot]").all()) {
       const box = await button.boundingBox();
       expect(box?.y).toBeGreaterThanOrEqual(0);
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+        viewport.height,
+      );
     }
   }
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
   }
 });
 
-test("shows the booking page link to a direct visitor without an application", async ({ page }) => {
+test("shows the booking page link to a direct visitor without an application", async ({
+  page,
+}) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
     await route.abort();
   });
   await page.goto("/guide/ai/thanks.html");
-  await expect(page.locator("a[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']")).toHaveCount(1);
+  await expect(
+    page.locator("a[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']"),
+  ).toHaveCount(1);
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
 });
 
-test("places the preparation message directly below its title", async ({ page }) => {
+test("places the preparation message directly below its title", async ({
+  page,
+}) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
     await route.abort();
   });
   await page.goto("/guide/ai/thanks.html");
-  const title = page.getByRole("heading", { name: "資料準備中です。", exact: true });
-  const message = page.getByText("準備完了まで少々お待ちください。", { exact: true });
+  const title = page.getByRole("heading", {
+    name: "資料準備中です。",
+    exact: true,
+  });
+  const message = page.getByText("準備完了まで少々お待ちください。", {
+    exact: true,
+  });
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     const titleBox = await title.boundingBox();
@@ -104,19 +184,34 @@ test("places the preparation message directly below its title", async ({ page })
     expect(titleBox).not.toBeNull();
     expect(messageBox).not.toBeNull();
     if (!titleBox || !messageBox) continue;
-    expect(messageBox.y, `message below title at ${viewport.width}px`).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
-    expect(Math.abs(messageBox.x - titleBox.x), `left edges aligned at ${viewport.width}px`).toBeLessThanOrEqual(1);
+    expect(
+      messageBox.y,
+      `message below title at ${viewport.width}px`,
+    ).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
+    expect(
+      Math.abs(messageBox.x - titleBox.x),
+      `left edges aligned at ${viewport.width}px`,
+    ).toBeLessThanOrEqual(1);
   }
 });
 
-test("keeps the guide document inside the viewport at every supported width", async ({ page }) => {
+test("keeps the guide document inside the viewport at every supported width", async ({
+  page,
+}) => {
   await page.route("**/*", async (route) => {
-    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
     await route.abort();
   });
   await page.goto("/guide/ai/guide-7k2f9.html");
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
   }
 });

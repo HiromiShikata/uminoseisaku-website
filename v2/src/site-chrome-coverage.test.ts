@@ -66,7 +66,8 @@ describe("built site chrome coverage", () => {
   });
 
   it("keeps the application page free of site navigation and footer links", () => {
-    const document = new JSDOM(pageOutput("guide/ai/index.html")).window.document;
+    const document = new JSDOM(pageOutput("guide/ai/index.html")).window
+      .document;
     expect(document.querySelectorAll("header nav, header a")).toHaveLength(0);
     expect(document.querySelectorAll("footer a")).toHaveLength(0);
   });

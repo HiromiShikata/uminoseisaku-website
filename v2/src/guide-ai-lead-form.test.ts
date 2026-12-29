@@ -17,9 +17,13 @@ const lead = {
 };
 const pageUrl = "https://uminoseisaku.com/guide/ai/";
 const sessionId = "session-123";
-const accepted = () => new Response(JSON.stringify({ result: "ok" }), { status: 200 });
+const accepted = () =>
+  new Response(JSON.stringify({ result: "ok" }), { status: 200 });
 
-function formFrom(values: Pick<typeof lead, "company" | "name" | "email">, consent = true) {
+function formFrom(
+  values: Pick<typeof lead, "company" | "name" | "email">,
+  consent = true,
+) {
   const form = document.createElement("form");
   for (const [name, value] of Object.entries(values)) {
     const input = document.createElement("input");
@@ -39,12 +43,14 @@ function formFrom(values: Pick<typeof lead, "company" | "name" | "email">, conse
 describe("AI guide lead form", () => {
   it("requires only company, name, email, and consent", () => {
     const fields = buildLeadFields(lead, pageUrl, "", sessionId);
-    expect(fields).toEqual(expect.objectContaining({
-      "entry.1543122455": lead.company,
-      "entry.1130678986": lead.name,
-      "entry.1860007695": lead.email,
-      "entry.944390555": "同意します",
-    }));
+    expect(fields).toEqual(
+      expect.objectContaining({
+        "entry.1543122455": lead.company,
+        "entry.1130678986": lead.name,
+        "entry.1860007695": lead.email,
+        "entry.944390555": "同意します",
+      }),
+    );
     expect(Object.keys(fields)).not.toContain("entry.980930095");
     expect(Object.keys(fields)).not.toContain("entry.709612129");
     expect(Object.keys(fields)).not.toContain("entry.1794049907");
@@ -55,27 +61,48 @@ describe("AI guide lead form", () => {
     ["name", "   "],
     ["email", ""],
   ])("rejects an empty %s", (field, value) => {
-    expect(() => buildLeadFields({ ...lead, [field]: value }, pageUrl, "", sessionId)).toThrow(field);
+    expect(() =>
+      buildLeadFields({ ...lead, [field]: value }, pageUrl, "", sessionId),
+    ).toThrow(field);
   });
 
   it("posts text/plain JSON to the submissions relay without a preflight", async () => {
     const fetchMock = vi.fn().mockResolvedValue(accepted());
-    await postLead(buildLeadFields(lead, pageUrl, "", sessionId), fetchMock as typeof fetch);
+    await postLead(
+      buildLeadFields(lead, pageUrl, "", sessionId),
+      fetchMock as typeof fetch,
+    );
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(RELAY_URL);
     expect(init.method).toBe("POST");
-    expect(new Headers(init.headers).get("content-type")).toBe("text/plain;charset=UTF-8");
-    expect(JSON.parse(String(init.body))).toEqual(expect.objectContaining({ formId: FORM_ID }));
+    expect(new Headers(init.headers).get("content-type")).toBe(
+      "text/plain;charset=UTF-8",
+    );
+    expect(JSON.parse(String(init.body))).toEqual(
+      expect.objectContaining({ formId: FORM_ID }),
+    );
   });
 
   it("prefetches consultation slots on page load and stores the result with a fetch time", async () => {
     const module = await import("../../docs/guide/ai/lead-form.js");
     expect(module).toHaveProperty("prefetchConsultationSlots");
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 200, slots: [] })));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: 200, slots: [] })),
+      );
     const storage = { setItem: vi.fn() };
-    await (module as typeof module & { prefetchConsultationSlots: Function }).prefetchConsultationSlots(fetchMock, storage);
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("?path=consultation-slots"), expect.objectContaining({ method: "GET" }));
-    expect(storage.setItem).toHaveBeenCalledWith(expect.any(String), expect.stringContaining("fetchedAt"));
+    await (
+      module as typeof module & { prefetchConsultationSlots: Function }
+    ).prefetchConsultationSlots(fetchMock, storage);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("?path=consultation-slots"),
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(storage.setItem).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringContaining("fetchedAt"),
+    );
   });
 
   it("submits the three lead values, stores the session, and redirects", async () => {
@@ -91,37 +118,71 @@ describe("AI guide lead form", () => {
       fetchImpl: vi.fn().mockResolvedValue(accepted()),
       storage,
       cryptoImpl: { randomUUID: () => sessionId },
-      location: { origin: "https://uminoseisaku.com", pathname: "/guide/ai/", search: "", assign },
+      location: {
+        origin: "https://uminoseisaku.com",
+        pathname: "/guide/ai/",
+        search: "",
+        assign,
+      },
     });
     await handler({ preventDefault() {} });
     expect(assign).toHaveBeenCalledWith("thanks.html");
-    expect(JSON.parse(storage.setItem.mock.calls[0][1])).toEqual(expect.objectContaining(lead));
-    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty("title");
-    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty("employees");
-    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty("pain");
+    expect(JSON.parse(storage.setItem.mock.calls[0][1])).toEqual(
+      expect.objectContaining(lead),
+    );
+    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty(
+      "title",
+    );
+    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty(
+      "employees",
+    );
+    expect(JSON.parse(storage.setItem.mock.calls[0][1])).not.toHaveProperty(
+      "pain",
+    );
   });
 });
 
 describe("AI guide lead page document", () => {
   it("has the required first-screen controls, no top menu, and no external link except the consent privacy policy link", () => {
-    const html = readFileSync(resolve(__dirname, "../../_site/guide/ai/index.html"), "utf8");
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/index.html"),
+      "utf8",
+    );
     const parsed = new DOMParser().parseFromString(html, "text/html");
     expect(parsed.querySelector("#company")).not.toBeNull();
     expect(parsed.querySelector("#name")).not.toBeNull();
     expect(parsed.querySelector("#email")).not.toBeNull();
     expect(parsed.querySelector("#consent")).not.toBeNull();
     expect(parsed.querySelector("#lead-submit")).not.toBeNull();
-    expect(parsed.querySelectorAll(".guide-form input[required]")).toHaveLength(4);
+    expect(parsed.querySelectorAll(".guide-form input[required]")).toHaveLength(
+      4,
+    );
     expect(parsed.querySelector("#title, #employees, #pain")).toBeNull();
     expect(parsed.querySelector("nav")).toBeNull();
-    expect([...parsed.querySelectorAll("a")].filter((link) => link.closest("header"))).toHaveLength(0);
+    expect(
+      [...parsed.querySelectorAll("a")].filter((link) =>
+        link.closest("header"),
+      ),
+    ).toHaveLength(0);
     expect(parsed.querySelectorAll("header nav, header a")).toHaveLength(0);
     expect(parsed.querySelectorAll("footer a")).toHaveLength(0);
     const externalLinks = [...parsed.querySelectorAll("a")].filter((link) => {
       const href = link.getAttribute("href") ?? "";
-      return href.startsWith("http://") || href.startsWith("https://") || href.startsWith("//");
+      return (
+        href.startsWith("http://") ||
+        href.startsWith("https://") ||
+        href.startsWith("//")
+      );
     });
-    expect(externalLinks.every((link) => link.getAttribute("href")?.includes("privacypolicy"))).toBe(true);
-    expect(externalLinks.every((link) => link.closest(".consent") || link.closest(".company-info"))).toBe(true);
+    expect(
+      externalLinks.every((link) =>
+        link.getAttribute("href")?.includes("privacypolicy"),
+      ),
+    ).toBe(true);
+    expect(
+      externalLinks.every(
+        (link) => link.closest(".consent") || link.closest(".company-info"),
+      ),
+    ).toBe(true);
   });
 });
