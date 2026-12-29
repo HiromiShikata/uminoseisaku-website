@@ -1,14 +1,22 @@
 import { readdir, readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseFrontmatter } from "@astrojs/internal-helpers/frontmatter";
+import { parseFrontmatter } from "astro/markdown";
 import type { Loader } from "astro/loaders";
 
 const publishDateLine =
   /^publishDate:\s*(?:"([^"]+)"|'([^']+)'|([^\s#]+))\s*(?:#.*)?$/m;
 
 async function markdownFiles(directory: string): Promise<string[]> {
-  const entries = await readdir(directory, { withFileTypes: true });
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return [];
+    }
+    throw error;
+  }
   const files = await Promise.all(
     entries.map((entry) => {
       const path = resolve(directory, entry.name);
