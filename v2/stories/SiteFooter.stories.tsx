@@ -11,3 +11,7 @@ export default meta;
 type Story = StoryObj<typeof SiteFooter>;
 
 export const Default: Story = {};
+
+export const WithoutLinks: Story = {
+  args: { footerLinks: [] },
+};
