@@ -62,7 +62,7 @@ const buildWithMissingArticleDirectories = (
   );
   const outputRoot = mkdtempSync(join(tmpdir(), "umino-missing-article-output-"));
   try {
-    const environment = {
+    const environment: NodeJS.ProcessEnv = {
       ...process.env,
       ASTRO_TELEMETRY_DISABLED: "1",
       UMINO_ARTICLE_CONTENT_ROOT: contentRoot,
