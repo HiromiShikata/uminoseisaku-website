@@ -73,6 +73,7 @@ const siteUrlCases: SiteUrlCase[] = [
   { sourcePath: "lp-preview/thanks/consultation/index.html" },
   { sourcePath: "lp-preview/thanks/download/index.html" },
   { sourcePath: "ma/index.html" },
+  { sourcePath: "private/ma/index.html" },
   {
     sourcePath: "md/ci-test.html",
     redirectTarget: "/support.html?item=ci-test",
@@ -165,6 +166,12 @@ describe("Astro site URL coverage", () => {
 
   it("keeps the pre-migration robots noindex page set", () => {
     const noindexPages = htmlFilesUnder(siteRoot)
+      .filter(
+        (htmlFile) =>
+          !htmlFile.includes(
+            `${String.fromCharCode(47)}private${String.fromCharCode(47)}`,
+          ),
+      )
       .filter((htmlFile) => {
         const html = readFileSync(htmlFile, "utf8");
         return /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)/i.test(
@@ -175,6 +182,51 @@ describe("Astro site URL coverage", () => {
       .sort();
 
     expect(noindexPages).toEqual([...preMigrationNoindexPages].sort());
+  });
+
+  it("keeps exactly one noindex robots meta on every private HTML page", () => {
+    const privateHtmlFiles = htmlFilesUnder(resolve(siteRoot, "private"));
+
+    expect(privateHtmlFiles.length).toBeGreaterThan(0);
+    for (const htmlFile of privateHtmlFiles) {
+      const robotsMetas = [
+        ...readFileSync(htmlFile, "utf8").matchAll(
+          /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*["'])[^>]*>/gi,
+        ),
+      ];
+      expect(robotsMetas, htmlFile).toHaveLength(1);
+      expect(robotsMetas[0][0]).toMatch(
+        /\bcontent=["'][^"']*\bnoindex\b[^"']*["']/i,
+      );
+    }
+  });
+
+  it("does not mention private pages in robots.txt or link to them from public HTML", () => {
+    expect(readFileSync(resolve(siteRoot, "robots.txt"), "utf8")).not.toMatch(
+      /private/i,
+    );
+
+    for (const htmlFile of htmlFilesUnder(siteRoot)) {
+      if (
+        htmlFile.includes(
+          `${String.fromCharCode(47)}private${String.fromCharCode(47)}`,
+        )
+      )
+        continue;
+      const links = [
+        ...readFileSync(htmlFile, "utf8").matchAll(
+          /\b(?:href|src)=["']([^"']+)["']/gi,
+        ),
+      ].map((match) => match[1]);
+      expect(
+        links.filter((link) =>
+          new URL(link, "https://example.test/").pathname.startsWith(
+            "/private/",
+          ),
+        ),
+        htmlFile,
+      ).toEqual([]);
+    }
   });
 
   it("keeps only the two redirect files under v2", () => {
