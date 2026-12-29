@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +9,31 @@ const siteRoot = resolve(
 
 const readSiteFile = (relativePath: string): string =>
   readFileSync(resolve(siteRoot, relativePath), "utf8");
+
+const servedUrlFor = (relativePath: string): string => {
+  if (relativePath === "index.html") return "/";
+  if (relativePath.endsWith("/index.html")) {
+    return `/${relativePath.slice(0, -"index.html".length)}`;
+  }
+  return `/${relativePath}`;
+};
+
+const htmlFilesUnder = (directory: string): string[] =>
+  readdirSync(directory).flatMap((entry) => {
+    const path = resolve(directory, entry);
+    return statSync(path).isDirectory()
+      ? htmlFilesUnder(path)
+      : path.endsWith(".html")
+        ? [path]
+        : [];
+  });
+
+const jsonLdBlocks = (html: string): string[] =>
+  [
+    ...html.matchAll(
+      /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ].map(([, block]) => block);
 
 describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
   "article flag-on output",
@@ -174,6 +199,61 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
         expect(html, relativePath).toContain(
           `<meta name="twitter:description" content="${description}"`,
         );
+        if (new URL(url).pathname === "/") {
+          expect(description).toBe(
+            "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
+          );
+        }
+      }
+      expect(sitemap).not.toMatch(/<loc>[^<]*\/thanks(?:\/|\.html|<)/);
+      expect(sitemap).not.toMatch(/<loc>[^<]*\/v2(?:\/|\.html|<)/);
+      expect(sitemap).not.toMatch(/<loc>[^<]*\/md\/[^<]*<\/loc>/);
+      expect(sitemap).not.toMatch(/<loc>[^<]*\/google[0-9a-f]+\.html<\/loc>/i);
+    });
+
+    it("uses the served URL for every page canonical and structured-data URL", () => {
+      for (const htmlFile of htmlFilesUnder(siteRoot)) {
+        const relativePath = htmlFile.slice(siteRoot.length + 1);
+        const html = readFileSync(htmlFile, "utf8");
+        if (
+          relativePath.startsWith("storybook/") ||
+          /^google[0-9a-f]+\.html$/i.test(
+            relativePath.split("/").at(-1) ?? "",
+          ) ||
+          /<meta\b[^>]*\bhttp-equiv=["']refresh["']/i.test(html)
+        )
+          continue;
+        const servedUrl = `https://uminoseisaku.com${servedUrlFor(relativePath)}`;
+        expect(html, relativePath).toContain(
+          `<link rel="canonical" href="${servedUrl}">`,
+        );
+        expect(html, relativePath).toContain(
+          `<meta property="og:url" content="${servedUrl}">`,
+        );
+        for (const block of jsonLdBlocks(html)) {
+          const value = JSON.parse(block) as {
+            "@type"?: string;
+            url?: string;
+            mainEntityOfPage?: string | { "@id"?: string };
+          };
+          if (
+            ["WebPage", "Article", "NewsArticle"].includes(value["@type"] ?? "")
+          ) {
+            const mainEntityUrl =
+              typeof value.mainEntityOfPage === "string"
+                ? value.mainEntityOfPage
+                : value.mainEntityOfPage?.["@id"];
+            for (const structuredUrl of [value.url, mainEntityUrl].filter(
+              (url): url is string => url !== undefined,
+            )) {
+              expect(structuredUrl, relativePath).toBe(servedUrl);
+            }
+          }
+        }
+      }
+      for (const htmlFile of htmlFilesUnder(siteRoot)) {
+        const html = readFileSync(htmlFile, "utf8");
+        expect(html, htmlFile).not.toContain("/img/logo.png");
       }
     });
   },

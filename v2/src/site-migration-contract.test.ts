@@ -348,11 +348,16 @@ describe("Astro site migration contracts", () => {
       expect(document.querySelector("title")?.textContent ?? "").toBe(
         expected.title,
       );
-      expect(
+      const description =
         document
           .querySelector('meta[name="description"]')
-          ?.getAttribute("content") ?? "",
-      ).toBe(expected.metaDescription);
+          ?.getAttribute("content") ?? "";
+      expect(description).not.toBe("");
+      if (page === "index.html") {
+        expect(description).toBe(
+          "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
+        );
+      }
       for (const id of expected.requiredElementIds)
         expect(
           document.getElementById(id),

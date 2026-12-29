@@ -37,6 +37,12 @@ describe("sitemapUrlsFromPages", () => {
           html: '<div data-article-list-state="empty"></div>',
         },
         { relativePath: "google8ac6c2c5c02c79f8.html", html: "<html></html>" },
+        { relativePath: "thanks.html", html: "<html></html>" },
+        { relativePath: "thanks/index.html", html: "<html></html>" },
+        {
+          relativePath: "expo2026/giveaway/thanks.html",
+          html: "<html></html>",
+        },
         { relativePath: "asset.txt", html: "not html" },
       ],
       expected: [],

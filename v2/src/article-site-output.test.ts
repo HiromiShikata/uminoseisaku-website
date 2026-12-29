@@ -48,6 +48,17 @@ const indexableHtmlFiles = (): string[] =>
     );
   });
 
+const nonRedirectHtmlFiles = (): string[] =>
+  htmlFilesUnder(siteRoot).filter((file) => {
+    const relativePath = file.slice(siteRoot.length + 1);
+    const fileName = relativePath.split("/").at(-1) ?? "";
+    return (
+      !relativePath.startsWith("storybook/") &&
+      !/^google[0-9a-f]+\.html$/i.test(fileName) &&
+      !isRedirect(readFileSync(file, "utf8"))
+    );
+  });
+
 const extractUrls = (xml: string): string[] =>
   [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) =>
     match[1]
@@ -62,7 +73,7 @@ const metaContent = (html: string, key: string): string | undefined => {
     if (!new RegExp(`(?:name|property)=["']${key}["']`, "i").test(tag)) {
       continue;
     }
-    return tag.match(/\bcontent=["']([^"']+)["']/i)?.[1];
+    return tag.match(/\bcontent=["']([^"']*)["']/i)?.[1];
   }
   return undefined;
 };
@@ -73,6 +84,48 @@ const jsonLdBlocks = (html: string): string[] =>
       /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
     ),
   ].map((match) => match[1]);
+
+const jsonLdPageUrls = (html: string): string[] =>
+  jsonLdBlocks(html).flatMap((block) => {
+    const value = JSON.parse(block) as {
+      "@type"?: string | string[];
+      url?: string;
+      mainEntityOfPage?: string | { "@id"?: string };
+    };
+    const types = Array.isArray(value["@type"])
+      ? value["@type"]
+      : [value["@type"]];
+    if (
+      !types.some((type) =>
+        ["WebPage", "Article", "NewsArticle"].includes(type ?? ""),
+      )
+    ) {
+      return [];
+    }
+    const mainEntityUrl =
+      typeof value.mainEntityOfPage === "string"
+        ? value.mainEntityOfPage
+        : value.mainEntityOfPage?.["@id"];
+    return [value.url, mainEntityUrl].filter(
+      (url): url is string => url !== undefined,
+    );
+  });
+
+const assertPageMetadata = (htmlFile: string): void => {
+  const html = readFileSync(htmlFile, "utf8");
+  const servedUrl = `${siteOrigin}${servedUrlFor(htmlFile)}`;
+  const description = metaContent(html, "description") ?? "";
+  expect(description, htmlFile).not.toBe("");
+  expect(metaContent(html, "og:description"), htmlFile).toBe(description);
+  expect(metaContent(html, "twitter:description"), htmlFile).toBe(description);
+  expect(metaContent(html, "og:url"), htmlFile).toBe(servedUrl);
+  expect(html, htmlFile).toContain(
+    `<link rel="canonical" href="${servedUrl}">`,
+  );
+  for (const jsonLdUrl of jsonLdPageUrls(html)) {
+    expect(jsonLdUrl, htmlFile).toBe(servedUrl);
+  }
+};
 
 describe("article site output", () => {
   it("requires a built site output for build-output assertions", () => {
@@ -108,6 +161,62 @@ describe("article site output", () => {
     }
   });
 
+  it("keeps descriptions and page URLs aligned on every sitemap page", () => {
+    const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
+    for (const url of extractUrls(sitemap)) {
+      const pathname = new URL(url).pathname;
+      const relativePath = pathname.endsWith(".html")
+        ? pathname.slice(1)
+        : pathname === "/"
+          ? "index.html"
+          : `${pathname.slice(1)}index.html`;
+      assertPageMetadata(resolve(siteRoot, relativePath));
+      if (pathname === "/") {
+        expect(
+          metaContent(
+            readFileSync(resolve(siteRoot, relativePath), "utf8"),
+            "description",
+          ),
+        ).toBe(
+          "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
+        );
+      }
+    }
+  });
+
+  it("keeps canonical, social, and structured-data URLs equal to served URLs", () => {
+    for (const htmlFile of nonRedirectHtmlFiles()) {
+      const html = readFileSync(htmlFile, "utf8");
+      const servedUrl = `${siteOrigin}${servedUrlFor(htmlFile)}`;
+      expect(html, htmlFile).toContain(
+        `<link rel="canonical" href="${servedUrl}">`,
+      );
+      expect(metaContent(html, "og:url"), htmlFile).toBe(servedUrl);
+      for (const jsonLdUrl of jsonLdPageUrls(html)) {
+        expect(jsonLdUrl, htmlFile).toBe(servedUrl);
+      }
+    }
+  });
+
+  it("publishes the required PNG assets without the unrelated logo", () => {
+    const pngDimensions = (relativePath: string) => {
+      const bytes = readFileSync(resolve(siteRoot, relativePath));
+      return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+    };
+    expect(pngDimensions("img/umino-social-card.png")).toEqual({
+      width: 1200,
+      height: 630,
+    });
+    const logoDimensions = pngDimensions("img/umino-logo-ja.png");
+    expect(logoDimensions.width).toBeGreaterThanOrEqual(112);
+    expect(logoDimensions.height).toBeGreaterThanOrEqual(112);
+    for (const htmlFile of htmlFilesUnder(siteRoot)) {
+      expect(readFileSync(htmlFile, "utf8"), htmlFile).not.toContain(
+        "/img/logo.png",
+      );
+    }
+  });
+
   it("removes article output and keeps a sitemap containing exactly the indexable URLs", () => {
     expect(existsSync(resolve(siteRoot, "works"))).toBe(false);
     expect(existsSync(resolve(siteRoot, "news"))).toBe(false);
@@ -129,6 +238,13 @@ describe("article site output", () => {
     expect(sitemapUrls).not.toContain(`${siteOrigin}/guide/ai/thanks.html`);
     expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(false);
+    expect(sitemapUrls.some((url) => /\/thanks(?:\/|\.html|$)/.test(url))).toBe(
+      false,
+    );
+    expect(sitemapUrls.some((url) => /\/v2(?:\/|\.html|$)/.test(url))).toBe(
+      false,
+    );
+    expect(sitemapUrls.some((url) => url.includes("/md/"))).toBe(false);
   });
 
   it("records the sitemap in robots.txt without a Disallow directive", () => {
