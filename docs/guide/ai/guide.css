@@ -99,6 +99,9 @@ body.guide-page {
 .guide-page .guide-hero h1 {
   word-break: keep-all;
 }
+.thanks-container .guide-hero {
+  grid-template-columns: 1fr;
+}
 .guide-figure {
   margin: 0;
 }
