@@ -115,7 +115,7 @@ test.describe("site body layout", () => {
         expect(technicalRow).toContain("Murecho");
         expect(heroBorder).toEqual([
           "rgba(255, 255, 255, 0.13)",
-          "rgba(255, 255, 255, 0.4)",
+          "rgba(255, 255, 255, 0.13)",
         ]);
         expect(heroRectangle).toEqual({
           height: viewport.width > 760 ? 476 : 462,

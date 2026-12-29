@@ -23,10 +23,6 @@ body.data-analysis-page {
   max-width: none;
 }
 
-.data-analysis-page .site-header a.button {
-  color: var(--color-on-primary);
-}
-
 :where(.theme-body) :where(main, section, menu) {
   display: block;
 }

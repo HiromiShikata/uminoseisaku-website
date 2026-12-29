@@ -28,6 +28,19 @@ button,
   letter-spacing: 0.04em;
 }
 
+.site-header,
+.site-footer {
+  box-sizing: border-box;
+  font:
+    400 16px/1.8 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-transform: none;
+  word-spacing: normal;
+}
+
 .site-header {
   align-items: center;
   background: var(--color-white);
@@ -52,15 +65,51 @@ button,
   gap: var(--space-4);
 }
 
+.site-header nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 24px;
+}
+
 .site-header nav a,
-.footer-links a {
-  color: var(--color-text);
+.site-footer .footer-links a {
   text-decoration: none;
 }
 
-.site-header nav a:hover,
-.footer-links a:hover {
+.site-header nav a {
+  color: var(--color-text);
+}
+
+.site-header nav a:hover {
   color: var(--color-secondary);
+}
+
+.site-header > .button.small {
+  align-items: center;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  color: var(--color-on-primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font:
+    700 16px/1.5 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  min-height: 24px;
+  padding: var(--space-1) var(--space-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header > .button.small:hover {
+  background: var(--color-ink-800);
+}
+
+.site-header > .button.small:active {
+  background: var(--color-ink-700);
 }
 
 .button {
@@ -97,7 +146,14 @@ button,
   flex-wrap: wrap;
   gap: var(--space-6);
   justify-content: space-between;
+  margin-top: var(--space-6);
   padding: var(--space-12) var(--space-6);
+}
+
+body:has(.ma-page) > .site-footer,
+body:has(#privacypolicy) > .site-footer,
+body:has(#contact) > .site-footer {
+  margin-top: auto;
 }
 
 .site-footer img {
@@ -116,6 +172,10 @@ button,
   color: var(--color-on-hero);
 }
 
+.site-footer .footer-links a:hover {
+  color: var(--color-secondary);
+}
+
 .site-footer span {
   color: var(--color-on-hero);
   width: 100%;
@@ -123,22 +183,21 @@ button,
 
 @media (max-width: 760px) {
   .site-header {
-    flex-wrap: nowrap;
-    gap: 4px;
-    padding-inline: 8px;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
   .site-header nav {
     flex: 1 1 auto;
-    gap: 4px;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
     justify-content: center;
     min-width: 0;
-    flex-wrap: nowrap;
     white-space: nowrap;
   }
 
   .site-header nav a {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .site-brand img {
@@ -146,19 +205,19 @@ button,
   }
 
   .site-header > .button.small {
-    font-size: 10px;
-    padding-inline: 5px;
+    font-size: 13px;
+    padding-inline: var(--space-2);
   }
 }
 
-@media (max-width: 420px) {
-  header.site-header {
+@media (max-width: 600px) {
+  .site-header {
     flex-wrap: wrap;
     padding-block: 6px;
-    row-gap: 2px;
+    row-gap: var(--space-1);
   }
 
-  header.site-header nav {
+  .site-header nav {
     flex-basis: 100%;
     order: 1;
   }

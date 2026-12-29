@@ -35,8 +35,7 @@ const generatedPages = collectHtmlFiles(siteDirectory)
   .map((filePath) => `/${relative(siteDirectory, filePath)}`)
   .sort();
 
-const measureChrome = async (page: Page, path: string) => {
-  await page.goto(path);
+const measureChrome = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(() => {
     const round = (value: number) => Math.round(value * 100) / 100;
@@ -70,45 +69,49 @@ const measureChrome = async (page: Page, path: string) => {
   });
 };
 
+type ChromeMeasurement = Awaited<ReturnType<typeof measureChrome>>;
+
+const referenceMeasurements = new Map<number, ChromeMeasurement>();
+
+const loadReferenceMeasurements = async (page: Page) => {
+  if (referenceMeasurements.size === viewportSizes.length) return;
+  await page.goto(referencePage);
+  for (const viewportSize of viewportSizes) {
+    await page.setViewportSize(viewportSize);
+    referenceMeasurements.set(viewportSize.width, await measureChrome(page));
+  }
+};
+
 test.describe("shared header and footer on every page", () => {
   test("finds the generated pages", () => {
     expect(generatedPages.length).toBeGreaterThan(30);
   });
 
   for (const path of generatedPages) {
-    test(`match the home page on ${path}`, async ({ page }) => {
-      await page.route(
-        (url) => url.hostname !== "127.0.0.1",
-        (route) => route.abort(),
-      );
-      for (const viewportSize of viewportSizes) {
-        await page.setViewportSize(viewportSize);
-        const reference = await measureChrome(page, referencePage);
-        const actual = await measureChrome(page, path);
-        expect(actual, `${path} at ${viewportSize.width}px`).toEqual(reference);
-      }
-    });
-
-    test(`end with the footer at or below the bottom of the screen on ${path}`, async ({
+    test(`match the home page and end the screen on ${path}`, async ({
       page,
     }) => {
       await page.route(
         (url) => url.hostname !== "127.0.0.1",
         (route) => route.abort(),
       );
+      await loadReferenceMeasurements(page);
+      await page.goto(path);
       for (const viewportSize of viewportSizes) {
         await page.setViewportSize(viewportSize);
-        await page.goto(path);
+        const label = `${path} at ${viewportSize.width}px`;
+        expect
+          .soft(await measureChrome(page), label)
+          .toEqual(referenceMeasurements.get(viewportSize.width));
         const footerBottom = await page
           .locator(".site-footer")
           .evaluate(
             (element) =>
               element.getBoundingClientRect().bottom + window.scrollY,
           );
-        expect(
-          footerBottom,
-          `${path} at ${viewportSize.width}px`,
-        ).toBeGreaterThanOrEqual(viewportSize.height - 0.5);
+        expect
+          .soft(footerBottom, label)
+          .toBeGreaterThanOrEqual(viewportSize.height - 0.5);
       }
     });
   }

@@ -251,36 +251,6 @@ const {
     }
   }
 
-  .site-header {
-    align-items: center;
-    background: var(--color-white);
-    border-bottom: var(--border-width) solid var(--color-line);
-    display: flex;
-    gap: var(--space-6);
-    justify-content: space-between;
-    padding: var(--space-4) var(--space-6);
-    position: relative;
-    z-index: 10;
-  }
-  .site-brand img {
-    display: block;
-    height: 36px;
-    width: auto;
-  }
-  .site-header nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-  }
-  .site-header nav a,
-  .footer-links a {
-    color: var(--color-text);
-    text-decoration: none;
-  }
-  .site-header nav a:hover,
-  .footer-links a:hover {
-    color: var(--color-secondary);
-  }
   .button {
     background: var(--color-primary);
     border: 1px solid var(--color-primary);
@@ -302,24 +272,6 @@ const {
   .button.small {
     padding: var(--space-1) var(--space-3);
   }
-  .site-header > .button.small {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-  .site-footer {
-    align-items: center;
-    background: var(--color-ink-900);
-    color: var(--color-on-hero);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
-    justify-content: space-between;
-    padding: var(--space-12) var(--space-6);
-    margin-top: var(--space-6);
-  }
-  body:has(.ma-page) > .site-footer,
-  body:has(#privacypolicy) > .site-footer,
-  body:has(#contact) > .site-footer { margin-top: auto; }
   body.ma-body,
   body.lp-thanks-page {
     background: var(--color-page-background);
@@ -328,22 +280,6 @@ const {
     box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
   body.expo-page { background: var(--color-grey-50); }
-  .site-footer img {
-    filter: brightness(0) invert(1);
-    height: 32px;
-    width: auto;
-  }
-  .site-footer .footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-  }
-  .site-footer .footer-links a {
-    color: var(--color-on-hero);
-  }
-  .site-footer span {
-    width: 100%;
-  }
   @media (max-width: 760px) {
     body.giveaway-page main {
       padding: 34px 0 56px;
@@ -421,30 +357,6 @@ const {
       margin-top: 0;
     }
 
-    .site-header {
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 4px;
-      padding-inline: 8px;
-    }
-    .site-header nav {
-      flex: 1 1 auto;
-      gap: 4px;
-      justify-content: center;
-      min-width: 0;
-      flex-wrap: nowrap;
-      white-space: nowrap;
-    }
-    .site-header nav a {
-      font-size: 10px;
-    }
-    .site-brand img {
-      height: 24px;
-    }
-    .site-header > .button.small {
-      font-size: 10px;
-      padding-inline: 5px;
-    }
     h1 {
       font-size: 32px;
     }
@@ -455,10 +367,6 @@ const {
 </style>
 
 <style is:global>
-  .site-footer span {
-    color: var(--color-on-hero);
-  }
-
   .hero .badge-closed {
     background: var(--color-white);
     color: var(--color-ink-900);

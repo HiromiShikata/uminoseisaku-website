@@ -8,7 +8,6 @@
   --ma-input-border: var(--color-grey-200);
   --ma-divider: var(--color-grey-200);
   --ma-error: var(--color-muted);
-  --ma-page-top-border-width: 6px;
   --ma-page-header-padding-block: 14px;
 }
 
@@ -20,7 +19,6 @@
 
 body {
   margin: 0;
-  border-top: var(--ma-page-top-border-width) solid var(--ma-navy);
   background: var(--ma-page-background);
   color: var(--ma-text);
   font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
@@ -28,8 +26,7 @@ body {
 }
 
 .ma-page-header {
-  padding: calc(var(--ma-page-header-padding-block) - var(--ma-page-top-border-width)) 16px
-    var(--ma-page-header-padding-block);
+  padding: var(--ma-page-header-padding-block) 16px;
   background: var(--ma-navy);
   color: var(--ma-white);
   font-size: 16px;
