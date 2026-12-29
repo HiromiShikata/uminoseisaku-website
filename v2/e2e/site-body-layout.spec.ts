@@ -634,3 +634,29 @@ test.describe("field record mobile paper layout", () => {
     }
   });
 });
+
+test.describe("home hero matches the live home page", () => {
+  for (const viewportSize of viewportSizes) {
+    test(`draws the hero line and button at ${viewportSize.width}px`, async ({
+      page,
+    }) => {
+      await abortExternalRequests(page);
+      await page.setViewportSize(viewportSize);
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const line = await page.locator(".hero").evaluate((element) => {
+        const style = getComputedStyle(element, "::after");
+        return [
+          style.borderTopColor,
+          style.borderRightColor,
+          style.borderBottomColor,
+          style.borderLeftColor,
+        ];
+      });
+      expect(line).toEqual(Array(4).fill("rgba(255, 255, 255, 0.13)"));
+      const button = await page.locator(".hero .button").boundingBox();
+      expect(button?.width).toBeCloseTo(144.2, 0);
+      expect(button?.height).toBe(48);
+    });
+  }
+});

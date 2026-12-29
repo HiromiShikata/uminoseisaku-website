@@ -97,4 +97,65 @@ test.describe("site header layout", () => {
       }
     }
   });
+
+  test("keeps the nav links readable and tappable on one row at 390px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const links = await page.locator(".site-header nav a").evaluateAll((all) =>
+      all.map((link) => ({
+        fontSize: Number.parseFloat(getComputedStyle(link).fontSize),
+        height: link.getBoundingClientRect().height,
+      })),
+    );
+    expect(links).toHaveLength(navigation.length);
+    for (const link of links) {
+      expect(link.fontSize).toBeGreaterThanOrEqual(13);
+      expect(link.height).toBeGreaterThanOrEqual(24);
+    }
+    const { tops } = await linkRows(page);
+    expect(tops.length).toBe(1);
+    const button = await page.locator(".site-header > .button").boundingBox();
+    expect(button?.height).toBeGreaterThanOrEqual(24);
+  });
+
+  for (const width of [320, 390, 600, 601, 760, 761]) {
+    test(`overlaps and overflows nothing in the header at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const boxes = await page
+        .locator(".site-brand, .site-header nav a, .site-header > .button")
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const box = element.getBoundingClientRect();
+            return {
+              label: element.textContent?.trim() || "logo",
+              left: box.left,
+              right: box.right,
+              top: box.top,
+              bottom: box.bottom,
+              clipped: element.scrollWidth > Math.ceil(box.width),
+            };
+          }),
+        );
+      expect(boxes).toHaveLength(navigation.length + 2);
+      for (const [index, box] of boxes.entries()) {
+        expect(box.left, box.label).toBeGreaterThanOrEqual(0);
+        expect(box.right, box.label).toBeLessThanOrEqual(width);
+        expect(box.clipped, box.label).toBe(false);
+        for (const other of boxes.slice(index + 1)) {
+          const overlaps =
+            box.left < other.right &&
+            other.left < box.right &&
+            box.top < other.bottom &&
+            other.top < box.bottom;
+          expect(overlaps, `${box.label} and ${other.label}`).toBe(false);
+        }
+      }
+    });
+  }
 });
