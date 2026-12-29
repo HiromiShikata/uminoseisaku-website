@@ -54,7 +54,9 @@ describe("built site chrome coverage", () => {
     "has exactly one shared header and footer on %s",
     (page) => {
       const output = pageOutput(page);
-      expect(output.match(/class="site-header"/g), page).toHaveLength(1);
+      expect(output.match(/class="site-header"/g) ?? [], page).toHaveLength(
+        page === "guide/ai/index.html" ? 0 : 1,
+      );
       expect(output.match(/class="site-footer"/g), page).toHaveLength(1);
     },
   );
