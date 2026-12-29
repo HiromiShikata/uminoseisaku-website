@@ -2,25 +2,6 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const forbiddenPrivateFileExtensions = new Set([
-  "pdf",
-  "doc",
-  "docx",
-  "docm",
-  "dot",
-  "dotx",
-  "xls",
-  "xlsx",
-  "xlsm",
-  "xlsb",
-  "ppt",
-  "pptx",
-  "pptm",
-  "pps",
-  "ppsx",
-  "zip",
-]);
-
 const protectedElementNames = new Set([
   "comment",
   "script",
@@ -200,12 +181,7 @@ export const enforcePrivatePageBuildPolicy = async (outputDirectoryUrl) => {
     if (error.code === "ENOENT") return [];
     throw error;
   });
-  const forbiddenFiles = files.filter((path) => {
-    const extension = path.split(".").pop()?.toLowerCase();
-    return (
-      extension !== undefined && forbiddenPrivateFileExtensions.has(extension)
-    );
-  });
+  const forbiddenFiles = files.filter((path) => !path.endsWith(".html"));
   if (forbiddenFiles.length > 0) {
     throw new Error(
       `Private output contains forbidden document files: ${forbiddenFiles.join(", ")}`,
