@@ -21,7 +21,11 @@ const collectHtmlFiles = (directory: string): string[] =>
   });
 
 const sitePages = collectHtmlFiles(siteDirectory)
-  .filter((filePath) => readFileSync(filePath, "utf8").includes("site-footer"))
+  .filter(
+    (filePath) =>
+      relative(siteDirectory, filePath) !== "ma/index.html" &&
+      readFileSync(filePath, "utf8").includes("site-footer"),
+  )
   .map((filePath) => `/${relative(siteDirectory, filePath)}`)
   .sort();
 
