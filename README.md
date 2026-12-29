@@ -7,3 +7,12 @@ This repository only allows squash merges. Merge commits and rebase merges are d
 Pull request auto-merge is configured to use the `SQUASH` method. Workflows that call
 `enablePullRequestAutoMerge` must specify `mergeMethod: SQUASH` in the GraphQL mutation
 or the call will fail with `Merge method merge commits are not allowed on this repository`.
+
+## Adding a works or news article
+
+Add a Markdown file at `v2/src/content/works/<slug>.md` or
+`v2/src/content/news/<slug>.md`. Its frontmatter must include `title`, `summary`,
+and `publishDate` in `YYYY-MM-DD` format.
+
+An article appears in the build from 00:00 Asia/Tokyo on its publish date. The
+site is rebuilt at 15:17 and 18:17 UTC every day and on each push to `main`.

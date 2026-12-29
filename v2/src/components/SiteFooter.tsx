@@ -2,6 +2,8 @@ export type SiteFooterLink = { label: string; href: string };
 
 export type SiteFooterProps = {
   footerLinks?: SiteFooterLink[];
+  publicWorks?: boolean;
+  publicNews?: boolean;
 };
 
 const defaultFooterLinks: SiteFooterLink[] = [
@@ -17,12 +19,19 @@ const defaultFooterLinks: SiteFooterLink[] = [
 
 export function SiteFooter({
   footerLinks = defaultFooterLinks,
+  publicWorks = false,
+  publicNews = false,
 }: SiteFooterProps) {
+  const visibleFooterLinks = [
+    ...footerLinks,
+    ...(publicWorks ? [{ label: "実績", href: "/works/" }] : []),
+    ...(publicNews ? [{ label: "ニュース", href: "/news/" }] : []),
+  ];
   return (
     <footer className="site-footer">
       <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
       <nav className="footer-links" aria-label="補助リンク">
-        {footerLinks.map((item) => (
+        {visibleFooterLinks.map((item) => (
           <a key={item.href} href={item.href}>
             {item.label}
           </a>

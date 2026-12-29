@@ -5,6 +5,14 @@ import "@fontsource/murecho/400.css";
 import "@fontsource/murecho/700.css";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import { getCollection } from "astro:content";
+import { isPublicOnDate } from "../publication";
+import {
+  socialTags,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "../social-head";
+import { absoluteUrl } from "../site-origin";
 import "../styles/site-chrome.css";
 import "../styles/tokens.css";
 
@@ -15,6 +23,8 @@ type Props = {
   trimSlot?: boolean;
   bodyClass?: string;
   bodyWrapperClass?: string;
+  jsonLd?: Record<string, unknown>[];
+  ogType?: "website" | "article";
 };
 
 const {
@@ -24,7 +34,28 @@ const {
   trimSlot = false,
   bodyClass = "",
   bodyWrapperClass = "",
+  jsonLd = [],
+  ogType = "website",
 } = Astro.props;
+const buildTime = new Date();
+const publicWorks = (await getCollection("works")).some((entry) =>
+  isPublicOnDate(entry.data.publishDate, buildTime),
+);
+const publicNews = (await getCollection("news")).some((entry) =>
+  isPublicOnDate(entry.data.publishDate, buildTime),
+);
+const canonicalPath = Astro.url.pathname === "/index.html"
+  ? "/"
+  : Astro.url.pathname.endsWith("/index.html")
+    ? `/${Astro.url.pathname.slice(1, -"index.html".length)}`
+    : Astro.url.pathname.endsWith(".html")
+      ? Astro.url.pathname
+      : Astro.url.pathname.endsWith("/")
+        ? Astro.url.pathname
+        : `${Astro.url.pathname}/`;
+const pageUrl = absoluteUrl(canonicalPath);
+const metadata = socialTags({ title, description, url: pageUrl, type: ogType });
+const pageJsonLd = jsonLd.length > 0 ? jsonLd : [];
 ---
 
 <!doctype html>
@@ -34,6 +65,17 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+    {Object.entries(metadata).map(([key, content]) =>
+      key.startsWith("twitter:") ? (
+        <meta name={key} content={content} />
+      ) : (
+        <meta property={key} content={content} />
+      ),
+    )}
+    {pageJsonLd.map((value) => (
+      <script type="application/ld+json" set:html={JSON.stringify(value)} />
+    ))}
     <slot name="head" />
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
@@ -49,13 +91,15 @@ const {
           <a href="/#services">サービス</a>
           <a href="/#information">技術情報</a>
           <a href="/#company">会社概要</a>
+          {publicWorks && <a href="/works/">実績</a>}
+          {publicNews && <a href="/news/">ニュース</a>}
         </nav>
         <a class="button small" href="mailto:contact@uminoseisaku.com">
           相談する
         </a>
       </header>
     ) : (
-      <SiteHeader />
+      <SiteHeader publicWorks={publicWorks} publicNews={publicNews} />
     )}
     {bodyWrapperClass ? (
       <div class={bodyWrapperClass}>
@@ -64,7 +108,7 @@ const {
     ) : (
       <slot />
     )}
-    <SiteFooter />
+    <SiteFooter publicWorks={publicWorks} publicNews={publicNews} />
   </body>
 </html>
 
