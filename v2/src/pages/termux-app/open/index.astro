@@ -1,0 +1,15 @@
+---
+const headExtra =
+  '<script is:inline>\n      (function () {\n        var releaseUrl = "https://github.com/HiromiShikata/termux-app/releases/latest";\n        var apkUrl = "https://github.com/HiromiShikata/termux-app/releases/latest/download/termux-app_universal.apk";\n        function buildAppIntentUrl(userAgent, fragmentWithHash) {\n          if (!/Android/i.test(userAgent)) {\n            return null;\n          }\n          var fragment = fragmentWithHash.charAt(0) === "#" ? fragmentWithHash.slice(1) : fragmentWithHash;\n          if (!/^[A-Za-z0-9._~%&=+-]+$/.test(fragment)) {\n            return null;\n          }\n          if (/%(?:[01][0-9a-f]|20|22|3[ce]|60|7f|[89a-f][0-9a-f])/i.test(fragment)) {\n            return null;\n          }\n          if (!/(^|&)hs-termux-open=/.test(fragment)) {\n            return null;\n          }\n          return "intent://uminoseisaku.com/termux-app/open#" + fragment +\n            "#Intent;scheme=https;package=com.termux;S.browser_fallback_url=" + encodeURIComponent(apkUrl) + ";end";\n        }\n        var fragmentAtLoad = location.hash;\n        history.replaceState(null, "", location.pathname + location.search);\n        location.replace(buildAppIntentUrl(navigator.userAgent, fragmentAtLoad) || releaseUrl);\n      })();\n    </script>\n    \n    <meta name="robots" content="noindex">\n    <meta name="referrer" content="no-referrer">\n    <meta http-equiv="refresh" content="0; url=https://github.com/HiromiShikata/termux-app/releases/latest">';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HS Termux</title>
+    <Fragment set:html={headExtra} />
+  </head>
+  <body></body>
+</html>

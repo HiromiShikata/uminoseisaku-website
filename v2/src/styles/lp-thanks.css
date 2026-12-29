@@ -1,0 +1,116 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
+  color: var(--color-ink-900);
+  line-height: 1.8;
+  background: var(--color-white);
+}
+.band h1 {
+  font-size: 32px;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+.band,
+.card {
+  letter-spacing: normal;
+}
+.band {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  padding: 96px 24px 72px;
+}
+.wrap {
+  max-width: 760px;
+  margin: auto;
+}
+.card {
+  background: var(--color-white);
+  max-width: 640px;
+  margin: -28px auto 0;
+  padding: 36px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 9%, transparent);
+  margin-bottom: var(--space-6);
+}
+.btn {
+  display: inline-flex;
+  background: var(--color-accent);
+  color: var(--color-ink-900);
+  text-decoration: none;
+  padding: 18px 32px;
+  border-radius: 8px;
+  font-weight: 700;
+  margin: 16px 0;
+}
+.btn:after {
+  content: " →";
+}
+@media (min-width: 601px) {
+  main.card {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .band {
+    padding: 64px 20px 52px;
+  }
+  .card {
+    margin: -20px 20px 0;
+    padding: 24px;
+  }
+  .band h1 {
+    font-size: 28px;
+  }
+}
+.availability {
+  margin: 0 0 20px;
+}
+.availability.label {
+  font-size: 14px;
+}
+.availability-label {
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  margin: 0 0 8px;
+}
+.availability-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-block;
+  border: 1px solid var(--color-grey-100);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 15px;
+}
+.chip.scarce {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-ink-900);
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  body.lp-thanks-consultation {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .lp-thanks-consultation .btn {
+    min-height: 48px;
+    align-items: center;
+  }
+  .lp-thanks-consultation .availability {
+    margin-bottom: 20px;
+  }
+  .lp-thanks-consultation .availability-label {
+    font-size: 14px;
+  }
+  .lp-thanks-consultation .card {
+    padding: 24px 20px;
+  }
+}

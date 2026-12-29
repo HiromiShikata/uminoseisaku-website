@@ -3,6 +3,8 @@ import { createRequire } from "module";
 import { resolve } from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.setConfig({ testTimeout: 15000 });
+
 type MaPageWindow = Window & typeof globalThis;
 
 type MaPageDomOptions = {
@@ -23,8 +25,8 @@ type AnswerChoiceNumber = 1 | 2 | 4;
 type RecordSendOutcome = "succeeds" | "fails";
 
 const siteOrigin = "https://uminoseisaku.com";
-const siteRootDirectory = resolve("../docs");
-const neutralPagePathname = "/ma/";
+const siteRootDirectory = resolve("../_site");
+const neutralPagePathname = "/private/ma/";
 const sampleDealId = "x0000";
 const sampleDealBase64Url =
   "eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ";
@@ -84,10 +86,10 @@ const answerChoiceLabelByNumber: Readonly<Record<AnswerChoiceNumber, string>> =
   };
 
 const pageText = {
-  companyHeader: "海野制作株式会社",
   heading: "譲渡案件のご案内",
   dealSummaryHeading: "案件の概要",
-  dealSummaryLocationAndScaleLine: "所在地と規模：サンプル地域・サンプル従業員数あ",
+  dealSummaryLocationAndScaleLine:
+    "所在地と規模：サンプル地域・サンプル従業員数あ",
   dealSummaryRevenueLine: "売上高：サンプル売上高み",
   choiceIntro:
     "今回ご案内した案件への関心と、今後の案件紹介に関するご希望について、当てはまるものを1つお選びください。",
@@ -137,7 +139,11 @@ const sellerAttributeWords = [
   "コンサル",
 ];
 
-const dealSummaryApprovedWords = ["サンプル地域", "サンプル従業員数あ", "サンプル売上高み"];
+const dealSummaryApprovedWords = [
+  "サンプル地域",
+  "サンプル従業員数あ",
+  "サンプル売上高み",
+];
 
 const estimateWord = "目安";
 
@@ -297,7 +303,10 @@ const pageLoad = async (
 ): Promise<LoadedPage> => {
   const { answerPageStart } = await import("../../docs/ma/assets/ma.js");
   const dom = new JSDOM(
-    readFileSync(siteFilePathOf(`${neutralPagePathname}index.html`), "utf-8"),
+    readFileSync(
+      siteFilePathOf(`${neutralPagePathname}index.html`),
+      "utf-8",
+    ).replace(/<style[\s\S]*?<\/style>/g, ""),
     {
       url: `${siteOrigin}${neutralPagePathname}${search}`,
       virtualConsole: new VirtualConsole(),
@@ -433,7 +442,10 @@ const shownContentOf = (
 };
 
 const shownTextOf = (page: LoadedMaPage): string =>
-  shownContentOf(page.window, page.document.body);
+  shownContentOf(
+    page.window,
+    page.document.querySelector("main") ?? page.document.body,
+  );
 
 const textsFoundInOrder = (
   content: string,
@@ -452,8 +464,16 @@ const textsFoundInOrder = (
 };
 
 const shownElementsOf = (page: LoadedMaPage, selector: string): Element[] =>
-  Array.from(page.document.querySelectorAll(selector)).filter((element) =>
-    isElementShown(page.window, element),
+  Array.from(
+    (page.document.querySelector("main") ?? page.document).querySelectorAll(
+      selector,
+    ),
+  ).filter((element) => isElementShown(page.window, element));
+
+const documentHeaderClassNamesOf = (page: LoadedMaPage): string[] =>
+  Array.from(
+    page.document.querySelectorAll("header"),
+    (header) => header.className,
   );
 
 const isAnswerChoiceLinkTarget = (linkTarget: URL): boolean =>
@@ -771,7 +791,7 @@ describe("M&A neutral page", () => {
         search,
         sentRecords: [],
         sentRequests: [],
-        headerCount: 0,
+        headerCount: 1,
         headingCount: 0,
         answerChoiceLinkCount: 0,
         formCount: 0,
@@ -807,10 +827,31 @@ describe("M&A pages document", () => {
       perDealPage: robotsContentsOf(perDealPage),
     }).toEqual({ neutralPage: ["noindex"], perDealPage: ["noindex"] });
   });
+
+  it("loads the private page assets and the GA4 initializer from their public paths", async () => {
+    const page = await pageLoad("");
+
+    expect(
+      Array.from(page.document.querySelectorAll("script[src]"), (script) =>
+        script.getAttribute("src"),
+      ),
+    ).toContain("/js/ga4-init.js");
+    expect(
+      Array.from(page.document.querySelectorAll("script[src]"), (script) =>
+        script.getAttribute("src"),
+      ),
+    ).toContain("/ma/assets/ma.js");
+    expect(
+      Array.from(
+        page.document.querySelectorAll('link[rel="stylesheet"]'),
+        (link) => link.getAttribute("href"),
+      ),
+    ).toContain("/ma/assets/ma.css");
+  });
 });
 
 describe("M&A per-deal answer page choice screen", () => {
-  it("shows only the company header, the heading, the two deal fact lines (no deal summary heading), the question, the three answer links in one container and the contact line", async () => {
+  it("shows only the common header, the heading, the two deal fact lines (no deal summary heading), the question, the three answer links in one container and the contact line", async () => {
     const page = await pageLoad(
       `?d=${sampleDealBase64Url}&c=${verificationCompanyNameBase64Url}`,
     );
@@ -818,7 +859,7 @@ describe("M&A per-deal answer page choice screen", () => {
 
     expect({
       shownText: shownTextOf(page),
-      headerTexts: shownElementsOf(page, "header").map(normalizedTextOf),
+      headerClassNames: documentHeaderClassNamesOf(page),
       headingTexts: shownElementsOf(page, "h1").map(normalizedTextOf),
       answerChoiceLinkTexts: answerChoiceLinks.map(normalizedTextOf),
       answerChoiceLinkContainerCount: new Set(
@@ -830,7 +871,6 @@ describe("M&A per-deal answer page choice screen", () => {
       ),
     }).toEqual({
       shownText: [
-        pageText.companyHeader,
         pageText.heading,
         pageText.dealSummaryLocationAndScaleLine,
         pageText.dealSummaryRevenueLine,
@@ -842,7 +882,7 @@ describe("M&A per-deal answer page choice screen", () => {
       ]
         .map(asciiWhitespaceRemove)
         .join(""),
-      headerTexts: [pageText.companyHeader],
+      headerClassNames: ["site-header"],
       headingTexts: [pageText.heading],
       answerChoiceLinkTexts: answerChoiceNumbers.map(
         (answerChoiceNumber) => answerChoiceLabelByNumber[answerChoiceNumber],
@@ -877,7 +917,7 @@ describe("M&A per-deal answer page choice screen", () => {
     );
   });
 
-  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
+  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/private/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
     const linkCases = [
       {
         dealBase64Url: sampleDealBase64Url,
@@ -910,7 +950,7 @@ describe("M&A per-deal answer page choice screen", () => {
         companyNameBase64Url,
         linkHrefs: answerChoiceNumbers.map(
           (answerChoiceNumber) =>
-            `https://uminoseisaku.com/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
+            `https://uminoseisaku.com/private/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
         ),
       })),
     );
@@ -1934,7 +1974,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
     );
   });
 
-  it("starts the choice, contact, completion and send failure screens with the company header and the heading and shows none of the removed texts", async () => {
+  it("starts the choice, contact, completion and send failure screens with the common header only, the heading and shows none of the removed texts", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const screens: {
       screenName: string;
@@ -1960,9 +2000,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
         load: () => sendFailureScreenLoad(2),
       },
     ];
-    const headerAndHeading = asciiWhitespaceRemove(
-      `${pageText.companyHeader}${pageText.heading}`,
-    );
+    const headerAndHeading = asciiWhitespaceRemove(`${pageText.heading}`);
     const outcomes = [];
     for (const { screenName, load } of screens) {
       const page = await load();
@@ -1970,7 +2008,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
       outcomes.push({
         screenName,
         shownTextStart: shownTextOf(page).slice(0, headerAndHeading.length),
-        headerTexts: shownElementsOf(page, "header").map(normalizedTextOf),
+        headerClassNames: documentHeaderClassNamesOf(page),
         headingTexts: shownElementsOf(page, "h1").map(normalizedTextOf),
         removedTextsFound: removedPageTexts.filter((removedText) =>
           renderedDomText.includes(removedText),
@@ -1982,7 +2020,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
       screens.map(({ screenName }) => ({
         screenName,
         shownTextStart: headerAndHeading,
-        headerTexts: [pageText.companyHeader],
+        headerClassNames: ["site-header"],
         headingTexts: [pageText.heading],
         removedTextsFound: [],
       })),
@@ -2244,7 +2282,6 @@ describe("M&A per-deal answer page deal summary", () => {
     }).toStrictEqual({
       lineText: t0001DealSummaryLine,
       shownText: [
-        pageText.companyHeader,
         pageText.heading,
         t0001DealSummaryLine,
         pageText.choiceIntro,
@@ -2298,7 +2335,7 @@ describe("M&A per-deal answer page deal summary", () => {
         situation,
         lineText,
         markupElementsInLineCount: 0,
-        imageElementCount: 0,
+        imageElementCount: 2,
         scriptElementsWithPayloadCount: 0,
       })),
     );

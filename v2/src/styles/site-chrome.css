@@ -1,0 +1,229 @@
+@import "@fontsource/libre-caslon-text/400.css";
+@import "@fontsource/zen-old-mincho/500.css";
+@import "@fontsource/murecho/400.css";
+@import "@fontsource/murecho/700.css";
+@import "./tokens.css";
+
+html {
+  font-family: "Murecho", "Hiragino Sans", sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+}
+
+button,
+.button {
+  border-radius: var(--radius-control);
+  font:
+    700 16px/1.5 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.site-header,
+.site-footer {
+  box-sizing: border-box;
+  font:
+    400 16px/1.8 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-transform: none;
+  word-spacing: normal;
+}
+
+.site-header {
+  align-items: center;
+  background: var(--color-white);
+  border-bottom: var(--border-width) solid var(--color-line);
+  display: flex;
+  gap: var(--space-6);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+  position: relative;
+  z-index: 10;
+}
+
+.site-brand img {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-header nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 24px;
+}
+
+.site-header nav a,
+.site-footer .footer-links a {
+  text-decoration: none;
+}
+
+.site-header nav a {
+  color: var(--color-text);
+}
+
+.site-header nav a:hover {
+  color: var(--color-secondary);
+}
+
+.site-header > .button.small {
+  align-items: center;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  color: var(--color-on-primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font:
+    700 16px/1.5 "Murecho",
+    "Hiragino Sans",
+    sans-serif;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  min-height: 24px;
+  padding: var(--space-1) var(--space-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header > .button.small:hover {
+  background: var(--color-ink-800);
+}
+
+.site-header > .button.small:active {
+  background: var(--color-ink-700);
+}
+
+.button {
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  color: var(--color-on-primary);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--color-ink-800);
+}
+
+.button:active {
+  background: var(--color-ink-700);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: var(--color-grey-100);
+  color: var(--color-grey-600);
+}
+
+.button.small {
+  padding: var(--space-1) var(--space-3);
+}
+
+.site-footer {
+  align-items: center;
+  background: var(--color-ink-900);
+  color: var(--color-on-hero);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  padding: var(--space-12) var(--space-6);
+}
+
+body:has(.ma-page) > .site-footer,
+body:has(#privacypolicy) > .site-footer,
+body:has(#contact) > .site-footer {
+  margin-top: auto;
+}
+
+.site-footer img {
+  filter: brightness(0) invert(1);
+  height: 32px;
+  width: auto;
+}
+
+.site-footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-footer .footer-links a {
+  color: var(--color-on-hero);
+}
+
+.site-footer .footer-links a:hover {
+  color: var(--color-secondary);
+}
+
+.site-footer span {
+  color: var(--color-on-hero);
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+
+  .site-header nav {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .site-header nav a {
+    font-size: 13px;
+  }
+
+  .site-brand img {
+    height: 24px;
+  }
+
+  .site-header > .button.small {
+    font-size: 13px;
+    padding-inline: var(--space-2);
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding-block: 6px;
+    row-gap: var(--space-1);
+  }
+
+  .site-header nav {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.company {
+  margin-left: calc((100% - 100vw) / 2);
+  width: 100vw;
+}

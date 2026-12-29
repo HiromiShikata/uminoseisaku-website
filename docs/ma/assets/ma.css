@@ -1,15 +1,13 @@
 :root {
-  --ma-navy: #1b2f55;
-  --ma-navy-soft: #eef1f7;
-  --ma-white: #ffffff;
-  --ma-page-background: #f7f8fa;
-  --ma-text: #2b3445;
-  --ma-muted-text: #5b6475;
-  --ma-input-border: #c5cad6;
-  --ma-divider: #dde1e8;
-  --ma-error: #b3261e;
-  --ma-page-top-border-width: 6px;
-  --ma-page-header-padding-block: 14px;
+  --ma-navy: var(--color-ink-900);
+  --ma-navy-soft: var(--color-grey-50);
+  --ma-white: var(--color-white);
+  --ma-page-background: var(--color-grey-50);
+  --ma-text: var(--color-ink-800);
+  --ma-muted-text: var(--color-muted);
+  --ma-input-border: var(--color-grey-200);
+  --ma-divider: var(--color-grey-200);
+  --ma-error: var(--color-muted);
 }
 
 *,
@@ -20,20 +18,10 @@
 
 body {
   margin: 0;
-  border-top: var(--ma-page-top-border-width) solid var(--ma-navy);
   background: var(--ma-page-background);
   color: var(--ma-text);
   font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   overflow-wrap: anywhere;
-}
-
-.ma-page-header {
-  padding: calc(var(--ma-page-header-padding-block) - var(--ma-page-top-border-width)) 16px
-    var(--ma-page-header-padding-block);
-  background: var(--ma-navy);
-  color: var(--ma-white);
-  font-size: 16px;
-  font-weight: 700;
 }
 
 .ma-page {
@@ -196,4 +184,11 @@ body {
 .ma-deal-summary-label {
   color: var(--ma-navy);
   font-weight: 700;
+}
+
+body.ma-body main.ma-page {
+  width: 100%;
+  max-width: 560px;
+  line-height: normal;
+  letter-spacing: normal;
 }

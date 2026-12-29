@@ -1,50 +1,103 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SiteHeader } from '../components/SiteHeader';
-import { SupportSection } from '../components/SupportSection';
-
-const navigationItems = [
-  { label: 'Home', href: '/v2/' },
-  { label: 'About', href: '/v2/#about' },
-  { label: 'Pricing', href: '/v2/#pricing' },
-  { label: 'Contact', href: '/v2/#contact' },
-];
-
-const supportPlans = [
-  {
-    title: '自動テスト・CI導入',
-    description: 'プロジェクトに、自動テスト環境とCI環境を導入いたします。',
-    steps: [
-      '現状の分析',
-      'フレームワーク・ツールの選定',
-      '認証テストの作成',
-      '典型的な機能に関する4ケースのテスト作成',
-      'CI設定ファイルの作成',
-      'CI上での動作確認と環境の調整',
-    ],
-    notes: '※自動デプロイは含みません。別途お問い合わせください。',
-  },
-  {
-    title: 'Gmailのラベル付け替えツール導入',
-    description:
-      'Gmailのラベルの付け替え、アーカイブ、受信トレイへの差し戻しを自動で行うことで、GmailをToDoリストとして使いやすくできます。スクリプトは無料でお渡ししております。Google Apps Scriptとプログラミングの知識が必要です。ご自身でのセットアップが難しい場合は、お手伝いいたします。',
-    steps: [
-      'どのようにお使いになりたいかを、簡単にヒアリングいたします。',
-      '簡単なカスタマイズで対応できる場合は、その場で修正いたします。',
-      'オンラインで、お客様とご一緒に導入作業を進めます。',
-      '動作をご確認いただけましたら、導入完了です。',
-    ],
-    notes: null,
-  },
-];
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/document-page.css";
 ---
 
+<!-- prettier-ignore -->
 <BaseLayout
   title="プロジェクトのご支援 | UMINO Seisaku Inc."
-  description="UMINO Seisaku Inc. - プロジェクト支援サービス（自動テスト・CI導入、Gmailラベルツール）"
+  description=""
+  ga4={true}
+  bodyWrapperClass="theme-body"
 >
-  <SiteHeader client:load navigationItems={navigationItems} />
-  <div style="padding-top: 72px;">
-    <SupportSection sectionTitle="プロジェクトのご支援" plans={supportPlans} />
+
+  <Fragment slot="head">
+
+    <link
+      href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="vendor/simple-line-icons/simple-line-icons.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="vendor/swiper/css/swiper.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link rel="shortcut icon" href="favicon.ico" />
+  </Fragment>
+  <!--========== HEADER ==========--> <!--========== END HEADER ==========-->
+  <div id="privacypolicy" class="document-page">
+
+    <div class="document-content content-lg container">
+
+      <div class="document-column col-lg-12 sm-margin-b-50">
+
+        <div id="md" />
+        <div class="document-column col-lg-12 sm-margin-b-50">
+
+        <form
+          action="https://www.paypal.com/cgi-bin/webscr"
+          method="post"
+          target="_top"
+        >
+
+          <input type="hidden" name="cmd" value="_s-xclick" />
+          <input
+            type="hidden"
+            id="pbid"
+            name="hosted_button_id"
+            value="HZH5GJDQSMAD6"
+          />
+          <input
+            type="image"
+            src="https://www.paypalobjects.com/ja_JP/JP/i/btn/btn_buynowCC_LG.gif"
+            border="0"
+            name="submit"
+            alt="PayPal - オンラインでより安全・簡単にお支払い"
+          />
+          <img
+            alt=""
+            border="0"
+            src="https://www.paypalobjects.com/ja_JP/i/scr/pixel.gif"
+            width="1"
+            height="1"
+          />
+        </form>
+        </div>
+      </div>
+    </div>
   </div>
+  <!--========== END PAGE LAYOUT ==========-->
+  <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
+  <script is:inline src="/vendor-marked-0.3.17.min.js"></script>
+  <!-- prettier-ignore -->
+  <script is:inline>
+    const searchParams = new URL(location.href).searchParams;
+    const target = document.getElementById("md");
+    const item = searchParams.get("item");
+    const paymentButtonId = searchParams.get("pbid");
+    const markdownUrl = item ? `https://uminoseisaku.com/md/${item}.md` : null;
+    if (target && paymentButtonId) {
+      document.getElementById("pbid").value = paymentButtonId;
+    }
+    if (target && markdownUrl) {
+      fetch(markdownUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error("Markdown request failed");
+          return response.text();
+        })
+        .then((markdown) => {
+          target.innerHTML = marked(markdown);
+        })
+        .catch(() => {
+          target.textContent = "Failed to load.";
+        });
+    }
+  </script>
+
 </BaseLayout>

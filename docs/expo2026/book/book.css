@@ -14,11 +14,11 @@
   display: block;
   width: 100%;
   min-height: 760px;
-  border: 1px solid #d9dbde;
+  border: 1px solid var(--color-grey-100);
   border-radius: 8px;
   background: var(--color-paper);
 }
 
-.badge-closed {
-  background: #d9dbde;
+#ticket-closed .badge-closed {
+  background: var(--color-grey-100);
 }

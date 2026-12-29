@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-const docsRoot = resolve(__dirname, "../../docs");
+const docsRoot = resolve(__dirname, "../../_site");
 
 const ordinal = (value: number) => {
   const suffix =
@@ -53,9 +53,7 @@ describe("founding years on the real pages", () => {
       try {
         for (const page of ["about.html"]) {
           const html = readFileSync(resolve(docsRoot, page), "utf8");
-          expect(html).toContain(
-            '<body id="body" data-spy="scroll" data-target=".header">',
-          );
+          expect(html).toContain("<body>");
           const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
           expect(bodyMatch).not.toBeNull();
           document.body.innerHTML = bodyMatch?.[1] ?? "";

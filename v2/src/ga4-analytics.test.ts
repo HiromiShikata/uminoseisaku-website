@@ -12,7 +12,8 @@ import {
   trackFormSubmit,
 } from "../../docs/js/ga4.js";
 
-const docsDirectory = resolve(__dirname, "../../docs");
+const docsDirectory = resolve(__dirname, "../../_site");
+const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const dataLayerOf = (): unknown[] =>
   (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
 const commandOf = (entry: unknown): unknown[] =>
@@ -197,6 +198,66 @@ describe("GA4 form event", () => {
   });
 });
 
+describe("layout GA4 opt-in", () => {
+  const ga4Pages = [
+    "about.html",
+    "data-analysis/index.html",
+    "expo2026/book/index.html",
+    "expo2026/giveaway/index.html",
+    "expo2026/giveaway/thanks.html",
+    "expo2026/index.html",
+    "expo2026/it-support/index.html",
+    "expo2026/letter/index.html",
+    "guide/ai/guide-7k2f9.html",
+    "guide/ai/index.html",
+    "guide/ai/thanks.html",
+    "index.html",
+    "lp-preview/assets/umino-ai-agent-development-field-record.html",
+    "lp-preview/generative-ai/index.html",
+    "lp-preview/system-development/index.html",
+    "lp-preview/system-renewal/index.html",
+    "lp-preview/thanks/consultation/index.html",
+    "lp-preview/thanks/download/index.html",
+    "ma/index.html",
+    "privacypolicy-corporate-advisory.html",
+    "privacypolicy-en.html",
+    "privacypolicy.html",
+    "support.html",
+    "termsofservice.html",
+  ];
+
+  it("loads GA4 only on pages that opted in, including redirect pages", () => {
+    const giveawayPages = [
+      "expo2026/giveaway/index.html",
+      "expo2026/giveaway/thanks.html",
+      ...readdirSync(resolve(docsDirectory, "expo2026/giveaway"), {
+        withFileTypes: true,
+      })
+        .filter(
+          (entry) => entry.isDirectory() && /^[A-Z0-9]{10}$/.test(entry.name),
+        )
+        .map((entry) => `expo2026/giveaway/${entry.name}/index.html`),
+    ];
+    for (const relativePath of [...ga4Pages, ...giveawayPages]) {
+      const html = readFileSync(resolve(docsDirectory, relativePath), "utf8");
+      expect(
+        html.match(/src=\"\/js\/ga4-init\.js\"/g)?.length,
+        relativePath,
+      ).toBe(1);
+    }
+    for (const relativePath of ["v2/index.html", "v2/support/index.html"]) {
+      const html = readFileSync(resolve(docsDirectory, relativePath), "utf8");
+      expect(html.match(/src=\"\/js\/ga4-init\.js\"/g)?.length).toBe(1);
+    }
+    expect(
+      readFileSync(
+        resolve(docsDirectory, "termux-app/open/index.html"),
+        "utf8",
+      ),
+    ).not.toContain('src="/js/ga4-init.js"');
+  });
+});
+
 describe("public page GA4 wiring", () => {
   const htmlFilesUnder = (directory: string): string[] =>
     readdirSync(directory).flatMap((entry) => {
@@ -224,20 +285,21 @@ describe("public page GA4 wiring", () => {
     },
   ];
 
-  const servedHtmlFiles = htmlFilesUnder(docsDirectory).filter((path) => {
-    const relativePath = path.slice(docsDirectory.length + 1);
-    return (
-      !relativePath.startsWith("storybook/") &&
-      !relativePath.startsWith("termux-app/") &&
-      !relativePath.startsWith("v2/astro-assets/")
-    );
-  });
+  it("wires every served HTML page without the dead Universal Analytics tag", () => {
+    const htmlFiles = htmlFilesUnder(docsDirectory).filter((path) => {
+      const relativePath = path.slice(docsDirectory.length + 1);
+      return (
+        !relativePath.startsWith("storybook/") &&
+        !relativePath.startsWith("termux-app/") &&
+        !relativePath.startsWith("v2/") &&
+        !relativePath.startsWith("v2/astro-assets/") &&
+        relativePath !== googleSearchConsoleVerificationFile
+      );
+    });
 
-  it.each(servedHtmlFiles)(
-    "wires %s without the dead Universal Analytics tag",
-    (htmlFile) => {
+    for (const htmlFile of htmlFiles) {
       const parsed = new DOMParser().parseFromString(
-        readFileSync(htmlFile, "utf8"),
+        readFileSync(htmlFile, "utf8").replace(/<style[\s\S]*?<\/style>/g, ""),
         "text/html",
       );
       const relativePath = htmlFile.slice(docsDirectory.length + 1);
@@ -282,13 +344,16 @@ describe("public page GA4 wiring", () => {
         ),
         htmlFile,
       ).toBe(false);
-    },
-  );
+    }
+  });
 
   it("places GA4 initialization after each expo loader", () => {
     for (const { page, loader } of expoLoaderOrderCases) {
       const parsed = new DOMParser().parseFromString(
-        readFileSync(resolve(docsDirectory, page), "utf8"),
+        readFileSync(resolve(docsDirectory, page), "utf8").replace(
+          /<style[\s\S]*?<\/style>/g,
+          "",
+        ),
         "text/html",
       );
       const scripts = Array.from(parsed.scripts);
@@ -299,9 +364,11 @@ describe("public page GA4 wiring", () => {
       const ga4InitIndex = ga4InitScript ? scripts.indexOf(ga4InitScript) : -1;
       const loaderIndex = loaderScript ? scripts.indexOf(loaderScript) : -1;
 
-      expect(ga4InitIndex, `${page}: ga4-init index`).toBeGreaterThan(
-        loaderIndex,
-      );
+      expect(
+        ga4InitIndex >= 0 &&
+          (parsed.head.contains(ga4InitScript) || ga4InitIndex > loaderIndex),
+        `${page}: ga4-init is in the shared head or after the loader`,
+      ).toBe(true);
     }
   });
 
@@ -316,5 +383,35 @@ describe("public page GA4 wiring", () => {
         .map(commandOf)
         .some(([name, id]) => name === "config" && id === GA4_MEASUREMENT_ID),
     ).toBe(true);
+  });
+
+  it("renders the GA4 initializer in every opted-in page head", () => {
+    const renderedPages = htmlFilesUnder(docsDirectory).filter(
+      (renderedPage) => {
+        const relativePath = renderedPage.slice(docsDirectory.length + 1);
+        return (
+          !relativePath.startsWith("storybook/") &&
+          !relativePath.startsWith("termux-app/") &&
+          !relativePath.startsWith("v2/") &&
+          relativePath !== googleSearchConsoleVerificationFile
+        );
+      },
+    );
+    expect(renderedPages.length).toBeGreaterThan(0);
+    for (const renderedPage of renderedPages) {
+      const parsed = new DOMParser().parseFromString(
+        readFileSync(renderedPage, "utf8").replace(
+          /<style[\s\S]*?<\/style>/g,
+          "",
+        ),
+        "text/html",
+      );
+      expect(
+        parsed.head.querySelector(
+          'script[type="module"][src="/js/ga4-init.js"]',
+        ),
+        renderedPage,
+      ).not.toBeNull();
+    }
   });
 });

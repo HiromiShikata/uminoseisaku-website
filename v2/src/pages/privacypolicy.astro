@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/document-page.css";
+---
+
+<!-- prettier-ignore -->
+<BaseLayout
+  title="Privacy Policy | UMINO Seisaku Inc."
+  description=""
+  ga4={true}
+  bodyWrapperClass="theme-body"
+>
+
+  <Fragment slot="head">
+
+    <link
+      href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="vendor/simple-line-icons/simple-line-icons.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      href="vendor/swiper/css/swiper.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link rel="shortcut icon" href="favicon.ico" />
+  </Fragment>
+  <!--========== HEADER ==========--> <!--========== END HEADER ==========-->
+  <div id="privacypolicy" class="document-page">
+
+    <div class="document-content content-lg container">
+
+      <div class="document-column col-lg-12 sm-margin-b-50">
+
+        <div id="md" src="/md/privacypolicy.md"></div>
+      </div>
+    </div>
+  </div>
+  <!--========== END PAGE LAYOUT ==========-->
+  <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
+  <script is:inline src="/vendor-marked-0.3.17.min.js"></script>
+  <script is:inline>
+    const target = document.getElementById("md");
+    const markdownUrl = target?.getAttribute("src");
+    if (target && markdownUrl) {
+      fetch(markdownUrl)
+        .then((response) => {
+          if (!response.ok) throw new Error("Markdown request failed");
+          return response.text();
+        })
+        .then((markdown) => {
+          target.innerHTML = marked(markdown);
+        })
+        .catch(() => {
+          target.textContent = "Failed to load.";
+        });
+    }
+  </script>
+
+</BaseLayout>

@@ -15,7 +15,9 @@ const validInput = {
 const run = async (email: string) => {
   const errorElement = document.createElement("p");
   errorElement.hidden = true;
-  const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ result: "ok" })));
+  const fetchImpl = vi.fn(
+    async () => new Response(JSON.stringify({ result: "ok" })),
+  );
   const onAccepted = vi.fn();
   vi.spyOn(console, "error").mockImplementation(() => {});
   const handler = createSubmitHandler({

@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="IT何でも相談サポート 1か月無料チケットのお申し込み | 海野制作株式会社"
+  description="AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートの1か月無料チケットのお申し込みページです。"
+  ga4={true}
+  bodyClass="expo-page"
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="expo.css" />
+  </Fragment>
+  <main>
+    <section class="hero" aria-labelledby="expo-title">
+      <p class="eyebrow">AIエージェント博 2026 ご来場の方限定</p>
+      <h1 id="expo-title">
+        IT何でも相談サポートの隔週プラン（通常は月額5万円）の1か月無料チケット
+      </h1>
+      <p class="badge">限定10社</p>
+      <p class="deadline">
+        お申し込みは会期終了（2026年12月16日（水）17:00）まで。
+      </p>
+      <p class="lottery">お申し込みが10社を超えた場合は、抽選を行います。</p>
+      <p class="event">
+        会期 2026年12月15日（火）・16日（水）／会場 新宿住友ビル 三角広場 1F
+        メインエリア 海野制作株式会社ブース
+      </p>
+    </section>
+    <section class="apply" aria-labelledby="apply-title">
+      <h2 id="apply-title">お申し込み</h2>
+      <noscript>
+        <p class="notice">
+          お申し込みの際は、ブラウザでJavaScriptを有効にしてください。
+        </p>
+      </noscript>
+      <form id="expo-form" onsubmit="return false" class="apply-form" novalidate>
+        <div class="field">
+          <label for="company">
+            会社名 <span class="req">*</span>
+          </label>
+          <input
+            id="company"
+            name="company"
+            type="text"
+            autocomplete="organization"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="name">
+            お名前 <span class="req">*</span>
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="department">部署・役職</label>
+          <input
+            id="department"
+            name="department"
+            type="text"
+            autocomplete="organization-title"
+          />
+        </div>
+        <div class="field">
+          <label for="email">
+            メールアドレス <span class="req">*</span>
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="phone">電話番号</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+          />
+        </div>
+        <div class="field">
+          <label for="consultation">ご相談したいこと</label>
+          <textarea id="consultation" name="consultation" rows="4"></textarea>
+        </div>
+        <p id="expo-error" class="error" role="alert" hidden></p>
+        <button id="expo-submit" class="submit" type="submit">
+          申し込む
+        </button>
+      </form>
+      <p class="privacy">
+        <a href="https://uminoseisaku.com/privacypolicy.html">
+          プライバシーポリシー
+        </a>
+      </p>
+      <section id="expo-thanks" class="result" role="status" hidden>
+        <p>
+          お申し込みを受け付けました。抽選結果またはお申し込み確定のご連絡をメールでお送りします。
+        </p>
+      </section>
+      <section id="expo-closed" class="result" role="status" hidden>
+        <p>お申し込みの受付は終了しました。</p>
+      </section>
+    </section>
+  </main>
+  <script is:inline type="module" src="expo-page.js"></script>
+  <script is:inline type="module" src="ga-page.js"></script>
+</BaseLayout>

@@ -18,7 +18,9 @@ const validInput = {
 
 const run = (nowMs: number) => {
   const errorElement = document.createElement("p");
-  const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ result: "ok" })));
+  const fetchImpl = vi.fn(
+    async () => new Response(JSON.stringify({ result: "ok" })),
+  );
   const onAccepted = vi.fn();
   const onClosed = vi.fn();
   const handler = createSubmitHandler({
