@@ -39,10 +39,7 @@ const acceptedResponse = (): Response => relayResponse({ result: "ok" });
 const guideInput = {
   company: "株式会社テスト",
   name: "山田 太郎",
-  title: "担当者",
   email: "taro@example.com",
-  employees: "",
-  pain: "",
 };
 
 describe("guide AI lead form GA4 event", () => {

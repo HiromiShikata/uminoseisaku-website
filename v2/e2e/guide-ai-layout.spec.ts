@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const relay = "https://script.google.com/macros/s/AKfycbzrl9R462XH1-QRWkArmJ8YXPCNeqscDQF9_NBdRmA7CcRJO0qdcsUZPRdi5SIgdegC/exec";
-const slots = [1, 2, 3, 4, 5].map((day) => ({ start: `2027-01-0${day + 4}T04:00:00.000Z`, end: `2027-01-0${day + 4}T04:30:00.000Z` }));
+const slots = [1, 2, 3, 4].map((day) => ({ start: `2027-01-0${day + 4}T04:00:00.000Z`, end: `2027-01-0${day + 4}T04:30:00.000Z` }));
 const viewports = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
@@ -56,7 +56,7 @@ test("keeps every title word on one line at each width", async ({ page }) => {
   }
 });
 
-test("keeps five booking buttons in the first viewport without horizontal overflow", async ({ page }) => {
+test("keeps the weekday booking buttons in the first viewport without horizontal overflow", async ({ page }) => {
   await page.route("**/*", async (route) => {
     if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
     if (route.request().url().startsWith(relay)) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: 200, offeredWeek: { from: "2027-01-04", to: "2027-01-08" }, slots }) });
@@ -66,7 +66,7 @@ test("keeps five booking buttons in the first viewport without horizontal overfl
   await page.goto("/guide/ai/thanks.html");
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    await expect(page.locator("button[data-slot]")).toHaveCount(5);
+    await expect(page.locator("button[data-slot]")).toHaveCount(slots.length);
     for (const button of await page.locator("button[data-slot]").all()) {
       const box = await button.boundingBox();
       expect(box?.y).toBeGreaterThanOrEqual(0);

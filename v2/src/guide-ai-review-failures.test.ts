@@ -40,10 +40,7 @@ describe("guide AI thanks survey failure handling", () => {
       <form id="lead-form">
         <input name="company" value="海野制作株式会社">
         <input name="name" value="山田 太郎">
-        <input name="title" value="代表">
         <input name="email" value="taro@example.com">
-        <input name="employees" value="11〜30名">
-        <textarea name="pain">相談内容</textarea>
         <input name="consent" type="checkbox" checked>
         <button id="lead-submit" type="submit">送信</button>
       </form>
@@ -105,14 +102,7 @@ describe("guide AI thanks survey failure handling", () => {
         sessionId,
         company: "海野制作株式会社",
         name: "山田 太郎",
-        title: "代表",
         email: "taro@example.com",
-        utm: {
-          utm_campaign: null,
-          utm_content: null,
-          utm_medium: null,
-          utm_source: null,
-        },
       },
       pageUrl,
       search: "",

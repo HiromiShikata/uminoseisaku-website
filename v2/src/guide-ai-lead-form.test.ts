@@ -104,7 +104,7 @@ describe("AI guide lead form", () => {
 
 describe("AI guide lead page document", () => {
   it("has the required first-screen controls, no top menu, and no external link except the consent privacy policy link", () => {
-    const html = readFileSync(resolve(__dirname, "../../docs/guide/ai/index.html"), "utf8");
+    const html = readFileSync(resolve(__dirname, "../../_site/guide/ai/index.html"), "utf8");
     const parsed = new DOMParser().parseFromString(html, "text/html");
     expect(parsed.querySelector("#company")).not.toBeNull();
     expect(parsed.querySelector("#name")).not.toBeNull();
@@ -115,7 +115,13 @@ describe("AI guide lead page document", () => {
     expect(parsed.querySelector("#title, #employees, #pain")).toBeNull();
     expect(parsed.querySelector("nav")).toBeNull();
     expect([...parsed.querySelectorAll("a")].filter((link) => link.closest("header"))).toHaveLength(0);
-    const externalLinks = [...parsed.querySelectorAll('a[target="_blank"]')];
-    expect(externalLinks.every((link) => link.closest(".consent"))).toBe(true);
+    expect(parsed.querySelectorAll("header nav, header a")).toHaveLength(0);
+    expect(parsed.querySelectorAll("footer a")).toHaveLength(0);
+    const externalLinks = [...parsed.querySelectorAll("a")].filter((link) => {
+      const href = link.getAttribute("href") ?? "";
+      return href.startsWith("http://") || href.startsWith("https://") || href.startsWith("//");
+    });
+    expect(externalLinks.every((link) => link.getAttribute("href")?.includes("privacypolicy"))).toBe(true);
+    expect(externalLinks.every((link) => link.closest(".consent") || link.closest(".company-info"))).toBe(true);
   });
 });

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   SURVEY_OPTIONS,
@@ -18,7 +20,6 @@ const slots = [
   { start: "2027-01-06T04:00:00.000Z", end: "2027-01-06T04:30:00.000Z" },
   { start: "2027-01-07T04:00:00.000Z", end: "2027-01-07T04:30:00.000Z" },
   { start: "2027-01-08T04:00:00.000Z", end: "2027-01-08T04:30:00.000Z" },
-  { start: "2027-01-09T04:00:00.000Z", end: "2027-01-09T04:30:00.000Z" },
 ];
 
 function buildDom() {
@@ -38,7 +39,7 @@ describe("AI guide thank-you booking", () => {
     const fetchMock = vi.fn().mockResolvedValue(response({ status: 200, offeredWeek: { from: "2027-01-04", to: "2027-01-08" }, slots }));
     const result = await (module as typeof module & { postConsultationSlots: Function }).postConsultationSlots(fetchMock);
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("?path=consultation-slots"), expect.objectContaining({ method: "GET" }));
-    expect(result.slots).toHaveLength(5);
+    expect(result.slots).toHaveLength(4);
     expect(new Date(result.slots[0].start).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" })).toBe("13:00");
   });
 
@@ -73,7 +74,7 @@ describe("AI guide thank-you booking", () => {
       if (expected === "confirmed") {
         const dateTime = new Date(slots[0].start).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "long", timeStyle: "short" });
         expect(document.body.textContent).toContain(`${dateTime} に予約を確定しました。`);
-        expect(document.body.textContent).toContain("招待状を入力されたメールアドレスに送信しました。");
+        expect(document.body.textContent).toContain("参加用の URL は、藤山からメールでお送りします。");
         expect(document.body.textContent).not.toContain("予約を取得できませんでした。");
       }
       if (expected === "replacement") {
@@ -159,11 +160,19 @@ describe("AI guide thank-you fallbacks and recording", () => {
     await vi.waitFor(() => expect(document.getElementById("week-message")?.textContent).toContain("今週は受付終了です。"));
     expect(document.body.textContent).not.toContain("満席");
     expect(document.body.textContent).not.toContain("埋まり");
-    expect(root.querySelectorAll("button.slot-button")).toHaveLength(5);
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(slots.length);
   });
 });
 
 describe("AI guide thank-you page", () => {
+  it("keeps noindex on the thank-you and guide document pages", () => {
+    for (const relativePath of ["guide/ai/thanks.html", "guide/ai/guide-7k2f9.html"]) {
+      const html = readFileSync(resolve(__dirname, "../../_site", relativePath), "utf8");
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      expect(parsed.querySelector('meta[name="robots"]')?.getAttribute("content"), relativePath).toContain("noindex");
+    }
+  });
+
   it("keeps the eight survey options and changes the download button after one minute", () => {
     vi.useFakeTimers();
     try {
