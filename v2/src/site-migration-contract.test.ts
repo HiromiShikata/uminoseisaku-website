@@ -330,7 +330,6 @@ describe("Astro site migration contracts", () => {
       ).toEqual(expected.images);
       expect(
         [...document.querySelectorAll("script")]
-          // Structured data is the task 39069 behaviour change.
           .filter(
             (script) =>
               script.getAttribute("type")?.toLowerCase() !==
