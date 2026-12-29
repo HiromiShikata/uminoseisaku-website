@@ -95,11 +95,6 @@ const excludedContractScriptSources = new Set([
   "vendor/jquery-migrate.min.js",
   "js/founding-years.js",
 ]);
-const foundingYearsScriptPath = resolve(
-  sourceRoot,
-  "scripts",
-  "founding-years.js",
-);
 function isExcludedContractScript(script: { src: string; inline: string }) {
   return (
     excludedThemeScripts.has(script.src) ||
@@ -169,13 +164,19 @@ describe("Astro site migration contracts", () => {
     expect(violations).toEqual([]);
   });
 
-  it("inlines the founding years script into the about page", () => {
-    const document = new JSDOM(pageOutput("about.html")).window.document;
+  it("fills the founding years on the about page with its bundled script", () => {
+    const { window } = new JSDOM(pageOutput("about.html"), {
+      runScripts: "outside-only",
+    });
+    const scripts = [...window.document.querySelectorAll("script:not([src])")];
+    for (const script of scripts) {
+      if (script.textContent?.includes("years-in-business")) {
+        window.eval(script.textContent);
+      }
+    }
     expect(
-      [...document.querySelectorAll("script:not([src])")].map(
-        (script) => script.textContent,
-      ),
-    ).toContain(readFileSync(foundingYearsScriptPath, "utf8"));
+      window.document.getElementById("years-since-founding")?.textContent,
+    ).toMatch(/^\d+$/);
   });
 
   it("does not link legacy theme stylesheets", () => {
