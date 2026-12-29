@@ -34,9 +34,6 @@ const isNoindex = (html: string): boolean =>
     );
   });
 
-const isEmptyArticleList = (html: string): boolean =>
-  /data-article-list-state=["']empty["']/i.test(html);
-
 const indexableHtmlFiles = (): string[] =>
   htmlFilesUnder(siteRoot).filter((file) => {
     const relativePath = file.slice(siteRoot.length + 1);
@@ -47,8 +44,7 @@ const indexableHtmlFiles = (): string[] =>
       !relativePath.startsWith("storybook/") &&
       !/^google[0-9a-f]+\.html$/i.test(fileName) &&
       !isRedirect(html) &&
-      !isNoindex(html) &&
-      !isEmptyArticleList(html)
+      !isNoindex(html)
     );
   });
 
@@ -112,8 +108,10 @@ describe("article site output", () => {
     }
   });
 
-  it("publishes RSS and a sitemap containing exactly the indexable URLs", () => {
-    expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(true);
+  it("removes article output and keeps a sitemap containing exactly the indexable URLs", () => {
+    expect(existsSync(resolve(siteRoot, "works"))).toBe(false);
+    expect(existsSync(resolve(siteRoot, "news"))).toBe(false);
+    expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
     expect(existsSync(resolve(siteRoot, "sitemap.xml"))).toBe(true);
 
     const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
@@ -139,7 +137,7 @@ describe("article site output", () => {
     expect(robots).not.toMatch(/^Disallow:/m);
   });
 
-  it("keeps article navigation aligned with populated lists and excludes fixture titles", () => {
+  it("removes article navigation and fixture titles when articles are disabled", () => {
     for (const file of htmlFilesUnder(siteRoot)) {
       const html = readFileSync(file, "utf8");
       for (const fixtureTitle of [
@@ -151,35 +149,16 @@ describe("article site output", () => {
       }
     }
 
-    const worksIndexPath = resolve(siteRoot, "works/index.html");
-    const newsIndexPath = resolve(siteRoot, "news/index.html");
-    expect(existsSync(worksIndexPath)).toBe(true);
-    expect(existsSync(newsIndexPath)).toBe(true);
     expect(existsSync(resolve(siteRoot, "works.html"))).toBe(false);
     expect(existsSync(resolve(siteRoot, "news.html"))).toBe(false);
-    if (!existsSync(worksIndexPath) || !existsSync(newsIndexPath)) return;
-    const worksIndex = readFileSync(worksIndexPath, "utf8");
-    const newsIndex = readFileSync(newsIndexPath, "utf8");
-    const expectedLinks = [
-      { href: "/works/", visible: !isEmptyArticleList(worksIndex) },
-      { href: "/news/", visible: !isEmptyArticleList(newsIndex) },
-    ];
     for (const file of htmlFilesUnder(siteRoot)) {
       const html = readFileSync(file, "utf8");
-      for (const { href, visible } of expectedLinks) {
-        expect(
-          new RegExp(`href=["']${href.replaceAll("/", "\\/")}["']`).test(html),
-          file,
-        ).toBe(visible);
-      }
+      expect(html, file).not.toMatch(/href=["']\/works\/["']/);
+      expect(html, file).not.toMatch(/href=["']\/news\/["']/);
     }
   });
 
-  it("loads GA4 on both article list pages", () => {
-    for (const relativePath of ["works/index.html", "news/index.html"]) {
-      const html = readFileSync(resolve(siteRoot, relativePath), "utf8");
-      const head = html.match(/<head\b[\s\S]*?<\/head>/i)?.[0] ?? "";
-      expect(head, relativePath).toContain("/js/ga4-init.js");
-    }
+  it("does not publish an article feed in the disabled output", () => {
+    expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
   });
 });

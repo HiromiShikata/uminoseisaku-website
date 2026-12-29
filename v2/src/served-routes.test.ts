@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canonicalHrefFor,
   nestedArticleListPath,
+  articleOutputPathsWhenDisabled,
   servedPathFor,
 } from "../served-routes.mjs";
 
@@ -46,4 +47,12 @@ describe("served route helpers", () => {
       expect(canonicalHrefFor(html, servedUrl)).toBe(expectedHtml);
     },
   );
+
+  it("returns the article output paths removed when articles are disabled", () => {
+    expect(articleOutputPathsWhenDisabled()).toEqual([
+      "works",
+      "news",
+      "rss.xml",
+    ]);
+  });
 });
