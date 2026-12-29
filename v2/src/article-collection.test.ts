@@ -23,6 +23,7 @@ describe("publicArticlesOn", () => {
       "new",
       "same-date-first",
       "boundary",
+      "old",
     ]);
   });
 });
