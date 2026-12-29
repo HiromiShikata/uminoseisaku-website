@@ -76,7 +76,7 @@ const expectedAnswerChoiceLabelByNumber: Readonly<
 };
 
 const sampleDealId = "x0000";
-const neutralPagePathname = "/ma/";
+const neutralPagePathname = "/private/ma/";
 const sampleDealBase64Url =
   "eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ";
 type DealInfo = {
