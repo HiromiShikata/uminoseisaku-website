@@ -70,12 +70,32 @@ async function fillGiveawayForm(page: Page) {
   await page.locator("#giveaway-form input[name=consent]").check();
 }
 
+async function setGiveawayFormValues(page: Page) {
+  await page.locator("#giveaway-form").evaluate((form) => {
+    const giveawayForm = form as HTMLFormElement;
+    const values = {
+      name: "Alex Example",
+      company: "Example Company",
+      email: "alex@example.test",
+      phone: "0000000000",
+      postalCode: "0000000",
+      address: "Example address",
+    };
+    for (const [name, value] of Object.entries(values)) {
+      const field = giveawayForm.elements.namedItem(name);
+      if (field instanceof HTMLInputElement) field.value = value;
+    }
+    const consent = giveawayForm.elements.namedItem("consent");
+    if (consent instanceof HTMLInputElement) consent.checked = true;
+  });
+}
+
 async function assertClosedGiveaway(page: Page, item: string) {
   const url = `/expo2026/giveaway/${item}/`;
   await page.goto(url);
   await expect(page.locator("#giveaway-form")).toBeHidden();
   await expect(page.locator("#closed-message")).toBeVisible();
-  await fillGiveawayForm(page);
+  await setGiveawayFormValues(page);
   const beforeSubmit = page.url();
   await page.locator("#giveaway-form").evaluate((form) => {
     (form as HTMLFormElement).requestSubmit();
@@ -85,7 +105,7 @@ async function assertClosedGiveaway(page: Page, item: string) {
   await page.reload();
   await expect(page.locator("#giveaway-form")).toBeHidden();
   await expect(page.locator("#closed-message")).toBeVisible();
-  await fillGiveawayForm(page);
+  await setGiveawayFormValues(page);
   const afterReload = page.url();
   await page.locator("#giveaway-form").evaluate((form) => {
     (form as HTMLFormElement).requestSubmit();
@@ -221,25 +241,19 @@ const blockedScriptCases = [
     },
   },
   {
-    path: "/guide/ai/thanks/",
+    path: "/guide/ai/thanks.html",
     form: "#survey-form",
     script: "thanks.js",
     fill: async (page: Page) => {
       await page.locator("#survey-form input[type=checkbox]").first().check();
     },
-    submit: async (page: Page) => {
-      await page
-        .locator("#survey-form input[type=checkbox]")
-        .first()
-        .press("Enter");
-    },
   },
 ] as const;
 
-test("blocked form scripts cannot turn form submission into a URL query", async ({
-  page,
-}) => {
-  for (const formCase of blockedScriptCases) {
+for (const formCase of blockedScriptCases) {
+  test(`blocked ${formCase.form} cannot turn form submission into a URL query`, async ({
+    page,
+  }) => {
     const requests: Request[] = [];
     await page.route("**/*", async (route) => {
       const requestUrl = new URL(route.request().url());
@@ -265,19 +279,15 @@ test("blocked form scripts cannot turn form submission into a URL query", async 
       }
       await route.continue();
     });
-    await page.goto(formCase.path);
+    const response = await page.goto(formCase.path);
+    expect(response?.status()).toBe(200);
     const beforeSubmit = page.url();
     await formCase.fill(page);
-    if ("submit" in formCase) {
-      await formCase.submit(page);
-    } else {
-      await page.locator(formCase.form).evaluate((form) => {
-        (form as HTMLFormElement).requestSubmit();
-      });
-    }
+    await page.locator(formCase.form).evaluate((form) => {
+      (form as HTMLFormElement).requestSubmit();
+    });
     await page.waitForTimeout(100);
     expect(page.url()).toBe(beforeSubmit);
     expect(requests).toHaveLength(0);
-    await page.unroute("**/*");
-  }
-});
+  });
+}
