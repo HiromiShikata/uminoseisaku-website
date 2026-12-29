@@ -1,6 +1,7 @@
 import { absoluteUrl, SITE_ORIGIN } from "./site-origin";
 
-export const DEFAULT_SOCIAL_IMAGE_PATH = "/img/logo.png";
+export const DEFAULT_SOCIAL_IMAGE_PATH = "/img/umino-social-card.png";
+export const ORGANIZATION_LOGO_PATH = "/img/umino-logo-ja.png";
 const organization = { "@type": "Organization", name: "海野制作株式会社" };
 
 export function socialTags(input: {
@@ -32,7 +33,7 @@ export function organizationJsonLd(): Record<string, unknown> {
     "@type": "Organization",
     name: "海野制作株式会社",
     url: SITE_ORIGIN,
-    logo: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),
+    logo: absoluteUrl(ORGANIZATION_LOGO_PATH),
   };
 }
 
@@ -88,7 +89,7 @@ export function articleJsonLd(input: {
     publisher: {
       ...organization,
       url: SITE_ORIGIN,
-      logo: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),
+      logo: absoluteUrl(ORGANIZATION_LOGO_PATH),
     },
   };
 }
