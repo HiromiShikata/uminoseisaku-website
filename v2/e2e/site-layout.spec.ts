@@ -21,7 +21,11 @@ const collectHtmlFiles = (directory: string): string[] =>
   });
 
 const sitePages = collectHtmlFiles(siteDirectory)
-  .filter((filePath) => readFileSync(filePath, "utf8").includes("site-footer"))
+  .filter(
+    (filePath) =>
+      relative(siteDirectory, filePath) !== "ma/index.html" &&
+      readFileSync(filePath, "utf8").includes("site-footer"),
+  )
   .map((filePath) => `/${relative(siteDirectory, filePath)}`)
   .sort();
 
@@ -48,7 +52,7 @@ const liveBodyBackgrounds: Record<string, string> = {
   "/lp-preview/system-renewal.html": "rgba(0, 0, 0, 0)",
   "/lp-preview/thanks/consultation/index.html": "rgb(247, 248, 250)",
   "/lp-preview/thanks/download/index.html": "rgb(247, 248, 250)",
-  "/ma/index.html": "rgb(247, 248, 250)",
+  "/private/ma/index.html": "rgb(247, 248, 250)",
 };
 
 const layoutViolations = async (page: import("@playwright/test").Page) =>

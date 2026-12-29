@@ -76,7 +76,7 @@ const expectedAnswerChoiceLabelByNumber: Readonly<
 };
 
 const sampleDealId = "x0000";
-const neutralPagePathname = "/ma/";
+const neutralPagePathname = "/private/ma/";
 const sampleDealBase64Url =
   "eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ";
 type DealInfo = {
@@ -106,7 +106,7 @@ const testBrowserUserAgent =
   "Mozilla/5.0 (X11; Linux x86_64) MaAnswerPageTest/1.0";
 const fixedSubmittedAtIsoUtc = "2026-10-03T09:30:00.000Z";
 const testPageUrl =
-  "https://uminoseisaku.com/ma/?d=eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ&c=5YuV5L2c5qSc6Ki8";
+  "https://uminoseisaku.com/private/ma/?d=eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ&c=5YuV5L2c5qSc6Ki8";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -621,31 +621,31 @@ describe("answerChoiceLinkHrefBuild", () => {
         dealBase64Url: sampleDealBase64Url,
         companyNameBase64Url: verificationCompanyNameBase64Url,
         answerChoiceNumber,
-        answerChoiceLinkHref: `/ma/?d=${sampleDealBase64Url}&c=${verificationCompanyNameBase64Url}&a=${answerChoiceNumber}`,
+        answerChoiceLinkHref: `/private/ma/?d=${sampleDealBase64Url}&c=${verificationCompanyNameBase64Url}&a=${answerChoiceNumber}`,
       })),
       {
         dealBase64Url: sampleDealBase64Url,
         companyNameBase64Url: "5qCq5byP5Lya56S-44G_44KJ44GE",
         answerChoiceNumber: 2,
-        answerChoiceLinkHref: `/ma/?d=${sampleDealBase64Url}&c=5qCq5byP5Lya56S-44G_44KJ44GE&a=2`,
+        answerChoiceLinkHref: `/private/ma/?d=${sampleDealBase64Url}&c=5qCq5byP5Lya56S-44G_44KJ44GE&a=2`,
       },
       {
         dealBase64Url: null,
         companyNameBase64Url: verificationCompanyNameBase64Url,
         answerChoiceNumber: 2,
-        answerChoiceLinkHref: `/ma/?c=${verificationCompanyNameBase64Url}&a=2`,
+        answerChoiceLinkHref: `/private/ma/?c=${verificationCompanyNameBase64Url}&a=2`,
       },
       {
         dealBase64Url: sampleDealBase64Url,
         companyNameBase64Url: null,
         answerChoiceNumber: 4,
-        answerChoiceLinkHref: `/ma/?d=${sampleDealBase64Url}&a=4`,
+        answerChoiceLinkHref: `/private/ma/?d=${sampleDealBase64Url}&a=4`,
       },
       ...answerChoiceNumbers.map((answerChoiceNumber) => ({
         dealBase64Url: null,
         companyNameBase64Url: null,
         answerChoiceNumber,
-        answerChoiceLinkHref: `/ma/?a=${answerChoiceNumber}`,
+        answerChoiceLinkHref: `/private/ma/?a=${answerChoiceNumber}`,
       })),
     ];
 

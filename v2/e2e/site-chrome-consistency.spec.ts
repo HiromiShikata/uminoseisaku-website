@@ -30,6 +30,7 @@ const generatedPages = collectHtmlFiles(siteDirectory)
     (filePath) =>
       relative(siteDirectory, filePath) !==
         googleSearchConsoleVerificationFile &&
+      relative(siteDirectory, filePath) !== "ma/index.html" &&
       !isRedirect(readFileSync(filePath, "utf8")),
   )
   .map((filePath) => `/${relative(siteDirectory, filePath)}`)

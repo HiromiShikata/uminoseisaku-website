@@ -215,7 +215,7 @@ test.describe("site body layout", () => {
           "/guide/ai/guide-7k2f9.html",
           "/expo2026/giveaway/B09KR9ZJZT/",
           "/expo2026/giveaway/B0FNMMLH4J/",
-          "/ma/",
+          "/private/ma/",
         ];
         for (const path of paths) {
           await page.goto(path);
@@ -532,7 +532,7 @@ test.describe("site body layout", () => {
       }) => {
         await abortExternalRequests(page);
         for (const path of [
-          "/ma/",
+          "/private/ma/",
           "/lp-preview/thanks/consultation/",
           "/lp-preview/thanks/download/",
         ]) {
@@ -552,7 +552,7 @@ test.describe("site body layout", () => {
         page,
       }) => {
         await abortExternalRequests(page);
-        for (const path of ["/ma/", "/support.html"]) {
+        for (const path of ["/private/ma/", "/support.html"]) {
           await page.goto(path);
           const footerBottom = await page
             .locator(".site-footer")

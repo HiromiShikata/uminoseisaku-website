@@ -5,8 +5,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 <BaseLayout title="ご案内" description="" ga4={true} bodyClass="ma-body">
   <Fragment slot="head">
     <meta name="robots" content="noindex" />
-    <script is:inline type="module" src="assets/ma.js"></script>
-    <link rel="stylesheet" href="assets/ma.css" />
+    <script is:inline>
+      location.replace("/private/ma/" + location.search + location.hash);
+    </script>
+    <link rel="stylesheet" href="/ma/assets/ma.css" />
   </Fragment>
   <main class="ma-page">
     <p class="ma-neutral-guidance">

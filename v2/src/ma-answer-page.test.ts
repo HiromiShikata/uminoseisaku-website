@@ -26,7 +26,7 @@ type RecordSendOutcome = "succeeds" | "fails";
 
 const siteOrigin = "https://uminoseisaku.com";
 const siteRootDirectory = resolve("../_site");
-const neutralPagePathname = "/ma/";
+const neutralPagePathname = "/private/ma/";
 const sampleDealId = "x0000";
 const sampleDealBase64Url =
   "eyJpZCI6IngwMDAwIiwibGluZXMiOltbIuaJgOWcqOWcsOOBqOimj-aooSIsIuOCteODs-ODl-ODq-WcsOWfn-ODu-OCteODs-ODl-ODq-W-k-alreWToeaVsOOBgiJdLFsi5aOy5LiK6auYIiwi44K144Oz44OX44Or5aOy5LiK6auY44G_Il1dfQ";
@@ -88,7 +88,8 @@ const answerChoiceLabelByNumber: Readonly<Record<AnswerChoiceNumber, string>> =
 const pageText = {
   heading: "譲渡案件のご案内",
   dealSummaryHeading: "案件の概要",
-  dealSummaryLocationAndScaleLine: "所在地と規模：サンプル地域・サンプル従業員数あ",
+  dealSummaryLocationAndScaleLine:
+    "所在地と規模：サンプル地域・サンプル従業員数あ",
   dealSummaryRevenueLine: "売上高：サンプル売上高み",
   choiceIntro:
     "今回ご案内した案件への関心と、今後の案件紹介に関するご希望について、当てはまるものを1つお選びください。",
@@ -138,7 +139,11 @@ const sellerAttributeWords = [
   "コンサル",
 ];
 
-const dealSummaryApprovedWords = ["サンプル地域", "サンプル従業員数あ", "サンプル売上高み"];
+const dealSummaryApprovedWords = [
+  "サンプル地域",
+  "サンプル従業員数あ",
+  "サンプル売上高み",
+];
 
 const estimateWord = "目安";
 
@@ -822,6 +827,27 @@ describe("M&A pages document", () => {
       perDealPage: robotsContentsOf(perDealPage),
     }).toEqual({ neutralPage: ["noindex"], perDealPage: ["noindex"] });
   });
+
+  it("loads the private page assets and the GA4 initializer from their public paths", async () => {
+    const page = await pageLoad("");
+
+    expect(
+      Array.from(page.document.querySelectorAll("script[src]"), (script) =>
+        script.getAttribute("src"),
+      ),
+    ).toContain("/js/ga4-init.js");
+    expect(
+      Array.from(page.document.querySelectorAll("script[src]"), (script) =>
+        script.getAttribute("src"),
+      ),
+    ).toContain("/ma/assets/ma.js");
+    expect(
+      Array.from(
+        page.document.querySelectorAll('link[rel="stylesheet"]'),
+        (link) => link.getAttribute("href"),
+      ),
+    ).toContain("/ma/assets/ma.css");
+  });
 });
 
 describe("M&A per-deal answer page choice screen", () => {
@@ -891,7 +917,7 @@ describe("M&A per-deal answer page choice screen", () => {
     );
   });
 
-  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
+  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/private/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
     const linkCases = [
       {
         dealBase64Url: sampleDealBase64Url,
@@ -924,7 +950,7 @@ describe("M&A per-deal answer page choice screen", () => {
         companyNameBase64Url,
         linkHrefs: answerChoiceNumbers.map(
           (answerChoiceNumber) =>
-            `https://uminoseisaku.com/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
+            `https://uminoseisaku.com/private/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
         ),
       })),
     );
