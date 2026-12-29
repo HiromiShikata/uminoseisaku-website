@@ -65,12 +65,10 @@ const runBuild = (temporaryV2Directory: string): string => {
 
 const robotsMetasOf = (html: string) => {
   const document = new JSDOM(html).window.document;
-  return [...document.querySelectorAll('meta[name="robots"]')].map(
-    (meta) => ({
-      content: meta.getAttribute("content"),
-      element: meta,
-    }),
-  );
+  return [...document.querySelectorAll('meta[name="robots"]')].map((meta) => ({
+    content: meta.getAttribute("content"),
+    element: meta,
+  }));
 };
 
 describe("private page build policy", () => {
