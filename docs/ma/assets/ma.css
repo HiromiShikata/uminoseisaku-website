@@ -8,7 +8,6 @@
   --ma-input-border: var(--color-grey-200);
   --ma-divider: var(--color-grey-200);
   --ma-error: var(--color-muted);
-  --ma-page-header-padding-block: 14px;
 }
 
 *,
@@ -23,14 +22,6 @@ body {
   color: var(--ma-text);
   font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   overflow-wrap: anywhere;
-}
-
-.ma-page-header {
-  padding: var(--ma-page-header-padding-block) 16px;
-  background: var(--ma-navy);
-  color: var(--ma-white);
-  font-size: 16px;
-  font-weight: 700;
 }
 
 .ma-page {
