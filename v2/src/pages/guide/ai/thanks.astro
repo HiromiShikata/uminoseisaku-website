@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import "../../../styles/document-page.css";
 ---
 
 <BaseLayout
@@ -8,7 +7,6 @@ import "../../../styles/document-page.css";
   description=""
   ga4={true}
   bodyClass="guide-page"
-  bodyWrapperClass="theme-body"
 >
   <Fragment slot="head">
     <meta name="robots" content="noindex" />
@@ -29,7 +27,68 @@ import "../../../styles/document-page.css";
     </section>
     <section class="guide-section survey-section">
       <h2>いま、どのようなことでお悩みですか</h2>
-      <form id="survey-form"></form>
+      <form id="survey-form" method="post">
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="どの業務から生成AIを使えばよいか分からない"
+          />
+          どの業務から生成AIを使えばよいか分からない
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="ChatGPTなどを試したが、業務に定着しない"
+          />
+          ChatGPTなどを試したが、業務に定着しない
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="情報漏えいなど、安全面のルールが決められない"
+          />
+          情報漏えいなど、安全面のルールが決められない
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="費用の目安が分からない"
+          />
+          費用の目安が分からない
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="今使っているシステムや表計算とつなげたい"
+          />
+          今使っているシステムや表計算とつなげたい
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="社内に進められる人がいない"
+          />
+          社内に進められる人がいない
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="survey-option"
+            value="相談できる開発会社が見つからない"
+          />
+          相談できる開発会社が見つからない
+        </label>
+        <label>
+          <input type="checkbox" name="survey-option" value="その他" />
+          その他
+        </label>
+      </form>
     </section>
     <section class="guide-actions download-section">
       <button type="button" id="download-slot" class="guide-button" disabled>
@@ -42,3 +101,9 @@ import "../../../styles/document-page.css";
   </main>
   <script is:inline type="module" src="thanks.js"></script>
 </BaseLayout>
+
+<style is:global>
+  .thanks-container a {
+    overflow-wrap: anywhere;
+  }
+</style>

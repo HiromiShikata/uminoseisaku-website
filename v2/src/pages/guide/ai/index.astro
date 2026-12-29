@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import "../../../styles/document-page.css";
 ---
 
 <BaseLayout
@@ -8,7 +7,6 @@ import "../../../styles/document-page.css";
   description="生成AIを業務に組み込む手順と、費用の見積もりの考え方を整理した資料をお送りします。"
   ga4={true}
   bodyClass="guide-page"
-  bodyWrapperClass="theme-body"
   showHeader={false}
   footerLinks={[]}
 >
@@ -46,7 +44,7 @@ import "../../../styles/document-page.css";
       </div>
       <div class="form-panel">
         <h2>無料で資料を受け取る</h2>
-        <form class="guide-form" id="lead-form">
+        <form class="guide-form" id="lead-form" method="post">
           <div class="guide-error" id="lead-error" role="alert" hidden></div>
           <div class="field">
             <label for="company">
