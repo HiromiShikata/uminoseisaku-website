@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startClarity } from "../../docs/js/clarity.js";
 import {
   GA4_MEASUREMENT_ID,
-  gtagConfigParams,
   isQueryExcludedPath,
+  removeQueryFromExcludedPath,
   startGa4,
 } from "../../docs/js/ga4.js";
 
@@ -26,49 +26,57 @@ describe("query-excluded paths", () => {
   });
 });
 
-describe("GA4 page location on excluded paths", () => {
-  it.each([
-    {
-      href: "https://uminoseisaku.com/expo2026/giveaway/?name=PERSON&email=a%40example.com",
-      expected: {
-        page_location: "https://uminoseisaku.com/expo2026/giveaway/",
-      },
-    },
-    {
-      href: "https://uminoseisaku.com/guide/ai/guide-7k2f9.html?utm_source=ad",
-      expected: {},
-    },
-  ])("$href", ({ href, expected }) => {
-    expect(gtagConfigParams(new URL(href))).toEqual(expected);
-  });
-
-  it("sends the page view on an excluded path without the query string", () => {
+describe("query removal before measurement", () => {
+  it("replaces the giveaway URL with its path and keeps the hash", () => {
+    const replaceState = vi.fn();
     const win = {
       location: new URL(
-        "https://uminoseisaku.com/expo2026/giveaway/?name=PERSON&phone=0312345678",
+        "https://uminoseisaku.com/expo2026/giveaway/?name=PERSON&email=a%40example.com#entry",
       ),
+      history: { state: null, replaceState },
+    } as unknown as Window;
+    removeQueryFromExcludedPath(win);
+    expect(replaceState).toHaveBeenCalledWith(
+      null,
+      "",
+      "/expo2026/giveaway/#entry",
+    );
+  });
+
+  it.each([
+    {
+      href: "https://uminoseisaku.com/guide/ai/guide-7k2f9.html?utm_source=ad",
+    },
+    { href: "https://uminoseisaku.com/expo2026/giveaway/" },
+  ])("leaves $href unchanged", ({ href }) => {
+    const replaceState = vi.fn();
+    const win = {
+      location: new URL(href),
+      history: { state: null, replaceState },
+    } as unknown as Window;
+    removeQueryFromExcludedPath(win);
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it("sends the page view on a giveaway URL with no query values", () => {
+    const win = {
+      location: new URL("https://uminoseisaku.com/expo2026/giveaway/"),
+      history: { state: null, replaceState: vi.fn() },
       dataLayer: [] as unknown[],
     } as unknown as Window & { dataLayer: unknown[] };
     startGa4(document, win);
     const configCommands = win.dataLayer
       .map((entry) => Array.from(entry as ArrayLike<unknown>))
       .filter(([name, id]) => name === "config" && id === GA4_MEASUREMENT_ID);
-    expect(configCommands).toEqual([
-      [
-        "config",
-        GA4_MEASUREMENT_ID,
-        { page_location: "https://uminoseisaku.com/expo2026/giveaway/" },
-      ],
-    ]);
+    expect(configCommands).toEqual([["config", GA4_MEASUREMENT_ID]]);
   });
 });
 
-describe("Clarity on excluded paths", () => {
+describe("Clarity loads on every page, including the giveaway page", () => {
   it.each([
-    { pathname: "/expo2026/giveaway/", loads: false },
-    { pathname: "/expo2026/giveaway/B07CBP9FFT/index.html", loads: false },
-    { pathname: "/guide/ai/guide-7k2f9.html", loads: true },
-  ])("$pathname loads Clarity: $loads", ({ pathname, loads }) => {
+    { pathname: "/expo2026/giveaway/" },
+    { pathname: "/guide/ai/guide-7k2f9.html" },
+  ])("$pathname gets one Clarity tag", ({ pathname }) => {
     const doc = {
       location: { pathname },
       head: document.head,
@@ -76,9 +84,9 @@ describe("Clarity on excluded paths", () => {
       createElement: (tagName: string) => document.createElement(tagName),
     } as unknown as Document;
     startClarity(doc);
-    const clarityScripts = document.querySelectorAll(
-      'script[src*="clarity.ms/tag/"]',
-    );
-    expect(clarityScripts.length).toBe(loads ? 1 : 0);
+    startClarity(doc);
+    expect(
+      document.querySelectorAll('script[src*="clarity.ms/tag/"]').length,
+    ).toBe(1);
   });
 });

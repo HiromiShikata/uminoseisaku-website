@@ -4,36 +4,29 @@ const giveawayPath = "/expo2026/giveaway/";
 const enteredName = "PersonNameForQueryCheck";
 const enteredEmail = "entered-query-check%40example.com";
 
-test("a giveaway page with form values in its query sends no query string to measurement", async ({
+test("a giveaway URL with form values in its query is stripped before measurement", async ({
   page,
 }) => {
-  const measurementUrls: string[] = [];
-  const clarityUrls: string[] = [];
+  const requestUrls: string[] = [];
   await page.route("**/*", async (route) => {
     const url = route.request().url();
-    if (
-      url.includes("google-analytics.com") ||
-      url.includes("googletagmanager.com/gtag/js")
-    ) {
-      if (url.startsWith("https://www.googletagmanager.com/gtag/js")) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript",
-          body: `
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = function () {
-              window.dataLayer.push(arguments);
-            };
-          `,
-        });
-        return;
-      }
-      measurementUrls.push(url);
-      await route.fulfill({ status: 204, body: "" });
+    if (url.includes("google") || url.includes("clarity.ms")) {
+      requestUrls.push(url);
+    }
+    if (url.startsWith("https://www.googletagmanager.com/gtag/js")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: `
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            window.dataLayer.push(arguments);
+          };
+        `,
+      });
       return;
     }
-    if (url.includes("clarity.ms")) {
-      clarityUrls.push(url);
+    if (url.includes("google-analytics.com") || url.includes("clarity.ms")) {
       await route.fulfill({ status: 204, body: "" });
       return;
     }
@@ -43,25 +36,21 @@ test("a giveaway page with form values in its query sends no query string to mea
   await page.goto(`${giveawayPath}?name=${enteredName}&email=${enteredEmail}`);
   await page.waitForLoadState("load");
 
-  const dataLayerLocations = await page.evaluate(() => {
+  expect(new URL(page.url()).search).toBe("");
+  expect(new URL(page.url()).pathname).toBe(giveawayPath);
+
+  const configCommands = await page.evaluate(() => {
     const dataLayer =
       (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
     return dataLayer
       .map((entry) => Array.from(entry as ArrayLike<unknown>))
-      .filter(([name]) => name === "config")
-      .map(
-        ([, , params]) =>
-          (params as { page_location?: string } | undefined)?.page_location,
-      );
+      .filter(([name]) => name === "config");
   });
-  expect(dataLayerLocations).toEqual([
-    expect.stringMatching(/^https?:\/\/[^?#]+\/expo2026\/giveaway\/$/),
-  ]);
+  expect(configCommands).toEqual([["config", "G-PJBZK43MYZ"]]);
 
-  const allUrls = [...measurementUrls, ...clarityUrls];
-  for (const url of allUrls) {
+  await expect(page.locator('script[src*="clarity.ms/tag/"]')).toHaveCount(1);
+  for (const url of requestUrls) {
     expect(url).not.toContain(enteredName);
     expect(url).not.toContain(enteredEmail);
   }
-  expect(clarityUrls).toEqual([]);
 });
