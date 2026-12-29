@@ -7,10 +7,14 @@ export default function globalSetup(): void {
   ]
     .filter(Boolean)
     .join(" ");
+  const environment = {
+    ...process.env,
+    ASTRO_TELEMETRY_DISABLED: "1",
+  };
   execFileSync("npm", ["run", "build:pages"], {
     cwd: import.meta.dirname,
     timeout: 300000,
-    env: process.env,
+    env: environment,
     stdio: "pipe",
   });
 }
