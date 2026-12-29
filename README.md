@@ -12,7 +12,9 @@ or the call will fail with `Merge method merge commits are not allowed on this r
 
 Add a Markdown file at `v2/src/content/works/<slug>.md` or
 `v2/src/content/news/<slug>.md`. Its frontmatter must include `title`, `summary`,
-and `publishDate` as a quoted string in `YYYY-MM-DD` format, for example `publishDate: "2026-05-01"`. An unquoted date is read as a date object, which the build rejects.
+and `publishDate` as a real date in `YYYY-MM-DD` format, either quoted or
+unquoted, for example `publishDate: "2026-05-01"`. The frontmatter title is the
+page's h1, so headings in the Markdown body must start at `##`.
 
 An article appears in the build from 00:00 Asia/Tokyo on its publish date. The
 site is rebuilt at 15:17 and 18:17 UTC every day and on each push to `main`.
