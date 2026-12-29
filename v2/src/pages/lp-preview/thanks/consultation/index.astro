@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import "../../../../styles/lp-thanks.css";
+---
+
+<BaseLayout
+  title="ご相談のお申し込みを受け付けました"
+  description=""
+  ga4={true}
+  bodyClass="lp-thanks-page lp-thanks-consultation"
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex,nofollow" />
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=AW-10894247126"
+    ></script>
+    <!-- prettier-ignore -->
+    <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10894247126');</script>
+    <!-- prettier-ignore -->
+    <script is:inline>gtag('event','conversion',{'send_to':'AW-10894247126/_tTiCMPdvr8dENaJ5Moo'});</script>
+  </Fragment>
+  <header class="band">
+    <div class="wrap">
+      <h1>ご相談のお申し込みを受け付けました</h1>
+    </div>
+  </header>
+  <!-- prettier-ignore -->
+  <main class="card">
+    <p>
+      2営業日以内に、ご入力いただいたメールアドレスへご連絡します。日程をすぐに決めたい場合は、下のボタンから空いている日時をお選びください。
+    </p>
+    <section class="availability label" data-availability>
+      <p class="availability-label">受付状況（2026年11月29日時点）</p>
+      <div class="availability-chips">
+        <span class="chip scarce" data-month>
+          2027年1月 残り1枠
+        </span>
+        <span class="chip" data-month>
+          2027年2月 残り3枠
+        </span>
+        <span class="chip" data-month>
+          2027年3月 残り8枠
+        </span>
+      </div>
+    </section>
+    <a class="btn" href="https://calendar.app.google/kyuVrUq3Kqu7JhfMA">
+      空いている日時から予約する
+    </a>
+  </main>
+</BaseLayout>

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const docsDirectory = resolve(__dirname, "../../docs");
+const docsDirectory = resolve(__dirname, "../../_site");
 const html = readFileSync(resolve(docsDirectory, "index.html"), "utf8");
 const page = new DOMParser().parseFromString(html, "text/html");
 
@@ -95,7 +95,12 @@ describe("docs/index.html services section", () => {
             "範囲",
             ["ソフトウェア1つとドメイン1つ（1 FQDN、2 権限、200 画面まで）"],
           ],
-          ["期間", ["3か月これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。"]],
+          [
+            "期間",
+            [
+              "3か月これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。",
+            ],
+          ],
           ["金額", ["月80万円（3か月で240万円）"]],
           ["初期費用", ["20万円"]],
           [
@@ -137,7 +142,12 @@ describe("docs/index.html services section", () => {
               "終了時に、理由を問わず全額返金の請求が可能",
             ],
           ],
-          ["契約期間", ["3か月これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。"]],
+          [
+            "契約期間",
+            [
+              "3か月これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。",
+            ],
+          ],
           ["初期費用", ["20万円"]],
           ["相談", ["お問い合わせ"]],
         ],
@@ -191,16 +201,28 @@ describe("docs/index.html services section", () => {
   });
 
   it("adds a Services link to the top menu and to the footer", () => {
-    const menuLink = page.querySelector(
-      "header nav a[href='#services']",
-    );
-    const footerLink = page.querySelector("footer a[href='#services']");
+    const menuLink = page.querySelector("header nav a[href='/#services']");
+    const footerLink = page.querySelector("footer a[href='/#services']");
     expect(normalize(menuLink?.textContent)).toBe("サービス");
     expect(normalize(footerLink?.textContent)).toBe("サービス");
   });
 
-  it("loads the services stylesheet from the served css directory", () => {
-    expect(page.querySelector("link[href='css/services.css']")).not.toBeNull();
-    expect(existsSync(resolve(docsDirectory, "css/services.css"))).toBe(true);
+  it("styles the services section from the bundled site styles", () => {
+    expect(page.querySelector("link[href='css/services.css']")).toBeNull();
+    expect(page.querySelector("link[href='css/top.css']")).toBeNull();
+    const bundledStyles = Array.from(
+      page.querySelectorAll("link[rel='stylesheet'][href^='/astro-assets/']"),
+    ).map((link) =>
+      readFileSync(
+        resolve(docsDirectory, `.${link.getAttribute("href") ?? ""}`),
+        "utf8",
+      ),
+    );
+    const inlineStyles = Array.from(page.querySelectorAll("style")).map(
+      (style) => style.textContent ?? "",
+    );
+    expect([...bundledStyles, ...inlineStyles].join("")).toContain(
+      ".services-container",
+    );
   });
 });

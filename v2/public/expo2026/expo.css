@@ -1,0 +1,237 @@
+:root {
+  --color-ink: var(--color-ink-900);
+  --color-blue: var(--color-blue-600);
+  --color-blue-dark: var(--color-ink-800);
+  --color-amber: var(--color-amber-300);
+  --color-amber-tint: var(--color-grey-50);
+  --color-paper: var(--color-white);
+  --color-page: var(--color-grey-50);
+  --color-line: var(--color-grey-200);
+  --color-error: var(--color-muted);
+  --font-body:
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP",
+    system-ui, sans-serif;
+  --expo-event-border: rgba(255, 255, 255, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+body main {
+  display: flow-root;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+  background: var(--color-grey-50);
+}
+
+body main > section,
+body main > .hero {
+  width: 100%;
+  max-width: 608px;
+  margin-inline: auto;
+}
+
+.site-header {
+  background: var(--color-paper);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-grey-200);
+}
+
+.site-header img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+body main > .hero {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 28px 20px;
+  width: auto;
+  margin-inline: auto;
+  margin-top: 20px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border-top: 6px solid var(--color-amber);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-amber);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 14px;
+  background: var(--color-amber);
+  color: var(--color-ink);
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.deadline,
+.lottery,
+.event {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.deadline {
+  font-weight: 700;
+}
+
+.event {
+  margin-bottom: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--expo-event-border);
+  font-size: 14px;
+}
+
+.apply {
+  margin-top: 28px;
+}
+
+.apply h2 {
+  margin: 0 0 16px;
+  padding-left: 12px;
+  border-left: 5px solid var(--color-blue);
+  color: var(--color-ink);
+  font-size: 20px;
+}
+
+.apply-form {
+  background: var(--color-paper);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--color-grey-100);
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-ink);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.req {
+  color: var(--color-error);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-paper);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 1px;
+  border-color: var(--color-blue);
+}
+
+.submit {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-blue);
+  color: var(--color-paper);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--color-blue-dark);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.notice {
+  padding: 12px;
+  background: var(--color-amber-tint);
+  border: 1px solid var(--color-amber);
+  border-radius: 6px;
+}
+
+.privacy {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.privacy a {
+  color: var(--color-blue);
+}
+
+.result {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-paper);
+  border-left: 5px solid var(--color-blue);
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+@media (min-width: 768px) {
+  body main {
+    padding-bottom: 72px;
+  }
+
+  body main > .hero {
+    padding: 40px 36px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+}

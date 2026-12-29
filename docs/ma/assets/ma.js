@@ -32,8 +32,6 @@ const answerPageUrlParameterName = Object.freeze({ dealBase64Url: 'd', companyNa
 
 const answerPageMainElementSelector = 'main.ma-page';
 
-const companyHeaderText = '海野制作株式会社';
-
 const answerPageHeadingText = '譲渡案件のご案内';
 
 const dealSummaryLabelValueSeparatorText = '：';
@@ -334,9 +332,6 @@ const htmlElementCreate = (pageDocument, tagName, attributeValueByName, childNod
   return htmlElement;
 };
 
-const companyHeaderElementCreate = (pageDocument) =>
-  htmlElementCreate(pageDocument, 'header', { class: 'ma-page-header' }, [companyHeaderText]);
-
 const dealSummaryLineElementCreate = (pageDocument, [dealSummaryLabel, dealSummaryValue]) =>
   htmlElementCreate(pageDocument, 'p', { class: 'ma-deal-summary-line' }, [
     htmlElementCreate(pageDocument, 'span', { class: 'ma-deal-summary-label' }, [dealSummaryLabel]),
@@ -543,7 +538,6 @@ export async function answerPageStart(answerPage) {
           currentTimeIsoUtcRead: answerPage.currentTimeIsoUtcRead,
         });
   pageDocument.title = answerPageHeadingText;
-  answerPageMainElement.before(companyHeaderElementCreate(pageDocument));
   answerPageMainElement.replaceChildren(
     htmlElementCreate(pageDocument, 'h1', {}, [answerPageHeadingText]),
     ...dealSummaryLines.map((dealSummaryLine) => dealSummaryLineElementCreate(pageDocument, dealSummaryLine)),

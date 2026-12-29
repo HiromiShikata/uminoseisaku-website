@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/react-vite";
+import "../src/styles/site-chrome.css";
 
 const preview: Preview = {
   parameters: {

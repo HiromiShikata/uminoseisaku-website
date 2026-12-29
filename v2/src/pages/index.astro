@@ -1,188 +1,1000 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { SiteHeader } from '../components/SiteHeader';
-import { HeroSection } from '../components/HeroSection';
-import { AboutSection } from '../components/AboutSection';
-import { PricingSection } from '../components/PricingSection';
-import { PortfolioSection } from '../components/PortfolioSection';
-import { WorkSection } from '../components/WorkSection';
-import { ContactSection } from '../components/ContactSection';
-import { BlogSection } from '../components/BlogSection';
-import { BlogPostCard } from '../components/BlogPostCard';
-import { SiteFooter } from '../components/SiteFooter';
-import { portfolioItems } from '../portfolio-items';
-
-const navigationItems = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Portfolio', href: '#portfolio' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Work with', href: '#work' },
-  { label: 'Blog', href: '#blog' },
-  { label: 'Contact', href: '#contact' },
-];
-
-const footerLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Portfolio', href: '#portfolio' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Work with', href: '#work' },
-  { label: 'Contact', href: '#contact' },
-  {
-    label: 'Subscribe to Our Newsletter',
-    href: 'mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.',
-  },
-];
-
-const aboutFeatures = [
-  {
-    title: 'Art Of Coding',
-    description:
-      '海野制作では、美しいアーキテクチャと、丁寧に考え抜かれて整理されたコードを大切にしています。',
-    imageSrc: '/v2/img/500x500/01.jpg',
-    imageAlt: 'ゴールデンゲートブリッジの前でピースサインを掲げる二人の人物',
-  },
-  {
-    title: 'Clean Design',
-    description:
-      'ユーザー体験を最優先に、シンプルで直感的なインターフェースを設計します。機能美を追求したプロダクトを届けます。',
-    imageSrc: '/v2/img/500x500/02.jpg',
-    imageAlt: 'キーボード、ノート、腕時計、コーヒーカップが整然と並ぶデスクで作業する手元',
-  },
-  {
-    title: 'Amazing Support',
-    description:
-      'プロジェクト終了後もサポートを継続します。技術的な課題解決から成長戦略まで、長期的なパートナーとして伴走します。',
-    imageSrc: '/v2/img/500x500/03.jpg',
-    imageAlt: 'ヘルメットを被り眼鏡をかけた作業者が壁の電気設備を丁寧に取り付ける様子',
-  },
-];
-
-const pricingPlans = [
-  {
-    name: 'Starter Kit',
-    price: '¥100,000',
-    description:
-      'MVPの検証ができるシステムを構築します。エンジニアが在籍しておらず、資本金が200万円以下のスタートアップ企業に限ってお受けしております。',
-    features: ['MVPの定義サポート', '簡易的なデザイン', 'すぐに動かせるシステム'],
-    highlighted: false,
-  },
-  {
-    name: 'Professional',
-    price: '¥550,000',
-    description:
-      '1か月以内にMVPの検証ができるシステムを構築します。現在、新規のご依頼については、お待ちいただいております。',
-    features: ['MVPの定義サポート', '簡易的なデザイン', 'すぐに動かせるシステム'],
-    highlighted: true,
-  },
-  {
-    name: 'Advanced',
-    price: '¥1,756,000~',
-    description:
-      '開発チームへの参画、製品版デザインへの対応、技術的な課題の解決やパフォーマンスチューニング、アーキテクチャのご提案など、ご希望に合わせて対応します。',
-    features: ['開発環境構築サポート', 'モデリング・設計', '製品版システム構築', '技術的課題解決・チューニング'],
-    highlighted: false,
-  },
-];
-
-const offices = [
-  { name: 'Head Office', location: '南青山' },
-  { name: 'Operation', location: '六本木' },
-];
-
-
-const techLogoBasePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/tech-logos/`;
-const workLogos = [
-  { file: 'github.png', alt: 'GitHub' },
-  { file: 'ubuntu.svg', alt: 'Ubuntu' },
-  { file: 'schemaspy.png', alt: 'SchemaSpy' },
-  { file: 'circleci.png', alt: 'CircleCI' },
-  { file: 'typescript.svg', alt: 'TypeScript' },
-  { file: 'serverless.png', alt: 'Serverless Framework' },
-  { file: 'terraform.svg', alt: 'Terraform' },
-  { file: 'docker.png', alt: 'Docker' },
-  { file: 'dynamo.png', alt: 'Amazon DynamoDB' },
-  { file: 'apigateway.svg', alt: 'Amazon API Gateway' },
-  { file: 'lambda.png', alt: 'AWS Lambda' },
-  { file: 'codacy.png', alt: 'Codacy' },
-  { file: 'android.svg', alt: 'Android' },
-  { file: 'mysql.png', alt: 'MySQL' },
-  { file: 'swagger.png', alt: 'Swagger' },
-  { file: 'ansible.svg', alt: 'Ansible' },
-  { file: 'gatsby.svg', alt: 'Gatsby' },
-  { file: 'openapi.svg', alt: 'OpenAPI' },
-  { file: 'logo_apiblueprint.png', alt: 'API Blueprint' },
-  { file: 'logo-elastic.svg', alt: 'Elastic' },
-  { file: 'nginx.png', alt: 'NGINX' },
-  { file: 'react.svg', alt: 'React' },
-  { file: 'fluentd.svg', alt: 'Fluentd' },
-  { file: 'sendgrid.png', alt: 'SendGrid' },
-  { file: 'twilio.svg', alt: 'Twilio' },
-  { file: 'scala.svg', alt: 'Scala' },
-  { file: 'java.png', alt: 'Java' },
-  { file: 'kubernetes.svg', alt: 'Kubernetes' },
-].map(({ file, alt }) => ({ src: `${techLogoBasePath}${file}`, alt }));
-
-const blogPosts = await getCollection('blog');
-const sortedBlogPosts = blogPosts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
-const blogPostsWithContent = await Promise.all(
-  sortedBlogPosts.map(async (post) => {
-    const { Content } = await render(post);
-    return { id: post.id, data: post.data, Content };
-  }),
-);
+import "../styles/services.css";
+import "../styles/top.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="UMINO Seisaku Inc."
-  description="海野制作株式会社 - We support your business strategy by information technology."
+  title="海野制作株式会社 | ソフトウェア設計・開発"
+  description=""
+  ga4={true}
+  trimSlot={true}
 >
-  <SiteHeader client:load navigationItems={navigationItems} />
-  <HeroSection
-    client:load
-    subtitle="UMINO Seisaku Inc."
-    slides={[
-      {
-        imagePath: "/v2/img/1920x1080/01.jpg",
-        title: "Hi-Tech Design",
-        description: "We support your business strategy by information technology.",
-      },
-      {
-        imagePath: "/v2/img/1920x1080/02.jpg",
-        title: "Hi-Tech Design",
-        description: "We support your business strategy by information technology.",
-      },
-    ]}
-  />
-  <AboutSection sectionTitle="About Us" features={aboutFeatures} />
-  <PortfolioSection
-    sectionTitle="Portfolio"
-    subtitle="発注者が「この会社に頼めば完成品が返ってくる」と判断できる実績をご紹介します。"
-    items={portfolioItems}
-  />
-  <PricingSection sectionTitle="Pricing" plans={pricingPlans} />
-  <WorkSection
-    sectionTitle="Work with"
-    subtitle="We love modern, smart, intelligent systems."
-    logos={workLogos}
-  />
-  <BlogSection sectionTitle="Blog">
-    {blogPostsWithContent.map(({ id, data, Content }) => (
-      <BlogPostCard date={data.date} title={data.title}>
-        <Content />
-      </BlogPostCard>
-    ))}
-  </BlogSection>
-  <ContactSection
-    sectionTitle="Contact"
-    email="info@uminoseisaku.com"
-    description="プロジェクトについてのご相談やお問い合わせは、メールでお気軽にお寄せください。"
-    offices={offices}
-    googleMapsEmbedUrl="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3241.489093143614!2d139.71519931525!3d35.66657998019958!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188b7b5a59b2c7%3A0x20d7b30f99e3e9d6!2z5Y2X6Z2S5bGx!5e0!3m2!1sja!2sjp!4v1622000000000!5m2!1sja!2sjp"
-  />
-  <SiteFooter footerLinks={footerLinks} />
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>
+          ソフトウェアの設計・
+          <wbr />
+          開発・
+          <wbr />
+          運用、
+          <br />
+          セキュリティ改善、
+          <wbr />
+          AIエージェントの
+          <wbr />
+          導入を
+          <wbr />
+          支援します。
+        </h1>
+        <p class="company-line">海野制作株式会社　創業16年目</p>
+        <a class="button light" href="mailto:contact@uminoseisaku.com">
+          相談する <span>↗</span>
+        </a>
+      </div>
+    </section>
+    <section class="section" id="technology">
+      <div class="section-head">
+        <p class="kicker">技術の取り組み</p>
+        <h2>技術の取り組み</h2>
+      </div>
+      <div class="approaches">
+        <article class="approach">
+          <div class="num">01</div>
+          <h3>設計とテスト</h3>
+          <div class="tags">
+            <span>TypeScript</span>
+            <span>React</span>
+            <span>Playwright</span>
+            <span>GitHub Actions</span>
+          </div>
+          <p>
+            本番デプロイ前に、すべてのテスト対象の合格を必須化。
+            <small>2026年11月</small>
+          </p>
+        </article>
+        <article class="approach">
+          <div class="num">02</div>
+          <h3>AIエージェント</h3>
+          <div class="tags">
+            <span>TypeScript</span>
+            <span>Node.js</span>
+            <span>GPT-4</span>
+            <span>AutoGen</span>
+          </div>
+          <p>
+            GitHub Issueの問題を解決するGPT-4利用CLIを作成。
+            <small>2023年8月</small>
+          </p>
+        </article>
+        <article class="approach">
+          <div class="num">03</div>
+          <h3>セキュリティ</h3>
+          <div class="tags">
+            <span>Google Cloud</span>
+            <span>Terraform</span>
+            <span>Trivy</span>
+            <span>Prowler</span>
+          </div>
+          <p>
+            復元テスト用イメージに脆弱性がないことを確認。
+            <small>2026年11月</small>
+          </p>
+        </article>
+        <article class="approach">
+          <div class="num">04</div>
+          <h3>クラウドとインフラ</h3>
+          <div class="tags">
+            <span>AWS CDK</span>
+            <span>AWS Lambda</span>
+            <span>AWS Batch</span>
+            <span>Terraform</span>
+          </div>
+          <p>
+            Kubernetes 上のバッチを AWS Lambda と AWS Batch
+            に移行し、コストを削減。<small>2023年8月</small>
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="section tech-list">
+      <div class="section-head">
+        <p class="kicker">技術一覧</p>
+        <h2>技術一覧</h2>
+      </div>
+      <div class="tech-rows">
+        <div>
+          <h3>言語</h3>
+          <p class="tags">
+            <span>TypeScript</span>
+            <span>JavaScript</span>
+            <span>Python</span>
+            <span>Kotlin</span>
+            <span>Java</span>
+            <span>Go</span>
+          </p>
+        </div>
+        <div>
+          <h3>フロントエンド</h3>
+          <p class="tags">
+            <span>React</span>
+            <span>Vite</span>
+            <span>HTML</span>
+            <span>CSS</span>
+          </p>
+        </div>
+        <div>
+          <h3>バックエンド</h3>
+          <p class="tags">
+            <span>Node.js</span>
+            <span>NestJS</span>
+            <span>Hono</span>
+            <span>Django</span>
+            <span>PostgreSQL</span>
+          </p>
+        </div>
+        <div>
+          <h3>インフラ・クラウド</h3>
+          <p class="tags">
+            <span>Cloudflare</span>
+            <span>AWS</span>
+            <span>Google Cloud</span>
+            <span>Terraform</span>
+            <span>Docker</span>
+          </p>
+        </div>
+        <div>
+          <h3>モバイルアプリ</h3>
+          <p class="tags">
+            <span>Android</span>
+            <span>Kotlin</span>
+            <span>Java</span>
+            <span>Flutter</span>
+          </p>
+        </div>
+        <div>
+          <h3>テスト・CI</h3>
+          <p class="tags">
+            <span>Playwright</span>
+            <span>Vitest</span>
+            <span>Jest</span>
+            <span>GitHub Actions</span>
+          </p>
+        </div>
+        <div>
+          <h3>AIエージェント</h3>
+          <p class="tags">
+            <span>OpenAI</span>
+            <span>GPT-4</span>
+            <span>AutoGen</span>
+            <span>Claude Code</span>
+          </p>
+        </div>
+        <div>
+          <h3>その他</h3>
+          <p class="tags">
+            <span>GraphQL</span>
+            <span>Docker</span>
+            <span>MySQL</span>
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="section cases" id="cases">
+      <div class="section-head">
+        <p class="kicker">開発事例</p>
+        <h2>事例</h2>
+      </div>
+      <div class="case-grid">
+        <article class="case">
+          <p class="meta">SaaS　／　2026年8月から</p>
+          <h3>上場企業の子会社であるSaaS企業</h3>
+          <p>フルスタック開発</p>
+          <div class="tags">
+            <span>TypeScript</span>
+            <span>React</span>
+            <span>NestJS</span>
+            <span>Google Cloud</span>
+            <span>Terraform</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">医療　／　2026年4月–11月</p>
+          <h3>専門家マッチングサービス</h3>
+          <p>フルスタック・インフラ開発</p>
+          <div class="tags">
+            <span>Python</span>
+            <span>Django</span>
+            <span>React</span>
+            <span>AWS</span>
+            <span>Terraform</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">エンターテインメント　／　2026年4月–11月</p>
+          <h3>会員制ウェブサイト</h3>
+          <p>新規構築</p>
+          <div class="tags">
+            <span>TypeScript</span>
+            <span>React</span>
+            <span>Cloudflare Workers</span>
+            <span>Terraform</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">物流　／　2025年4月–2026年11月</p>
+          <h3>ロジスティクスSaaS</h3>
+          <p>インフラ・バックエンド・フロントエンド開発</p>
+          <div class="tags">
+            <span>TypeScript</span>
+            <span>Hono</span>
+            <span>React</span>
+            <span>AWS</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">AI　／　2018年11月から</p>
+          <h3>AIスタートアップ企業</h3>
+          <p>アプリケーションインフラ環境の構築</p>
+          <div class="tags">
+            <span>Docker</span>
+            <span>Ansible</span>
+            <span>Terraform</span>
+            <span>CircleCI</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">スタートアップ　／　2018年10月から</p>
+          <h3>AI組み込み環境</h3>
+          <p>開発</p>
+          <div class="tags">
+            <span>Terraform</span>
+            <span>Python</span>
+            <span>AWS SageMaker</span>
+            <span>Docker</span>
+          </div>
+        </article>
+        <article class="case">
+          <p class="meta">IoT　／　2018年3月から</p>
+          <h3>IoT企業</h3>
+          <p>バックエンド開発</p>
+          <div class="tags">
+            <span>Python</span>
+            <span>AWS Lambda</span>
+            <span>DynamoDB</span>
+            <span>Flask</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="section services" id="services">
+      <div class="section-head">
+        <p class="kicker">支援内容</p>
+        <h2>サービス</h2>
+      </div>
+      <div class="service-grid">
+        <article class="services-column">
+          <h3>顧問契約</h3>
+          <dl class="services-list">
+            <dt>分野</dt>
+            <dd>
+              <ul>
+                <li>AI の導入</li>
+                <li>セキュリティ</li>
+              </ul>
+            </dd>
+            <dt>隔週</dt>
+            <dd>
+              <ul>
+                <li>2週間に1回、1時間のミーティング</li>
+                <li>月15万円</li>
+              </ul>
+            </dd>
+            <dt>毎週</dt>
+            <dd>
+              <ul>
+                <li>毎週1時間のミーティング</li>
+                <li>月20万円</li>
+              </ul>
+            </dd>
+            <dt>隔週と毎週の内容</dt>
+            <dd>
+              <ul>
+                <li>相談ごとの内容の共有</li>
+                <li>体制に合わせた方法の提案</li>
+                <li>運用の定着までの伴走</li>
+                <li>助言のみで、作業は含まない</li>
+              </ul>
+            </dd>
+            <dt>成果コミット（AI の導入）</dt>
+            <dd>
+              <ul>
+                <li>
+                  週2時間の作業量で、チームが運用に乗るところまで3か月で完成
+                </li>
+                <li>月80万円</li>
+                <li>終了時に、理由を問わず全額返金の請求が可能</li>
+              </ul>
+            </dd>
+            <dt>契約期間</dt>
+            <dd>
+              3か月
+              <br />
+              これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。
+            </dd>
+            <dt>初期費用</dt>
+            <dd>20万円</dd>
+            <dt>相談</dt>
+            <dd>
+              <a href="#contact">お問い合わせ</a>
+            </dd>
+          </dl>
+        </article>
+        <article class="services-column">
+          <h3>セキュリティ改善</h3>
+          <dl class="services-list">
+            <dt>対象</dt>
+            <dd>
+              Web アプリ、API、生成 AI の仕組みと、それらが動くクラウドの設定
+            </dd>
+            <dt>内容</dt>
+            <dd>
+              <ul>
+                <li>外部からの検査</li>
+                <li>ソースコードとインフラ設定の点検</li>
+                <li>見つかった脆弱性の修正</li>
+                <li>指摘がなくなるまでの再検査</li>
+                <li>脆弱性ができにくい開発と運用の体制づくり</li>
+              </ul>
+            </dd>
+            <dt>範囲</dt>
+            <dd>
+              ソフトウェア1つとドメイン1つ（1 FQDN、2 権限、200 画面まで）
+            </dd>
+            <dt>期間</dt>
+            <dd>
+              3か月
+              <br />
+              これより短い契約も長い契約も受けません。期間の終了後の再契約は、当面受けません。
+            </dd>
+            <dt>金額</dt>
+            <dd>月80万円（3か月で240万円）</dd>
+            <dt>初期費用</dt>
+            <dd>20万円</dd>
+            <dt>保証</dt>
+            <dd>
+              検査した範囲で、人為的な誤りを除く原因によるセキュリティ事故が6か月以内に起きた場合、全額返金
+            </dd>
+            <dt>対象外</dt>
+            <dd>
+              <ul>
+                <li>スマートフォンアプリ単体の診断</li>
+                <li>社内の端末とネットワーク</li>
+                <li>訪問や常駐が必要な作業</li>
+              </ul>
+            </dd>
+          </dl>
+        </article>
+        <article class="services-column">
+          <h3>受託請負開発</h3>
+          <dl class="services-list">
+            <dt>対象</dt>
+            <dd>
+              <ul>
+                <li>業務システムの新規開発</li>
+                <li>既存システムの作り直しと移行</li>
+                <li>生成 AI を組み込んだシステムの開発</li>
+              </ul>
+            </dd>
+            <dt>契約</dt>
+            <dd>作るもの、受け入れの条件、納期を文書にした、固定金額の請負</dd>
+            <dt>金額</dt>
+            <dd>300万円から</dd>
+            <dt>受けない契約</dt>
+            <dd>作業時間や月数で費用が増える契約（準委任、SES）</dd>
+            <dt>詳細</dt>
+            <dd>
+              <ul>
+                <li>
+                  <a href="lp-preview/system-development/">
+                    業務システムの開発
+                  </a>
+                </li>
+                <li>
+                  <a href="lp-preview/generative-ai/">
+                    生成 AI を組み込んだシステムの開発
+                  </a>
+                </li>
+                <li>
+                  <a href="lp-preview/system-renewal/">
+                    既存システムの作り直しと移行
+                  </a>
+                </li>
+              </ul>
+            </dd>
+          </dl>
+        </article>
+      </div>
+      <ul class="services-notes">
+        <li>金額はすべて税抜</li>
+        <li>顧問契約とセキュリティ改善は、翌月分の先払い</li>
+        <li>
+          顧問契約とセキュリティ改善は、月末までの成果にご満足いただけなかった場合、翌月5営業日までのご連絡で全額返金
+        </li>
+        <li>第三者の評価や認証の取得の支援は含まない</li>
+      </ul>
+    </section>
+    <section class="section info" id="information">
+      <div class="section-head">
+        <p class="kicker">更新記録</p>
+        <h2>技術情報</h2>
+        <p class="count">技術情報更新のお知らせ</p>
+      </div>
+      <div class="updates">
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              Google Cloud <span>Terraform</span>
+              <span>Trivy</span>
+            </p>
+            <h3>
+              外部脆弱性診断に合わせた設定点検。ログ集約と通知を整備し、復元テスト用イメージに脆弱性がないことを確認。
+            </h3>
+          </div>
+        </article>
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              TypeScript <span>Python</span>
+              <span>HubSpot</span>
+            </p>
+            <h3>
+              見積から発注・稼働報告・請求までを一連の流れとして開発。請求書の重複作成を防止。
+            </h3>
+          </div>
+        </article>
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              TypeScript <span>Node.js</span>
+              <span>IndexedDB</span>
+            </p>
+            <h3>
+              設定変更後の応答を約20秒から約1.2〜1.9秒に短縮。オフライン操作も保持・順次送信。
+            </h3>
+          </div>
+        </article>
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              Android <span>WebRTC</span>
+              <span>AIエージェント</span>
+            </p>
+            <h3>
+              端末の音声合成とWebRTCで、音声だけで複数のAIエージェントの確認依頼に応答。
+            </h3>
+          </div>
+        </article>
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              Kotlin <span>Android</span>
+              <span>WorkManager</span>
+            </p>
+            <h3>
+              工数記録用ホーム画面ウィジェットを開発・公開。オフライン中の操作を保持して再送。
+            </h3>
+          </div>
+        </article>
+        <article>
+          <time>2026.11</time>
+          <div>
+            <p>
+              AWS <span>Terraform</span>
+              <span>GitHub Actions</span>
+            </p>
+            <h3>
+              本番デプロイ前にテスト対象すべての合格を必須化。暗号化強化と費用最適化を停止せず実施。
+            </h3>
+          </div>
+        </article>
+      </div>
+      <details>
+        <summary>すべて見る</summary>
+        <ol class="archive">
+          <li>
+            <time>2026.10</time>
+            <p>
+              公開しているOSS群のサプライチェーンセキュリティを強化しました。npm公開ワークフローの外向き通信をHarden
+              Runnerで許可先のみに制限してOIDCトークンの流出を防ぎ、GitHub
+              Actionsのコミットハッシュ固定、ワークフローのスクリプトインジェクションとReDoSの修正、CriticalとHighの依存脆弱性の解消を実施しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.10</time>
+            <p>
+              AIエージェントの作業セッションの終了をログから分類（レート制限、プロンプト長超過、連続失敗）し、失敗回数を永続化して自動で再試行・再開する仕組みを実装しました。待機中のタスクの裏で停止した作業プロセスも検知して可視化し、人手を介さない24時間稼働を支えています。
+            </p>
+          </li>
+          <li>
+            <time>2026.10</time>
+            <p>
+              SaaSの帳票PDFの生成時間を1件20秒以上から2〜3秒へ、約10分の1に短縮し、同時に生成すると30秒のタイムアウトを超えていた状態を解消しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.09</time>
+            <p>
+              AIエージェントの並行開発で、GitHub
+              APIのレート制限による停止を減らす基盤を整えました。読み取り専用のGitHub
+              App認証を書き込み用の認証から分離し、レート制限時の認証情報のローテーション、ETagによる条件付きリクエストとディスクキャッシュ、GraphQLからRESTへの一部移行、呼び出し元ごとのAPIコストのログを実装しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.09</time>
+            <p>
+              AIエージェントが書くコードの品質を機械的に担保する仕組みを導入しました。既存テストのアサーションを削除・弱体化するプルリクエストをCIで失敗させるチェックと、UTC以外の日付メソッドの使用を禁じるESLintルールを追加しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.09</time>
+            <p>
+              上場企業子会社のSaaS企業での開発に週3日の稼働で参画し、プルリクエストを継続してマージしました。顧客へのメールに返信がないまま時間が過ぎると担当者、その上長の順に自動で知らせる仕組みや、本番と分離した検証環境を構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.08</time>
+            <p>
+              AIエージェントの並行開発で、2026年8月から11月にかけて、その基盤のプロジェクト管理システムに、オーナー承認待ち、品質確認待ち、マージ競合や再オープン時の自動差し戻しといった状態遷移を実装し、人が判断すべきタスクだけが人に届くようにしました。
+            </p>
+          </li>
+          <li>
+            <time>2026.08</time>
+            <p>
+              プロジェクト管理システムの管理コンソールを、Service WorkerとCache
+              APIによるオフライン対応のWebアプリにしました。アプリ本体とボードのデータを端末に保存して通信のない環境でも閲覧と操作の入力ができ、入力した操作は再読み込み後も保持して通信の回復後に送信します。
+            </p>
+          </li>
+          <li>
+            <time>2026.08</time>
+            <p>
+              CI失敗時にGitHub Issueを自動作成するGitHub
+              ActionをOSSとして開発・公開しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.07</time>
+            <p>
+              ESLintプラグイン（no-new-date）をTypeScriptのAST解析で実装し、NPMパッケージとして公開しました。テスト環境で結果が一定にならない時刻依存のコードを静的解析で検出し、安全な時刻モックの基盤への移行を促します。
+            </p>
+          </li>
+          <li>
+            <time>2026.07</time>
+            <p>
+              複数のGoogleアカウントのカレンダー間で、プレースホルダー方式によりプライバシーを保ちながら空き時間を自動で同期するシステムを、Google
+              Apps ScriptとClean Architectureで構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.06</time>
+            <p>
+              SaaSプロダクトのPlaywright
+              E2Eテストについて、待機処理のヘルパーを刷新し、APIのみで準備完了を判定するゲートを設け、PostgreSQLの全文検索VIEWを最適化することで、体系的に安定させました。これによりCIが安定して稼働するようになりました。
+            </p>
+          </li>
+          <li>
+            <time>2026.06</time>
+            <p>
+              SaaSプロダクトの依存ライブラリに潜んでいた、パストラバーサル、プロトタイプ汚染、認証バイパス、マルチテナントのデータ分離不備など、深刻度の高いセキュリティ脆弱性をまとめて修正しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.05</time>
+            <p>
+              OSSのAndroid端末エミュレータをフォークし、独自にカスタマイズしたアプリを開発しました。公式アプリと共存してインストールできるようにし、GitHub
+              ActionsによるAPKの自動ビルドと配布の流れを整え、Android
+              15のフォアグラウンドサービスの制限にも対応しました。/ Android,
+              Java, GitHub Actions, CI
+            </p>
+          </li>
+          <li>
+            <time>2026.05</time>
+            <p>
+              システムダイナミクス（System
+              Dynamics）モデリングのためのWebエディタをOSSとして開発・公開しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.04</time>
+            <p>
+              SaaSプロダクトのAmplifyレビュー環境について、リソース管理を改善しました。クリーンアップの間隔を短縮し、プルリクエストのクローズを直接のきっかけとして実行する処理を加えて、リソースの使用効率を高めました。字幕翻訳パイプラインの不具合の再発を検知するPlaywright
+              E2Eテストも実装しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.04</time>
+            <p>
+              SaaSプロダクトで、AIによる並行開発の体制のもと、少人数の稼働で、並行開発のプルリクエストをマージできる基盤を整備しました。biome
+              2.0への移行、GritQLによるプロジェクト固有の静的解析ルールの追加、E2Eテストの全面導入により、品質と開発速度を両立しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.03</time>
+            <p>
+              SaaSプロダクト向けのPostgreSQL全文検索VIEWをDISTINCT
+              ONで最適化して拡張し、複数のコンテンツタイプを横断し、各コンテンツの最新バージョンを優先するグローバル検索を実現しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.03</time>
+            <p>
+              Zodのスキーマ定義から、エンティティの型定義、GraphQL、型の一覧、ER図などを自動生成するコード生成ツールチェーンを、OSSとして開発・公開しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.02</time>
+            <p>
+              SaaSプロダクトのPlaywright
+              E2Eテスト群を、待機処理のヘルパーの刷新によって再び有効にしました。各テストが失敗する根本原因（React
+              Queryの古いキャッシュ、実タイマーの競合など）を特定して修正し、CIを安定して稼働させました。
+            </p>
+          </li>
+          <li>
+            <time>2026.02</time>
+            <p>
+              SaaSプロダクトの動画レンダリングを、Remotionをベースとした新しいパイプラインへ移行しました。旧フォーマットへのフォールバックを設け、VTT処理後に猶予期間（Grace
+              Period）を追加して、変換エラーが継続的に発生する問題を解消しました。字幕翻訳の不具合の再発をPlaywrightで自動検知する仕組みも構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2026.01</time>
+            <p>
+              CloudTrail、CloudWatch Logs、Lambda、Secrets
+              Managerを組み合わせ、S3のセキュリティ設定の変更を自動で検知してSlackに通知するセキュリティアラーム基盤を構築しました。GuardDutyやVPC
+              Flow Logsとあわせた多層防御体制の一部として機能しています。
+            </p>
+          </li>
+          <li>
+            <time>2026.01</time>
+            <p>
+              SaaSプロダクト向けのコースコメント機能を、従来の実装からコース専用の実装へ移行しました。再帰的なN+1クエリを単一のCTE（Common
+              Table
+              Expression）に置き換え、件数に上限のないデータ取得APIにページネーションを追加して、バックエンドの性能と安定性を向上させました。
+            </p>
+          </li>
+          <li>
+            <time>2025.12</time>
+            <p>
+              SaaSプロダクト向けに、Clean
+              Architectureに準拠したスキルレベル形式のコース機能を、全レイヤーにわたって実装しました。Skill、SkillLevelContent、SkillApproverなどのユースケース定義から始め、REST
+              API、TanStack Query Hooks、Storybook、Playwright
+              E2Eシナリオを段階的に構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.12</time>
+            <p>
+              GitHub
+              IssueをAIが自動で準備するCLIツール（npm-cli-gh-issue-preparator）を、OSSとして開発・公開しました。設定値の3階層での解決、ワークフローを止める要因の検知とWebhookでの通知、CIの失敗種別の自動判別、GitHub
+              Rulesetsに対応した必須チェックの検出を実装しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.11</time>
+            <p>
+              大手メーカーのグローバル開発チームで、ArtifactoryのAPIを活用した自動制御機能の拡張と、Terraform
+              Providerのメンテナンスを行いました。複数のチームにまたがるリリーススケジュールの調整も担当し、円滑なリリースに貢献しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.11</time>
+            <p>
+              SaaSプロダクトのCognito認証基盤の冪等性を確保し、E2Eテストで不安定に発生していたログインの失敗をなくしました。AdminGetUserによる確認時のパスワードの再同期、無効化されたユーザーの再有効化、DBとCognitoの不整合の修正により、認証フローの構造的な欠陥を解消しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.10</time>
+            <p>
+              SaaSプロダクト向けに、iOSとAndroidでPWAをホーム画面に追加するためのダイアログを実装しました。あわせて、依存ライブラリのパストラバーサル、プロトタイプ汚染、REST
+              APIの認証バイパス、マルチテナントのデータ分離不備といった、深刻度の高い脆弱性をまとめて修正しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.10</time>
+            <p>
+              AIエージェントと多人数による並行開発の安定性を向上させました。pre-commitフックがworktreeの絶対パスで失敗する問題の根本的な解消、テストを変更ファイルの範囲に絞り込んでPostgreSQLの接続数の枯渇を防ぐ対策、Amplifyレビュー環境のIAMロールに対するクォータ管理の強化を実施しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.09</time>
+            <p>
+              API Gatewayの設定から、AsyncAPI
+              2.6.0のWebSocket仕様を自動生成する仕組みを構築しました。マルチテナントSaaSで、複数のテナントがそれぞれ独立してPWAをインストールできる基盤も整備しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.09</time>
+            <p>
+              SaaSプロダクト向けのWebSocket APIにAWS Lambda Authorizer（REQUEST
+              type）を追加し、CognitoのIDトークンの検証を実装して、未認証のWebSocket接続を遮断するセキュリティ強化を行いました。
+            </p>
+          </li>
+          <li>
+            <time>2025.08</time>
+            <p>
+              SaaSプロダクト向けのWebプッシュ通知基盤を、AWS CDK Custom
+              Resourceで構築しました。ECDSA P-256キーペアの自動生成、Secrets
+              Managerによる秘密鍵の管理、VAPIDに基づくWebプッシュをすべての環境で機能させるためのLambdaとフロントエンドとの連携を実装しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.08</time>
+            <p>
+              SaaSプロダクトのPlaywright
+              E2Eテストで多発していた不安定な失敗（フレーキーネス）を、体系的に解消しました。AWS
+              CodeBuildのランナーで使うDockerイメージにChromeとFFmpegをあらかじめ組み込み、待機処理のヘルパーを刷新して、CIを安定して稼働させる基盤を整えました。
+            </p>
+          </li>
+          <li>
+            <time>2025.07</time>
+            <p>
+              複数のAIエージェントが24時間365日並行して稼働する、自律型の開発基盤を構築・運用しています。スキルに基づく指示、CI/CDによるルールの徹底、内容がファイル名から分かる命名規則によって品質を維持しながら、手作業での開発と比べて約4倍のスループット向上を達成しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.07</time>
+            <p>
+              SaaSプロダクト向けにPostgreSQLの全文検索基盤を構築し、複数のコンテンツタイプを横断するグローバル検索機能を、ドメインモデル、REST
+              API、React
+              UIの全レイヤーで設計・実装して、フィーチャーフラグ付きでリリースしました。
+            </p>
+          </li>
+          <li>
+            <time>2025.06</time>
+            <p>
+              AWSの複数リージョンにわたり、複数の国際的なコンプライアンス基準（FSBP、CIS
+              v1.4、PCI DSS v4、NIST
+              800-53）に準拠したクラウドセキュリティの監視体制を構築しました。GuardDuty、CloudTrail、IAM
+              Access Analyzer、VPC Flow Logsを導入し、多層防御としました。
+            </p>
+          </li>
+          <li>
+            <time>2025.06</time>
+            <p>
+              Anthropic Claudeなどの生成AIを活用した複数のAIエージェントがGitHub
+              Issueの分析・計画・実装・レビューを自動で行うプロジェクト管理システムを構築し、運用しています。
+            </p>
+          </li>
+          <li>
+            <time>2025.05</time>
+            <p>
+              SaaSプロダクト向けに、WebAuthn/FIDO2によるパスキー認証機能を実装しました。ブラウザとプラットフォームの情報からデバイス名を自動で設定して複数のパスキーを区別できるようにし、認証ダイアログの描画前に起きていた競合状態（レースコンディション）を解消して、UXを改善しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.05</time>
+            <p>
+              大手メーカーのグローバル開発チームで、GoとPythonで記述されたプロダクトの機能開発、リントの強化、CIパイプラインの整備、Terraform
+              Providerのメンテナンスを担当しました。スクラム体制による国際的なチーム開発に参画しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.04</time>
+            <p>
+              AIプロダクトのAWS
+              Lambdaの全関数をARM64（Graviton2）アーキテクチャへ移行し、インフラコストを約20%削減しました。PrismaへのARM64バイナリターゲットの追加、CDKのアサーションテストによる設定の自動検証、CloudFormationの競合状態（レースコンディション）の修正を実施しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.04</time>
+            <p>
+              SaaSプロダクトの開発チームにTrunk-Based DevelopmentとFeature
+              Flagsを導入し、AIエージェントが活躍できる開発環境を整備しました。コードレビューの自動化とCIパイプラインの強化により、プルリクエストを継続して作成できる体制を構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.03</time>
+            <p>
+              マネージャー向けの業務支援AIエージェントのプロトタイプを開発しました。AutoGenマルチエージェントフレームワークを活用して、複数のLLMを組み合わせた自律実行システムを構築し、CI環境、自動テスト基盤、デモ用のインターフェースを整備しました。
+            </p>
+          </li>
+          <li>
+            <time>2025.02</time>
+            <p>
+              iOS・Android対応のモバイルアプリと、Webの管理画面を備えたサービスを構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2024.11</time>
+            <p>
+              OpenAI、Anthropic、GeminiなどのLLMを使用したAIプロダクトを、R&amp;Dから開始して製品として構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2024.10</time>
+            <p>
+              AIプロダクトのLLMの運用とチーム体制を最適化しました。月次で更新されるGPT-4o、Claude、Geminiの性能を継続的に評価し、コスト効率の高いモデルへ随時切り替えました。また、エンジニアの定量評価システムを本格稼働させ、チーム全体のコスト効率を約2倍に改善しました。
+            </p>
+          </li>
+          <li>
+            <time>2024.08</time>
+            <p>
+              フルリモートで、定例会議はなく、稼働時間も自由という条件で、複数名のチームを自律的に運営するマネジメント基盤を整備しました。日次の自動評価システムにより、従来は検知できなかった問題を翌日に解消できる体制を確立し、マネジメントの工数を1日2.5時間以内に抑えました。
+            </p>
+          </li>
+          <li>
+            <time>2024.06</time>
+            <p>
+              AIプロダクトのサーバーレスバックエンドを、AWS
+              Lambda、SQS、DynamoDB、Golang、TypeScriptで構築しました。大量の同時処理を実現し、SQSのLambdaトリガーの上限の問題は、独自のキュー管理を実装して回避するスケール戦略を採用しました。
+            </p>
+          </li>
+          <li>
+            <time>2024.04</time>
+            <p>
+              LLMを活用した自律型AIエージェントのR&amp;Dを実施しました。AutoGenマルチエージェントフレームワークを採用し、3〜4ステップから成る複雑なビジネスタスクを、90%以上の成功率で自律的に実行するシステムを実現しました。また、プログラムによるラッパー（Wrapper）方式を用いて、Web操作の自動化の成功率をほぼ100%まで引き上げました。
+            </p>
+          </li>
+          <li>
+            <time>2024.02</time>
+            <p>
+              機動力を欠く原因となっていたモノリスのサービスを、マイクロサービスに作り変える取り組みを開始しました。その間も、ユーザーへの価値提供の強化と新しいビジネスプランの実現を並行して進める計画としました。
+            </p>
+          </li>
+          <li>
+            <time>2023.08</time>
+            <p>
+              AWS CDKを使って、Kubernetes上で動いていたバッチをAWS LambdaとAWS
+              Batchに移行し、コストを削減しました。
+            </p>
+          </li>
+          <li>
+            <time>2023.08</time>
+            <p>
+              OpenAIのGPT-4を使って、GitHub
+              Issueのうちbashで解消できる問題を解決するCLIを作成しました。
+            </p>
+          </li>
+          <li>
+            <time>2022.07</time>
+            <p>
+              全文検索エンジンのOpenSearch（Elasticsearch）で、柔軟な検索ができるアプリケーションを構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2021.11</time>
+            <p>
+              FlutterFlowで作成したアプリケーションを、本番運用に対応させる取り組みを開始しました。
+            </p>
+          </li>
+          <li>
+            <time>2021.04</time>
+            <p>
+              AWSのシングルアカウント構成からクロスアカウント構成への変更と、新しいアカウントの追加および設定を自動で行うシステムを、AWS
+              CDK（TypeScript）で構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2020.11</time>
+            <p>
+              AWS
+              CodePipelineで、データレイクの自動テストと自動デプロイを行うCI環境を構築しました。
+            </p>
+          </li>
+          <li>
+            <time>2020.01</time>
+            <p>GitHub Pagesで、Webフロントエンドの開発を行いました。</p>
+          </li>
+          <li>
+            <time>2019.10</time>
+            <p>ECS 上で動作する API サーバーの開発を行いました。</p>
+          </li>
+          <li>
+            <time>2019.03</time>
+            <p>ECS 上で動作する API サーバーの開発を行いました。</p>
+          </li>
+          <li>
+            <time>2019.01</time>
+            <p>
+              Serverless
+              Frameworkを使用したTypeScriptのプログラムに、Koaを導入しました。
+            </p>
+          </li>
+          <li>
+            <time>2018.12</time>
+            <p>
+              既存のAWS環境の設定を、Terraform
+              importを使ってTerraformで管理できるようにしました。
+            </p>
+          </li>
+          <li>
+            <time>2018.12</time>
+            <p>
+              Google Apps
+              Scriptで、スプレッドシートの状況を毎日報告するツールを作成いたしました。claspを使用し、コードの変更を検知してCircleCIで自動的にデプロイできるようにしました。
+            </p>
+          </li>
+          <li>
+            <time>2018.12</time>
+            <p>
+              Terraformのコード品質を担保するため、インフラ用リポジトリにCIを導入しました。
+            </p>
+          </li>
+          <li>
+            <time>2018.11</time>
+            <p>AWS ECSでAPIサーバーを構築しました。</p>
+          </li>
+          <li>
+            <time>2018.11</time>
+            <p>
+              Gmailのラベルを自動的に付け替え、適切なタイミングで処理できるようにプログラムを改良しました。
+            </p>
+          </li>
+          <li>
+            <time>2018.10</time>
+            <p>Golangのテストカバレッジが反映されない問題に対応しました。</p>
+          </li>
+          <li>
+            <time>2018.10</time>
+            <p>Gmailのラベルを一括で変更するスクリプトを作成いたしました。</p>
+          </li>
+          <li>
+            <time>公開済み</time>
+            <p>TerraformでAWS環境とCI環境を構築しました。</p>
+          </li>
+          <li>
+            <time>公開済み</time>
+            <p>開発環境のDockerの構築をAnsibleで行うように変更いたしました。</p>
+          </li>
+          <li>
+            <time>公開済み</time>
+            <p>Pythonの開発環境をIntelliJからViに移行しました。</p>
+          </li>
+          <li>
+            <time>公開済み</time>
+            <p>開発環境のデスクトップをDockerで作成しました。</p>
+          </li>
+        </ol>
+      </details>
+    </section>
+    <section class="company" id="company">
+      <div class="section company-inner">
+        <div>
+          <p class="kicker">会社</p>
+          <h2>会社概要</h2>
+          <p class="company-name">海野制作株式会社</p>
+          <p>創業 2011年10月（創業16年目）</p>
+          <p>本店：南青山</p>
+          <p>本店電話：+81 50 5354 8192</p>
+          <p>本店メール：hq@uminoseisaku.com</p>
+          <p>運営：六本木</p>
+          <p>運営メール：operation@uminoseisaku.com</p>
+        </div>
+        <div class="contact" id="contact">
+          <p class="kicker">お問い合わせ</p>
+          <h2>お問い合わせ</h2>
+          <p>お仕事のご依頼・技術的なご相談</p>
+          <a href="mailto:contact@uminoseisaku.com">
+            contact@uminoseisaku.com <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 </BaseLayout>
+
+<style is:global>
+  .company {
+    margin-inline: 0;
+    max-width: none;
+  }
+  body > main { width: 100%; }
+  .tech-rows h3 { line-height: inherit; }
+  .updates h3 { font-family: inherit; font-weight: 400; line-height: 1.7; }
+</style>

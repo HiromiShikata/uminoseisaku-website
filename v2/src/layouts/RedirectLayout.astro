@@ -1,0 +1,21 @@
+---
+interface Props {
+  target: string;
+  linkText: string;
+}
+
+const { target, linkText } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <meta http-equiv="location" content={target} />
+    <title>Redirecting</title>
+    <script is:inline type="module" src="/js/ga4-init.js"></script>
+  </head>
+  <body>
+    <a href={target}>{linkText}</a>
+  </body>
+</html>

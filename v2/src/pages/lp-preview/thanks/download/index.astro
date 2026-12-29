@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import "../../../../styles/lp-thanks.css";
+---
+
+<BaseLayout title="資料のお申し込みを受け付けました" description="" ga4={true} bodyClass="lp-thanks-page">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex,nofollow" />
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=AW-10894247126"
+    ></script>
+    <!-- prettier-ignore -->
+    <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-10894247126');</script>
+    <!-- prettier-ignore -->
+    <script is:inline>gtag('event','conversion',{'send_to':'AW-10894247126/p6AxCI-Xw78dENaJ5Moo'});</script>
+  </Fragment>
+  <header class="band">
+    <div class="wrap">
+      <h1>資料のお申し込みを受け付けました</h1>
+    </div>
+  </header>
+  <!-- prettier-ignore -->
+  <main class="card">
+    <p>下のボタンから資料を開けます。</p>
+    <a
+      class="btn"
+      href="/lp-preview/assets/umino-ai-agent-development-field-record.pdf"
+      target="_blank"
+      rel="noopener"
+    >
+      資料を開く（PDF）
+    </a>
+    <p>資料の内容について、1時間の無料相談も受け付けています。</p>
+    <a class="btn" href="https://calendar.app.google/kyuVrUq3Kqu7JhfMA">
+      空いている日時から予約する
+    </a>
+  </main>
+</BaseLayout>

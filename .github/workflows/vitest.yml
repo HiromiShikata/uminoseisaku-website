@@ -120,13 +120,16 @@ jobs:
         working-directory: v2
         run: npm ci
 
+      - name: Build Astro site
+        working-directory: v2
+        run: npm run build
+
       - name: Install Chromium
         working-directory: v2
         run: npx playwright install --with-deps chromium
 
-      - name: Build Astro site
-        working-directory: v2
-        run: npm run build
+      - name: Install the fonts the reference layout was measured with
+        run: sudo apt-get install -y fonts-takao-pgothic fonts-noto-core
 
       - name: Run layout e2e tests
         working-directory: v2

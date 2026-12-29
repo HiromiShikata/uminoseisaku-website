@@ -1,8 +1,7 @@
-/* Brand colors: 墨紺 #1B2A41, 青 #2F5E9E. */
 .data-analysis-page {
   font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  color: #1b2a41;
-  background: #fff;
+  color: var(--color-ink-900);
+  background: var(--color-white);
   line-height: 1.8;
   margin: 0;
   padding-top: 70px;
@@ -10,13 +9,13 @@
 .data-analysis-page p,
 .data-analysis-page li,
 .data-analysis-page label {
-  color: #1b2a41;
+  color: var(--color-ink-900);
 }
 .data-analysis-page .header a {
-  color: #1b2a41;
+  color: var(--color-ink-900);
 }
 .data-analysis-page a {
-  color: #2f5e9e;
+  color: var(--color-blue-600);
 }
 .da-container {
   max-width: 880px;
@@ -24,8 +23,8 @@
   padding: 0 20px 48px;
 }
 .da-hero {
-  background: #1b2a41;
-  color: #fff;
+  background: var(--color-ink-900);
+  color: var(--color-white);
   margin: 0 -20px;
   padding: 56px 28px;
 }
@@ -33,19 +32,19 @@
   font-size: 30px;
   line-height: 1.4;
   margin: 0 0 16px;
-  color: #fff;
+  color: var(--color-white);
 }
 .da-hero p {
   margin: 0 0 16px;
-  color: #fff;
+  color: var(--color-white);
 }
 .da-hero a {
-  color: #fff;
+  color: var(--color-white);
 }
 .da-button {
   display: inline-block;
-  background: #fff;
-  color: #1b2a41;
+  background: var(--color-white);
+  color: var(--color-ink-900);
   border: 0;
   border-radius: 4px;
   padding: 14px 28px;
@@ -55,17 +54,17 @@
   cursor: pointer;
 }
 .da-hero a.da-button {
-  color: #1b2a41;
+  color: var(--color-ink-900);
 }
 .da-section {
   padding: 40px 0 0;
 }
 .da-section h2 {
   font-size: 22px;
-  border-left: 5px solid #2f5e9e;
+  border-left: 5px solid var(--color-blue-600);
   padding-left: 12px;
   margin: 0 0 20px;
-  color: #1b2a41;
+  color: var(--color-ink-900);
 }
 .da-table {
   width: 100%;
@@ -74,25 +73,25 @@
 }
 .da-table th,
 .da-table td {
-  border: 1px solid #c9d2de;
+  border: 1px solid var(--color-grey-200);
   padding: 12px 14px;
   text-align: left;
   vertical-align: top;
 }
 .da-table thead th {
-  background: #1b2a41;
-  color: #fff;
+  background: var(--color-ink-900);
+  color: var(--color-white);
 }
 .da-pricing tbody tr:last-child th,
 .da-pricing tbody tr:last-child td {
   font-weight: 700;
-  background: #eef2f7;
+  background: var(--color-grey-50);
 }
 .da-section ol {
   padding-left: 1.5em;
 }
 .da-form {
-  border: 1px solid #c9d2de;
+  border: 1px solid var(--color-grey-200);
   border-radius: 6px;
   padding: 24px;
 }
@@ -105,8 +104,8 @@
   display: inline-block;
   padding: 1px 5px;
   border-radius: 3px;
-  background: #2f5e9e;
-  color: #fff;
+  background: var(--color-blue-600);
+  color: var(--color-white);
   font-size: 12px;
   line-height: 1.4;
   vertical-align: middle;
@@ -116,7 +115,7 @@
 .da-form input[type="tel"],
 .da-form textarea {
   width: 100%;
-  border: 1px solid #9aa8ba;
+  border: 1px solid var(--color-line-strong);
   border-radius: 4px;
   padding: 10px 12px;
   font-size: 16px;
@@ -140,8 +139,8 @@
 .da-form button {
   display: block;
   margin: 8px auto 0;
-  background: #1b2a41;
-  color: #fff;
+  background: var(--color-ink-900);
+  color: var(--color-white);
   border: 0;
   border-radius: 4px;
   padding: 14px 28px;
@@ -154,15 +153,15 @@
   cursor: wait;
 }
 .da-form [role="status"] {
-  color: #1b2a41;
+  color: var(--color-ink-900);
   font-weight: 600;
 }
 .da-form [role="alert"] {
-  color: #b00020;
+  color: var(--color-muted);
   font-weight: 600;
 }
 .da-footer {
-  background: #eef2f7;
+  background: var(--color-grey-50);
   text-align: center;
   padding: 24px 16px;
   font-size: 14px;
@@ -191,7 +190,7 @@
     display: none;
   }
   .da-table tr {
-    border: 1px solid #c9d2de;
+    border: 1px solid var(--color-grey-200);
     margin-bottom: 12px;
   }
   .da-table td,

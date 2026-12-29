@@ -1,16 +1,17 @@
 :root {
-  --color-ink: #1b2a41;
-  --color-blue: #2f5e9e;
-  --color-blue-dark: #224677;
-  --color-amber: #f2c46d;
-  --color-amber-tint: #fef9f1;
-  --color-paper: #ffffff;
-  --color-page: #f6f7f9;
-  --color-line: #bdbfc3;
-  --color-text: #282c33;
-  --color-error: #a4403a;
-  --font-body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic",
-    "Noto Sans JP", system-ui, sans-serif;
+  --color-ink: var(--color-ink-900);
+  --color-blue: var(--color-blue-600);
+  --color-blue-dark: var(--color-ink-800);
+  --color-amber: var(--color-amber-300);
+  --color-amber-tint: var(--color-grey-50);
+  --color-paper: var(--color-white);
+  --color-page: var(--color-grey-50);
+  --color-line: var(--color-grey-200);
+  --color-error: var(--color-muted);
+  --font-body:
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP",
+    system-ui, sans-serif;
+  --expo-event-border: rgba(255, 255, 255, 0.25);
 }
 
 * {
@@ -19,23 +20,33 @@
 
 body {
   margin: 0;
-  background: var(--color-page);
+  background: var(--color-white);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.7;
 }
 
-main {
-  max-width: 640px;
+body main {
+  display: flow-root;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
   padding: 0 16px 48px;
+  background: var(--color-grey-50);
+}
+
+body main > section,
+body main > .hero {
+  width: 100%;
+  max-width: 608px;
+  margin-inline: auto;
 }
 
 .site-header {
   background: var(--color-paper);
   padding: 14px 16px;
-  border-bottom: 1px solid #d9dbde;
+  border-bottom: 1px solid var(--color-grey-200);
 }
 
 .site-header img {
@@ -44,11 +55,14 @@ main {
   height: auto;
 }
 
-.hero {
+body main > .hero {
   background: var(--color-ink);
   color: var(--color-paper);
   padding: 28px 20px;
-  margin: 20px 0 0;
+  width: auto;
+  margin-inline: auto;
+  margin-top: 20px;
+  box-sizing: border-box;
   border-radius: 8px;
   border-top: 6px solid var(--color-amber);
 }
@@ -92,7 +106,7 @@ main {
 .event {
   margin-bottom: 0;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  border-top: 1px solid var(--expo-event-border);
   font-size: 14px;
 }
 
@@ -112,7 +126,7 @@ main {
   background: var(--color-paper);
   padding: 20px;
   border-radius: 8px;
-  border: 1px solid #d9dbde;
+  border: 1px solid var(--color-grey-100);
 }
 
 .field {
@@ -209,15 +223,25 @@ main {
 }
 
 @media (min-width: 768px) {
-  main {
+  body main {
     padding-bottom: 72px;
   }
 
-  .hero {
+  body main > .hero {
     padding: 40px 36px;
   }
 
   .hero h1 {
     font-size: 28px;
   }
+}
+
+body.expo-page main,
+body.expo-page .hero {
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+body.expo-page main h2 {
+  line-height: inherit;
 }

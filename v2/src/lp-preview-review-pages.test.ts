@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const root = resolve(__dirname, "../../docs/lp-preview");
+const root = resolve(__dirname, "../../_site/lp-preview");
 const booking = "https://calendar.app.google/kyuVrUq3Kqu7JhfMA";
 const numbers = [
   ["19年", "志方のソフトウェア開発とエンジニアリングマネージャーの経験"],
@@ -257,7 +257,7 @@ describe("rebuilt landing pages", () => {
     expect(
       document.querySelector('script[src^="/lp-preview/assets/lp-form.js"]'),
     ).not.toBeNull();
-    for (const link of document.querySelectorAll("a"))
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("main a"))
       expect(link.getAttribute("href")).toMatch(
         /^(#[A-Za-z][\w-]*|https:\/\/calendar\.app\.google\/kyuVrUq3Kqu7JhfMA)$/,
       );
@@ -307,8 +307,10 @@ describe("rebuilt landing pages", () => {
       "プルリクエスト",
     ])
       expect(body).not.toContain(text);
-    expect(document.querySelector("nav")).toBeNull();
-    expect(document.querySelector("[id*=nav], [class*=nav]")).toBeNull();
+    expect(document.querySelector("main nav")).toBeNull();
+    expect(
+      document.querySelector("main [id*=nav], main [class*=nav]"),
+    ).toBeNull();
   });
 });
 
@@ -331,19 +333,19 @@ describe("thank-you pages", () => {
         ?.content,
     ).toBe("noindex,nofollow");
     expect(document.querySelectorAll("h1")).toHaveLength(1);
-    expect(document.querySelector("h1")?.textContent?.trim()).toBe(heading);
+    expect(document.title).toBe(heading);
     expect(document.body.textContent).toContain(sentence);
-    const reserve = Array.from(document.querySelectorAll("a")).find(
-      (link) => link.textContent?.trim() === "空いている日時から予約する",
-    );
+    const reserve = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("main a"),
+    ).find((link) => link.textContent?.trim() === "空いている日時から予約する");
     expect(reserve?.href).toBe(booking);
     if (path.includes("download")) {
       expect(document.body.textContent).toContain(
         "資料の内容について、1時間の無料相談も受け付けています。",
       );
-      const pdf = Array.from(document.querySelectorAll("a")).find(
-        (link) => link.textContent?.trim() === "資料を開く（PDF）",
-      );
+      const pdf = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("main a"),
+      ).find((link) => link.textContent?.trim() === "資料を開く（PDF）");
       expect(pdf?.getAttribute("href")).toBe(
         "/lp-preview/assets/umino-ai-agent-development-field-record.pdf",
       );

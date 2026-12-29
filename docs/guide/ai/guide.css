@@ -1,7 +1,7 @@
 body.guide-page {
   font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  color: #222;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-white);
   padding-top: 80px;
   line-height: 1.8;
 }
@@ -18,7 +18,7 @@ body.guide-page {
 }
 .guide-lead {
   font-size: 17px;
-  color: #444;
+  color: var(--color-muted);
   margin-bottom: 32px;
 }
 .guide-section {
@@ -26,7 +26,7 @@ body.guide-page {
 }
 .guide-section h2 {
   font-size: 20px;
-  border-left: 5px solid #5b8a94;
+  border-left: 5px solid var(--color-blue-600);
   padding-left: 10px;
   margin-bottom: 12px;
 }
@@ -35,8 +35,8 @@ body.guide-page {
 }
 .guide-form {
   position: relative;
-  background: #f4f7f8;
-  border: 1px solid #d5dfe2;
+  background: var(--color-grey-50);
+  border: 1px solid var(--color-grey-200);
   border-radius: 6px;
   padding: 24px;
   margin-top: 24px;
@@ -50,7 +50,7 @@ body.guide-page {
   margin-bottom: 4px;
 }
 .guide-form .required-mark {
-  color: #b03a2e;
+  color: var(--color-muted);
   font-weight: 700;
   margin-left: 4px;
 }
@@ -61,17 +61,17 @@ body.guide-page {
   width: 100%;
   padding: 8px 10px;
   font-size: 16px;
-  border: 1px solid #b7c5c9;
+  border: 1px solid var(--color-grey-200);
   border-radius: 4px;
-  background: #fff;
+  background: var(--color-white);
   font-family: inherit;
 }
 .guide-form textarea {
   min-height: 96px;
 }
 .guide-form .consent {
-  background: #fff;
-  border: 1px solid #b7c5c9;
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
   border-radius: 4px;
   padding: 12px;
   font-size: 14px;
@@ -88,8 +88,8 @@ body.guide-page {
 }
 .guide-button {
   display: inline-block;
-  background: #5b8a94;
-  color: #fff;
+  background: var(--color-blue-600);
+  color: var(--color-white);
   border: none;
   border-radius: 4px;
   padding: 14px 28px;
@@ -103,14 +103,14 @@ body.guide-page {
   cursor: wait;
 }
 .guide-button-secondary {
-  background: #fff;
-  color: #3b6670;
-  border: 2px solid #5b8a94;
+  background: var(--color-white);
+  color: var(--color-blue-600);
+  border: 2px solid var(--color-blue-600);
 }
 .guide-error {
-  background: #fdecea;
-  color: #8a1f14;
-  border: 1px solid #e8a79e;
+  background: var(--color-grey-50);
+  color: var(--color-muted);
+  border: 1px solid var(--color-grey-200);
   border-radius: 4px;
   padding: 10px 12px;
   margin-bottom: 16px;
@@ -133,15 +133,15 @@ body.guide-page {
 }
 .guide-sender {
   font-size: 14px;
-  color: #555;
+  color: var(--color-muted);
   margin-top: 16px;
 }
 .guide-footer {
-  border-top: 1px solid #d5dfe2;
+  border-top: 1px solid var(--color-grey-200);
   padding: 24px 16px;
   text-align: center;
   font-size: 14px;
-  color: #555;
+  color: var(--color-muted);
 }
 .guide-footer a {
   margin: 0 8px;
@@ -154,7 +154,7 @@ body.guide-page {
 .guide-article h2 {
   font-size: 22px;
   margin-top: 40px;
-  border-bottom: 2px solid #5b8a94;
+  border-bottom: 2px solid var(--color-blue-600);
   padding-bottom: 4px;
 }
 .guide-article h3 {
@@ -169,13 +169,13 @@ body.guide-page {
 }
 .guide-article th,
 .guide-article td {
-  border: 1px solid #b7c5c9;
+  border: 1px solid var(--color-grey-200);
   padding: 8px;
   text-align: left;
   vertical-align: top;
 }
 .guide-article th {
-  background: #eaf1f3;
+  background: var(--color-grey-50);
 }
 .guide-article a {
   word-break: break-all;
@@ -234,6 +234,6 @@ body.guide-page {
 }
 .booking-section iframe {
   display: block;
-  border: 1px solid #d5dfe2;
+  border: 1px solid var(--color-grey-200);
   margin: 16px 0;
 }

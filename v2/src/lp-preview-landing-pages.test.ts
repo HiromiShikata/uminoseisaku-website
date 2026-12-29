@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const root = resolve(__dirname, "../../docs/lp-preview");
+const root = resolve(__dirname, "../../_site/lp-preview");
 const pages = [
   [
     "system-development",
@@ -73,12 +73,14 @@ describe("landing page structure", () => {
     expect(
       document.querySelector('script[src^="/lp-preview/assets/lp-form.js"]'),
     ).not.toBeNull();
-    for (const link of document.querySelectorAll("a"))
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("main a"))
       expect(link.getAttribute("href")).toMatch(
         /^(#[A-Za-z][\w-]*|https:\/\/calendar\.app\.google\/kyuVrUq3Kqu7JhfMA)$/,
       );
-    expect(document.querySelector("nav")).toBeNull();
-    expect(document.querySelector("[id*=nav], [class*=nav]")).toBeNull();
+    expect(document.querySelector("main nav")).toBeNull();
+    expect(
+      document.querySelector("main [id*=nav], main [class*=nav]"),
+    ).toBeNull();
   });
 
   it.each(pages)(
@@ -95,16 +97,18 @@ describe("landing page structure", () => {
           link.textContent?.trim() === "無料で相談する（1時間・オンライン）",
       );
       expect(heroPrimaryLink?.getAttribute("href")).toBe("#company");
-      const stickyLinks = Array.from(document.querySelectorAll("a")).filter(
-        (link) => link.textContent?.trim() === "無料で相談する",
-      );
+      const stickyLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("main a"),
+      ).filter((link) => link.textContent?.trim() === "無料で相談する");
       expect(stickyLinks.length).toBeGreaterThan(0);
       stickyLinks.forEach((link) =>
         expect(link.getAttribute("href")).toBe("#inquiry"),
       );
       expect(document.querySelector("#inquiry")).not.toBeNull();
 
-      const downloadLink = Array.from(document.querySelectorAll("a")).find(
+      const downloadLink = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("main a"),
+      ).find(
         (link) => link.textContent?.trim() === "実測データの資料をダウンロード",
       );
       expect(downloadLink?.getAttribute("href")).toBe("#inquiry");

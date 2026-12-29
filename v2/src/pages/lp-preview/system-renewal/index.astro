@@ -1,0 +1,499 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/browser-defaults.css";
+import "../../../styles/lp-system-renewal.css";
+---
+
+<BaseLayout
+  title="膨らみすぎたシステムを、業務を止めずに作り直す。"
+  description=""
+  ga4={true}
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex,nofollow" />
+    <style is:inline>
+      .hero-form .form-card:has(input[name="kind"][value="download"]:checked) .cover {
+        display: flex;
+      }
+    </style>
+  </Fragment>
+  <!-- prettier-ignore -->
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">既存システムの作り直し・移行の受託開発</p>
+            <h1>膨らみすぎたシステムを、業務を止めずに作り直す。</h1>
+            <p class="lead">
+              必要な機能の8倍に膨らんだシステムを全面的に作り直した経験を持つ志方が、今のシステムを調べるところから担当します。何を残し、何を作り直すかを先に決めます。
+            </p>
+            <div class="buttons">
+              <a
+                class="btn"
+                href="#company"
+                data-focus-first
+                data-select-kind="consultation"
+              >
+                無料で相談する（1時間・オンライン）
+              </a>
+              <a
+                class="btn secondary"
+                href="#inquiry"
+                data-select-kind="download"
+              >
+                実測データの資料をダウンロード
+              </a>
+            </div>
+            <section class="availability" data-availability>
+              <h2 class="availability-label label">
+                受付状況（2026年11月29日時点）
+              </h2>
+              <div class="availability-chips">
+                <span class="chip scarce" data-month>
+                  2027年1月 残り1枠
+                </span>
+                <span class="chip" data-month>
+                  2027年2月 残り3枠
+                </span>
+                <span class="chip" data-month>
+                  2027年3月 残り8枠
+                </span>
+              </div>
+            </section>
+            <p class="microcopy">
+              担当エンジニアが直接対応します。営業電話はしません。
+            </p>
+          </div>
+          <div class="hero-form">
+            <div class="form-card" id="inquiry">
+              <form
+                id="inquiry-form"
+                method="post"
+                data-page-slug="system-renewal"
+                novalidate
+              >
+                <figure class="cover">
+                  <img
+                    src="/lp-preview/assets/umino-ai-agent-development-field-record-cover.webp"
+                    width="160"
+                    height="226"
+                    loading="lazy"
+                    alt="資料の表紙：AIエージェントを組み込んだ受託開発の実測記録"
+                  />
+                  <figcaption>
+                    PDF・10ページ／4つのプロジェクトの5つの数字
+                  </figcaption>
+                </figure>
+                <fieldset>
+                  <legend>種類</legend>
+                  <div class="kind-options">
+                    <label>
+                      <input
+                        type="radio"
+                        name="kind"
+                        value="consultation"
+                        checked
+                      />
+                      <span>無料相談</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="kind" value="download" />
+                      <span>資料ダウンロード</span>
+                    </label>
+                  </div>
+                </fieldset>
+                <label for="company">
+                  会社名<span class="badge">必須</span>
+                </label>
+                <input id="company" name="company" required />
+                <p class="field-error" id="company-error"></p>
+                <label for="name">
+                  お名前<span class="badge">必須</span>
+                </label>
+                <input id="name" name="name" required />
+                <p class="field-error" id="name-error"></p>
+                <label for="email">
+                  メールアドレス<span class="badge">必須</span>
+                </label>
+                <input id="email" name="email" type="email" required />
+                <p class="field-error" id="email-error"></p>
+                <label for="message">
+                  ご相談の内容<span class="badge">任意</span>
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="3"
+                  placeholder="例：紙とExcelで管理している受注業務をシステムにしたい。来年4月までに使い始めたい。"
+                ></textarea>
+                <p class="field-error" id="message-error"></p>
+                <button class="btn submit" type="submit">
+                  送信する
+                </button>
+                <p id="form-status" role="alert"></p>
+              </form>
+              <script
+                is:inline
+                src="/lp-preview/assets/lp-form.js?v=20261129-3"
+                defer
+              ></script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="number-band" class="number-band">
+      <div class="wrap">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-number">19年</span>
+            <span class="stat-label">
+              志方のソフトウェア開発とエンジニアリングマネージャーの経験
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">約4倍</span>
+            <span class="stat-label">
+              AI営業支援SaaSで、AIエージェントの導入の前後に1日に反映できた機能追加・修正の件数（2025年8〜11月の平均約3件
+              → 2026年1〜3月の平均約13件）
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">2名・4か月</span>
+            <span class="stat-label">
+              45種類のデータを扱う米国向けSaaSを設計からリリースまで
+            </span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">約1/10</span>
+            <span class="stat-label">
+              帳票PDFの作成時間（1件20秒以上 → 2〜3秒）
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>こんな状況ではありませんか</h2>
+        <div class="check-grid">
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>小さな改修にも時間と費用がかかるようになった</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>サーバーの費用が年々増えている</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>作った会社や担当者がいなくなり、中身がわからない</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>複数のシステムに同じデータが散らばっている</span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>
+              使っている技術が古く、引き受けてくれる会社が見つからない
+            </span>
+          </div>
+          <div class="check-card">
+            <span class="check-icon">✓</span>
+            <span>作り直したいが、業務は止められない</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>進め方の特徴</h2>
+        <div class="feature-grid">
+          <article class="card">
+            <div class="feature-number">01</div>
+            <h3>先に今のシステムを調べます</h3>
+            <p>
+              ソースコード、サーバーの構成、費用、障害の記録を読み、残す部分と作り直す部分を分けます。
+            </p>
+          </article>
+          <article class="card">
+            <div class="feature-number">02</div>
+            <h3>業務を続けながら、段階的に移します</h3>
+            <p>
+              一度にすべてを切り替えず、影響の小さい部分から順に移す計画を立てます。
+            </p>
+          </article>
+          <article class="card">
+            <div class="feature-number">03</div>
+            <h3>運用の手間と費用まで見て決めます</h3>
+            <p>
+              作り直した後の保守の手間とサーバーの費用を比べて、構成を決めます。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>実績</h2>
+        <div class="case-grid">
+          <article class="card">
+            <span class="case-tag">
+              福利厚生サービスの全面作り直し（福利厚生プロダクト）
+            </span>
+            <div class="case-headline">インフラの費用と運用の負荷を低減</div>
+            <div class="case-row">
+              <span class="label">結果</span>
+              インフラの費用と運用の負荷を下げ、変更しやすい構成にしました。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>
+              エンジニアリングマネージャー兼リードエンジニア
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              以前の事業に合わせて作られ、必要な機能の8倍の大きさに膨らんでいたシステムを、事業の方向転換に合わせて全面的に作り直しました。保守の手間と費用が重かったサーバーの構成（Kubernetes）を、利用量に応じて費用が決まる構成（AWS
+              Lambda）に移しました。スマートフォンアプリの技術も、チームの技術と採用のしやすさから選び直しました。
+            </div>
+            <div>
+              <span class="chip">Go</span>
+              <span class="chip">TypeScript</span>
+              <span class="chip">React Native</span>
+              <span class="chip">AWS Lambda</span>
+              <span class="chip">MySQL</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="case-tag">
+              複数の基幹システムのデータ統合基盤の改善（大手家電メーカー）
+            </span>
+            <div class="case-headline">確認と反映の作業を自動化</div>
+            <div class="case-row">
+              <span class="label">結果</span>確認と反映の作業を自動化しました。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>
+              開発チーム8名、2020年2月〜12月
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              製品のセンサー、会計、在庫管理など、複数の基幹システムのデータをまとめる基盤を改善しました。
+            </div>
+            <div>
+              <span class="chip">AWS Redshift</span>
+              <span class="chip">AWS Batch</span>
+              <span class="chip">CodePipeline</span>
+              <span class="chip">Docker</span>
+            </div>
+          </article>
+          <article class="card">
+            <span class="case-tag">サーバー費用の削減（AI営業支援SaaS）</span>
+            <div class="case-headline">約20%削減</div>
+            <div class="case-row">
+              <span class="label">結果</span>
+              サーバー処理の費用を約20%削減しました。
+            </div>
+            <div class="case-row">
+              <span class="label">体制と期間</span>2024年から
+            </div>
+            <div class="case-row">
+              <span class="label">したこと</span>
+              サーバーの処理を、低コストのサーバーに移し、使うメモリを見直しました。
+            </div>
+            <div>
+              <span class="chip">AWS Lambda</span>
+              <span class="chip">AWS CDK</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="profile">
+      <div class="wrap">
+        <h2>担当者プロフィール</h2>
+        <div class="profile-grid">
+          <div class="profile-name">
+            <div>志方 裕美</div>
+            <small>しかた ひろみ</small>
+            <div>海野制作株式会社</div>
+          </div>
+          <ul>
+            <li>
+              ソフトウェア開発19年。スタートアップから大手メーカーまで、フルスタックの開発とエンジニアリングマネージャーを担当
+            </li>
+            <li>
+              開発組織を3名から35名に拡大し、運営費を国内採用の場合の約1/3に抑えた経験
+            </li>
+            <li>
+              16名のフルリモートチームを、定例会議なしで運営する仕組みを構築
+            </li>
+            <li>
+              最大20のAIエージェントが24時間並行して開発する体制を、自社で構築・運用中
+            </li>
+          </ul>
+        </div>
+        <blockquote>
+          「ご相談では、まず作るものの優先順位を整理します。最初の版に入れないものを決めることが、費用と期間を守る一番の方法です。」
+        </blockquote>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>進め方と期間</h2>
+        <div class="timeline">
+          <div class="timeline-step">
+            <div class="circle">01</div>
+            <div>
+              <h3>無料相談（1時間・オンライン）</h3>
+              <p>
+                課題、時期、ご予算感をお聞きし、進め方の案と、概算の幅をその場でお話しします。
+              </p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">02</div>
+            <div>
+              <h3>要件の整理とお見積もり</h3>
+              <p>
+                作るもの、受け入れの条件、納期を文書にし、固定の金額でお見積もりします。
+              </p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">03</div>
+            <div>
+              <h3>開発</h3>
+              <p>動く画面を早い段階からお見せし、確かめながら進めます。</p>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="circle">04</div>
+            <div>
+              <h3>納品と運用</h3>
+              <p>
+                受け入れの確認の後に納品します。運用と改修の契約も、別にお受けします。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>費用の考え方</h2>
+        <p>300万円から2,000万円規模の開発を中心にお受けしています。</p>
+        <p>
+          費用は、作るものの範囲、つなぐ既存システムの数、求める品質の水準、納期で決まります。
+        </p>
+        <div class="cost-compare">
+          <div class="cost-box">
+            <h3>✓ 含むもの</h3>
+            <p>合意した範囲の設計、開発、テスト、リリースの作業。</p>
+          </div>
+          <div class="cost-box">
+            <h3>− 含まないもの</h3>
+            <ul>
+              <li>合意の後の追加と変更（別にお見積もりします）</li>
+              <li>
+                クラウドやAIの利用料（お客様のご契約でお支払いいただきます）
+              </li>
+              <li>納品後の保守と改修（別の契約です）</li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          作業時間や月数で費用が増える契約（準委任、SES）は、お受けしていません。
+        </p>
+        <p>
+          無料相談の後、概算の幅をお伝えし、要件の整理の後に固定の金額でお見積もりします。
+        </p>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>よくある質問</h2>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>相談だけでも大丈夫ですか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。1時間の相談は無料です。相談の後に営業の電話はしません。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>秘密保持契約は結べますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。相談の前に結ぶこともできます。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>打ち合わせはどのように行いますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> オンラインの会議とメールで行います。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>契約の形は何ですか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> 成果物と金額を決める請負契約です。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>納品後の改修もお願いできますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。別の契約でお受けします。
+          </p>
+        </div>
+        <div class="faq-item">
+          <div class="q">
+            <span class="q-badge">Q</span>
+            作った会社がいなくなったシステムでも相談できますか？
+          </div>
+          <p class="answer">
+            <strong>A</strong> はい。ソースコードと、サーバーの情報があれば、中身を調べるところからお受けします。
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="closing">
+      <div class="wrap">
+        <h2>まずは1時間、課題をお聞かせください</h2>
+        <p>
+          相談の後2営業日以内に、進め方の案と概算の幅をメールでお送りします。
+        </p>
+        <div class="availability" data-availability>
+          <h2 class="availability-label label">
+            受付状況（2026年11月29日時点）
+          </h2>
+          <div class="availability-chips">
+            <span class="chip scarce" data-month>
+              2027年1月 残り1枠
+            </span>
+            <span class="chip" data-month>
+              2027年2月 残り3枠
+            </span>
+            <span class="chip" data-month>
+              2027年3月 残り8枠
+            </span>
+          </div>
+        </div>
+        <a class="btn" href="#inquiry" data-select-kind="consultation">
+          無料で相談する（1時間・オンライン）
+        </a>
+      </div>
+    </section>
+    <a class="btn sticky" href="#inquiry" data-select-kind="consultation">
+      無料で相談する
+    </a>
+  </main>
+</BaseLayout>

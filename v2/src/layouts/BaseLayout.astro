@@ -1,10 +1,30 @@
 ---
+import "@fontsource/libre-caslon-text/400.css";
+import "@fontsource/zen-old-mincho/500.css";
+import "@fontsource/murecho/400.css";
+import "@fontsource/murecho/700.css";
+import { SiteHeader } from "../components/SiteHeader";
+import { SiteFooter } from "../components/SiteFooter";
+import "../styles/site-chrome.css";
+import "../styles/tokens.css";
+
 type Props = {
   title: string;
   description: string;
+  ga4?: boolean;
+  trimSlot?: boolean;
+  bodyClass?: string;
+  bodyWrapperClass?: string;
 };
 
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  ga4 = false,
+  trimSlot = false,
+  bodyClass = "",
+  bodyWrapperClass = "",
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -12,37 +32,343 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
     <title>{title}</title>
-    <script type="module" src="/js/ga4-init.js"></script>
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html {
-        scroll-behavior: smooth;
-        font-family:
-          'Helvetica Neue',
-          Arial,
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      body {
-        overflow-x: hidden;
-      }
-
-      section[id] {
-        scroll-margin-top: 72px;
-      }
-    </style>
+    <meta name="description" content={description} />
+    <slot name="head" />
+    {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
-  <body>
-    <slot />
+  <body class={bodyClass || undefined}>
+    {trimSlot ? (
+      <header class="site-header">
+        <a class="site-brand" href="/#top">
+          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+        </a>
+        <nav aria-label="メインナビゲーション">
+          <a href="/#technology">技術</a>
+          <a href="/#cases">事例</a>
+          <a href="/#services">サービス</a>
+          <a href="/#information">技術情報</a>
+          <a href="/#company">会社概要</a>
+        </nav>
+        <a class="button small" href="mailto:contact@uminoseisaku.com">
+          相談する
+        </a>
+      </header>
+    ) : (
+      <SiteHeader />
+    )}
+    {bodyWrapperClass ? (
+      <div class={bodyWrapperClass}>
+        <slot />
+      </div>
+    ) : (
+      <slot />
+    )}
+    <SiteFooter />
   </body>
 </html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "Murecho", "Hiragino Sans", sans-serif;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  body.expo-page {
+    background: var(--color-grey-50);
+  }
+
+  body.ma-body,
+  body.lp-thanks-page {
+    background: var(--color-page-background);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Libre Caslon Text", "Zen Old Mincho", serif;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    font-size: 39px;
+    line-height: 1.35;
+  }
+  h2 {
+    font-size: 31px;
+    line-height: 1.4;
+  }
+  h3 {
+    font-size: 25px;
+    line-height: 1.5;
+  }
+  h4 {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--color-link);
+  }
+  button,
+  .button {
+    border-radius: var(--radius-control);
+    font:
+      700 16px/1.5 "Murecho",
+      "Hiragino Sans",
+      sans-serif;
+    letter-spacing: 0.04em;
+  }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+
+  main {
+    display: block;
+    margin-inline: auto;
+    max-width: none;
+    padding: 0;
+  }
+  main#top {
+    padding-top: 0;
+  }
+  main > section,
+  main > article,
+  main > header {
+    max-width: 100%;
+  }
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+  form,
+  input:not([type="image"]),
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+  input:not([type="image"]),
+  select,
+  textarea {
+    border: var(--border-width) solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    font: inherit;
+    padding: var(--space-2) var(--space-3);
+  }
+  input[type="image"] {
+    border: 0;
+  }
+  button {
+    background: var(--color-primary);
+    border: 0;
+    color: var(--color-on-primary);
+    cursor: pointer;
+    padding: var(--space-3) var(--space-6);
+  }
+  table {
+    border-collapse: collapse;
+    max-width: 100%;
+  }
+  th,
+  td {
+    border: var(--border-width) solid var(--color-line);
+    padding: var(--space-2);
+    text-align: left;
+    vertical-align: top;
+  }
+  .container,
+  .wrap {
+    margin-inline: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+  .hero {
+    background: var(--color-hero);
+    color: var(--color-on-hero);
+    margin-left: calc((100% - 100vw) / 2);
+    max-width: none;
+    padding: var(--space-12) var(--space-6);
+    width: 100vw;
+  }
+  .hero-inner,
+  .hero .wrap {
+    margin-inline: auto;
+    max-width: 1180px;
+  }
+  .site-header + main {
+    margin-top: 0;
+  }
+
+  body.giveaway-page main {
+    margin-inline: auto;
+    padding: 48px 0 56px;
+    width: min(720px, calc(100% - 32px));
+  }
+
+  #top .hero-inner {
+    max-width: 1200px;
+    width: calc(100% - 80px);
+  }
+
+  #top .hero {
+    height: 476px;
+    min-height: 476px;
+    padding: 0;
+  }
+
+  @media (max-width: 900px) {
+    #top .hero-inner {
+      width: auto;
+    }
+
+    #top .hero {
+      height: 462px;
+      min-height: 462px;
+    }
+  }
+
+  .button {
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    color: var(--color-on-primary);
+    padding: var(--space-2) var(--space-4);
+    text-decoration: none;
+  }
+  .button:hover {
+    background: var(--color-ink-800);
+  }
+  .button:active {
+    background: var(--color-ink-700);
+  }
+  .button:disabled,
+  .button[aria-disabled="true"] {
+    background: var(--color-grey-100);
+    color: var(--color-grey-600);
+  }
+  .button.small {
+    padding: var(--space-1) var(--space-3);
+  }
+  body.ma-body,
+  body.lp-thanks-page {
+    background: var(--color-page-background);
+  }
+  body.lp-thanks-page .card {
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+  }
+  body.expo-page { background: var(--color-grey-50); }
+  @media (max-width: 760px) {
+    body.giveaway-page main {
+      padding: 34px 0 56px;
+    }
+
+    main {
+      display: block;
+      margin-inline: auto;
+      max-width: none;
+      padding: 0;
+    }
+    main > section,
+    main > article,
+    main > header {
+      max-width: 100%;
+    }
+    img,
+    svg,
+    video {
+      max-width: 100%;
+    }
+    form,
+    input:not([type="image"]),
+    select,
+    textarea,
+    button {
+      max-width: 100%;
+    }
+    input:not([type="image"]),
+    select,
+    textarea {
+      border: var(--border-width) solid var(--color-line-strong);
+      border-radius: var(--radius-control);
+      font: inherit;
+      padding: var(--space-2) var(--space-3);
+    }
+    input[type="image"] {
+      border: 0;
+    }
+    button {
+      background: var(--color-primary);
+      border: 0;
+      color: var(--color-on-primary);
+      cursor: pointer;
+      padding: var(--space-3) var(--space-6);
+    }
+    table {
+      border-collapse: collapse;
+      max-width: 100%;
+    }
+    th,
+    td {
+      border: var(--border-width) solid var(--color-line);
+      padding: var(--space-2);
+      text-align: left;
+      vertical-align: top;
+    }
+    .container,
+    .wrap {
+      margin-inline: auto;
+      max-width: 100%;
+      width: 100%;
+    }
+    .hero {
+      background: var(--color-hero);
+      color: var(--color-on-hero);
+      padding: var(--space-12) var(--space-6);
+    }
+    .hero-inner,
+    .hero .wrap {
+      margin-inline: auto;
+      max-width: 1180px;
+    }
+    .site-header + main {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 32px;
+    }
+    h2 {
+      font-size: 27px;
+    }
+  }
+</style>
+
+<style is:global>
+  .hero .badge-closed {
+    background: var(--color-white);
+    color: var(--color-ink-900);
+  }
+</style>
