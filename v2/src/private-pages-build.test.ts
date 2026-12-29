@@ -64,6 +64,9 @@ describe("private page build policy", () => {
     const temporaryRoot = mkdtempSync(join(tmpdir(), "private-pages-build-"));
     try {
       const temporaryV2Directory = buildFixture(temporaryRoot);
+      mkdirSync(join(temporaryV2Directory, "src/pages/private"), {
+        recursive: true,
+      });
       mkdirSync(join(temporaryRoot, "docs/private"), { recursive: true });
       writeFileSync(
         join(temporaryV2Directory, "src/pages/private/source-fixture.astro"),
