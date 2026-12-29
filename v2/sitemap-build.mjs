@@ -38,6 +38,7 @@ export function sitemapUrlsFromPages(pages, origin) {
         !relativePath.startsWith("private/") &&
         !relativePath.startsWith("storybook/") &&
         !/^google[0-9a-f]+\.html$/i.test(fileName) &&
+        !/(^|\/)thanks(?:\/|\.html$)/i.test(relativePath) &&
         !isNoindex(html) &&
         !isRedirect(html) &&
         !/data-article-list-state=["']empty["']/i.test(html)
