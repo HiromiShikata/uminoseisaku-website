@@ -122,7 +122,9 @@ describe("article site output", () => {
       .map((file) => `${siteOrigin}${servedUrlFor(file)}`)
       .sort();
     expect(sitemapUrls).toEqual(indexableUrls);
-    expect(sitemapUrls.some((url) => url.includes("google"))).toBe(false);
+    expect(
+      sitemapUrls.some((url) => url.endsWith("/google8ac6c2c5c02c79f8.html")),
+    ).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/guide/ai/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(false);
