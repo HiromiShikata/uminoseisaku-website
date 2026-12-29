@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import {
   cpSync,
   existsSync,
@@ -13,12 +14,18 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: new (html: string) => {
+    window: {
+      document: Document;
+    };
+  };
+};
+
 vi.setConfig({ testTimeout: 360000, hookTimeout: 360000 });
 
 const v2Directory = resolve(import.meta.dirname, "..");
 const docsDirectory = resolve(v2Directory, "../docs");
-const robotsMetaPattern =
-  /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*["'])[^>]*>/gi;
 
 const buildFixture = (temporaryRoot: string): string => {
   const temporaryV2Directory = join(temporaryRoot, "v2");
@@ -56,8 +63,15 @@ const runBuild = (temporaryV2Directory: string): string => {
   }
 };
 
-const robotsMetasOf = (html: string): string[] =>
-  [...html.matchAll(robotsMetaPattern)].map((match) => match[0]);
+const robotsMetasOf = (html: string) => {
+  const document = new JSDOM(html).window.document;
+  return [...document.querySelectorAll('meta[name="robots"]')].map(
+    (meta) => ({
+      content: meta.getAttribute("content"),
+      element: meta,
+    }),
+  );
+};
 
 describe("private page build policy", () => {
   it("adds one noindex meta to private source and public document HTML while preserving an outside page", () => {
@@ -88,6 +102,18 @@ describe("private page build policy", () => {
         join(temporaryRoot, "docs/private/document-fixture.htm"),
         "<html><head><title>Fixture</title></head><body>Fixture</body></html>",
       );
+      const robotsAttributeFixture =
+        '<html><head><meta data-value=">" name="robots" content="index,follow"><title>Fixture</title></head><body>Fixture</body></html>';
+      const scriptAndCommentFixture =
+        '<html><head><!--keep this comment--><script>const text = "</head>";</script><title>Fixture</title></head><body>Fixture</body></html>';
+      writeFileSync(
+        join(temporaryRoot, "docs/private/robots-attribute-fixture.html"),
+        robotsAttributeFixture,
+      );
+      writeFileSync(
+        join(temporaryRoot, "docs/private/script-comment-fixture.html"),
+        scriptAndCommentFixture,
+      );
 
       runBuild(temporaryV2Directory);
 
@@ -97,23 +123,43 @@ describe("private page build policy", () => {
         "private/declared-fixture.html",
         "private/document-fixture.html",
         "private/document-fixture.htm",
+        "private/robots-attribute-fixture.html",
+        "private/script-comment-fixture.html",
       ]) {
         const outputPath = join(outputDirectory, relativePath);
         expect(existsSync(outputPath), relativePath).toBe(true);
         const robotsMetas = robotsMetasOf(readFileSync(outputPath, "utf8"));
         expect(robotsMetas, relativePath).toHaveLength(1);
-        expect(robotsMetas[0]).toMatch(
-          /^<meta\s+name=["']robots["']\s+content=["']noindex["']\s*\/?>$/i,
-        );
+        expect(robotsMetas[0].content, relativePath).toBe("noindex");
       }
+
+      const scriptCommentDocument = new JSDOM(
+        readFileSync(
+          join(outputDirectory, "private/script-comment-fixture.html"),
+          "utf8",
+        ),
+      ).window.document;
+      expect(scriptCommentDocument.querySelector("script")?.textContent).toBe(
+        'const text = "</head>";',
+      );
+      const commentWalker = scriptCommentDocument.createTreeWalker(
+        scriptCommentDocument,
+        128,
+      );
+      const commentTexts: string[] = [];
+      let commentNode = commentWalker.nextNode();
+      while (commentNode !== null) {
+        commentTexts.push(commentNode.textContent ?? "");
+        commentNode = commentWalker.nextNode();
+      }
+      expect(commentTexts).toContain("keep this comment");
 
       const outsideHtml = readFileSync(
         join(outputDirectory, "outside-fixture.html"),
         "utf8",
       );
-      expect(robotsMetasOf(outsideHtml)).toEqual([
-        '<meta name="robots" content="index,follow">',
-      ]);
+      expect(robotsMetasOf(outsideHtml)).toHaveLength(1);
+      expect(robotsMetasOf(outsideHtml)[0].content).toBe("index,follow");
     } finally {
       rmSync(temporaryRoot, { recursive: true, force: true });
     }

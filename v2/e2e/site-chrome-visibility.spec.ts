@@ -27,7 +27,9 @@ const collectHtmlFiles = (directory: string): string[] =>
   });
 
 const isRedirect = (html: string): boolean =>
-  /http-equiv="refresh"/.test(html) || /<body>\s*<\/body>/.test(html);
+  /http-equiv="refresh"/.test(html) ||
+  /<body>\s*<\/body>/.test(html) ||
+  /location\.replace\(/.test(html);
 
 const generatedPages = collectHtmlFiles(siteDirectory)
   .filter(
@@ -40,7 +42,7 @@ const generatedPages = collectHtmlFiles(siteDirectory)
   .sort();
 
 test.describe("common site chrome", () => {
-  test("shows one header, one footer and no second company bar on /ma/ with deal parameters", async ({
+  test("shows one header, one footer and no second company bar on /private/ma/ with deal parameters", async ({
     page,
   }) => {
     await page.route(
@@ -50,7 +52,7 @@ test.describe("common site chrome", () => {
     for (const viewportSize of viewportSizes) {
       await page.setViewportSize(viewportSize);
       await page.goto(
-        `/ma/?d=${sampleDealBase64Url}&c=${sampleCompanyNameBase64Url}`,
+        `/private/ma/?d=${sampleDealBase64Url}&c=${sampleCompanyNameBase64Url}`,
       );
       await expect(page.locator("main h1")).toHaveText("譲渡案件のご案内");
       await expect(page.locator("header")).toHaveCount(1);

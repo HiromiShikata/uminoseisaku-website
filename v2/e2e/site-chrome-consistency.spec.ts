@@ -23,7 +23,9 @@ const collectHtmlFiles = (directory: string): string[] =>
   });
 
 const isRedirect = (html: string): boolean =>
-  /http-equiv="refresh"/.test(html) || /<body>\s*<\/body>/.test(html);
+  /http-equiv="refresh"/.test(html) ||
+  /<body>\s*<\/body>/.test(html) ||
+  /location\.replace\(/.test(html);
 
 const generatedPages = collectHtmlFiles(siteDirectory)
   .filter(
