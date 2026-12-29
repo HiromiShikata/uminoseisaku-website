@@ -1,71 +1,133 @@
 import { expect, test } from "@playwright/test";
 
-test("navigates through public works and news articles without article overflow", async ({
+const articlePages = [
+  {
+    detailPath: "/works/fictional-sample-work/",
+    listPath: "/works/",
+    listLink: "実績",
+    articleLink: "Fictional sample work",
+    backLink: "実績の一覧へ戻る",
+  },
+  {
+    detailPath: "/news/fictional-sample-news/",
+    listPath: "/news/",
+    listLink: "ニュース",
+    articleLink: "Fictional sample news",
+    backLink: "ニュースの一覧へ戻る",
+  },
+] as const;
+
+test("renders public works and news articles without article layout overflow", async ({
   page,
 }) => {
-  await page.goto("/");
+  for (const article of articlePages) {
+    await page.goto("/");
+    await page
+      .locator("header")
+      .getByRole("link", { name: article.listLink, exact: true })
+      .click({ timeout: 3000 });
+    await expect(page).toHaveURL(
+      new RegExp(`${article.listPath.replaceAll("/", "\\/")}$`),
+      {
+        timeout: 3000,
+      },
+    );
 
-  await page
-    .locator("header")
-    .getByRole("link", { name: "実績", exact: true })
-    .click({ timeout: 3000 });
-  await expect(page).toHaveURL(/\/works\/$/, { timeout: 3000 });
-  await expect(
-    page.getByText("Fictional sample work", { exact: true }),
-  ).toBeVisible({ timeout: 3000 });
-  await page
-    .getByRole("link", { name: "Fictional sample work", exact: true })
-    .click({ timeout: 3000 });
-  await expect(page).toHaveURL(/\/works\/fictional-sample-work\/$/, {
-    timeout: 3000,
-  });
-  await expect(page.locator("[data-article-body]")).toBeVisible({
-    timeout: 3000,
-  });
-  await expect(
-    page.getByRole("link", { name: "相談する", exact: true }),
-  ).toHaveAttribute("data-cta-id", "article_consultation");
-  await expect(
-    page.getByRole("link", { name: "実績の一覧へ戻る", exact: true }),
-  ).toHaveAttribute("href", "/works/");
+    const listTitle = page.locator(".article-list h2").first();
+    await expect(listTitle).toBeVisible({ timeout: 3000 });
+    const listTitleStyle = await listTitle.evaluate((heading) => {
+      const style = getComputedStyle(heading);
+      const pageTitle = heading.closest("main")?.querySelector("h1");
+      return {
+        textWrapStyle: style.getPropertyValue("text-wrap-style"),
+        fontSize: Number.parseFloat(style.fontSize),
+        pageTitleFontSize: pageTitle
+          ? Number.parseFloat(getComputedStyle(pageTitle).fontSize)
+          : 0,
+      };
+    });
+    expect(listTitleStyle.textWrapStyle).toBe("balance");
+    expect(listTitleStyle.fontSize).toBeLessThan(
+      listTitleStyle.pageTitleFontSize,
+    );
 
-  for (const viewport of [390, 1280]) {
-    await page.setViewportSize({ width: viewport, height: 900 });
-    const dimensions = await page
+    await page
+      .getByRole("link", { name: article.articleLink, exact: true })
+      .click({
+        timeout: 3000,
+      });
+    await expect(page).toHaveURL(
+      new RegExp(`${article.detailPath.replaceAll("/", "\\/")}$`),
+      {
+        timeout: 3000,
+      },
+    );
+    await expect(page.locator("[data-article-body]")).toBeVisible({
+      timeout: 3000,
+    });
+    await expect(
+      page.getByRole("link", { name: "相談する", exact: true }),
+    ).toHaveAttribute("data-cta-id", "article_consultation");
+    await expect(
+      page.getByRole("link", { name: article.backLink, exact: true }),
+    ).toHaveAttribute("href", article.listPath);
+
+    const titleStyle = await page
+      .locator(".article-detail-page h1")
+      .evaluate((heading) =>
+        getComputedStyle(heading).getPropertyValue("text-wrap-style"),
+      );
+    expect(titleStyle).toBe("balance");
+
+    await page.setViewportSize({ width: 390, height: 900 });
+    const layout = await page
       .locator("[data-article-body]")
       .evaluate((body) => {
         const table = body.querySelector("table");
         const image = body.querySelector("img");
+        const navigation = document.querySelector<HTMLElement>(
+          ".article-navigation",
+        );
+        const blockGap = (element: Element) => {
+          const block = element.closest("p") ?? element;
+          const previous = block.previousElementSibling;
+          return previous
+            ? block.getBoundingClientRect().top -
+                previous.getBoundingClientRect().bottom
+            : 0;
+        };
+        const cells = table ? [...table.querySelectorAll("th, td")] : [];
+        const tableRect = table?.getBoundingClientRect();
+        const contentBottom =
+          body.lastElementChild?.getBoundingClientRect().bottom ?? 0;
         return {
-          scrollWidth: document.documentElement.scrollWidth,
-          tableRight: table?.getBoundingClientRect().right ?? 0,
-          imageRight: image?.getBoundingClientRect().right ?? 0,
+          contentBottom,
+          navigationTop: navigation?.getBoundingClientRect().top ?? 0,
+          pageScrollWidth: document.documentElement.scrollWidth,
+          tableColumnCount: table?.rows[0]?.cells.length ?? 0,
+          tableRight: tableRect?.right ?? 0,
+          tableOverflowX: table ? getComputedStyle(table).overflowX : "",
+          tableCellWhiteSpaces: cells.map(
+            (cell) => getComputedStyle(cell).whiteSpace,
+          ),
+          tableBlockGap: table ? blockGap(table) : 0,
+          imageBlockGap: image ? blockGap(image) : 0,
         };
       });
-    expect(dimensions.scrollWidth).toBeLessThanOrEqual(viewport);
-    expect(dimensions.tableRight).toBeLessThanOrEqual(viewport);
-    expect(dimensions.imageRight).toBeLessThanOrEqual(viewport);
+    expect(layout.navigationTop - layout.contentBottom).toBeGreaterThanOrEqual(
+      16,
+    );
+    expect(layout.pageScrollWidth).toBeLessThanOrEqual(390);
+    expect(layout.tableColumnCount).toBe(3);
+    expect(layout.tableRight).toBeLessThanOrEqual(390);
+    expect(["auto", "scroll"]).toContain(layout.tableOverflowX);
+    expect(layout.tableCellWhiteSpaces.length).toBeGreaterThan(0);
+    expect(
+      layout.tableCellWhiteSpaces.every(
+        (whiteSpace) => whiteSpace !== "nowrap",
+      ),
+    ).toBe(true);
+    expect(layout.tableBlockGap).toBeGreaterThanOrEqual(8);
+    expect(layout.imageBlockGap).toBeGreaterThanOrEqual(8);
   }
-
-  await page.goto("/");
-  await page
-    .locator("header")
-    .getByRole("link", { name: "ニュース", exact: true })
-    .click({ timeout: 3000 });
-  await expect(page).toHaveURL(/\/news\/$/, { timeout: 3000 });
-  await expect(
-    page.getByText("Fictional sample news", { exact: true }),
-  ).toBeVisible({ timeout: 3000 });
-  await page
-    .getByRole("link", { name: "Fictional sample news", exact: true })
-    .click({ timeout: 3000 });
-  await expect(page).toHaveURL(/\/news\/fictional-sample-news\/$/, {
-    timeout: 3000,
-  });
-  await expect(page.locator("[data-article-body]")).toBeVisible({
-    timeout: 3000,
-  });
-  await expect(
-    page.getByRole("link", { name: "ニュースの一覧へ戻る", exact: true }),
-  ).toHaveAttribute("href", "/news/");
 });
