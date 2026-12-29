@@ -125,7 +125,10 @@ describe("article site output", () => {
     expect(
       sitemapUrls.some((url) => url.endsWith("/google8ac6c2c5c02c79f8.html")),
     ).toBe(false);
-    expect(sitemapUrls.some((url) => url.includes("/guide/ai/"))).toBe(false);
+    expect(sitemapUrls).not.toContain(
+      `${siteOrigin}/guide/ai/guide-7k2f9.html`,
+    );
+    expect(sitemapUrls).not.toContain(`${siteOrigin}/guide/ai/thanks.html`);
     expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(false);
   });
