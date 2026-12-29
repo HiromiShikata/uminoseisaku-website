@@ -108,7 +108,7 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
         expect(detail).toMatch(/<ul>[\s\S]*<li>箇条書きの確認<\/li>/);
         expect(detail).toMatch(/<ol>[\s\S]*<li>番号付きリストの確認<\/li>/);
         expect(detail).toMatch(
-          /<table>[\s\S]*<th>列A<\/th>[\s\S]*<th>列D<\/th>/,
+          /<table>[\s\S]*<th>確認項目<\/th>[\s\S]*<th>確認結果<\/th>/,
         );
         expect(detail).toContain('src="/img/umino-social-card.png"');
         expect(detail).toContain('href="https://example.com/"');
