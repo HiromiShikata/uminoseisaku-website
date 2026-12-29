@@ -96,8 +96,11 @@ describe("private page build policy", () => {
         join(temporaryRoot, "docs/private/document-fixture.html"),
         "<html><head><title>Fixture</title></head><body>Fixture</body></html>",
       );
+      mkdirSync(join(temporaryRoot, "docs/private/nested"), {
+        recursive: true,
+      });
       writeFileSync(
-        join(temporaryRoot, "docs/private/document-fixture.htm"),
+        join(temporaryRoot, "docs/private/nested/document-fixture.html"),
         "<html><head><title>Fixture</title></head><body>Fixture</body></html>",
       );
       const robotsAttributeFixture =
@@ -113,14 +116,15 @@ describe("private page build policy", () => {
         scriptAndCommentFixture,
       );
 
-      runBuild(temporaryV2Directory);
+      const buildOutput = runBuild(temporaryV2Directory);
+      expect(buildOutput).not.toMatch(/status=(?!0\b)\d+/);
 
       const outputDirectory = join(temporaryRoot, "_site");
       for (const relativePath of [
         "private/source-fixture.html",
         "private/declared-fixture.html",
         "private/document-fixture.html",
-        "private/document-fixture.htm",
+        "private/nested/document-fixture.html",
         "private/robots-attribute-fixture.html",
         "private/script-comment-fixture.html",
       ]) {
@@ -163,20 +167,29 @@ describe("private page build policy", () => {
     }
   });
 
-  it("fails the build and names private files with forbidden document extensions", () => {
+  it("fails the build and names every non-HTML private file", () => {
     const temporaryRoot = mkdtempSync(join(tmpdir(), "private-pages-build-"));
     try {
       const temporaryV2Directory = buildFixture(temporaryRoot);
-      mkdirSync(join(temporaryRoot, "docs/private"), { recursive: true });
-      for (const fileName of ["blocked.PDF", "blocked.DOCX", "blocked.zip"]) {
-        writeFileSync(join(temporaryRoot, "docs/private", fileName), "fixture");
+      const forbiddenPrivateFiles = [
+        "private/assets/blocked.png",
+        "private/data/blocked.csv",
+        "private/nested/blocked.txt",
+        "private/documents/blocked.pdf",
+        "private/no-extension",
+        "private/nested/page.htm",
+      ];
+      for (const relativePath of forbiddenPrivateFiles) {
+        const filePath = join(temporaryRoot, "docs", relativePath);
+        mkdirSync(join(filePath, ".."), { recursive: true });
+        writeFileSync(filePath, "fixture");
       }
 
       const buildOutput = runBuild(temporaryV2Directory);
 
-      expect(buildOutput).toContain("blocked.PDF");
-      expect(buildOutput).toContain("blocked.DOCX");
-      expect(buildOutput).toContain("blocked.zip");
+      for (const relativePath of forbiddenPrivateFiles) {
+        expect(buildOutput).toContain(relativePath);
+      }
       expect(buildOutput).toMatch(/status=(?!0\b)\d+/);
     } finally {
       rmSync(temporaryRoot, { recursive: true, force: true });
