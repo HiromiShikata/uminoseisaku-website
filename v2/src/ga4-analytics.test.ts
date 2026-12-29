@@ -1,8 +1,4 @@
-import {
-  readFileSync,
-  readdirSync,
-  statSync,
-} from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -228,17 +224,18 @@ describe("public page GA4 wiring", () => {
     },
   ];
 
-  it("wires every served HTML page without the dead Universal Analytics tag", () => {
-    const htmlFiles = htmlFilesUnder(docsDirectory).filter((path) => {
-      const relativePath = path.slice(docsDirectory.length + 1);
-      return (
-        !relativePath.startsWith("storybook/") &&
-        !relativePath.startsWith("termux-app/") &&
-        !relativePath.startsWith("v2/astro-assets/")
-      );
-    });
+  const servedHtmlFiles = htmlFilesUnder(docsDirectory).filter((path) => {
+    const relativePath = path.slice(docsDirectory.length + 1);
+    return (
+      !relativePath.startsWith("storybook/") &&
+      !relativePath.startsWith("termux-app/") &&
+      !relativePath.startsWith("v2/astro-assets/")
+    );
+  });
 
-    for (const htmlFile of htmlFiles) {
+  it.each(servedHtmlFiles)(
+    "wires %s without the dead Universal Analytics tag",
+    (htmlFile) => {
       const parsed = new DOMParser().parseFromString(
         readFileSync(htmlFile, "utf8"),
         "text/html",
@@ -285,8 +282,8 @@ describe("public page GA4 wiring", () => {
         ),
         htmlFile,
       ).toBe(false);
-    }
-  });
+    },
+  );
 
   it("places GA4 initialization after each expo loader", () => {
     for (const { page, loader } of expoLoaderOrderCases) {
@@ -320,5 +317,4 @@ describe("public page GA4 wiring", () => {
         .some(([name, id]) => name === "config" && id === GA4_MEASUREMENT_ID),
     ).toBe(true);
   });
-
 });

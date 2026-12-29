@@ -10,10 +10,7 @@ export const SLOTS_RELAY_URL = RELAY_URL.replace(
 export const ENTRY_IDS = {
   company: "entry.1543122455",
   name: "entry.1130678986",
-  title: "entry.980930095",
   email: "entry.1860007695",
-  employees: "entry.709612129",
-  pain: "entry.1794049907",
   consent: "entry.944390555",
   utm_source: "entry.580280898",
   utm_medium: "entry.1958433839",

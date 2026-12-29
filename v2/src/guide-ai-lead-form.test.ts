@@ -103,7 +103,7 @@ describe("AI guide lead form", () => {
 });
 
 describe("AI guide lead page document", () => {
-  it("has the required first-screen controls and no top menu or external link", () => {
+  it("has the required first-screen controls, no top menu, and no external link except the consent privacy policy link", () => {
     const html = readFileSync(resolve(__dirname, "../../docs/guide/ai/index.html"), "utf8");
     const parsed = new DOMParser().parseFromString(html, "text/html");
     expect(parsed.querySelector("#company")).not.toBeNull();
@@ -111,8 +111,11 @@ describe("AI guide lead page document", () => {
     expect(parsed.querySelector("#email")).not.toBeNull();
     expect(parsed.querySelector("#consent")).not.toBeNull();
     expect(parsed.querySelector("#lead-submit")).not.toBeNull();
+    expect(parsed.querySelectorAll(".guide-form input[required]")).toHaveLength(4);
     expect(parsed.querySelector("#title, #employees, #pain")).toBeNull();
     expect(parsed.querySelector("nav")).toBeNull();
     expect([...parsed.querySelectorAll("a")].filter((link) => link.closest("header"))).toHaveLength(0);
+    const externalLinks = [...parsed.querySelectorAll('a[target="_blank"]')];
+    expect(externalLinks.every((link) => link.closest(".consent"))).toBe(true);
   });
 });

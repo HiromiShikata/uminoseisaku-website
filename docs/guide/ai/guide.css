@@ -88,9 +88,26 @@ body.guide-page {
   font-size: 14px;
   margin-bottom: 4px;
 }
-.guide-form label span {
+.guide-form label .required {
   color: #b42318;
   margin-left: 4px;
+}
+.guide-form #lead-submit {
+  width: 100%;
+}
+.guide-page .guide-hero h1 {
+  word-break: keep-all;
+}
+.guide-figure {
+  margin: 0;
+}
+.guide-figure img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px #1b2a4120;
 }
 .guide-form input[type="text"],
 .guide-form input[type="email"] {
@@ -231,7 +248,7 @@ body.guide-page {
   gap: 12px;
   align-items: center;
 }
-.download-section a {
+.download-section a:not(.guide-button) {
   color: var(--blue);
 }
 @media (max-width: 700px) {

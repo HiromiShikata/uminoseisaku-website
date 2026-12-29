@@ -30,6 +30,12 @@ export const BOOKING_RELAY_URL = RELAY_URL.replace(
 const BOOKING_PAGE_URL = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 const SURVEY_TIMEOUT_MS = 15000;
 const SURVEY_SUPPORT_EMAIL = "info@uminoseisaku.com";
+const DIRECT_VISIT_MESSAGE =
+  "申込み内容が確認できないため、予約は次のリンクからお願いします。";
+const SLOTS_UNAVAILABLE_MESSAGE =
+  "空き時刻を取得できませんでした。次のリンクから予約できます。";
+const BOOKING_FAILED_MESSAGE =
+  "予約を取得できませんでした。次のリンクから予約できます。";
 
 export function readLeadSession(storage) {
   try {
@@ -86,6 +92,18 @@ function appendFallback(root, message) {
   slots.append(paragraph, link);
 }
 
+function reportSlotsUnavailable(root) {
+  trackGa4Event(window, "consultation_slots_unavailable", {});
+  appendFallback(root, SLOTS_UNAVAILABLE_MESSAGE);
+}
+
+function reportBookingFailed(root, status) {
+  trackGa4Event(window, "consultation_booking_failed", {
+    status: String(status),
+  });
+  appendFallback(root, BOOKING_FAILED_MESSAGE);
+}
+
 function formatSlotLabel(slot) {
   const start = new Date(slot.start);
   const end = new Date(slot.end);
@@ -135,7 +153,7 @@ async function bookSlot(root, session, fetchImpl, slot, pressedButton) {
     });
   } catch (error) {
     console.error(error);
-    appendFallback(root, "予約を取得できませんでした。");
+    reportBookingFailed(root, "network");
   }
 }
 
@@ -145,13 +163,9 @@ function renderSlotList(root, body, session, fetchImpl) {
   const availableSlots = (body.slots || []).slice(0, 5);
   for (const slot of availableSlots)
     slots.append(
-      makeSlotButton(slot, (selectedSlot, button) => {
-        if (!session) {
-          appendFallback(root, "申込み内容が確認できません。");
-          return;
-        }
-        bookSlot(root, session, fetchImpl, selectedSlot, button);
-      }),
+      makeSlotButton(slot, (selectedSlot, button) =>
+        bookSlot(root, session, fetchImpl, selectedSlot, button),
+      ),
     );
   if (availableSlots.length)
     trackGa4Event(window, "consultation_slots_shown", {
@@ -172,24 +186,22 @@ export async function renderBookingResult({ root, body, session, onSlot }) {
       dateStyle: "long",
       timeStyle: "short",
     });
-    paragraph.textContent = `${dateTime} に予約を確定しました。招待状と会議リンクを入力されたメールアドレスに送信しました。${body.message || ""}`;
+    paragraph.textContent = `${dateTime} に予約を確定しました。招待状を入力されたメールアドレスに送信しました。`;
     slots.append(paragraph);
     trackGa4Event(window, "consultation_booked", {});
     return;
   }
-  if (status === 409) {
+  if (status === 409 && (body.slots || []).length) {
     slots.replaceChildren();
     const paragraph = document.createElement("p");
     paragraph.textContent =
       "その枠は予約済みです。以下の空き枠からお選びください。";
     slots.append(paragraph);
-    for (const slot of (body.slots || []).slice(0, 5))
+    for (const slot of body.slots.slice(0, 5))
       slots.append(makeSlotButton(slot, onSlot || (() => {})));
-    if (!(body.slots || []).length)
-      appendFallback(root, "予約を取得できませんでした。");
     return;
   }
-  appendFallback(root, "予約を取得できませんでした。");
+  reportBookingFailed(root, status);
   console.error("consultation booking failed", status, body);
 }
 
@@ -210,8 +222,8 @@ function renderWeekMessage(element, offeredWeek) {
   const nextMonday = currentDate.toISOString().slice(0, 10);
   element.textContent =
     offeredWeek.from === nextMonday
-      ? "今週の受付は終了しました。来週は次の日時で受け付けています。"
-      : `今週の受付は終了しました。${offeredWeek.from}〜${offeredWeek.to}は次の日時で受け付けています。`;
+      ? "今週は受付終了です。来週の空き時刻を表示しています。"
+      : `今週は受付終了です。${offeredWeek.from}〜${offeredWeek.to}の空き時刻を表示しています。`;
 }
 
 function makeSurveyFailure(document, retry) {
@@ -366,20 +378,7 @@ export function initThanksPage({
   });
   const root = document.querySelector("main") || document.body;
   if (!session) {
-    console.error("lead session missing");
-    postConsultationSlots(fetchImpl)
-      .then((body) => {
-        renderWeekMessage(
-          document.getElementById("week-message"),
-          body.offeredWeek,
-        );
-        if (!renderSlotList(root, body, null, fetchImpl))
-          appendFallback(root, "申込み内容が確認できません。");
-      })
-      .catch((error) => {
-        console.error(error);
-        appendFallback(root, "申込み内容が確認できません。");
-      });
+    appendFallback(root, DIRECT_VISIT_MESSAGE);
     return;
   }
   const cached = JSON.parse(storage?.getItem(SLOTS_STORAGE_KEY) || "null");
@@ -388,8 +387,7 @@ export function initThanksPage({
       document.getElementById("week-message"),
       cached.offeredWeek,
     );
-    if (!renderSlotList(root, cached, session, fetchImpl))
-      appendFallback(root, "空き枠を取得できませんでした。");
+    renderSlotList(root, cached, session, fetchImpl);
   }
   postConsultationSlots(fetchImpl)
     .then((body) => {
@@ -398,11 +396,11 @@ export function initThanksPage({
         body.offeredWeek,
       );
       if (!renderSlotList(root, body, session, fetchImpl))
-        appendFallback(root, "空き枠を取得できませんでした。");
+        reportSlotsUnavailable(root);
     })
     .catch((error) => {
       console.error(error);
-      appendFallback(root, "空き枠を取得できませんでした。");
+      reportSlotsUnavailable(root);
     });
 }
 

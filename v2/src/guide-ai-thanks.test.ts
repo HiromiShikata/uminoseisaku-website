@@ -22,7 +22,7 @@ const slots = [
 ];
 
 function buildDom() {
-  document.body.innerHTML = `<main><h1>資料準備中です。</h1><p>準備完了まで少々お待ちください。</p><h2>無料相談（30分・オンライン）</h2><p>お客様の課題をお伺いし、一番大きな課題を1つ解消します。</p><div id="slots"></div><form id="survey-form">${SURVEY_OPTIONS.map((option) => `<label><input type="checkbox" name="survey-option" value="${option}">${option}</label>`).join("")}</form><button id="download-slot" disabled>ダウンロードリンク生成中</button><a id="web-version-link" hidden>Webページ版で読む</a></main>`;
+  document.body.innerHTML = `<main><h1>資料準備中です。</h1><p>準備完了まで少々お待ちください。</p><h2>無料相談（30分・オンライン）</h2><p>お客様の課題をお伺いし、一番大きな課題を1つ解消します。</p><p id="week-message"></p><div id="slots"></div><form id="survey-form">${SURVEY_OPTIONS.map((option) => `<label><input type="checkbox" name="survey-option" value="${option}">${option}</label>`).join("")}</form><button id="download-slot" disabled>ダウンロードリンク生成中</button><a id="web-version-link" hidden>Webページ版で読む</a></main>`;
   return document.getElementById("slots")!;
 }
 
@@ -73,7 +73,7 @@ describe("AI guide thank-you booking", () => {
       if (expected === "confirmed") {
         const dateTime = new Date(slots[0].start).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "long", timeStyle: "short" });
         expect(document.body.textContent).toContain(`${dateTime} に予約を確定しました。`);
-        expect(document.body.textContent).toContain("招待状と会議リンクを入力されたメールアドレスに送信しました。");
+        expect(document.body.textContent).toContain("招待状を入力されたメールアドレスに送信しました。");
         expect(document.body.textContent).not.toContain("予約を取得できませんでした。");
       }
       if (expected === "replacement") {
@@ -103,14 +103,63 @@ describe("AI guide thank-you booking", () => {
     } finally { error.mockRestore(); }
   });
 
-  it("uses text nodes for server text and announces a successful booking", async () => {
+  it("shows only the contract fields of a 201 body and announces the booking", async () => {
     const module = await import("../../docs/guide/ai/thanks.js");
     expect(module).toHaveProperty("renderBookingResult");
     const root = buildDom();
     await (module as typeof module & { renderBookingResult: Function }).renderBookingResult({ root, status: 201, body: { status: 201, start: slots[0].start, end: slots[0].end, message: '<img src=x onerror=alert(1)>' }, session });
     expect(document.querySelector("img")).toBeNull();
-    expect(document.body.textContent).toContain("<img src=x onerror=alert(1)>");
+    expect(document.body.textContent).not.toContain("<img src=x onerror=alert(1)>");
     expect(document.querySelector("[aria-live]")).not.toBeNull();
+    expect(document.body.textContent).not.toContain("Invalid Date");
+  });
+});
+
+describe("AI guide thank-you fallbacks and recording", () => {
+  it("shows the booking page link and no slot request for a direct visit without an application", async () => {
+    const root = buildDom();
+    const fetchMock = vi.fn().mockResolvedValue(response({ status: 200, slots }));
+    initThanksPage({ document, storage: { getItem: vi.fn().mockReturnValue(null), setItem: vi.fn() }, fetchImpl: fetchMock, clock: () => new Date("2027-01-01T00:00:00Z"), search: "", pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html", schedule: () => 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(root.querySelector("a")?.getAttribute("href")).toBe("https://calendar.app.google/ToZgJyJXy7GNN57M6");
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(0);
+  });
+
+  it("records a slot-loading failure in GA4 and shows the booking page link", async () => {
+    window.dataLayer = [];
+    const root = buildDom();
+    const fetchMock = vi.fn().mockRejectedValue(new Error("network"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      initThanksPage({ document, storage: { getItem: vi.fn().mockReturnValue(JSON.stringify(session)), setItem: vi.fn() }, fetchImpl: fetchMock, clock: () => new Date("2027-01-01T00:00:00Z"), search: "", pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html", schedule: () => 0 });
+      await vi.waitFor(() => expect(root.querySelector("a")?.getAttribute("href")).toBe("https://calendar.app.google/ToZgJyJXy7GNN57M6"));
+      const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map((entry) => Array.from(entry));
+      expect(events).toContainEqual(["event", "consultation_slots_unavailable", expect.objectContaining({ transport_type: "beacon" })]);
+      expect(JSON.stringify(events)).not.toContain("taro@example.com");
+    } finally { error.mockRestore(); }
+  });
+
+  it("records a booking failure in GA4 with its status and shows the booking page link", async () => {
+    window.dataLayer = [];
+    const root = buildDom();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await (await import("../../docs/guide/ai/thanks.js")).renderBookingResult({ root, status: 403, body: { status: 403 }, session });
+      expect(root.querySelector("a")?.getAttribute("href")).toBe("https://calendar.app.google/ToZgJyJXy7GNN57M6");
+      const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map((entry) => Array.from(entry));
+      expect(events).toContainEqual(["event", "consultation_booking_failed", expect.objectContaining({ status: "403" })]);
+    } finally { error.mockRestore(); }
+  });
+
+  it("names the next week with 今週は受付終了です. and never says the slots are full", async () => {
+    const root = buildDom();
+    const storage = { getItem: vi.fn().mockReturnValue(JSON.stringify(session)), setItem: vi.fn() };
+    const fetchMock = vi.fn().mockResolvedValue(response({ status: 200, offeredWeek: { from: "2099-01-05", to: "2099-01-09" }, slots }));
+    initThanksPage({ document, storage, fetchImpl: fetchMock, clock: () => new Date("2027-01-01T00:00:00Z"), search: "", pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html", schedule: () => 0 });
+    await vi.waitFor(() => expect(document.getElementById("week-message")?.textContent).toContain("今週は受付終了です。"));
+    expect(document.body.textContent).not.toContain("満席");
+    expect(document.body.textContent).not.toContain("埋まり");
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(5);
   });
 });
 

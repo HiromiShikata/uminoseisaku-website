@@ -1,3 +1,9 @@
+declare global {
+  interface Window {
+    [key: string]: unknown;
+  }
+}
+
 export declare const FORM_ID: string;
 export declare const RELAY_URL: string;
 export declare const SLOTS_STORAGE_KEY: string;
