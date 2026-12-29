@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79a1b # v2.24.1
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96 # v2.24.1
         with:
           egress-policy: audit
 
@@ -171,4 +171,7 @@ jobs:
 
       - name: Run flag-on article e2e tests
         working-directory: v2
-        run: UMINO_PLAYWRIGHT_SITE_DIRECTORY=../_site-articles-on npx playwright test e2e/article-pages-flag-on.spec.ts
+        env:
+          UMINO_PLAYWRIGHT_ARTICLES_ON: "1"
+          UMINO_PLAYWRIGHT_SITE_DIRECTORY: ../_site-articles-on
+        run: npx playwright test e2e/article-pages-flag-on.spec.ts

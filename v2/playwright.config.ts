@@ -5,6 +5,10 @@ const siteDirectory = process.env.UMINO_PLAYWRIGHT_SITE_DIRECTORY ?? "../_site";
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore:
+    process.env.UMINO_PLAYWRIGHT_ARTICLES_ON === "1"
+      ? []
+      : ["**/article-pages-flag-on.spec.ts"],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     ...devices["Desktop Chrome"],

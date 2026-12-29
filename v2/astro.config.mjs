@@ -87,14 +87,6 @@ const preserveIndexRoutes = {
         await writeFile(path, output.replace("</header> <", "</header><"));
       }
       await enforcePrivatePageBuildPolicy(dir);
-      if (!articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV])) {
-        for (const relativePath of articleOutputPathsWhenDisabled()) {
-          await rm(join(dir.pathname, relativePath), {
-            force: true,
-            recursive: true,
-          });
-        }
-      }
       const generatedHtmlPaths = async (directory, prefix = "") => {
         const entries = await readdir(directory, { withFileTypes: true });
         const paths = [];
@@ -117,6 +109,18 @@ const preserveIndexRoutes = {
           const target = join(dir.pathname, nestedPath);
           await mkdir(dirname(target), { recursive: true });
           await rename(page.absolutePath, target);
+        }
+      }
+      if (!articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV])) {
+        for (const relativePath of [
+          ...articleOutputPathsWhenDisabled(),
+          "works.html",
+          "news.html",
+        ]) {
+          await rm(join(dir.pathname, relativePath), {
+            force: true,
+            recursive: true,
+          });
         }
       }
       for (const page of await generatedHtmlPaths(dir.pathname)) {
