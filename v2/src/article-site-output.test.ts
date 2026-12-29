@@ -150,6 +150,8 @@ describe("article site output", () => {
     const newsIndexPath = resolve(siteRoot, "news/index.html");
     expect(existsSync(worksIndexPath)).toBe(true);
     expect(existsSync(newsIndexPath)).toBe(true);
+    expect(existsSync(resolve(siteRoot, "works.html"))).toBe(false);
+    expect(existsSync(resolve(siteRoot, "news.html"))).toBe(false);
     if (!existsSync(worksIndexPath) || !existsSync(newsIndexPath)) return;
     const worksIndex = readFileSync(worksIndexPath, "utf8");
     const newsIndex = readFileSync(newsIndexPath, "utf8");
@@ -165,6 +167,14 @@ describe("article site output", () => {
           file,
         ).toBe(visible);
       }
+    }
+  });
+
+  it("loads GA4 on both article list pages", () => {
+    for (const relativePath of ["works/index.html", "news/index.html"]) {
+      const html = readFileSync(resolve(siteRoot, relativePath), "utf8");
+      const head = html.match(/<head\b[\s\S]*?<\/head>/i)?.[0] ?? "";
+      expect(head, relativePath).toContain("/js/ga4-init.js");
     }
   });
 });
