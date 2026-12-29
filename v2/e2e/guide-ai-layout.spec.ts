@@ -13,7 +13,7 @@ test("keeps the lead form in the first viewport and prevents horizontal overflow
     await page.setViewportSize(viewport);
     for (const selector of ["#company", "#name", "#email", "#consent", "#lead-submit"]) {
       const box = await page.locator(selector).boundingBox();
-      expect(box?.top).toBeGreaterThanOrEqual(0);
+      expect(box?.y).toBeGreaterThanOrEqual(0);
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
     }
   }
@@ -35,7 +35,7 @@ test("keeps five booking buttons in the first viewport without horizontal overfl
     await expect(page.locator("button[data-slot]")).toHaveCount(5);
     for (const button of await page.locator("button[data-slot]").all()) {
       const box = await button.boundingBox();
-      expect(box?.top).toBeGreaterThanOrEqual(0);
+      expect(box?.y).toBeGreaterThanOrEqual(0);
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
     }
   }
