@@ -1,239 +1,320 @@
+:root {
+  --ink: #1b2a41;
+  --blue: #2f5e9e;
+  --line: #d8e0ea;
+  --pale: #f5f8fc;
+}
+* {
+  box-sizing: border-box;
+}
 body.guide-page {
-  font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  color: #222;
+  margin: 0;
+  color: var(--ink);
   background: #fff;
-  padding-top: 80px;
-  line-height: 1.8;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  line-height: 1.55;
 }
-.guide-container {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 24px 16px 64px;
+.guide-header {
+  height: 56px;
+  padding: 14px max(20px, calc((100vw - 1200px) / 2));
+  border-bottom: 1px solid var(--line);
 }
-.guide-hero h1 {
-  font-size: 30px;
-  line-height: 1.4;
-  margin: 8px 0 16px;
+.guide-logo {
+  font-size: 20px;
+  letter-spacing: 0.08em;
   font-weight: 700;
 }
+.guide-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 28px 20px 64px;
+}
+.guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  gap: 48px;
+  align-items: start;
+}
+.eyebrow {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.guide-hero h1 {
+  font-size: clamp(25px, 3vw, 40px);
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
 .guide-lead {
-  font-size: 17px;
-  color: #444;
-  margin-bottom: 32px;
+  font-size: 16px;
+  margin: 0 0 18px;
 }
-.guide-section {
-  margin: 32px 0;
+.guide-cover-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
 }
+.guide-cover-row img {
+  width: 128px;
+  height: 180px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px #1b2a4133;
+}
+.guide-cover-row ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.form-panel {
+  background: var(--pale);
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 8px;
+}
+.form-panel h2,
 .guide-section h2 {
-  font-size: 20px;
-  border-left: 5px solid #5b8a94;
-  padding-left: 10px;
-  margin-bottom: 12px;
+  font-size: 21px;
+  margin: 0 0 8px;
 }
-.guide-section ul {
-  padding-left: 1.4em;
-}
-.guide-form {
-  position: relative;
-  background: #f4f7f8;
-  border: 1px solid #d5dfe2;
-  border-radius: 6px;
-  padding: 24px;
-  margin-top: 24px;
+.form-panel > p {
+  margin: 0 0 12px;
 }
 .guide-form .field {
-  margin-bottom: 16px;
+  margin: 0 0 11px;
 }
 .guide-form label {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 14px;
   margin-bottom: 4px;
 }
-.guide-form .required-mark {
-  color: #b03a2e;
-  font-weight: 700;
+.guide-form label span {
+  color: #b42318;
   margin-left: 4px;
 }
 .guide-form input[type="text"],
-.guide-form input[type="email"],
-.guide-form select,
-.guide-form textarea {
+.guide-form input[type="email"] {
   width: 100%;
-  padding: 8px 10px;
-  font-size: 16px;
-  border: 1px solid #b7c5c9;
+  height: 44px;
+  border: 1px solid #aebccd;
   border-radius: 4px;
+  padding: 8px 10px;
+  font: inherit;
   background: #fff;
-  font-family: inherit;
-}
-.guide-form textarea {
-  min-height: 96px;
 }
 .guide-form .consent {
   background: #fff;
-  border: 1px solid #b7c5c9;
-  border-radius: 4px;
-  padding: 12px;
-  font-size: 14px;
+  border: 1px solid var(--line);
+  padding: 9px;
+  font-size: 12px;
 }
 .guide-form .consent label {
-  font-weight: 400;
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  font-weight: 400;
 }
 .guide-form .consent input {
-  margin-top: 6px;
+  width: 18px;
+  height: 18px;
   flex: none;
+  margin-top: 2px;
 }
-.guide-button {
-  display: inline-block;
-  background: #5b8a94;
-  color: #fff;
-  border: none;
+.guide-form a,
+.company-info a {
+  color: var(--blue);
+}
+.guide-button,
+.slot-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  border: 0;
   border-radius: 4px;
-  padding: 14px 28px;
-  font-size: 18px;
+  padding: 10px 18px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
 }
 .guide-button[disabled] {
-  opacity: 0.6;
+  opacity: 0.62;
   cursor: wait;
 }
-.guide-button-secondary {
-  background: #fff;
-  color: #3b6670;
-  border: 2px solid #5b8a94;
+.supporting-line {
+  margin: 7px 0 0;
+  font-size: 12px;
 }
 .guide-error {
-  background: #fdecea;
-  color: #8a1f14;
-  border: 1px solid #e8a79e;
-  border-radius: 4px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
+  color: #b42318;
+  margin-bottom: 8px;
 }
-.guide-error[hidden] {
+.guide-error[hidden],
+[hidden] {
   display: none;
 }
-.guide-form .hp-field {
+.hp-field {
   position: absolute;
   left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
-.guide-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 24px 0;
+.guide-section {
+  margin: 42px 0;
 }
-.guide-sender {
-  font-size: 14px;
-  color: #555;
-  margin-top: 16px;
+.guide-section h2 {
+  border-left: 4px solid var(--blue);
+  padding-left: 10px;
+}
+.results {
+  display: grid;
+  gap: 8px;
+}
+.results p {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--pale);
+  border-left: 3px solid var(--blue);
+}
+.results strong {
+  display: block;
+  font-size: 20px;
+}
+.conditions {
+  font-size: 13px;
+  color: #46566d;
+}
+.company-info p {
+  margin: 4px 0;
 }
 .guide-footer {
-  border-top: 1px solid #d5dfe2;
-  padding: 24px 16px;
+  border-top: 1px solid var(--line);
+  padding: 24px;
   text-align: center;
-  font-size: 14px;
-  color: #555;
+  color: #59677a;
+  font-size: 13px;
 }
-.guide-footer a {
-  margin: 0 8px;
+.booking-section {
+  margin-top: 0;
 }
-
-.guide-article h1 {
-  font-size: 28px;
-  margin-bottom: 24px;
+.booking-section > p {
+  margin: 6px 0;
 }
-.guide-article h2 {
-  font-size: 22px;
-  margin-top: 40px;
-  border-bottom: 2px solid #5b8a94;
-  padding-bottom: 4px;
-}
-.guide-article h3 {
-  font-size: 18px;
-  margin-top: 24px;
-}
-.guide-article table {
+.slot-button {
   width: 100%;
-  border-collapse: collapse;
-  margin: 16px 0;
-  font-size: 15px;
-}
-.guide-article th,
-.guide-article td {
-  border: 1px solid #b7c5c9;
-  padding: 8px;
+  margin: 7px 0;
   text-align: left;
-  vertical-align: top;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--blue);
+  min-height: 52px;
 }
-.guide-article th {
-  background: #eaf1f3;
-}
-.guide-article a {
-  word-break: break-all;
-}
-.guide-article .checklist-item {
-  list-style: none;
-  margin-left: -1.2em;
-}
-
-@page {
-  size: A4;
-  margin: 18mm 16mm;
-}
-@media print {
-  body.guide-page {
-    padding-top: 0;
-    font-size: 11pt;
-    line-height: 1.6;
-  }
-  .guide-container {
-    padding: 0;
-    max-width: none;
-  }
-  .no-print,
-  .navbar-fixed-top,
-  .guide-footer .no-print {
-    display: none !important;
-  }
-  .guide-section h2,
-  .guide-article h2,
-  .guide-article h3 {
-    break-after: avoid;
-  }
-  .guide-article table,
-  .guide-article tr {
-    break-inside: avoid;
-  }
-  .guide-article a[href^="http"]::after {
-    content: none;
-  }
+.slot-button:hover {
+  background: #eef4fb;
 }
 .survey-section form {
   display: grid;
-  gap: 10px;
+  gap: 9px;
 }
 .survey-section label {
   display: flex;
   gap: 8px;
   align-items: flex-start;
 }
+.survey-section input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 .download-section {
+  display: flex;
+  gap: 12px;
   align-items: center;
 }
 .download-section a {
-  margin-left: 8px;
+  color: var(--blue);
 }
-.booking-section iframe {
-  display: block;
-  border: 1px solid #d5dfe2;
-  margin: 16px 0;
+@media (max-width: 700px) {
+  .guide-container {
+    padding: 18px 16px 48px;
+  }
+  .guide-hero {
+    display: block;
+  }
+  .guide-hero h1 {
+    font-size: 26px;
+  }
+  .guide-lead {
+    font-size: 14px;
+  }
+  .guide-cover-row {
+    gap: 12px;
+  }
+  .guide-cover-row img {
+    width: 88px;
+    height: 124px;
+  }
+  .guide-cover-row ul {
+    font-size: 13px;
+  }
+  .form-panel {
+    margin-top: 18px;
+    padding: 16px;
+  }
+  .guide-section {
+    margin: 30px 0;
+  }
+  .thanks-container .guide-hero {
+    margin-bottom: 20px;
+  }
+  .thanks-container .guide-hero h1 {
+    margin-bottom: 4px;
+  }
+  .download-section {
+    display: block;
+  }
+  .download-section .guide-button {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .guide-container {
+    padding-top: 12px;
+  }
+  .guide-hero h1 {
+    font-size: 24px;
+  }
+  .guide-lead {
+    margin-bottom: 10px;
+  }
+  .form-panel {
+    margin-top: 10px;
+    padding: 12px;
+  }
+  .form-panel > p {
+    margin-bottom: 8px;
+  }
+  .guide-form .field {
+    margin-bottom: 6px;
+  }
+  .guide-form input[type="text"],
+  .guide-form input[type="email"] {
+    height: 40px;
+  }
+  .guide-form .consent {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .guide-form .consent input {
+    width: 16px;
+    height: 16px;
+  }
+  .guide-button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .supporting-line {
+    margin-top: 4px;
+    font-size: 11px;
+  }
 }
