@@ -22,7 +22,7 @@ describe("expo 2026 page", () => {
     const heading = document.querySelector("section.hero h1");
     expect(heading?.nextElementSibling?.tagName).toBe("P");
     expect(heading?.nextElementSibling?.textContent?.trim()).toBe(
-      "IT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。",
+      "IT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。初期費用は20万円です。",
     );
   });
 
