@@ -1,9 +1,21 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { writeSitemapFromBuild } from "./sitemap-build.mjs";
+import {
+  canonicalHrefFor,
+  nestedArticleListPath,
+  servedPathFor,
+} from "./served-routes.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -72,6 +84,40 @@ const preserveIndexRoutes = {
         await writeFile(path, output.replace("</header> <", "</header><"));
       }
       await enforcePrivatePageBuildPolicy(dir);
+      const generatedHtmlPaths = async (directory, prefix = "") => {
+        const entries = await readdir(directory, { withFileTypes: true });
+        const paths = [];
+        for (const entry of entries) {
+          const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+          const absolutePath = join(directory, entry.name);
+          if (entry.isDirectory()) {
+            paths.push(
+              ...(await generatedHtmlPaths(absolutePath, relativePath)),
+            );
+          } else if (entry.isFile() && entry.name.endsWith(".html")) {
+            paths.push({ absolutePath, relativePath });
+          }
+        }
+        return paths;
+      };
+      for (const page of await generatedHtmlPaths(dir.pathname)) {
+        const nestedPath = nestedArticleListPath(page.relativePath);
+        if (nestedPath) {
+          const target = join(dir.pathname, nestedPath);
+          await mkdir(dirname(target), { recursive: true });
+          await rename(page.absolutePath, target);
+        }
+      }
+      for (const page of await generatedHtmlPaths(dir.pathname)) {
+        const output = await readFile(page.absolutePath, "utf8");
+        await writeFile(
+          page.absolutePath,
+          canonicalHrefFor(
+            output,
+            `https://uminoseisaku.com${servedPathFor(page.relativePath)}`,
+          ),
+        );
+      }
       await writeSitemapFromBuild(dir.pathname, "https://uminoseisaku.com");
     },
   },

@@ -16,6 +16,7 @@ const articles = visibleArticles(
 <BaseLayout
   title="ニュース | 海野制作株式会社"
   description="海野制作株式会社からのお知らせです。"
+  ga4={true}
   jsonLd={[breadcrumbJsonLd([{ name: "ホーム", url: "/" }, { name: "ニュース", url: "/news/" }])]}
 >
   <main class="article-list-page" data-article-list-state={articles.length === 0 ? "empty" : "populated"}>

@@ -24,6 +24,7 @@ const url = absoluteUrl(articleRoute("works", article.id));
 <BaseLayout
   title={`${article.data.title} | 実績 | 海野制作株式会社`}
   description={article.data.summary}
+  ga4={true}
   ogType="article"
   jsonLd={[
     articleJsonLd({ kind: "Article", headline: article.data.title, description: article.data.summary, url, publishDate: article.data.publishDate }),
