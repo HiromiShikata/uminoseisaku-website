@@ -322,6 +322,8 @@ describe("public page GA4 wiring", () => {
           parsed.head.contains(ga4InitScript) || isAfterLoader,
           htmlFile,
         ).toBe(true);
+      } else if (relativePath === "google8ac6c2c5c02c79f8.html") {
+        continue;
       } else {
         expect(
           parsed.head.querySelector(
