@@ -3,6 +3,7 @@ import react from "@astrojs/react";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
+import { writeSitemapFromBuild } from "./sitemap-build.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -71,6 +72,7 @@ const preserveIndexRoutes = {
         await writeFile(path, output.replace("</header> <", "</header><"));
       }
       await enforcePrivatePageBuildPolicy(dir);
+      await writeSitemapFromBuild(dir.pathname, "https://uminoseisaku.com");
     },
   },
 };

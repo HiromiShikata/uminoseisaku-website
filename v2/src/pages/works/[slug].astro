@@ -1,13 +1,18 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { articleRoute, publicArticlesOn } from "../../article-collection";
+import { articleRoute, visibleArticles } from "../../article-collection";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
 import { absoluteUrl } from "../../site-origin";
 import { articleJsonLd, breadcrumbJsonLd } from "../../social-head";
 import "../../styles/articles.css";
 
 export async function getStaticPaths() {
-  const articles = publicArticlesOn(await getCollection("works"), new Date());
+  const articles = visibleArticles(
+    await getCollection("works"),
+    new Date(),
+    articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+  );
   return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
 

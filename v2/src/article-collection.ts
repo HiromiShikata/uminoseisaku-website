@@ -11,6 +11,14 @@ export function publicArticlesOn<T extends { data: { publishDate: string } }>(
     );
 }
 
+export function visibleArticles<T extends { data: { publishDate: string } }>(
+  entries: readonly T[],
+  now: Date,
+  enabled: boolean,
+): T[] {
+  return enabled ? publicArticlesOn(entries, now) : [];
+}
+
 export function articleRoute(kind: "works" | "news", slug: string): string {
   return `/${kind}/${slug}/`;
 }

@@ -1,11 +1,16 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { publicArticlesOn } from "../../article-collection";
+import { visibleArticles } from "../../article-collection";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
 import { breadcrumbJsonLd } from "../../social-head";
 import "../../styles/articles.css";
 
-const articles = publicArticlesOn(await getCollection("works"), new Date());
+const articles = visibleArticles(
+  await getCollection("works"),
+  new Date(),
+  articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+);
 ---
 
 <BaseLayout
@@ -13,7 +18,7 @@ const articles = publicArticlesOn(await getCollection("works"), new Date());
   description="海野制作株式会社の実績をご紹介します。"
   jsonLd={[breadcrumbJsonLd([{ name: "ホーム", url: "/" }, { name: "実績", url: "/works/" }])]}
 >
-  <main class="article-list-page">
+  <main class="article-list-page" data-article-list-state={articles.length === 0 ? "empty" : "populated"}>
     <header><h1>実績</h1></header>
     {articles.length === 0 ? (
       <p>現在、公開中の実績はありません。</p>

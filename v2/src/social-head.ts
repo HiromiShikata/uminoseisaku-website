@@ -46,6 +46,29 @@ export function websiteJsonLd(): Record<string, unknown> {
   };
 }
 
+export function webPageJsonLd(input: {
+  name: string;
+  description: string;
+  url: string;
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: "ja",
+    isPartOf: { "@type": "WebSite", url: SITE_ORIGIN },
+  };
+}
+
+export function jsonLdHtml(value: Record<string, unknown>): string {
+  return JSON.stringify(value)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026");
+}
+
 export function articleJsonLd(input: {
   kind: "Article" | "NewsArticle";
   headline: string;
