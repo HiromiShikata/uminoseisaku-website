@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRssXml, buildSitemapXml } from "./article-feed";
+import { buildRssXml } from "./article-feed";
 import { publicationStartInstant } from "./publication";
 
 describe("buildRssXml", () => {
@@ -40,22 +40,5 @@ describe("buildRssXml", () => {
     expect(xml.indexOf("First &amp; item")).toBeLessThan(
       xml.indexOf("Second &apos; item"),
     );
-  });
-});
-
-describe("buildSitemapXml", () => {
-  it("escapes locations and preserves the supplied order", () => {
-    const xml = buildSitemapXml([
-      "https://uminoseisaku.com/news/?a=1&b=2",
-      "https://uminoseisaku.com/works/first/",
-    ]);
-
-    expect(xml).toContain(
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    );
-    expect(xml).toContain(
-      "<loc>https://uminoseisaku.com/news/?a=1&amp;b=2</loc>",
-    );
-    expect(xml.indexOf("news/?a=1")).toBeLessThan(xml.indexOf("works/first"));
   });
 });

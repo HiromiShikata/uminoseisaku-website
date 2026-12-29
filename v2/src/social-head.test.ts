@@ -3,8 +3,10 @@ import {
   DEFAULT_SOCIAL_IMAGE_PATH,
   articleJsonLd,
   breadcrumbJsonLd,
+  jsonLdHtml,
   organizationJsonLd,
   socialTags,
+  webPageJsonLd,
   websiteJsonLd,
 } from "./social-head";
 import { SITE_ORIGIN } from "./site-origin";
@@ -93,5 +95,32 @@ describe("social JSON-LD builders", () => {
         { position: 2, name: "News", item: SITE_ORIGIN + "/news/" },
       ],
     });
+  });
+
+  it("builds WebPage structured data linked to the WebSite", () => {
+    expect(
+      webPageJsonLd({
+        name: "About",
+        description: "About the company",
+        url: `${SITE_ORIGIN}/about/`,
+      }),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "About",
+      description: "About the company",
+      url: `${SITE_ORIGIN}/about/`,
+      inLanguage: "ja",
+      isPartOf: { "@type": "WebSite", url: SITE_ORIGIN },
+    });
+  });
+
+  it("escapes unsafe JSON-LD characters while preserving JSON values", () => {
+    const value = { text: "<tag>&", nested: { value: ">" } };
+    const html = jsonLdHtml(value);
+
+    expect(html).toContain("\\u003ctag\\u003e\\u0026");
+    expect(html).toContain("\\u003e");
+    expect(JSON.parse(html)).toEqual(value);
   });
 });

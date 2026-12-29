@@ -23,17 +23,33 @@ const servedUrlFor = (htmlFile: string): string => {
 };
 
 const isRedirect = (html: string): boolean =>
-  /<meta\s+http-equiv=["']refresh["']/i.test(html);
+  /<meta\b[^>]*\bhttp-equiv=["']refresh["']/i.test(html);
 
 const isNoindex = (html: string): boolean =>
-  /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)/i.test(
-    html,
-  );
+  [...html.matchAll(/<meta\b[^>]*>/gi)].some((match) => {
+    const tag = match[0];
+    return (
+      /\bname=["']robots["']/i.test(tag) &&
+      /\bcontent=["'][^"']*\bnoindex\b/i.test(tag)
+    );
+  });
+
+const isEmptyArticleList = (html: string): boolean =>
+  /data-article-list-state=["']empty["']/i.test(html);
 
 const indexableHtmlFiles = (): string[] =>
   htmlFilesUnder(siteRoot).filter((file) => {
+    const relativePath = file.slice(siteRoot.length + 1);
+    const fileName = relativePath.split("/").at(-1) ?? "";
     const html = readFileSync(file, "utf8");
-    return !isRedirect(html) && !isNoindex(html);
+    return (
+      !relativePath.startsWith("private/") &&
+      !relativePath.startsWith("storybook/") &&
+      !/^google[0-9a-f]+\.html$/i.test(fileName) &&
+      !isRedirect(html) &&
+      !isNoindex(html) &&
+      !isEmptyArticleList(html)
+    );
   });
 
 const extractUrls = (xml: string): string[] =>
@@ -44,13 +60,23 @@ const extractUrls = (xml: string): string[] =>
       .replaceAll("&gt;", ">"),
   );
 
-const metaContent = (html: string, property: string): string | undefined =>
-  html.match(
-    new RegExp(
-      `<meta\\s+property=["']${property}["']\\s+content=["']([^"']+)["']`,
-      "i",
+const metaContent = (html: string, key: string): string | undefined => {
+  for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!new RegExp(`(?:name|property)=["']${key}["']`, "i").test(tag)) {
+      continue;
+    }
+    return tag.match(/\bcontent=["']([^"']+)["']/i)?.[1];
+  }
+  return undefined;
+};
+
+const jsonLdBlocks = (html: string): string[] =>
+  [
+    ...html.matchAll(
+      /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
     ),
-  )?.[1];
+  ].map((match) => match[1]);
 
 describe("article site output", () => {
   it("requires a built site output for build-output assertions", () => {
@@ -78,34 +104,28 @@ describe("article site output", () => {
         true,
       );
 
-      for (const block of html.matchAll(
-        /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
-      )) {
-        expect(() => JSON.parse(block[1]), htmlFile).not.toThrow();
+      const blocks = jsonLdBlocks(html);
+      expect(blocks.length, htmlFile).toBeGreaterThan(0);
+      for (const block of blocks) {
+        expect(() => JSON.parse(block), htmlFile).not.toThrow();
       }
     }
   });
 
-  it("publishes RSS and sitemap files with only indexable URLs", () => {
+  it("publishes RSS and a sitemap containing exactly the indexable URLs", () => {
     expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(true);
     expect(existsSync(resolve(siteRoot, "sitemap.xml"))).toBe(true);
 
     const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
-    const sitemapUrls = extractUrls(sitemap);
-    const indexableUrls = indexableHtmlFiles().map(servedUrlFor);
-    expect(sitemapUrls).toEqual(expect.arrayContaining(indexableUrls));
-    expect(sitemapUrls).not.toEqual(
-      expect.arrayContaining([
-        "/private/",
-        "/storybook/",
-        "/guide/ai/thanks.html",
-        "/works/",
-        "/news/",
-      ]),
-    );
+    const sitemapUrls = extractUrls(sitemap).sort();
+    const indexableUrls = indexableHtmlFiles()
+      .map((file) => `${siteOrigin}${servedUrlFor(file)}`)
+      .sort();
+    expect(sitemapUrls).toEqual(indexableUrls);
+    expect(sitemapUrls.some((url) => url.includes("google"))).toBe(false);
+    expect(sitemapUrls.some((url) => url.includes("/guide/ai/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
     expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(false);
-    expect(sitemapUrls.some((url) => url.includes("/thanks/"))).toBe(false);
   });
 
   it("records the sitemap in robots.txt without a Disallow directive", () => {
@@ -114,16 +134,36 @@ describe("article site output", () => {
     expect(robots).not.toMatch(/^Disallow:/m);
   });
 
-  it("does not publish fictional sample content or empty article navigation", () => {
-    for (const file of htmlFilesUnder(siteRoot)) {
-      expect(readFileSync(file, "utf8")).not.toContain(
-        "Fictional article title",
-      );
-    }
+  it("keeps article navigation aligned with populated lists and excludes fixture titles", () => {
     for (const file of htmlFilesUnder(siteRoot)) {
       const html = readFileSync(file, "utf8");
-      if (file.endsWith("/index.html") || file.endsWith("index.html")) {
-        expect(html).not.toMatch(/href=["']\/(?:works|news)\/["']/);
+      for (const fixtureTitle of [
+        "Fictional article title",
+        "Fictional title",
+        "Fictional headline",
+      ]) {
+        expect(html, file).not.toContain(fixtureTitle);
+      }
+    }
+
+    const worksIndexPath = resolve(siteRoot, "works/index.html");
+    const newsIndexPath = resolve(siteRoot, "news/index.html");
+    expect(existsSync(worksIndexPath)).toBe(true);
+    expect(existsSync(newsIndexPath)).toBe(true);
+    if (!existsSync(worksIndexPath) || !existsSync(newsIndexPath)) return;
+    const worksIndex = readFileSync(worksIndexPath, "utf8");
+    const newsIndex = readFileSync(newsIndexPath, "utf8");
+    const expectedLinks = [
+      { href: "/works/", visible: !isEmptyArticleList(worksIndex) },
+      { href: "/news/", visible: !isEmptyArticleList(newsIndex) },
+    ];
+    for (const file of htmlFilesUnder(siteRoot)) {
+      const html = readFileSync(file, "utf8");
+      for (const { href, visible } of expectedLinks) {
+        expect(
+          new RegExp(`href=["']${href.replaceAll("/", "\\/")}["']`).test(html),
+          file,
+        ).toBe(visible);
       }
     }
   });

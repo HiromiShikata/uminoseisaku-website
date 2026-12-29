@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { articleRoute, publicArticlesOn } from "./article-collection";
+import {
+  articleRoute,
+  publicArticlesOn,
+  visibleArticles,
+} from "./article-collection";
 
 type ArticleEntry = {
   id: string;
@@ -26,6 +30,26 @@ describe("publicArticlesOn", () => {
       "old",
     ]);
   });
+});
+
+describe("visibleArticles", () => {
+  it.each([
+    { enabled: false, expected: [] },
+    {
+      enabled: true,
+      expected: ["new", "same-date-first", "boundary", "old"],
+    },
+  ])(
+    "returns %s articles according to the feature flag",
+    ({ enabled, expected }) => {
+      const result = visibleArticles(
+        entries,
+        new Date("2026-03-02T15:00:00.000Z"),
+        enabled,
+      );
+      expect(result.map((entry) => entry.id)).toEqual(expected);
+    },
+  );
 });
 
 describe("articleRoute", () => {
