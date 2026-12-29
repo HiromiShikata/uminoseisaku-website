@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
-const indexPath = resolve(__dirname, "./pages/index.astro");
+const renderedIndexPath = resolve(__dirname, "../../_site/index.html");
 
 const casesSectionStart = '<section class="section cases" id="cases">';
 
 const loadTopPage = (): void => {
-  const source = readFileSync(indexPath, "utf8");
+  const source = readFileSync(renderedIndexPath, "utf8");
   const start = source.indexOf(casesSectionStart);
   const end = source.indexOf("</section>", start);
   document.body.innerHTML = source.slice(start, end + "</section>".length);
