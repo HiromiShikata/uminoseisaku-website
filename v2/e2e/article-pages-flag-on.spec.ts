@@ -4,7 +4,7 @@ test("navigates through public works and news articles", async ({ page }) => {
   await page.goto("/");
 
   await page
-    .getByRole("link", { name: "実績", exact: true })
+    .locator("header").getByRole("link", { name: "実績", exact: true })
     .click({ timeout: 3000 });
   await expect(page).toHaveURL(/\/works\/$/, { timeout: 3000 });
   await expect(
