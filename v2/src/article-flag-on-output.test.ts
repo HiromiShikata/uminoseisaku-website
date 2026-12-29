@@ -49,6 +49,46 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
       expect(sitemap).not.toContain("/works/fictional-future-work/");
     });
 
+    it("renders formatted dates and article consultation navigation", () => {
+      for (const [path, listLabel] of [
+        ["works/fictional-sample-work/index.html", "実績の一覧へ戻る"],
+        ["news/fictional-sample-news/index.html", "ニュースの一覧へ戻る"],
+      ] as const) {
+        const detail = readSiteFile(path);
+        expect(detail).toContain(
+          '<time datetime="2026-01-05">2026年1月5日</time>',
+        );
+        const bodyEnd = detail.indexOf(
+          "</div>",
+          detail.indexOf("data-article-body"),
+        );
+        const afterBody = detail.slice(bodyEnd);
+        expect(afterBody).toMatch(
+          /<a[^>]*href="mailto:contact@uminoseisaku.com"[^>]*data-cta-id="article_consultation"[^>]*>相談する<\/a>/,
+        );
+        expect(afterBody).toContain(
+          `href="/${path.startsWith("works") ? "works" : "news"}/">${listLabel}</a>`,
+        );
+      }
+    });
+
+    it("renders the fictional article body content contract", () => {
+      for (const path of [
+        "works/fictional-sample-work/index.html",
+        "news/fictional-sample-news/index.html",
+      ]) {
+        const detail = readSiteFile(path);
+        expect(detail).toMatch(/<h2[^>]*>見出しの確認<\/h2>/);
+        expect(detail).toMatch(/<ul>[\s\S]*<li>箇条書きの確認<\/li>/);
+        expect(detail).toMatch(/<ol>[\s\S]*<li>番号付きリストの確認<\/li>/);
+        expect(detail).toMatch(
+          /<table>[\s\S]*<th>列A<\/th>[\s\S]*<th>列D<\/th>/,
+        );
+        expect(detail).toContain('src="/img/umino-social-card.png"');
+        expect(detail).toContain('href="https://example.com/"');
+      }
+    });
+
     it("links article lists from the home header and adds article JSON-LD", () => {
       const home = readSiteFile("index.html");
       const header = home.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? "";
@@ -67,6 +107,74 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
       expect(
         blocks.some(([, block]) => JSON.parse(block)["@type"] === "Article"),
       ).toBe(true);
+    });
+
+    it("publishes the social card and organization logo assets", () => {
+      const pngDimensions = (relativePath: string) => {
+        const bytes = readFileSync(resolve(siteRoot, relativePath));
+        return {
+          width: bytes.readUInt32BE(16),
+          height: bytes.readUInt32BE(20),
+        };
+      };
+      expect(pngDimensions("img/umino-social-card.png")).toEqual({
+        width: 1200,
+        height: 630,
+      });
+      const logoDimensions = pngDimensions("img/umino-logo-ja.png");
+      expect(logoDimensions.width).toBeGreaterThanOrEqual(112);
+      expect(logoDimensions.height).toBeGreaterThanOrEqual(112);
+    });
+
+    it("does not use the unrelated logo in social metadata or JSON-LD", () => {
+      const sitemap = readSiteFile("sitemap.xml");
+      for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+        const pathname = new URL(url).pathname;
+        const relativePath = pathname.endsWith(".html")
+          ? pathname.slice(1)
+          : pathname === "/"
+            ? "index.html"
+            : `${pathname.slice(1)}index.html`;
+        const html = readSiteFile(relativePath);
+        const head = html.match(/<head>[\s\S]*?<\/head>/i)?.[0] ?? "";
+        expect(head, relativePath).not.toContain(
+          'og:image" content="https://uminoseisaku.com/img/logo.png',
+        );
+        expect(head, relativePath).not.toContain(
+          'twitter:image" content="https://uminoseisaku.com/img/logo.png',
+        );
+        const jsonLd = [
+          ...head.matchAll(
+            /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi,
+          ),
+        ].map(([, block]) => block);
+        expect(jsonLd.join("\n"), relativePath).not.toContain("/img/logo.png");
+      }
+    });
+
+    it("gives every sitemap page a non-empty matching description", () => {
+      const sitemap = readSiteFile("sitemap.xml");
+      const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+        ([, url]) => url,
+      );
+      for (const url of urls) {
+        const pathname = new URL(url).pathname;
+        const relativePath = pathname.endsWith(".html")
+          ? pathname.slice(1)
+          : pathname === "/"
+            ? "index.html"
+            : `${pathname.slice(1)}index.html`;
+        const html = readSiteFile(relativePath);
+        const description =
+          html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+        expect(description.length, relativePath).toBeGreaterThan(0);
+        expect(html, relativePath).toContain(
+          `<meta property="og:description" content="${description}"`,
+        );
+        expect(html, relativePath).toContain(
+          `<meta name="twitter:description" content="${description}"`,
+        );
+      }
     });
   },
 );

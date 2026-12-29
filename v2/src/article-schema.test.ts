@@ -42,6 +42,15 @@ describe("articleSchema", () => {
     },
   );
 
+  it("normalizes a YAML date object to its YYYY-MM-DD string", () => {
+    expect(
+      articleSchema.parse({
+        ...validArticle,
+        publishDate: new Date("2026-01-05T00:00:00.000Z"),
+      }).publishDate,
+    ).toBe("2026-01-05");
+  });
+
   it("rejects an unknown frontmatter key under the strict schema", () => {
     const result = articleSchema.safeParse({
       ...validArticle,

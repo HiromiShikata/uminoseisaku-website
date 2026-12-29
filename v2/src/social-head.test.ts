@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SOCIAL_IMAGE_PATH,
+  ORGANIZATION_LOGO_PATH,
   articleJsonLd,
   breadcrumbJsonLd,
   jsonLdHtml,
@@ -12,6 +13,11 @@ import {
 import { SITE_ORIGIN } from "./site-origin";
 
 describe("socialTags", () => {
+  it("uses the approved social image and organization logo paths", () => {
+    expect(DEFAULT_SOCIAL_IMAGE_PATH).toBe("/img/umino-social-card.png");
+    expect(ORGANIZATION_LOGO_PATH).toBe("/img/umino-logo-ja.png");
+  });
+
   it("returns the complete social metadata set with absolute image URLs", () => {
     const tags = socialTags({
       title: "Fictional title",
@@ -50,7 +56,7 @@ describe("social JSON-LD builders", () => {
       "@type": "Organization",
       name: "海野制作株式会社",
       url: SITE_ORIGIN,
-      logo: `${SITE_ORIGIN}${DEFAULT_SOCIAL_IMAGE_PATH}`,
+      logo: `${SITE_ORIGIN}${ORGANIZATION_LOGO_PATH}`,
     });
     expect(websiteJsonLd()).toMatchObject({
       "@type": "WebSite",
@@ -78,7 +84,11 @@ describe("social JSON-LD builders", () => {
       mainEntityOfPage: `${SITE_ORIGIN}/news/fictional/`,
       image: `${SITE_ORIGIN}${DEFAULT_SOCIAL_IMAGE_PATH}`,
       author: { "@type": "Organization", name: "海野制作株式会社" },
-      publisher: { "@type": "Organization", name: "海野制作株式会社" },
+      publisher: {
+        "@type": "Organization",
+        name: "海野制作株式会社",
+        logo: `${SITE_ORIGIN}${ORGANIZATION_LOGO_PATH}`,
+      },
     });
   });
 
