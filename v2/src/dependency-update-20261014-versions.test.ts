@@ -113,7 +113,7 @@ describe("dependency-update-20261014 scheduled version pins", () => {
     {
       dependencySection: "dependencies",
       packageName: "@astrojs/react",
-      declaredVersion: "^7.1.10",
+      declaredVersion: "^7.1.11",
     },
     {
       dependencySection: "devDependencies",
@@ -149,7 +149,7 @@ describe("dependency-update-20261014 scheduled version pins", () => {
     {
       packageName: "@astrojs/react",
       lockfileKey: "node_modules/@astrojs/react",
-      lockedVersion: "7.1.10",
+      lockedVersion: "7.1.11",
     },
     {
       packageName: "@types/node",
