@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -48,6 +54,40 @@ const buildWithDate = (publishDate: string): boolean => {
   }
 };
 
+const buildWithMissingArticleDirectories = (
+  articlesEnabled: boolean,
+): [string, string] => {
+  const contentRoot = mkdtempSync(
+    join(tmpdir(), "umino-missing-article-content-"),
+  );
+  const outputRoot = mkdtempSync(join(tmpdir(), "umino-missing-article-output-"));
+  try {
+    const environment = {
+      ...process.env,
+      ASTRO_TELEMETRY_DISABLED: "1",
+      UMINO_ARTICLE_CONTENT_ROOT: contentRoot,
+    };
+    if (articlesEnabled) {
+      environment.UMINO_ARTICLES_ENABLED = "true";
+    } else {
+      delete environment.UMINO_ARTICLES_ENABLED;
+    }
+    execFileSync("npm", ["run", "build", "--", "--outDir", outputRoot], {
+      cwd: packageRoot,
+      env: environment,
+      stdio: "pipe",
+      timeout: 120000,
+    });
+    return [
+      readFileSync(join(outputRoot, "works", "index.html"), "utf8"),
+      readFileSync(join(outputRoot, "news", "index.html"), "utf8"),
+    ];
+  } finally {
+    rmSync(contentRoot, { recursive: true, force: true });
+    rmSync(outputRoot, { recursive: true, force: true });
+  }
+};
+
 describe("article date build", () => {
   it("accepts an unquoted valid YAML date", () => {
     expect(buildWithDate("2026-01-05")).toBe(true);
@@ -59,4 +99,13 @@ describe("article date build", () => {
       expect(buildWithDate(publishDate)).toBe(false);
     },
   );
+
+  it("builds with missing article directories for both article flag states", () => {
+    for (const articlesEnabled of [false, true]) {
+      const [worksOutput, newsOutput] =
+        buildWithMissingArticleDirectories(articlesEnabled);
+      expect(worksOutput).toContain('data-article-list-state="empty"');
+      expect(newsOutput).toContain('data-article-list-state="empty"');
+    }
+  });
 });
