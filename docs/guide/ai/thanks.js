@@ -45,8 +45,8 @@ export function readLeadSession(storage) {
 export async function postConsultationSlots(fetchImpl) {
   const response = await fetchImpl(SLOTS_RELAY_URL, { method: "GET" });
   const body = await response.json();
-  if (response.status !== 200 || body.status !== 200)
-    throw Error(`slots responded with status ${response.status}`);
+  if (body.status !== 200)
+    throw Error(`slots responded with status ${body.status}`);
   return body;
 }
 
@@ -73,12 +73,16 @@ export function createBookingHandler(options) {
 
 function appendFallback(root, message) {
   const slots = root.querySelector("#slots") || root;
-  slots.replaceChildren();
   const paragraph = document.createElement("p");
   paragraph.textContent = message;
   const link = document.createElement("a");
   link.href = BOOKING_PAGE_URL;
   link.textContent = BOOKING_PAGE_URL;
+  if (slots === root) {
+    slots.append(paragraph, link);
+    return;
+  }
+  slots.replaceChildren();
   slots.append(paragraph, link);
 }
 
@@ -156,13 +160,8 @@ function renderSlotList(root, body, session, fetchImpl) {
   return availableSlots.length > 0;
 }
 
-export async function renderBookingResult({
-  root,
-  status,
-  body,
-  session,
-  onSlot,
-}) {
+export async function renderBookingResult({ root, body, session, onSlot }) {
+  const status = body.status;
   const slots = root.querySelector("#slots") || root;
   if (status === 201) {
     slots.replaceChildren();
@@ -232,6 +231,7 @@ function makeSurveyFailure(document, retry) {
 }
 
 export function createSurveyChangeHandler({
+  document: pageDocument = document,
   fetchImpl,
   clock,
   sessionId,
@@ -274,8 +274,9 @@ export function createSurveyChangeHandler({
     } catch (error) {
       console.error(error);
     }
-    const form = document.getElementById("survey-form") || document.body;
-    let failure = document.querySelector("[data-survey-failure]");
+    const form =
+      pageDocument.getElementById("survey-form") || pageDocument.body;
+    let failure = pageDocument.querySelector("[data-survey-failure]");
     const retry = async () => {
       try {
         await submit();
@@ -285,7 +286,7 @@ export function createSurveyChangeHandler({
       }
     };
     if (!failure) {
-      failure = makeSurveyFailure(document, retry);
+      failure = makeSurveyFailure(pageDocument, retry);
       form.append(failure);
     }
   };
@@ -344,6 +345,7 @@ export function initThanksPage({
         (item) => item.value,
       );
       createSurveyChangeHandler({
+        document,
         fetchImpl,
         clock,
         sessionId,
