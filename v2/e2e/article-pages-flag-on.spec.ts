@@ -65,11 +65,17 @@ test("renders public works and news articles without article layout overflow", a
     await expect(page.locator("[data-article-body]")).toBeVisible({
       timeout: 3000,
     });
+    const articleNavigation = page.getByRole("navigation", {
+      name: "記事の導線",
+    });
     await expect(
-      page.getByRole("link", { name: "相談する", exact: true }),
+      articleNavigation.getByRole("link", { name: "相談する", exact: true }),
     ).toHaveAttribute("data-cta-id", "article_consultation");
     await expect(
-      page.getByRole("link", { name: article.backLink, exact: true }),
+      articleNavigation.getByRole("link", {
+        name: article.backLink,
+        exact: true,
+      }),
     ).toHaveAttribute("href", article.listPath);
 
     const titleStyle = await page
