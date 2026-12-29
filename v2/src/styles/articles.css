@@ -99,4 +99,8 @@
   .article-detail-page {
     padding: var(--space-8) var(--space-4);
   }
+
+  .article-detail-page h1 {
+    font-size: 1.625rem;
+  }
 }
