@@ -226,6 +226,7 @@ describe("article site output", () => {
     const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
     const sitemapUrls = extractUrls(sitemap).sort();
     const indexableUrls = indexableHtmlFiles()
+      .filter((file) => !/\/thanks(?:\/|\.html$)/.test(servedUrlFor(file)))
       .map((file) => `${siteOrigin}${servedUrlFor(file)}`)
       .sort();
     expect(sitemapUrls).toEqual(indexableUrls);

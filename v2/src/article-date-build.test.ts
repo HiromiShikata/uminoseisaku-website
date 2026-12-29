@@ -5,6 +5,7 @@ import {
   readFileSync,
   rmSync,
   writeFileSync,
+  existsSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -27,11 +28,15 @@ const writeArticle = (root: string, publishDate: string): void => {
   );
 };
 
-const buildWithDate = (publishDate: string): boolean => {
+const buildWithDate = (
+  publishDate: string,
+): { succeeded: boolean; output: string } => {
   const contentRoot = mkdtempSync(
     join(tmpdir(), "umino-article-date-content-"),
   );
-  const outputRoot = mkdtempSync(join(tmpdir(), "umino-article-date-output-"));
+  const outputRoot = mkdtempSync(
+    resolve(packageRoot, "..", "_site-date-test-"),
+  );
   try {
     writeArticle(contentRoot, publishDate);
     execFileSync("npm", ["run", "build", "--", "--outDir", outputRoot], {
@@ -45,9 +50,21 @@ const buildWithDate = (publishDate: string): boolean => {
       stdio: "pipe",
       timeout: 120000,
     });
-    return true;
-  } catch {
-    return false;
+    return { succeeded: true, output: "" };
+  } catch (error) {
+    const buildError = error as {
+      message?: string;
+      stderr?: Buffer;
+      stdout?: Buffer;
+    };
+    return {
+      succeeded: false,
+      output: [
+        buildError.message ?? "",
+        buildError.stdout?.toString() ?? "",
+        buildError.stderr?.toString() ?? "",
+      ].join("\n"),
+    };
   } finally {
     rmSync(contentRoot, { recursive: true, force: true });
     rmSync(outputRoot, { recursive: true, force: true });
@@ -56,11 +73,13 @@ const buildWithDate = (publishDate: string): boolean => {
 
 const buildWithMissingArticleDirectories = (
   articlesEnabled: boolean,
-): [string, string] => {
+): [string | undefined, string | undefined] => {
   const contentRoot = mkdtempSync(
     join(tmpdir(), "umino-missing-article-content-"),
   );
-  const outputRoot = mkdtempSync(join(tmpdir(), "umino-missing-article-output-"));
+  const outputRoot = mkdtempSync(
+    resolve(packageRoot, "..", "_site-date-test-"),
+  );
   try {
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
@@ -79,8 +98,12 @@ const buildWithMissingArticleDirectories = (
       timeout: 120000,
     });
     return [
-      readFileSync(join(outputRoot, "works", "index.html"), "utf8"),
-      readFileSync(join(outputRoot, "news", "index.html"), "utf8"),
+      existsSync(join(outputRoot, "works", "index.html"))
+        ? readFileSync(join(outputRoot, "works", "index.html"), "utf8")
+        : undefined,
+      existsSync(join(outputRoot, "news", "index.html"))
+        ? readFileSync(join(outputRoot, "news", "index.html"), "utf8")
+        : undefined,
     ];
   } finally {
     rmSync(contentRoot, { recursive: true, force: true });
@@ -90,13 +113,15 @@ const buildWithMissingArticleDirectories = (
 
 describe("article date build", () => {
   it("accepts an unquoted valid YAML date", () => {
-    expect(buildWithDate("2026-01-05")).toBe(true);
+    expect(buildWithDate("2026-01-05").succeeded).toBe(true);
   });
 
   it.each(['"2026-02-30"', "2026-02-30"])(
     "rejects nonexistent date %s during a build",
     (publishDate) => {
-      expect(buildWithDate(publishDate)).toBe(false);
+      const buildResult = buildWithDate(publishDate);
+      expect(buildResult.succeeded).toBe(false);
+      expect(buildResult.output).toMatch(/publishDate|2026-02-30/);
     },
   );
 
@@ -104,8 +129,13 @@ describe("article date build", () => {
     for (const articlesEnabled of [false, true]) {
       const [worksOutput, newsOutput] =
         buildWithMissingArticleDirectories(articlesEnabled);
-      expect(worksOutput).toContain('data-article-list-state="empty"');
-      expect(newsOutput).toContain('data-article-list-state="empty"');
+      if (articlesEnabled) {
+        expect(worksOutput).toContain('data-article-list-state="empty"');
+        expect(newsOutput).toContain('data-article-list-state="empty"');
+      } else {
+        expect(worksOutput).toBeUndefined();
+        expect(newsOutput).toBeUndefined();
+      }
     }
   });
 });

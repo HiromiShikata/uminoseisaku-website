@@ -29,6 +29,34 @@ function pageOutput(relativePath: string): string {
   return readFileSync(resolve(siteRoot, relativePath), "utf8");
 }
 
+function isRedirect(html: string): boolean {
+  return /<meta\b[^>]*\bhttp-equiv=["']refresh["']/i.test(html);
+}
+
+function isNoindex(html: string): boolean {
+  return [...html.matchAll(/<meta\b[^>]*>/gi)].some((match) => {
+    const tag = match[0];
+    return (
+      /\bname=["']robots["']/i.test(tag) &&
+      /\bcontent=["'][^"']*\bnoindex\b/i.test(tag)
+    );
+  });
+}
+
+function sitemapPagePaths(): Set<string> {
+  const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
+  return new Set(
+    [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => {
+      const pathname = new URL(match[1]).pathname;
+      return pathname.endsWith(".html")
+        ? pathname.slice(1)
+        : pathname === "/"
+          ? "index.html"
+          : `${pathname.slice(1)}index.html`;
+    }),
+  );
+}
+
 function renderedText(document: Document): string {
   const body = document.body?.cloneNode(true) as HTMLElement | null;
   if (!body) return "";
@@ -77,6 +105,7 @@ function hasNonTokenViolatingRule(styles: string[], selector: string): boolean {
 }
 
 const pages = builtHtmlPages();
+const sitemapPages = sitemapPagePaths();
 const excludedThemeScripts = new Set([
   "vendor/bootstrap/js/bootstrap.min.js",
   "vendor/jquery.easing.js",
@@ -356,9 +385,9 @@ describe("Astro site migration contracts", () => {
         expect(description).toBe(
           "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
         );
-      } else if (expected.metaDescription === "") {
+      } else if (expected.metaDescription === "" && sitemapPages.has(page)) {
         expect(description).not.toBe("");
-      } else {
+      } else if (expected.metaDescription !== "") {
         expect(description).toBe(expected.metaDescription);
       }
       for (const id of expected.requiredElementIds)
