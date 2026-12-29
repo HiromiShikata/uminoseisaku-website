@@ -27,15 +27,14 @@ const collectHtmlFiles = (directory: string): string[] =>
   });
 
 const isRedirect = (html: string): boolean =>
-  /http-equiv="refresh"/.test(html) ||
-  /<body>\s*<\/body>/.test(html) ||
-  /location\.replace\(/.test(html);
+  /http-equiv="refresh"/.test(html) || /<body>\s*<\/body>/.test(html);
 
 const generatedPages = collectHtmlFiles(siteDirectory)
   .filter(
     (filePath) =>
       relative(siteDirectory, filePath) !==
         googleSearchConsoleVerificationFile &&
+      relative(siteDirectory, filePath) !== "ma/index.html" &&
       !isRedirect(readFileSync(filePath, "utf8")),
   )
   .map((filePath) => `/${relative(siteDirectory, filePath)}`)
