@@ -65,6 +65,6 @@ describe("existing page wiring and events", () => {
         resolve(docsDirectory, "google8ac6c2c5c02c79f8.html"),
         "utf8",
       ),
-    ).toBe("google-site-verification: google8ac6c2c5c02c79f8.html\n");
+    ).toBe("google-site-verification: google8ac6c2c5c02c79f8.html");
   });
 });
