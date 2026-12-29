@@ -21,13 +21,15 @@ export function SiteFooter({
   return (
     <footer className="site-footer">
       <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
-      <nav className="footer-links" aria-label="補助リンク">
-        {footerLinks.map((item) => (
-          <a key={item.href} href={item.href}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      {footerLinks.length > 0 && (
+        <nav className="footer-links" aria-label="補助リンク">
+          {footerLinks.map((item) => (
+            <a key={item.href} href={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
       <span>© 海野制作株式会社</span>
     </footer>
   );

@@ -186,7 +186,7 @@ export async function renderBookingResult({ root, body, session, onSlot }) {
       dateStyle: "long",
       timeStyle: "short",
     });
-    paragraph.textContent = `${dateTime} に予約を確定しました。招待状を入力されたメールアドレスに送信しました。`;
+    paragraph.textContent = `${dateTime} に予約を確定しました。参加用の URL は、藤山からメールでお送りします。`;
     slots.append(paragraph);
     trackGa4Event(window, "consultation_booked", {});
     return;

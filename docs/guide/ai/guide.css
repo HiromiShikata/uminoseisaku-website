@@ -1,8 +1,8 @@
 :root {
-  --ink: #1b2a41;
-  --blue: #2f5e9e;
-  --line: #d8e0ea;
-  --pale: #f5f8fc;
+  --ink: var(--color-ink-900);
+  --blue: var(--color-blue-600);
+  --line: var(--color-line);
+  --pale: var(--color-surface);
 }
 * {
   box-sizing: border-box;
@@ -10,7 +10,7 @@
 body.guide-page {
   margin: 0;
   color: var(--ink);
-  background: #fff;
+  background: var(--color-bg);
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   line-height: 1.55;
 }
@@ -45,6 +45,7 @@ body.guide-page {
   font-size: clamp(25px, 3vw, 40px);
   line-height: 1.35;
   margin: 0 0 12px;
+  word-break: keep-all;
 }
 .guide-lead {
   font-size: 16px;
@@ -89,7 +90,7 @@ body.guide-page {
   margin-bottom: 4px;
 }
 .guide-form label .required {
-  color: #b42318;
+  color: inherit;
   margin-left: 4px;
 }
 .guide-form #lead-submit {

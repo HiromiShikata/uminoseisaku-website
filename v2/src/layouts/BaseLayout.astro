@@ -13,6 +13,8 @@ type Props = {
   description: string;
   ga4?: boolean;
   trimSlot?: boolean;
+  showHeader?: boolean;
+  footerLinks?: Array<{ label: string; href: string }>;
   bodyClass?: string;
   bodyWrapperClass?: string;
 };
@@ -22,6 +24,8 @@ const {
   description,
   ga4 = false,
   trimSlot = false,
+  showHeader = true,
+  footerLinks,
   bodyClass = "",
   bodyWrapperClass = "",
 } = Astro.props;
@@ -38,25 +42,26 @@ const {
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
   <body class={bodyClass || undefined}>
-    {trimSlot ? (
-      <header class="site-header">
-        <a class="site-brand" href="/#top">
-          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
-        </a>
-        <nav aria-label="メインナビゲーション">
-          <a href="/#technology">技術</a>
-          <a href="/#cases">事例</a>
-          <a href="/#services">サービス</a>
-          <a href="/#information">技術情報</a>
-          <a href="/#company">会社概要</a>
-        </nav>
-        <a class="button small" href="mailto:contact@uminoseisaku.com">
-          相談する
-        </a>
-      </header>
-    ) : (
-      <SiteHeader />
-    )}
+    {showHeader &&
+      (trimSlot ? (
+        <header class="site-header">
+          <a class="site-brand" href="/#top">
+            <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+          </a>
+          <nav aria-label="メインナビゲーション">
+            <a href="/#technology">技術</a>
+            <a href="/#cases">事例</a>
+            <a href="/#services">サービス</a>
+            <a href="/#information">技術情報</a>
+            <a href="/#company">会社概要</a>
+          </nav>
+          <a class="button small" href="mailto:contact@uminoseisaku.com">
+            相談する
+          </a>
+        </header>
+      ) : (
+        <SiteHeader />
+      ))}
     {bodyWrapperClass ? (
       <div class={bodyWrapperClass}>
         <slot />
@@ -64,7 +69,7 @@ const {
     ) : (
       <slot />
     )}
-    <SiteFooter />
+    <SiteFooter footerLinks={footerLinks} />
   </body>
 </html>
 
@@ -277,9 +282,12 @@ const {
     background: var(--color-page-background);
   }
   body.lp-thanks-page .card {
-    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+    box-shadow: 0 10px 30px
+      color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  body.expo-page { background: var(--color-grey-50); }
+  body.expo-page {
+    background: var(--color-grey-50);
+  }
   @media (max-width: 760px) {
     body.giveaway-page main {
       padding: 34px 0 56px;
