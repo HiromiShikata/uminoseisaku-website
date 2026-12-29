@@ -37,20 +37,7 @@ export function trackFormSubmit(win, formName) {
   trackGa4Event(win, FORM_EVENT_NAME, { form_name: formName });
 }
 
-const QUERY_EXCLUDED_PATH = "/expo2026/giveaway";
-
-export function isQueryExcludedPath(pathname) {
-  return pathname === QUERY_EXCLUDED_PATH || pathname.startsWith(`${QUERY_EXCLUDED_PATH}/`);
-}
-
-export function removeQueryFromExcludedPath(win) {
-  const { pathname, search, hash } = win.location;
-  if (!isQueryExcludedPath(pathname) || search === "") return;
-  win.history.replaceState(win.history.state, "", `${pathname}${hash}`);
-}
-
 export function startGa4(doc, win) {
-  removeQueryFromExcludedPath(win);
   if (!hasGa4Config(win)) {
     ensureGtag(win);
     win.gtag("js", new Date());
