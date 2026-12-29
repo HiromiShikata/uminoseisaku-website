@@ -35,6 +35,12 @@ describe("globalSetup", () => {
     const { default: globalSetup } = await import("./vitest.global-setup");
     const originalNodeOptions = process.env.NODE_OPTIONS;
     const inheritedEnvironmentEntry = "GLOBAL_SETUP_TEST_INHERITED_ENTRY";
+    const inheritedEnvironment = Object.fromEntries(
+      Object.entries(environmentBeforeEachTest).filter(
+        ([environmentVariableName]) =>
+          environmentVariableName !== "ASTRO_TELEMETRY_DISABLED",
+      ),
+    );
     process.env[inheritedEnvironmentEntry] = "inherited-value";
     delete process.env.ASTRO_TELEMETRY_DISABLED;
 
@@ -53,7 +59,7 @@ describe("globalSetup", () => {
         cwd: import.meta.dirname,
         timeout: 300000,
         env: expect.objectContaining({
-          ...environmentBeforeEachTest,
+          ...inheritedEnvironment,
           [inheritedEnvironmentEntry]: "inherited-value",
           NODE_OPTIONS: expectedNodeOptions,
         }),
