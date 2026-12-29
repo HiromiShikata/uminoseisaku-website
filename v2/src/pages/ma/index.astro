@@ -1,24 +1,21 @@
 ---
+import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<BaseLayout title="ご案内" description="" ga4={true} bodyClass="ma-body">
+  <Fragment slot="head">
     <meta name="robots" content="noindex" />
-    <title>ご案内</title>
     <script is:inline>
       location.replace("/private/ma/" + location.search + location.hash);
     </script>
-  </head>
-  <body>
-    <main>
-      <p>ご案内のページは、お送りしたご案内に記載のURLからご覧ください。</p>
-      <p>
-        お問い合わせ先：海野制作株式会社 コーポレートアドバイザリー事業部
-        藤山美穂
-      </p>
-    </main>
-  </body>
-</html>
+    <link rel="stylesheet" href="/ma/assets/ma.css" />
+  </Fragment>
+  <main class="ma-page">
+    <p class="ma-neutral-guidance">
+      ご案内のページは、お送りしたご案内に記載のURLからご覧ください。
+    </p>
+    <p class="ma-contact">
+      お問い合わせ先：海野制作株式会社 コーポレートアドバイザリー事業部 藤山美穂
+    </p>
+  </main>
+</BaseLayout>
