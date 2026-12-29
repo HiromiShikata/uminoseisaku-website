@@ -24,6 +24,9 @@
 
 .article-list h2 {
   margin: 0;
+  font-size: 1.25rem;
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 .article-list p,
@@ -39,6 +42,11 @@
 
 .article-detail-page article {
   min-width: 0;
+}
+
+.article-detail-page h1 {
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 [data-article-body] {
@@ -61,7 +69,7 @@
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  white-space: nowrap;
+  margin: var(--space-4) 0;
 }
 
 [data-article-body] th,
@@ -75,13 +83,14 @@
   display: block;
   height: auto;
   max-width: 100%;
+  margin: var(--space-4) 0;
 }
 
 .article-navigation {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
-  margin-top: var(--space-10);
+  margin-top: var(--space-8);
   align-items: center;
 }
 
