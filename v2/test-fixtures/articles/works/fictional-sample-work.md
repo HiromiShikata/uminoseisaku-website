@@ -4,7 +4,7 @@ summary: This fictional sample describes an imaginary work for verification only
 publishDate: "2026-01-05"
 ---
 
-# 架空の実績記事
+## 架空の実績記事
 
 この文章は検証専用の架空コンテンツです。
 

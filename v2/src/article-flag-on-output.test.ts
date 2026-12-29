@@ -103,6 +103,7 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
         "news/fictional-sample-news/index.html",
       ]) {
         const detail = readSiteFile(path);
+        expect(detail.match(/<h1\b[^>]*>/g) ?? [], path).toHaveLength(1);
         expect(detail).toMatch(/<h2[^>]*>見出しの確認<\/h2>/);
         expect(detail).toMatch(/<ul>[\s\S]*<li>箇条書きの確認<\/li>/);
         expect(detail).toMatch(/<ol>[\s\S]*<li>番号付きリストの確認<\/li>/);

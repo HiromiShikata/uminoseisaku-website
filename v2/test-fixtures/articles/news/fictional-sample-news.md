@@ -4,7 +4,7 @@ summary: This fictional sample news item exists for verification only.
 publishDate: "2026-01-05"
 ---
 
-# 架空のニュース記事
+## 架空のニュース記事
 
 この文章は検証専用の架空コンテンツです。
 
