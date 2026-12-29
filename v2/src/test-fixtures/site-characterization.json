@@ -3219,7 +3219,50 @@
     ],
     "scripts": [
       {
-        "src": "assets/ma.js",
+        "src": "",
+        "inline": "\n      location.replace(\"/private/ma/\" + location.search + location.hash);\n    "
+      },
+      {
+        "src": "/js/ga4-init.js",
+        "inline": ""
+      }
+    ],
+    "title": "ご案内",
+    "metaDescription": "",
+    "requiredElementIds": [],
+    "requiredClassNames": [],
+    "requiredDataAttributes": []
+  },
+  "private/ma/index.html": {
+    "bodyText": "技術事例サービス技術情報会社概要相談するご案内のページは、お送りしたご案内に記載のURLからご覧ください。お問い合わせ先：海野制作株式会社コーポレートアドバイザリー事業部藤山美穂SubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
+    "anchors": [
+      "/#top",
+      "/#technology",
+      "/#cases",
+      "/#services",
+      "/#information",
+      "/#company",
+      "mailto:contact@uminoseisaku.com",
+      "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.",
+      "/privacypolicy.html",
+      "/termsofservice.html",
+      "/about.html",
+      "/#services"
+    ],
+    "forms": [],
+    "images": [
+      {
+        "src": "/img/umino-logo-ja.svg",
+        "alt": "海野制作株式会社"
+      },
+      {
+        "src": "/img/umino-logo-ja.svg",
+        "alt": "海野制作株式会社"
+      }
+    ],
+    "scripts": [
+      {
+        "src": "/ma/assets/ma.js",
         "inline": ""
       },
       {
