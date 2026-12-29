@@ -917,7 +917,7 @@ describe("M&A per-deal answer page choice screen", () => {
     );
   });
 
-  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
+  it("gives every link on the choice screen exactly the href https://uminoseisaku.com/private/ma/?d={d}&c={c}&a={number} with d and c unchanged", async () => {
     const linkCases = [
       {
         dealBase64Url: sampleDealBase64Url,
@@ -950,7 +950,7 @@ describe("M&A per-deal answer page choice screen", () => {
         companyNameBase64Url,
         linkHrefs: answerChoiceNumbers.map(
           (answerChoiceNumber) =>
-            `https://uminoseisaku.com/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
+            `https://uminoseisaku.com/private/ma/?d=${dealBase64Url}&c=${companyNameBase64Url}&a=${answerChoiceNumber}`,
         ),
       })),
     );
