@@ -37,11 +37,22 @@ export function trackFormSubmit(win, formName) {
   trackGa4Event(win, FORM_EVENT_NAME, { form_name: formName });
 }
 
+const QUERY_EXCLUDED_PATH = "/expo2026/giveaway";
+
+export function isQueryExcludedPath(pathname) {
+  return pathname === QUERY_EXCLUDED_PATH || pathname.startsWith(`${QUERY_EXCLUDED_PATH}/`);
+}
+
+export function gtagConfigParams(location) {
+  if (!isQueryExcludedPath(location.pathname)) return {};
+  return { page_location: `${location.origin}${location.pathname}` };
+}
+
 export function startGa4(doc, win) {
   if (!hasGa4Config(win)) {
     ensureGtag(win);
     win.gtag("js", new Date());
-    win.gtag("config", GA4_MEASUREMENT_ID);
+    win.gtag("config", GA4_MEASUREMENT_ID, gtagConfigParams(win.location));
     if (!Array.from(doc.scripts).some((script) => script.src.startsWith(GTAG_SCRIPT_URL))) {
       const script = doc.createElement("script");
       script.async = true;
