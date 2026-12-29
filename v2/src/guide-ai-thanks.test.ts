@@ -442,8 +442,7 @@ describe("initThanksPage", () => {
   });
 });
 
-
-const bookingPagePath = resolve(__dirname, "../../docs/guide/ai/thanks.html");
+const bookingPagePath = resolve(__dirname, "../../_site/guide/ai/thanks.html");
 const thirtyMinuteBookingPage = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 const thirtyMinuteBookingEmbed =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1MjrS0htTMEg3tTDjOVwEhwbi8yibgypfMIqDHtKuyezuLRrbMROkeRjGkYJ3tDrPypYYR3j_k?gv=true";
@@ -463,7 +462,8 @@ describe("AI guide acknowledgement booking", () => {
       ".booking-section iframe",
     );
     const link = Array.from(parsedDocument.querySelectorAll("a")).find(
-      (candidate) => candidate.textContent?.trim() === "別のタブで予約ページを開く",
+      (candidate) =>
+        candidate.textContent?.trim() === "別のタブで予約ページを開く",
     );
     expect(iframe?.getAttribute("src")).toBe(thirtyMinuteBookingEmbed);
     expect(link?.getAttribute("href")).toBe(thirtyMinuteBookingPage);

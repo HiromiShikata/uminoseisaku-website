@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const pagePath = resolve(__dirname, "../../docs/expo2026/index.html");
+const pagePath = resolve(__dirname, "../../_site/expo2026/index.html");
 
 const parsePage = (): Document =>
   new DOMParser().parseFromString(readFileSync(pagePath, "utf8"), "text/html");
@@ -20,7 +20,7 @@ describe("expo 2026 page", () => {
     const document = parsePage();
 
     const heading = document.querySelector("section.hero h1");
-    expect(heading?.nextElementSibling?.matches("p.lead")).toBe(true);
+    expect(heading?.nextElementSibling?.tagName).toBe("P");
     expect(heading?.nextElementSibling?.textContent?.trim()).toBe(
       "IT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。",
     );

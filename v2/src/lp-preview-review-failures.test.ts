@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-const docsRoot = resolve(__dirname, "../../docs");
+const docsRoot = resolve(__dirname, "../../_site");
 const formScript = readFileSync(
   resolve(docsRoot, "lp-preview/assets/lp-form.js"),
   "utf8",

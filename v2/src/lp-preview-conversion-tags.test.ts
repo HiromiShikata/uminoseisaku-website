@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
-const lpPreviewRoot = resolve(__dirname, "../../docs/lp-preview");
+const lpPreviewRoot = resolve(__dirname, "../../_site/lp-preview");
 const googleAdsTagId = "AW-10894247126";
 const googleAdsScriptSource =
   "https://www.googletagmanager.com/gtag/js?id=AW-10894247126";

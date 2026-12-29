@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const docsRoot = resolve(__dirname, "../../docs");
+const docsRoot = resolve(__dirname, "../../_site");
 const pages = [
   "privacypolicy.html",
   "privacypolicy-en.html",

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 await definePDFJSModule(() => import("pdfjs-dist/legacy/build/pdf.mjs"));
 
-const lpRoot = resolve(__dirname, "../../docs/lp-preview");
+const lpRoot = resolve(__dirname, "../../_site/lp-preview");
 const pagePaths = [
   "system-development/index.html",
   "generative-ai/index.html",
