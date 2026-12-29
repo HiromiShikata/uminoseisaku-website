@@ -17,6 +17,10 @@ export function nestedArticleListPath(relativePath) {
   return `${kind}/${slug}/index.html`;
 }
 
+export function articleOutputPathsWhenDisabled() {
+  return ["works", "news", "rss.xml"];
+}
+
 export function canonicalHrefFor(html, servedUrl) {
   if (!servedUrl.startsWith(SITE_ORIGIN + "/")) return html;
   return html.replace(

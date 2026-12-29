@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
+const siteDirectory = process.env.UMINO_PLAYWRIGHT_SITE_DIRECTORY ?? "../_site";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -14,7 +15,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../_site`,
+    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ${siteDirectory}`,
     url: `http://127.0.0.1:${port}/about.html`,
     reuseExistingServer: !process.env.CI,
   },

@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { join } from "node:path";
 import { articleSchema } from "./article-schema";
 
 const blog = defineCollection({
@@ -11,12 +12,24 @@ const blog = defineCollection({
 });
 
 const works = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/works" }),
+  loader: glob({
+    pattern: "**/*.md",
+    base: join(
+      process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content",
+      "works",
+    ),
+  }),
   schema: articleSchema,
 });
 
 const news = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
+  loader: glob({
+    pattern: "**/*.md",
+    base: join(
+      process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content",
+      "news",
+    ),
+  }),
   schema: articleSchema,
 });
 

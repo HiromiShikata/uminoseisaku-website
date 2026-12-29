@@ -6,12 +6,15 @@ import {
   readFile,
   readdir,
   rename,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "./article-flag.mjs";
 import { writeSitemapFromBuild } from "./sitemap-build.mjs";
 import {
+  articleOutputPathsWhenDisabled,
   canonicalHrefFor,
   nestedArticleListPath,
   servedPathFor,
@@ -84,6 +87,14 @@ const preserveIndexRoutes = {
         await writeFile(path, output.replace("</header> <", "</header><"));
       }
       await enforcePrivatePageBuildPolicy(dir);
+      if (!articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV])) {
+        for (const relativePath of articleOutputPathsWhenDisabled()) {
+          await rm(join(dir.pathname, relativePath), {
+            force: true,
+            recursive: true,
+          });
+        }
+      }
       const generatedHtmlPaths = async (directory, prefix = "") => {
         const entries = await readdir(directory, { withFileTypes: true });
         const paths = [];

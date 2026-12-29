@@ -1,14 +1,26 @@
 import { getCollection } from "astro:content";
-import { articleRoute, visibleArticles } from "../article-collection";
+import { articleRoute, publicArticlesOn } from "../article-collection";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../article-flag";
 import { buildRssXml } from "../article-feed";
 import { absoluteUrl } from "../site-origin";
 
+type ArticleFeedEntry = {
+  id: string;
+  data: { title: string; summary: string; publishDate: string };
+};
+
 export async function GET() {
   const now = new Date();
   const enabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
-  const works = visibleArticles(await getCollection("works"), now, enabled);
-  const news = visibleArticles(await getCollection("news"), now, enabled);
+  const works = enabled
+    ? publicArticlesOn(
+        (await getCollection("works")) as ArticleFeedEntry[],
+        now,
+      )
+    : ([] as ArticleFeedEntry[]);
+  const news = enabled
+    ? publicArticlesOn((await getCollection("news")) as ArticleFeedEntry[], now)
+    : ([] as ArticleFeedEntry[]);
   const items = [
     ...works.map((article) => ({
       title: article.data.title,
