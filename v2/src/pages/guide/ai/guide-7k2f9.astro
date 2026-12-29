@@ -1181,8 +1181,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     font-family:
       "Hind", "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic",
       sans-serif;
-    color: #1b2a41;
-    background: #fff;
+    color: var(--color-ink-900);
+    background: var(--color-white);
     font-size: 10.5pt;
     line-height: 1.7;
   }
@@ -1193,8 +1193,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     position: relative;
   }
   .guide-document .cover {
-    background: #1b2a41;
-    color: #fff;
+    background: var(--color-ink-900);
+    color: var(--color-white);
     height: 297mm;
     display: flex;
     flex-direction: column;
@@ -1204,7 +1204,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   .guide-document .cover .label {
     font-size: 11pt;
     letter-spacing: 0.15em;
-    color: #c9d6ea;
+    color: var(--color-cover-label);
   }
   .guide-document .cover h1 {
     font-size: 30pt;
@@ -1215,7 +1215,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   .guide-document .cover .rule {
     width: 60mm;
     height: 3px;
-    background: #2f5e9e;
+    background: var(--color-blue-600);
     margin: 10mm 0 0;
   }
   .guide-document .cover .company {
@@ -1226,16 +1226,16 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   }
   .guide-document h2 {
     font-size: 16pt;
-    color: #2f5e9e;
-    border-bottom: 2px solid #2f5e9e;
+    color: var(--color-blue-600);
+    border-bottom: 2px solid var(--color-blue-600);
     padding-bottom: 2mm;
     margin: 0 0 4mm;
     font-weight: 700;
   }
   .guide-document h3 {
     font-size: 12pt;
-    color: #1b2a41;
-    border-left: 4px solid #2f5e9e;
+    color: var(--color-ink-900);
+    border-left: 4px solid var(--color-blue-600);
     padding-left: 3mm;
     margin: 5mm 0 2mm;
     font-weight: 700;
@@ -1243,7 +1243,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   }
   .guide-document h4 {
     font-size: 10.5pt;
-    color: #2f5e9e;
+    color: var(--color-blue-600);
     margin: 3mm 0 1mm;
     break-after: avoid;
   }
@@ -1267,14 +1267,14 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   }
   .guide-document th,
   .guide-document td {
-    border: 1px solid #a9b8cc;
+    border: 1px solid var(--color-table-border);
     padding: 1.6mm 2mm;
     text-align: left;
     vertical-align: top;
   }
   .guide-document th {
-    background: #2f5e9e;
-    color: #fff;
+    background: var(--color-blue-600);
+    color: var(--color-white);
     font-weight: 700;
   }
   .guide-document tr {
@@ -1292,15 +1292,15 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   }
   .guide-document .src {
     font-size: 8.5pt;
-    color: #3d4a5e;
+    color: var(--color-muted-text);
   }
   .guide-document .url {
     word-break: break-all;
     font-size: 8.5pt;
   }
   .guide-document .box {
-    border: 1px solid #2f5e9e;
-    background: #f2f6fb;
+    border: 1px solid var(--color-blue-600);
+    background: var(--color-guide-surface);
     padding: 3mm 4mm;
     margin: 3mm 0;
     break-inside: avoid;
@@ -1318,8 +1318,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     margin: 0 0 2mm;
   }
   .guide-document .step-no {
-    background: #2f5e9e;
-    color: #fff;
+    background: var(--color-blue-600);
+    color: var(--color-white);
     font-weight: 700;
     padding: 0.5mm 3mm;
     border-radius: 2px;
@@ -1327,14 +1327,14 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     white-space: nowrap;
   }
   .guide-document .case {
-    border: 1px solid #a9b8cc;
+    border: 1px solid var(--color-table-border);
     padding: 3mm 4mm;
     margin: 4mm 0;
     break-inside: avoid;
   }
   .guide-document .case .case-tag {
     font-size: 9pt;
-    color: #2f5e9e;
+    color: var(--color-blue-600);
     font-weight: 700;
   }
   .guide-document .case h3 {
@@ -1343,7 +1343,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     padding-left: 0;
   }
   .guide-document .case .cond {
-    background: #f2f6fb;
+    background: var(--color-guide-surface);
     padding: 2mm 3mm;
     margin-top: 2mm;
   }
@@ -1356,11 +1356,11 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     font-size: 12pt;
   }
   .guide-document .muted {
-    color: #3d4a5e;
+    color: var(--color-muted-text);
   }
   .guide-document .footer-note {
     font-size: 8.5pt;
-    color: #3d4a5e;
+    color: var(--color-muted-text);
     margin-top: 4mm;
   }
   .guide-document .pb {
