@@ -89,6 +89,26 @@ test("shows the booking page link to a direct visitor without an application", a
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
 });
 
+test("places the preparation message directly below its title", async ({ page }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
+    await route.abort();
+  });
+  await page.goto("/guide/ai/thanks.html");
+  const title = page.getByRole("heading", { name: "資料準備中です。", exact: true });
+  const message = page.getByText("準備完了まで少々お待ちください。", { exact: true });
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    const titleBox = await title.boundingBox();
+    const messageBox = await message.boundingBox();
+    expect(titleBox).not.toBeNull();
+    expect(messageBox).not.toBeNull();
+    if (!titleBox || !messageBox) continue;
+    expect(messageBox.y, `message below title at ${viewport.width}px`).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
+    expect(Math.abs(messageBox.x - titleBox.x), `left edges aligned at ${viewport.width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("keeps the guide document inside the viewport at every supported width", async ({ page }) => {
   await page.route("**/*", async (route) => {
     if (route.request().url().startsWith("http://127.0.0.1")) return route.continue();
