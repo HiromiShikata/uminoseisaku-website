@@ -21,37 +21,163 @@ const forbiddenPrivateFileExtensions = new Set([
   "zip",
 ]);
 
-const robotsAttributeValueRead = (tag, attributeName) => {
-  const attributes =
-    /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
-  for (const match of tag.matchAll(attributes)) {
-    if (match[1].toLowerCase() === attributeName) {
-      return match[2] ?? match[3] ?? match[4] ?? "";
+const protectedElementNames = new Set([
+  "comment",
+  "script",
+  "style",
+  "textarea",
+  "title",
+  "template",
+  "noscript",
+]);
+
+const tagEndRead = (html, start) => {
+  let quote = null;
+  for (let index = start + 1; index < html.length; index += 1) {
+    const character = html[index];
+    if (quote !== null) {
+      if (character === quote) quote = null;
+    } else if (character === '"' || character === "'") {
+      quote = character;
+    } else if (character === ">") {
+      return index + 1;
     }
+  }
+  return html.length;
+};
+
+const tagRead = (html, start) => {
+  const end = tagEndRead(html, start);
+  const text = html.slice(start, end);
+  const match = text.match(/^<\s*(\/?)\s*([A-Za-z][\w:-]*)/);
+  return {
+    end,
+    text,
+    closing: match?.[1] === "/",
+    name: match?.[2]?.toLowerCase() ?? null,
+  };
+};
+
+const closingTagRead = (html, start, name) => {
+  let index = start;
+  while (index < html.length) {
+    const nextStart = html.indexOf("<", index);
+    if (nextStart < 0) return html.length;
+    if (html.startsWith("<!--", nextStart)) {
+      const commentEnd = html.indexOf("-->", nextStart + 4);
+      index = commentEnd < 0 ? html.length : commentEnd + 3;
+      continue;
+    }
+    const tag = tagRead(html, nextStart);
+    if (tag.closing && tag.name === name) return tag.end;
+    index = tag.end;
+  }
+  return html.length;
+};
+
+const attributeValueRead = (tag, attributeName) => {
+  let index = tag.match(/^<\s*[^\s/>]+/)?.[0].length ?? 1;
+  while (index < tag.length) {
+    while (/\s/.test(tag[index] ?? "")) index += 1;
+    if (tag[index] === ">" || tag[index] === "/") break;
+    const nameStart = index;
+    while (index < tag.length && !/[\s=/>]/.test(tag[index])) index += 1;
+    const name = tag.slice(nameStart, index).toLowerCase();
+    while (/\s/.test(tag[index] ?? "")) index += 1;
+    let value = "";
+    if (tag[index] === "=") {
+      index += 1;
+      while (/\s/.test(tag[index] ?? "")) index += 1;
+      const quote =
+        tag[index] === '"' || tag[index] === "'" ? tag[index] : null;
+      if (quote !== null) {
+        index += 1;
+        const valueStart = index;
+        while (index < tag.length && tag[index] !== quote) index += 1;
+        value = tag.slice(valueStart, index);
+        index += 1;
+      } else {
+        const valueStart = index;
+        while (index < tag.length && !/[\s>]/.test(tag[index])) index += 1;
+        value = tag.slice(valueStart, index);
+      }
+    }
+    if (name === attributeName) return value;
   }
   return null;
 };
 
+const privateRobotsMetaInsertPointRead = (html) => {
+  let fallback = null;
+  let index = 0;
+  while (index < html.length) {
+    const nextStart = html.indexOf("<", index);
+    if (nextStart < 0) break;
+    if (html.startsWith("<!--", nextStart)) {
+      const commentEnd = html.indexOf("-->", nextStart + 4);
+      index = commentEnd < 0 ? html.length : commentEnd + 3;
+      continue;
+    }
+    const tag = tagRead(html, nextStart);
+    if (!tag.closing && tag.name !== null) {
+      if (tag.name === "head") return tag.end;
+      if (fallback === null && tag.name === "html") fallback = tag.end;
+      if (protectedElementNames.has(tag.name)) {
+        index = closingTagRead(html, tag.end, tag.name);
+        continue;
+      }
+    } else if (fallback === null && /^<!doctype\b/i.test(tag.text)) {
+      fallback = tag.end;
+    }
+    index = tag.end;
+  }
+  return fallback ?? 0;
+};
+
 const robotsMetaRemove = (html) => {
-  const tokens =
-    /<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script\s*>|<style\b[\s\S]*?<\/style\s*>|<meta\b[^>]*>/gi;
-  const withoutRobotsMeta = html.replace(tokens, (token) => {
-    if (token.startsWith("<!--") || /^<(?:script|style)\b/i.test(token)) {
-      return token;
-    }
-    if (robotsAttributeValueRead(token, "name")?.toLowerCase() !== "robots") {
-      return token;
-    }
-    return "";
-  });
   const robotsMeta = '<meta name="robots" content="noindex">';
-  const withRobotsMeta = withoutRobotsMeta.replace(
-    /<\/head\s*>/i,
-    `${robotsMeta}</head>`,
-  );
-  return withRobotsMeta === withoutRobotsMeta
-    ? `${robotsMeta}${withoutRobotsMeta}`
-    : withRobotsMeta;
+  const insertionPoint = privateRobotsMetaInsertPointRead(html);
+  let output = "";
+  let index = 0;
+  while (index < html.length) {
+    if (index === insertionPoint) output += robotsMeta;
+    const nextStart = html.indexOf("<", index);
+    if (nextStart < 0) {
+      output += html.slice(index);
+      index = html.length;
+      break;
+    }
+    output += html.slice(index, nextStart);
+    if (html.startsWith("<!--", nextStart)) {
+      const commentEnd = html.indexOf("-->", nextStart + 4);
+      const end = commentEnd < 0 ? html.length : commentEnd + 3;
+      output += html.slice(nextStart, end);
+      index = end;
+      continue;
+    }
+    const tag = tagRead(html, nextStart);
+    if (
+      !tag.closing &&
+      tag.name !== null &&
+      protectedElementNames.has(tag.name)
+    ) {
+      const end = closingTagRead(html, tag.end, tag.name);
+      output += html.slice(nextStart, end);
+      index = end;
+      continue;
+    }
+    if (
+      !tag.closing &&
+      tag.name === "meta" &&
+      attributeValueRead(tag.text, "name")?.toLowerCase() === "robots"
+    ) {
+      index = tag.end;
+      continue;
+    }
+    output += tag.text;
+    index = tag.end;
+  }
+  return insertionPoint === html.length ? output + robotsMeta : output;
 };
 
 const privateFilesRead = async (directory) => {
