@@ -21,6 +21,7 @@ test("renders public works and news articles without article layout overflow", a
   page,
 }) => {
   for (const article of articlePages) {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await page
       .locator("header")
@@ -78,14 +79,22 @@ test("renders public works and news articles without article layout overflow", a
       }),
     ).toHaveAttribute("href", article.listPath);
 
-    const titleStyle = await page
-      .locator(".article-detail-page h1")
-      .evaluate((heading) =>
-        getComputedStyle(heading).getPropertyValue("text-wrap-style"),
-      );
-    expect(titleStyle).toBe("balance");
+    const articleTitle = page.locator(".article-detail-page h1");
+    const titleStyle = await articleTitle.evaluate((heading) => {
+      const style = getComputedStyle(heading);
+      return {
+        textWrapStyle: style.getPropertyValue("text-wrap-style"),
+        fontSize: Number.parseFloat(style.fontSize),
+      };
+    });
+    expect(titleStyle.textWrapStyle).toBe("balance");
+    expect(titleStyle.fontSize).toBeGreaterThan(26);
 
     await page.setViewportSize({ width: 390, height: 900 });
+    const mobileArticleTitleFontSize = await articleTitle.evaluate((heading) =>
+      Number.parseFloat(getComputedStyle(heading).fontSize),
+    );
+    expect(mobileArticleTitleFontSize).toBeLessThanOrEqual(26);
     const layout = await page
       .locator("[data-article-body]")
       .evaluate((body) => {
