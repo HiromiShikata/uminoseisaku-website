@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: 'npm'
           cache-dependency-path: v2/package-lock.json
 
@@ -55,9 +55,9 @@ jobs:
 
       - name: Install osv-scanner
         env:
-          OSV_SCANNER_VERSION: v2.6.0
+          OSV_SCANNER_VERSION: v2.8.1
           OSV_SCANNER_SHA256: >-
-            ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108
+            57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
         run: |
           set -euo pipefail
           OSV_SCANNER_URL="https://github.com/google/osv-scanner/releases/download"
@@ -112,7 +112,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
           cache: 'npm'
           cache-dependency-path: v2/package-lock.json
 
