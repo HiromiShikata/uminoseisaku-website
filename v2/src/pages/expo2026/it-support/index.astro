@@ -40,7 +40,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
           お問い合わせの際は、ブラウザでJavaScriptを有効にしてください。
         </p>
       </noscript>
-      <form id="it-support-form" class="apply-form" novalidate>
+      <form id="it-support-form" onsubmit="return false" class="apply-form" novalidate>
         <div class="field">
           <label for="company">
             会社名 <span class="req">*</span>

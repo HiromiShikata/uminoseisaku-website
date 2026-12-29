@@ -68,7 +68,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
       <p class="form-intro">
         品は、展示会の終了後に会場から直接お送りいたします。お届け先をご入力のうえ、「この品に応募する」を押してください。ご応募は、お一人様1品につき1回に限ります。
       </p>
-      <form id="giveaway-form">
+      <form id="giveaway-form" onsubmit="return false">
         <input type="hidden" name="item" value="台車" />
         <div class="item-fixed">
           <strong>ご応募の品</strong>
