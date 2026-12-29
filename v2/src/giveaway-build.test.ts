@@ -56,6 +56,19 @@ describe("giveaway page builder", () => {
       html.indexOf("同意のうえ、応募いたします"),
     );
   });
+  test("cancels native submission for every rendered item page", async () => {
+    const items = loadItems(await readFile(itemJsonPath, "utf8"));
+
+    for (const item of items) {
+      const parsed = new DOMParser().parseFromString(
+        renderItemPage(item),
+        "text/html",
+      );
+      const form = parsed.querySelector("#giveaway-form");
+
+      expect(form?.getAttribute("onsubmit")).toBe("return false");
+    }
+  });
   test("renders comma-grouped prices on item and list pages", async () => {
     const items = loadItems(await readFile(itemJsonPath, "utf8"));
     const items14300 = items.filter((item) => item.price === 14300);

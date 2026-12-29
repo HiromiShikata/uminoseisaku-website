@@ -35,7 +35,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
           お申し込みの際は、ブラウザでJavaScriptを有効にしてください。
         </p>
       </noscript>
-      <form id="expo-form" class="apply-form" novalidate>
+      <form id="expo-form" onsubmit="return false" class="apply-form" novalidate>
         <div class="field">
           <label for="company">
             会社名 <span class="req">*</span>
