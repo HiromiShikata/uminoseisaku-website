@@ -86,7 +86,6 @@ const answerChoiceLabelByNumber: Readonly<Record<AnswerChoiceNumber, string>> =
   };
 
 const pageText = {
-  companyHeader: "海野制作株式会社",
   heading: "譲渡案件のご案内",
   dealSummaryHeading: "案件の概要",
   dealSummaryLocationAndScaleLine: "所在地と規模：サンプル地域・サンプル従業員数あ",
@@ -466,6 +465,12 @@ const shownElementsOf = (page: LoadedMaPage, selector: string): Element[] =>
     ),
   ).filter((element) => isElementShown(page.window, element));
 
+const documentHeaderClassNamesOf = (page: LoadedMaPage): string[] =>
+  Array.from(
+    page.document.querySelectorAll("header"),
+    (header) => header.className,
+  );
+
 const isAnswerChoiceLinkTarget = (linkTarget: URL): boolean =>
   linkTarget.origin === siteOrigin &&
   linkTarget.pathname === neutralPagePathname &&
@@ -820,7 +825,7 @@ describe("M&A pages document", () => {
 });
 
 describe("M&A per-deal answer page choice screen", () => {
-  it("shows only the company header, the heading, the two deal fact lines (no deal summary heading), the question, the three answer links in one container and the contact line", async () => {
+  it("shows only the common header, the heading, the two deal fact lines (no deal summary heading), the question, the three answer links in one container and the contact line", async () => {
     const page = await pageLoad(
       `?d=${sampleDealBase64Url}&c=${verificationCompanyNameBase64Url}`,
     );
@@ -828,7 +833,7 @@ describe("M&A per-deal answer page choice screen", () => {
 
     expect({
       shownText: shownTextOf(page),
-      headerTexts: shownElementsOf(page, "header").map(normalizedTextOf),
+      headerClassNames: documentHeaderClassNamesOf(page),
       headingTexts: shownElementsOf(page, "h1").map(normalizedTextOf),
       answerChoiceLinkTexts: answerChoiceLinks.map(normalizedTextOf),
       answerChoiceLinkContainerCount: new Set(
@@ -851,7 +856,7 @@ describe("M&A per-deal answer page choice screen", () => {
       ]
         .map(asciiWhitespaceRemove)
         .join(""),
-      headerTexts: [],
+      headerClassNames: ["site-header"],
       headingTexts: [pageText.heading],
       answerChoiceLinkTexts: answerChoiceNumbers.map(
         (answerChoiceNumber) => answerChoiceLabelByNumber[answerChoiceNumber],
@@ -1943,7 +1948,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
     );
   });
 
-  it("starts the choice, contact, completion and send failure screens with the company header and the heading and shows none of the removed texts", async () => {
+  it("starts the choice, contact, completion and send failure screens with the common header only, the heading and shows none of the removed texts", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const screens: {
       screenName: string;
@@ -1977,7 +1982,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
       outcomes.push({
         screenName,
         shownTextStart: shownTextOf(page).slice(0, headerAndHeading.length),
-        headerTexts: shownElementsOf(page, "header").map(normalizedTextOf),
+        headerClassNames: documentHeaderClassNamesOf(page),
         headingTexts: shownElementsOf(page, "h1").map(normalizedTextOf),
         removedTextsFound: removedPageTexts.filter((removedText) =>
           renderedDomText.includes(removedText),
@@ -1989,7 +1994,7 @@ describe("M&A per-deal answer page contents on every screen", () => {
       screens.map(({ screenName }) => ({
         screenName,
         shownTextStart: headerAndHeading,
-        headerTexts: [],
+        headerClassNames: ["site-header"],
         headingTexts: [pageText.heading],
         removedTextsFound: [],
       })),
