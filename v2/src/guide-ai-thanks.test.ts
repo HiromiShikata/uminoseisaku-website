@@ -1,5 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { SURVEY_OPTIONS, THANKS_DOWNLOAD_DELAY_MS, initThanksPage } from "../../docs/guide/ai/thanks.js";
+import {
+  SURVEY_OPTIONS,
+  THANKS_DOWNLOAD_DELAY_MS,
+  initThanksPage,
+} from "../../docs/guide/ai/thanks.js";
+
+declare module "../../docs/guide/ai/thanks.js" {
+  export function createBookingHandler(options: {
+    fetchImpl: typeof fetch;
+    session: { sessionId: string; company: string; name: string; email: string };
+  }): (slot: { start: string; end: string }) => Promise<unknown>;
+}
 
 const session = { sessionId: "session-123", company: "テスト株式会社", name: "山田太郎", email: "taro@example.com" };
 const slots = [
@@ -35,7 +46,7 @@ describe("AI guide thank-you booking", () => {
     const module = await import("../../docs/guide/ai/thanks.js");
     expect(module).toHaveProperty("createBookingHandler");
     const fetchMock = vi.fn().mockResolvedValue(response({ status: 201, start: slots[0].start, end: slots[0].end }));
-    const handler = (module as typeof module & { createBookingHandler: Function }).createBookingHandler({ fetchImpl: fetchMock, session });
+    const handler = module.createBookingHandler({ fetchImpl: fetchMock, session });
     await handler(slots[0]);
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("?path=consultation-bookings"), expect.objectContaining({ method: "POST", body: JSON.stringify({ sessionId: session.sessionId, start: slots[0].start, company: session.company, name: session.name, email: session.email }) }));
   });

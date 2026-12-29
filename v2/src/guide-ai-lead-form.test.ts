@@ -19,7 +19,7 @@ const pageUrl = "https://uminoseisaku.com/guide/ai/";
 const sessionId = "session-123";
 const accepted = () => new Response(JSON.stringify({ result: "ok" }), { status: 200 });
 
-function formFrom(values: Record<string, string>, consent = true) {
+function formFrom(values: Pick<typeof lead, "company" | "name" | "email">, consent = true) {
   const form = document.createElement("form");
   for (const [name, value] of Object.entries(values)) {
     const input = document.createElement("input");
