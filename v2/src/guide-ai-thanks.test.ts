@@ -52,6 +52,42 @@ describe("AI guide thank-you booking", () => {
   });
 
   it.each([
+    [
+      "booked",
+      { status: 201, start: slots[0].start, end: slots[0].end },
+      "confirmed",
+    ],
+    ["slot taken", { status: 409, slots }, "replacement"],
+    ["not accepting", { status: 403 }, "booking page"],
+  ])("renders the %s booking outcome from the body status", async (caseName, body, expected) => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    expect(module).toHaveProperty("createBookingHandler");
+    expect(module).toHaveProperty("renderBookingResult");
+    const fetchMock = vi.fn().mockResolvedValue(response(body));
+    const handler = module.createBookingHandler({ fetchImpl: fetchMock, session });
+    const result = await handler(slots[0]) as { status: number; body: typeof body };
+    const root = buildDom();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await (module as typeof module & { renderBookingResult: Function }).renderBookingResult({ root, status: result.status, body: result.body, session });
+      if (expected === "confirmed") {
+        const dateTime = new Date(slots[0].start).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "long", timeStyle: "short" });
+        expect(document.body.textContent).toContain(`${dateTime} に予約を確定しました。`);
+        expect(document.body.textContent).toContain("招待状と会議リンクを入力されたメールアドレスに送信しました。");
+        expect(document.body.textContent).not.toContain("予約を取得できませんでした。");
+      }
+      if (expected === "replacement") {
+        expect(document.body.textContent).toContain("その枠は予約済みです。以下の空き枠からお選びください。");
+        expect(root.querySelectorAll("button.slot-button")).toHaveLength(slots.length);
+      }
+      if (expected === "booking page") {
+        expect(root.querySelector("a")?.getAttribute("href")).toBe("https://calendar.app.google/ToZgJyJXy7GNN57M6");
+        expect(error).toHaveBeenCalled();
+      }
+    } finally { error.mockRestore(); }
+  });
+
+  it.each([
     [403, { status: 403 }, "https://calendar.app.google/ToZgJyJXy7GNN57M6"],
     [409, { status: 409, slots }, "空き枠"],
     [500, { status: 500 }, "予約"],
