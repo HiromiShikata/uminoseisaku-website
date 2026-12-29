@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { runInNewContext } from "node:vm";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import characterization from "./test-fixtures/site-characterization.json";
@@ -165,17 +166,15 @@ describe("Astro site migration contracts", () => {
   });
 
   it("fills the founding years on the about page with its bundled script", () => {
-    const { window } = new JSDOM(pageOutput("about.html"), {
-      runScripts: "outside-only",
-    });
-    const scripts = [...window.document.querySelectorAll("script:not([src])")];
+    const { document } = new JSDOM(pageOutput("about.html")).window;
+    const scripts = [...document.querySelectorAll("script:not([src])")];
     for (const script of scripts) {
       if (script.textContent?.includes("years-in-business")) {
-        window.eval(script.textContent);
+        runInNewContext(script.textContent, { document });
       }
     }
     expect(
-      window.document.getElementById("years-since-founding")?.textContent,
+      document.getElementById("years-since-founding")?.textContent,
     ).toMatch(/^\d+$/);
   });
 
