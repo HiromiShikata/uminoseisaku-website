@@ -184,11 +184,10 @@ export const enforcePrivatePageBuildPolicy = async (outputDirectoryUrl) => {
   const forbiddenFiles = files.filter((path) => !path.endsWith(".html"));
   if (forbiddenFiles.length > 0) {
     throw new Error(
-      `Private output contains forbidden document files: ${forbiddenFiles.join(", ")}`,
+      `Only .html files are allowed under private/: ${forbiddenFiles.join(", ")}`,
     );
   }
   for (const path of files) {
-    if (!/\.html?$/i.test(path)) continue;
     const html = await readFile(path, "utf8");
     await writeFile(path, robotsMetaRemove(html));
   }
