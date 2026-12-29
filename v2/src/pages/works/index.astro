@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { visibleArticles } from "../../article-collection";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
 import { breadcrumbJsonLd } from "../../social-head";
+import { formatArticleDate } from "../../article-schema";
 import "../../styles/articles.css";
 
 const articles = visibleArticles(
@@ -28,7 +29,7 @@ const articles = visibleArticles(
         {articles.map((article) => (
           <li>
             <a href={`/works/${article.id}/`}><h2>{article.data.title}</h2></a>
-            <time datetime={article.data.publishDate}>{article.data.publishDate}</time>
+            <time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate)}</time>
             <p>{article.data.summary}</p>
           </li>
         ))}
