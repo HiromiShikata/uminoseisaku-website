@@ -1,0 +1,134 @@
+import { benefitDuplicateKeyHashes } from "../domain/benefit.ts";
+import type { InterviewReservation } from "../domain/interview-reservation.ts";
+import { jstDateKey } from "../domain/jst-time.ts";
+import { verifyTicketCode } from "../domain/ticket-code.ts";
+import type { BookingDependencies } from "./booking-dependencies.ts";
+import { listInterviewSlots } from "./list-interview-slots.ts";
+
+export type ReserveInterviewInput = {
+  ticketCode: string;
+  applicantSlug: string;
+  startsAtIso: string;
+  companyName: string;
+  personName: string;
+  email: string;
+  caseStudyConsent: boolean;
+};
+
+export type ReserveInterviewOutcome =
+  | { kind: "reserved"; reservation: InterviewReservation }
+  | { kind: "already-reserved"; reservation: InterviewReservation }
+  | { kind: "invalid-ticket" }
+  | { kind: "invalid-input"; reason: string }
+  | { kind: "slot-unavailable" }
+  | { kind: "reservation-in-progress" }
+  | { kind: "calendar-failed"; message: string };
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validationReason = (input: ReserveInterviewInput): string | null => {
+  if (!Number.isFinite(Date.parse(input.startsAtIso))) return "startsAt";
+  if (input.companyName.trim().length === 0 || input.companyName.length > 100) return "companyName";
+  if (input.personName.trim().length === 0 || input.personName.length > 50) return "personName";
+  if (input.email.length > 254 || !emailPattern.test(input.email)) return "email";
+  return null;
+};
+
+export const reserveInterview = async (
+  deps: BookingDependencies,
+  input: ReserveInterviewInput,
+): Promise<ReserveInterviewOutcome> => {
+  const ticket = await verifyTicketCode(input.ticketCode, deps.ticketSigningKey);
+  if (ticket === null) return { kind: "invalid-ticket" };
+  const reason = validationReason(input);
+  if (reason !== null) return { kind: "invalid-input", reason };
+  if (!deps.applicants.some((applicant) => applicant.slug === input.applicantSlug)) {
+    return { kind: "invalid-input", reason: "applicantSlug" };
+  }
+  const existing = deps.store.findReservation(ticket.ticketCode);
+  if (existing !== null) {
+    if (existing.status === "confirmed") return { kind: "already-reserved", reservation: existing };
+    return { kind: "reservation-in-progress" };
+  }
+
+  const nowEpochMilliseconds = deps.clock.nowEpochMilliseconds();
+  const startEpochMilliseconds = Date.parse(input.startsAtIso);
+  const slots = await listInterviewSlots(deps);
+  if (!slots.slotStartsIso.includes(new Date(startEpochMilliseconds).toISOString())) {
+    return { kind: "slot-unavailable" };
+  }
+
+  const ageSeconds = Math.floor(nowEpochMilliseconds / 1000) - ticket.issuedAtEpochSeconds;
+  const benefitRequested =
+    input.caseStudyConsent && ageSeconds <= deps.config.benefitWindowSeconds;
+  const benefitKeyHashes = benefitRequested
+    ? await benefitDuplicateKeyHashes(
+        { companyName: input.companyName, email: input.email },
+        deps.ticketSigningKey,
+      )
+    : [];
+
+  const reservationFor = (benefitApplied: boolean): InterviewReservation => ({
+    ticketCode: ticket.ticketCode,
+    applicantSlug: input.applicantSlug,
+    startsAtIso: new Date(startEpochMilliseconds).toISOString(),
+    jstDate: jstDateKey(startEpochMilliseconds),
+    reservedAtIso: new Date(nowEpochMilliseconds).toISOString(),
+    caseStudyConsent: input.caseStudyConsent,
+    benefitApplied,
+    status: "pending",
+    calendarEventId: null,
+    meetUrl: null,
+  });
+
+  let reservation = reservationFor(benefitRequested);
+  let inserted = deps.store.insertPendingReservation({
+    reservation,
+    benefitKeyHashes,
+    limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
+  });
+  if (inserted.kind === "benefit-seats-full" || inserted.kind === "benefit-already-used") {
+    reservation = reservationFor(false);
+    inserted = deps.store.insertPendingReservation({
+      reservation,
+      benefitKeyHashes: [],
+      limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
+    });
+  }
+  if (inserted.kind === "ticket-already-reserved") {
+    const current = deps.store.findReservation(ticket.ticketCode);
+    if (current?.status === "confirmed") return { kind: "already-reserved", reservation: current };
+    return { kind: "reservation-in-progress" };
+  }
+  if (inserted.kind !== "inserted") return { kind: "slot-unavailable" };
+
+  try {
+    const created = await deps.calendar.createInterviewEvent({
+      requestId: ticket.ticketCode,
+      startEpochMilliseconds,
+      durationMinutes: deps.config.interviewMinutes,
+      summary: `AI博覧会 面接 ${input.personName}様（${input.companyName}）`,
+      description: `ticket:${ticket.ticketCode}`,
+      attendeeEmails: [input.email, ...deps.hostEmails],
+    });
+    deps.store.confirmReservation({
+      ticketCode: ticket.ticketCode,
+      calendarEventId: created.calendarEventId,
+      meetUrl: created.meetUrl,
+    });
+    return {
+      kind: "reserved",
+      reservation: {
+        ...reservation,
+        status: "confirmed",
+        calendarEventId: created.calendarEventId,
+        meetUrl: created.meetUrl,
+      },
+    };
+  } catch (error) {
+    deps.store.releasePendingReservation(ticket.ticketCode);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("calendar event creation failed; reservation released", message);
+    return { kind: "calendar-failed", message };
+  }
+};

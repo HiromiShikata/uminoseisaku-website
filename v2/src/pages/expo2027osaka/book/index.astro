@@ -1,0 +1,354 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import applicants from "../../../data/ai-shain-applicants.json";
+type AiShainApplicant = {
+  slug: string;
+  role: string;
+  name: string;
+  monthlyFeeYen: number;
+};
+import "../../../styles/expo2027-booking.css";
+
+const people = applicants as AiShainApplicant[];
+const bookingApiBase = import.meta.env.PUBLIC_BOOKING_API_BASE ?? "";
+const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
+---
+
+<BaseLayout
+  title="AI社員と面接の予約｜海野制作株式会社"
+  description="AI博覧会 Osaka 2027 でご来場の方の、AI社員との30分の面接の予約ページです。"
+  ga4={true}
+  bodyClass="expo2027-book-page"
+>
+  <Fragment slot="head">
+    <meta name="referrer" content="no-referrer" />
+  </Fragment>
+  <div id="benefit-bar" class="benefit-bar" hidden>
+    <p id="benefit-bar-text">
+      <span class="benefit-bar-label">半額の受付</span>
+      <span class="benefit-bar-time" id="benefit-bar-time">あと <span id="benefit-countdown"></span></span>
+    </p>
+  </div>
+  <main class="book" data-api-base={bookingApiBase} data-fallback-url={fallbackBookingUrl}>
+    <section id="booking-flow" hidden>
+      <header class="book-head">
+        <h1>どの応募者と面接しますか。</h1>
+        <p id="benefit-lead" class="book-lead">会場でのご予約で、最初の3か月は半額。先着10社。</p>
+      </header>
+
+      <ol class="applicant-grid" id="applicant-grid">
+        {
+          people.map((person) => (
+            <li>
+              <button
+                type="button"
+                class="applicant-card"
+                data-slug={person.slug}
+                data-role={person.role}
+                data-name={person.name}
+                data-monthly-fee={person.monthlyFeeYen}
+                aria-pressed="false"
+              >
+                <img src={`/ai-shain/${person.slug}.webp`} alt="" width="200" height="200" loading="lazy" />
+                <span class="applicant-role">{person.role}</span>
+                <span class="applicant-name">{person.name}</span>
+                <span class="applicant-fee">月額 {person.monthlyFeeYen.toLocaleString("ja-JP")}円</span>
+                <span class="applicant-half-fee" hidden>
+                  半額 {Math.round(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+
+      <section class="slot-picker" aria-labelledby="slot-title">
+        <h2 id="slot-title">日時</h2>
+        <p id="slot-empty" class="slot-empty" hidden>空きがありません。</p>
+        <div id="slot-days" class="slot-days"></div>
+        <div id="slot-times" class="slot-times"></div>
+      </section>
+
+      <form id="reserve-form" class="reserve-form" novalidate>
+        <label>
+          <span>会社名</span>
+          <input name="companyName" type="text" autocomplete="organization" maxlength="100" required />
+        </label>
+        <label>
+          <span>氏名</span>
+          <input name="personName" type="text" autocomplete="name" maxlength="50" required />
+        </label>
+        <label>
+          <span>メールアドレス</span>
+          <input name="email" type="email" autocomplete="email" maxlength="254" required />
+        </label>
+        <p class="purpose">面接のご連絡と準備に使います。<a href="/privacypolicy/">プライバシーポリシー</a></p>
+        <label id="consent-row" class="consent-row" hidden>
+          <input name="caseStudyConsent" type="checkbox" />
+          <span>事例としてのご紹介に同意して、最初の3か月を半額にする</span>
+        </label>
+        <p id="consent-disclosure" class="disclosure" hidden>
+          紹介するのは、会社名、任せた役割、使う前と後の変化、ご感想です。公開の前に内容をお確かめいただきます。
+        </p>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="reserve-button" id="reserve-button">面接を予約する</button>
+      </form>
+
+      <p class="small-print">
+        AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。
+        30分、オンラインで、当社の担当がお話しします。
+      </p>
+    </section>
+
+    <section id="booked-view" hidden aria-live="polite">
+      <h1 id="booked-title">面接を予約しました</h1>
+      <img id="booked-photo" class="booked-photo" src="" alt="" width="200" height="200" />
+      <p id="booked-when" class="booked-when"></p>
+      <p><a id="booked-meet" href="#" rel="noopener">Google Meet を開く</a></p>
+      <p id="booked-benefit" class="booked-benefit" hidden></p>
+    </section>
+
+    <section id="fallback-view" hidden>
+      <h1>30分の予約</h1>
+      <p><a id="fallback-link" href={fallbackBookingUrl} rel="noopener">30分の予約ページを開く</a></p>
+    </section>
+
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+
+  <script>
+    import {
+      benefitHeadlineFor,
+      formatCountdown,
+      formatJapanDateTime,
+      formatYen,
+      groupSlotsByJapanDate,
+      halfMonthlyFeeYen,
+      type BenefitStatus,
+    } from "../../../lib/expo2027-booking";
+
+    type TicketResponse = {
+      benefitStatus: BenefitStatus;
+      benefitRemainingSeconds: number;
+      reservation: {
+        startsAt: string;
+        applicantSlug: string;
+        meetUrl: string | null;
+        benefitApplied: boolean;
+      } | null;
+    };
+    type SlotsResponse = { interviewMinutes: number; slotStartsIso: string[] };
+
+    const root = document.querySelector<HTMLElement>("main.book");
+    const apiBase = root?.dataset.apiBase ?? "";
+    const fallbackUrl = root?.dataset.fallbackUrl ?? "";
+    const ticket = new URLSearchParams(window.location.search).get("ticket") ?? "";
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+      document.getElementById(id) as T;
+
+    const showOnly = (view: "flow" | "booked" | "fallback") => {
+      $("booking-flow").hidden = view !== "flow";
+      $("booked-view").hidden = view !== "booked";
+      $("fallback-view").hidden = view !== "fallback";
+    };
+    const showNotice = (text: string) => {
+      const notice = $("notice");
+      notice.textContent = text;
+      notice.hidden = text.length === 0;
+    };
+    const showFallback = () => {
+      showOnly("fallback");
+      $<HTMLAnchorElement>("fallback-link").href = fallbackUrl;
+    };
+
+    const requestJson = async <T,>(path: string, init?: RequestInit): Promise<{ status: number; body: T }> => {
+      const response = await fetch(`${apiBase}${path}`, init);
+      return { status: response.status, body: (await response.json()) as T };
+    };
+
+    let selectedSlug: string | null = null;
+    let selectedStartsAt: string | null = null;
+    let benefitOpen = false;
+
+    const setBenefitState = (status: BenefitStatus, remainingSeconds: number) => {
+      const headline = benefitHeadlineFor(status);
+      benefitOpen = status === "open";
+      const bar = $("benefit-bar");
+      bar.hidden = !benefitOpen && headline === null;
+      if (headline !== null) {
+        $("benefit-bar-text").textContent = headline;
+      }
+      $("benefit-lead").hidden = !benefitOpen;
+      $("consent-row").hidden = !benefitOpen;
+      $("consent-disclosure").hidden = !benefitOpen;
+      for (const half of document.querySelectorAll<HTMLElement>(".applicant-half-fee")) {
+        half.hidden = !benefitOpen;
+      }
+      if (benefitOpen) {
+        const startedAt = performance.now();
+        const tick = () => {
+          const elapsed = (performance.now() - startedAt) / 1000;
+          const left = remainingSeconds - elapsed;
+          $("benefit-countdown").textContent = formatCountdown(left);
+          if (left <= 0) {
+            setBenefitState("expired", 0);
+            return;
+          }
+          window.setTimeout(tick, 1000);
+        };
+        bar.hidden = false;
+        $("benefit-bar-text").querySelector(".benefit-bar-label")!.textContent = "半額の受付";
+        tick();
+      }
+    };
+
+    const renderApplicantHalfFees = () => {
+      for (const card of document.querySelectorAll<HTMLButtonElement>(".applicant-card")) {
+        const monthly = Number(card.dataset.monthlyFee);
+        const half = card.querySelector(".applicant-half-fee");
+        if (half) half.textContent = `半額 ${formatYen(halfMonthlyFeeYen(monthly))}`;
+      }
+    };
+
+    const renderSlots = (slotStartsIso: string[]) => {
+      const days = $("slot-days");
+      const times = $("slot-times");
+      days.replaceChildren();
+      times.replaceChildren();
+      $("slot-empty").hidden = slotStartsIso.length > 0;
+      const groups = groupSlotsByJapanDate(slotStartsIso.map((startsAtIso) => ({ startsAtIso })));
+      groups.forEach((group, index) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "slot-day";
+        chip.textContent = group.label;
+        chip.setAttribute("aria-pressed", String(index === 0));
+        chip.addEventListener("click", () => {
+          for (const other of days.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
+          chip.setAttribute("aria-pressed", "true");
+          renderTimes(group.startsAtIsos);
+        });
+        days.appendChild(chip);
+        if (index === 0) renderTimes(group.startsAtIsos);
+      });
+    };
+
+    const renderTimes = (startsAtIsos: string[]) => {
+      const times = $("slot-times");
+      times.replaceChildren();
+      for (const startsAtIso of startsAtIsos) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "slot-time";
+        button.textContent = formatJapanDateTime(startsAtIso).timeLabel;
+        button.dataset.startsAt = startsAtIso;
+        button.setAttribute("aria-pressed", String(startsAtIso === selectedStartsAt));
+        button.addEventListener("click", () => {
+          selectedStartsAt = startsAtIso;
+          for (const other of times.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
+          button.setAttribute("aria-pressed", "true");
+        });
+        times.appendChild(button);
+      }
+    };
+
+    const renderBooked = (reservation: { startsAt: string; applicantSlug: string; meetUrl: string | null; benefitApplied: boolean }) => {
+      const card = document.querySelector<HTMLButtonElement>(`.applicant-card[data-slug="${reservation.applicantSlug}"]`);
+      const name = card?.dataset.name ?? "";
+      $("booked-title").textContent = `${name}との面接を予約しました`;
+      const photo = $<HTMLImageElement>("booked-photo");
+      photo.src = `/ai-shain/${reservation.applicantSlug}.webp`;
+      const when = formatJapanDateTime(reservation.startsAt);
+      $("booked-when").textContent = `${when.dateLabel} ${when.timeLabel}（日本時間）、30分`;
+      const meet = $<HTMLAnchorElement>("booked-meet");
+      meet.href = reservation.meetUrl ?? "#";
+      const benefit = $("booked-benefit");
+      benefit.hidden = false;
+      benefit.textContent = reservation.benefitApplied
+        ? "最初の3か月は半額の対象です。"
+        : "通常の月額での予約です。";
+      showOnly("booked");
+    };
+
+    const load = async () => {
+      if (apiBase.length === 0 || ticket.length === 0) {
+        showFallback();
+        return;
+      }
+      renderApplicantHalfFees();
+      const status = await requestJson<TicketResponse>(`/api/tickets/${encodeURIComponent(ticket)}`);
+      if (status.body.benefitStatus === "invalid") {
+        showFallback();
+        return;
+      }
+      if (status.body.reservation !== null) {
+        renderBooked(status.body.reservation);
+        return;
+      }
+      showOnly("flow");
+      setBenefitState(status.body.benefitStatus, status.body.benefitRemainingSeconds);
+      const slots = await requestJson<SlotsResponse>("/api/interview-slots");
+      renderSlots(slots.body.slotStartsIso);
+    };
+
+    document.getElementById("applicant-grid")?.addEventListener("click", (event) => {
+      const card = (event.target as HTMLElement).closest<HTMLButtonElement>(".applicant-card");
+      if (!card) return;
+      selectedSlug = card.dataset.slug ?? null;
+      for (const other of document.querySelectorAll<HTMLButtonElement>(".applicant-card")) {
+        other.setAttribute("aria-pressed", String(other === card));
+      }
+    });
+
+    $("reserve-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget as HTMLFormElement;
+      const data = new FormData(form);
+      const errorBox = $("form-error");
+      errorBox.hidden = true;
+      if (selectedSlug === null || selectedStartsAt === null) {
+        errorBox.textContent = "応募者と日時を選んでください。";
+        errorBox.hidden = false;
+        return;
+      }
+      if (!form.reportValidity()) return;
+      const button = $<HTMLButtonElement>("reserve-button");
+      button.disabled = true;
+      const result = await fetch(`${apiBase}/api/interviews/${encodeURIComponent(ticket)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applicantSlug: selectedSlug,
+          startsAt: selectedStartsAt,
+          companyName: String(data.get("companyName") ?? ""),
+          personName: String(data.get("personName") ?? ""),
+          email: String(data.get("email") ?? ""),
+          caseStudyConsent: benefitOpen && data.get("caseStudyConsent") === "on",
+        }),
+      });
+      button.disabled = false;
+      if (result.status === 200) {
+        const body = (await result.json()) as { startsAt: string; applicantSlug: string; meetUrl: string | null; benefitApplied: boolean };
+        renderBooked(body);
+        return;
+      }
+      if (result.status === 403) {
+        showFallback();
+        return;
+      }
+      if (result.status === 409) {
+        errorBox.textContent = "その時間は埋まりました。別の日時を選んでください。";
+        errorBox.hidden = false;
+        const slots = await requestJson<SlotsResponse>("/api/interview-slots");
+        renderSlots(slots.body.slotStartsIso);
+        return;
+      }
+      errorBox.textContent = "予約できませんでした。少し後に、もう一度お試しください。";
+      errorBox.hidden = false;
+    });
+
+    load().catch(() => {
+      showNotice("読み込めませんでした。少し後に、もう一度お試しください。");
+    });
+  </script>
+</BaseLayout>

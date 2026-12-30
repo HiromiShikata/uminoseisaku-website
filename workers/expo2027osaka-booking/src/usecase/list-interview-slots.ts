@@ -1,0 +1,42 @@
+import {
+  candidateInterviewStartsEpochMilliseconds,
+  overlapsBusyInterval,
+} from "../domain/interview-slot.ts";
+import { jstDateKey, millisecondsPerDay } from "../domain/jst-time.ts";
+import type { BookingDependencies } from "./booking-dependencies.ts";
+
+export type InterviewSlotsResult = {
+  interviewMinutes: number;
+  slotStartsIso: string[];
+};
+
+export const listInterviewSlots = async (
+  deps: BookingDependencies,
+): Promise<InterviewSlotsResult> => {
+  const nowEpochMilliseconds = deps.clock.nowEpochMilliseconds();
+  const candidates = candidateInterviewStartsEpochMilliseconds(
+    nowEpochMilliseconds,
+    deps.config,
+  );
+  if (candidates.length === 0) {
+    return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso: [] };
+  }
+  const windowStart = candidates[0];
+  const windowEnd = candidates[candidates.length - 1] + millisecondsPerDay;
+  const busy = await deps.calendar.listBusyIntervals(windowStart, windowEnd);
+  const active = deps.store.listActiveReservations();
+  const takenStarts = new Set(active.map((reservation) => Date.parse(reservation.startsAtIso)));
+  const countByJstDate = new Map<string, number>();
+  for (const reservation of active) {
+    countByJstDate.set(
+      reservation.jstDate,
+      (countByJstDate.get(reservation.jstDate) ?? 0) + 1,
+    );
+  }
+  const slotStartsIso = candidates
+    .filter((start) => !takenStarts.has(start))
+    .filter((start) => (countByJstDate.get(jstDateKey(start)) ?? 0) < deps.config.dailyLimit)
+    .filter((start) => !overlapsBusyInterval(start, deps.config.interviewMinutes, busy))
+    .map((start) => new Date(start).toISOString());
+  return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso };
+};

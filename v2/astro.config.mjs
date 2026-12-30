@@ -39,6 +39,7 @@ const preserveIndexRoutes = {
         "expo2026",
         "expo2026/it-support",
         "expo2026/letter",
+        "expo2027osaka/book",
         "guide/ai",
         "lp-preview/generative-ai",
         "lp-preview/system-development",

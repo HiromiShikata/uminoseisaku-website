@@ -1,0 +1,7 @@
+TICKET_SIGNING_KEY=replace-with-a-local-random-value
+CORS_ALLOWED_ORIGINS=https://uminoseisaku.com,http://localhost:4321
+INTERVIEW_HOST_CALENDAR_IDS=host-calendar@example.com
+INTERVIEW_EVENT_CALENDAR_ID=host-calendar@example.com
+INTERVIEW_HOST_EMAILS=host@example.com
+GOOGLE_CALENDAR_API_BASE=http://127.0.0.1:8799/calendar/v3
+GOOGLE_ACCESS_TOKEN=local-fake-token

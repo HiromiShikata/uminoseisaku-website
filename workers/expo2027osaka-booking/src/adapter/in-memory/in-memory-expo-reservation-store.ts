@@ -1,0 +1,69 @@
+import type { InterviewReservation } from "../../domain/interview-reservation.ts";
+import type {
+  ExpoReservationStore,
+  InsertReservationOutcome,
+} from "../../usecase/ports.ts";
+
+type StoredBenefitKey = { keyHash: string; ticketCode: string };
+
+export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
+  listAllReservations(): InterviewReservation[];
+} => {
+  const reservations = new Map<string, InterviewReservation>();
+  const benefitKeys: StoredBenefitKey[] = [];
+
+  const benefitSeatsTaken = () =>
+    [...reservations.values()].filter((reservation) => reservation.benefitApplied).length;
+
+  return {
+    findReservation: (ticketCode) => reservations.get(ticketCode) ?? null,
+    listActiveReservations: () => [...reservations.values()],
+    listAllReservations: () => [...reservations.values()],
+    listBenefitApplicantSlugs: () =>
+      [...reservations.values()]
+        .filter((reservation) => reservation.benefitApplied && reservation.status === "confirmed")
+        .map((reservation) => reservation.applicantSlug),
+    countBenefitSeatsTaken: benefitSeatsTaken,
+    insertPendingReservation: ({ reservation, benefitKeyHashes, limits }): InsertReservationOutcome => {
+      if (reservations.has(reservation.ticketCode)) return { kind: "ticket-already-reserved" };
+      const sameStart = [...reservations.values()].some(
+        (stored) => stored.startsAtIso === reservation.startsAtIso,
+      );
+      if (sameStart) return { kind: "slot-taken" };
+      const sameDay = [...reservations.values()].filter(
+        (stored) => stored.jstDate === reservation.jstDate,
+      ).length;
+      if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
+      if (reservation.benefitApplied) {
+        if (benefitSeatsTaken() >= limits.benefitLimit) return { kind: "benefit-seats-full" };
+        const used = benefitKeyHashes.some((keyHash) =>
+          benefitKeys.some((stored) => stored.keyHash === keyHash),
+        );
+        if (used) return { kind: "benefit-already-used" };
+        for (const keyHash of benefitKeyHashes) {
+          benefitKeys.push({ keyHash, ticketCode: reservation.ticketCode });
+        }
+      }
+      reservations.set(reservation.ticketCode, reservation);
+      return { kind: "inserted" };
+    },
+    confirmReservation: ({ ticketCode, calendarEventId, meetUrl }) => {
+      const current = reservations.get(ticketCode);
+      if (current === undefined) throw new Error(`no pending reservation for ${ticketCode}`);
+      reservations.set(ticketCode, {
+        ...current,
+        status: "confirmed",
+        calendarEventId,
+        meetUrl,
+      });
+    },
+    releasePendingReservation: (ticketCode) => {
+      const current = reservations.get(ticketCode);
+      if (current === undefined || current.status !== "pending") return;
+      reservations.delete(ticketCode);
+      for (let index = benefitKeys.length - 1; index >= 0; index--) {
+        if (benefitKeys[index].ticketCode === ticketCode) benefitKeys.splice(index, 1);
+      }
+    },
+  };
+};

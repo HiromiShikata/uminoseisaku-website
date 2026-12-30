@@ -1,0 +1,187 @@
+[hidden] {
+  display: none !important;
+}
+
+.expo2027-book-page {
+  background: #f4f4f2;
+  color: #1b2a41;
+}
+
+.benefit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #1b2a41;
+  color: #f4f4f2;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.benefit-bar-label {
+  margin-right: 0.5rem;
+  color: #c9a24a;
+}
+
+.book {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.book-head h1,
+.book h1 {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+}
+
+.book-lead {
+  font-size: 0.95rem;
+  margin: 0 0 1rem;
+}
+
+.applicant-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.applicant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.5rem;
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.applicant-card[aria-pressed="true"] {
+  border-color: #c9a24a;
+}
+
+.applicant-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.applicant-role {
+  font-size: 0.75rem;
+  color: #2f5e9e;
+}
+
+.applicant-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.applicant-fee,
+.applicant-half-fee {
+  font-size: 0.8rem;
+}
+
+.applicant-half-fee {
+  color: #9a7422;
+  font-weight: 700;
+}
+
+.slot-days,
+.slot-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.slot-day,
+.slot-time {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #1b2a41;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1b2a41;
+  font: inherit;
+  cursor: pointer;
+}
+
+.slot-day[aria-pressed="true"],
+.slot-time[aria-pressed="true"] {
+  background: #1b2a41;
+  color: #ffffff;
+}
+
+.reserve-form {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.reserve-form label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.reserve-form input[type="text"],
+.reserve-form input[type="email"] {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #9aa3b2;
+  border-radius: 4px;
+}
+
+.consent-row {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+.disclosure,
+.purpose,
+.small-print {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.reserve-button {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.8rem;
+  background: #1b2a41;
+  color: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.reserve-button:disabled {
+  opacity: 0.6;
+}
+
+.form-error,
+.notice {
+  color: #9b1c1c;
+  font-size: 0.9rem;
+}
+
+.booked-photo {
+  width: 160px;
+  height: auto;
+  border-radius: 6px;
+}
+
+@media (max-width: 360px) {
+  .applicant-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,8 @@
+import applicantsJson from "../../../../v2/src/data/ai-shain-applicants.json";
+import type { ApplicantRole } from "../usecase/booking-dependencies.ts";
+
+type ApplicantJsonEntry = { slug: string; role: string };
+
+export const applicantRoles: ApplicantRole[] = (applicantsJson as ApplicantJsonEntry[]).map(
+  (entry) => ({ slug: entry.slug, role: entry.role }),
+);
