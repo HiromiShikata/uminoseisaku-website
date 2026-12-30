@@ -6,7 +6,7 @@ import {
   type AccessTokenProvider,
 } from "../adapter/google-calendar/access-token-provider.ts";
 import type { BookingEnv } from "../config/booking-env.ts";
-import { splitCommaList } from "../config/booking-env.ts";
+import { requiredInterviewEnvironment } from "../config/booking-env.ts";
 import { applicantRoles } from "../config/applicants.ts";
 import type { BookingDependencies } from "../usecase/booking-dependencies.ts";
 import type { ExpoReservationStore } from "../usecase/ports.ts";
@@ -44,6 +44,8 @@ export const bookingDependenciesFromEnv = (input: {
   store: ExpoReservationStore;
 }): BookingDependencies => {
   const { env, store } = input;
+  const interview = requiredInterviewEnvironment(env);
+  if (!interview.ok) throw new Error(`interview environment is missing ${interview.missing.join(", ")}`);
   return {
     ticketSigningKey: env.TICKET_SIGNING_KEY,
     clock: { nowEpochMilliseconds: () => Date.now() },
@@ -51,8 +53,8 @@ export const bookingDependenciesFromEnv = (input: {
     calendar: createGoogleCalendarInterviewAdapter({
       config: {
         apiBaseUrl: env.GOOGLE_CALENDAR_API_BASE ?? "https://www.googleapis.com/calendar/v3",
-        hostCalendarIds: splitCommaList(env.INTERVIEW_HOST_CALENDAR_IDS),
-        eventCalendarId: env.INTERVIEW_EVENT_CALENDAR_ID,
+        hostCalendarIds: interview.hostCalendarIds,
+        eventCalendarId: interview.eventCalendarId,
         timeZone: "Asia/Tokyo",
       },
       tokens: accessTokenProviderFrom(env),
@@ -60,6 +62,6 @@ export const bookingDependenciesFromEnv = (input: {
     }),
     config: bookingConfig,
     applicants: applicantRoles,
-    hostEmails: splitCommaList(env.INTERVIEW_HOST_EMAILS),
+    hostEmails: interview.hostEmails,
   };
 };

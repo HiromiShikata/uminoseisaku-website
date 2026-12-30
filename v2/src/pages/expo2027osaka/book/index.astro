@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import applicants from "../../../data/ai-shain-applicants.json";
+import { expo2027BookingApiDefault, resolveBookingApiBase } from "../../../lib/expo2027-booking-api-base";
 import "../../../styles/expo2027-booking.css";
 
 type AiShainApplicant = {
@@ -12,7 +13,7 @@ type AiShainApplicant = {
 };
 
 const people = applicants as AiShainApplicant[];
-const bookingApiBase = import.meta.env.PUBLIC_BOOKING_API_BASE ?? "";
+const bookingApiBase = resolveBookingApiBase(import.meta.env.PUBLIC_BOOKING_API_BASE, expo2027BookingApiDefault);
 const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 ---
 
@@ -22,6 +23,9 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
   ga4={true}
   bodyClass="expo2027-book-page"
 >
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+  </Fragment>
   <div id="benefit-bar" class="benefit-bar" data-testid="countdown-bar" hidden>
     <p id="benefit-bar-text" class="benefit-bar-text">
       <span class="benefit-bar-label">半額の受付</span>
@@ -73,6 +77,8 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
           <p class="applicant-role" id="selected-role"></p>
           <p class="applicant-name" id="selected-name"></p>
           <p class="applicant-pitch" id="selected-pitch"></p>
+          <p class="applicant-fee" id="selected-fee" data-testid="selected-monthly-fee"></p>
+          <p class="applicant-fee" id="selected-half" data-testid="selected-half-fee"></p>
         </div>
         <button type="button" id="change-applicant" class="change-applicant" data-testid="change-applicant">変更</button>
       </section>
@@ -123,6 +129,7 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       <p id="booked-when" class="booked-when"></p>
       <p id="booked-invite">招待メールを <span id="booked-email"></span> に送りました。</p>
       <p><a id="booked-meet" href="#" rel="noopener">Google Meet を開く</a></p>
+      <p id="booked-meet-pending" hidden>リンクは招待のメールに届きます。</p>
       <p id="booked-benefit" class="booked-benefit" hidden></p>
     </section>
 
@@ -323,7 +330,11 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       $("selected-role").textContent = card.dataset.role ?? "";
       $("selected-name").textContent = card.dataset.name ?? "";
       $("selected-pitch").textContent = card.dataset.catch ?? "";
+      const monthly = Number(card.dataset.monthlyFee);
+      $("selected-fee").textContent = `月額 ${formatYen(monthly)}（税抜）`;
+      $("selected-half").textContent = `半額 ${formatYen(halfMonthlyFeeYen(monthly))}（税抜）`;
       panel.hidden = false;
+      panel.scrollIntoView({ block: "start" });
     };
 
     const renderBooked = (reservation: ReservationView) => {
@@ -338,6 +349,10 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       $("booked-email").textContent = reservation.invitedEmail ?? "";
       const meet = $<HTMLAnchorElement>("booked-meet");
       meet.href = reservation.meetUrl ?? "#";
+      meet.hidden = reservation.meetUrl === null;
+      $("booked-meet-pending").hidden = reservation.meetUrl !== null;
+      window.clearTimeout(countdownTimer);
+      $("benefit-bar").hidden = true;
       const benefit = $("booked-benefit");
       benefit.hidden = false;
       benefit.textContent = reservation.benefitApplied

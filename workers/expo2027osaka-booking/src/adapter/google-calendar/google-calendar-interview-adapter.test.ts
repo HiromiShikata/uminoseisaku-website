@@ -127,19 +127,6 @@ describe("google calendar interview adapter", () => {
     ).rejects.toMatchObject({ status });
   });
 
-  it("rejects an event response without a Meet link", async () => {
-    const { fetchFn } = fakeFetch(() => jsonResponse(200, { id: "evt-2" }));
-    await expect(
-      adapterWith(fetchFn).createInterviewEvent({
-        requestId: "t",
-        startEpochMilliseconds: 0,
-        durationMinutes: 30,
-        summary: "s",
-        description: "d",
-        attendeeEmails: [],
-      }),
-    ).rejects.toThrow("no id or Meet link");
-  });
 });
 
 describe("refresh token access token provider", () => {

@@ -8,6 +8,7 @@ import type {
 export type ApplicantRole = {
   slug: string;
   role: string;
+  name: string;
 };
 
 export type BookingDependencies = {

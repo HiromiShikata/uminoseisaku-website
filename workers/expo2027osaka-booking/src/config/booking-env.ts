@@ -21,3 +21,19 @@ export const splitCommaList = (value: string | undefined): string[] =>
 
 export const allowedOriginsFrom = (env: BookingEnv): string[] =>
   splitCommaList(env.CORS_ALLOWED_ORIGINS);
+
+export type RequiredInterviewEnvironment =
+  | { ok: true; hostCalendarIds: string[]; eventCalendarId: string; hostEmails: string[] }
+  | { ok: false; missing: string[] };
+
+export const requiredInterviewEnvironment = (env: BookingEnv): RequiredInterviewEnvironment => {
+  const hostCalendarIds = splitCommaList(env.INTERVIEW_HOST_CALENDAR_IDS);
+  const eventCalendarId = (env.INTERVIEW_EVENT_CALENDAR_ID ?? "").trim();
+  const hostEmails = splitCommaList(env.INTERVIEW_HOST_EMAILS);
+  const missing: string[] = [];
+  if (hostCalendarIds.length === 0) missing.push("INTERVIEW_HOST_CALENDAR_IDS");
+  if (eventCalendarId.length === 0) missing.push("INTERVIEW_EVENT_CALENDAR_ID");
+  if (hostEmails.length === 0) missing.push("INTERVIEW_HOST_EMAILS");
+  if (missing.length > 0) return { ok: false, missing };
+  return { ok: true, hostCalendarIds, eventCalendarId, hostEmails };
+};

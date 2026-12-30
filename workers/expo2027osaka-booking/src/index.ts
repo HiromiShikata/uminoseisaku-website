@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { handleBookingRequest } from "./adapter/rest/booking-routes.ts";
 import { createDurableObjectExpoReservationStore, createExpoReservationTables } from "./adapter/durable-object/durable-object-expo-reservation-store.ts";
-import { allowedOriginsFrom, type BookingEnv } from "./config/booking-env.ts";
+import { allowedOriginsFrom, requiredInterviewEnvironment, type BookingEnv } from "./config/booking-env.ts";
 import { bookingDependenciesFromEnv } from "./app/booking-dependencies-from-env.ts";
 
 const reservationObjectName = "expo2027osaka";
@@ -44,6 +44,14 @@ export default {
     const corsHeaders = corsHeadersFor(origin, env);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+    const interview = requiredInterviewEnvironment(env);
+    if (!interview.ok) {
+      console.error(`booking server is not configured: set ${interview.missing.join(", ")} with wrangler secret put`);
+      return new Response(JSON.stringify({ error: "not-configured" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json", ...Object.fromEntries(corsHeaders) },
+      });
     }
     const stub = env.EXPO_RESERVATION_OBJECT.get(
       env.EXPO_RESERVATION_OBJECT.idFromName(reservationObjectName),

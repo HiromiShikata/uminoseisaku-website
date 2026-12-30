@@ -27,6 +27,19 @@ export type ReserveInterviewOutcome =
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const invitationSummary = (applicantName: string): string =>
+  `AI社員「${applicantName}」の面接（30分・オンライン） 海野制作株式会社`;
+
+const invitationDescription = (benefitApplied: boolean): string =>
+  [
+    "ご予約ありがとうございます。",
+    "開始時刻に、この予定の Google Meet のリンクからお入りください。",
+    "30分、オンラインで、当社の担当がお話しします。",
+    ...(benefitApplied ? ["最初の3か月は、月額が半額になります。"] : []),
+    "日時を変えたいときは、この招待のメールにご返信ください。",
+    "海野制作株式会社",
+  ].join("\n");
+
 const validationReason = (input: ReserveInterviewInput): string | null => {
   if (!Number.isFinite(Date.parse(input.startsAtIso))) return "startsAt";
   if (input.companyName.trim().length === 0 || input.companyName.length > 100) return "companyName";
@@ -106,14 +119,20 @@ export const reserveInterview = async (
   }
   if (inserted.kind !== "inserted") return { kind: "slot-unavailable" };
 
+  const applicantName = deps.applicants.find((applicant) => applicant.slug === input.applicantSlug)?.name ?? "";
   try {
     const created = await deps.calendar.createInterviewEvent({
       requestId: ticket.ticketCode,
       startEpochMilliseconds,
       durationMinutes: deps.config.interviewMinutes,
-      summary: `AI博覧会 面接 ${input.personName}様（${input.companyName}）`,
-      description: `ticket:${ticket.ticketCode}`,
+      summary: invitationSummary(applicantName),
+      description: invitationDescription(reservation.benefitApplied),
       attendeeEmails: [input.email, ...deps.hostEmails],
+      privateProperties: {
+        companyName: input.companyName,
+        personName: input.personName,
+        ticketCode: ticket.ticketCode,
+      },
     });
     deps.store.confirmReservation({
       ticketCode: ticket.ticketCode,

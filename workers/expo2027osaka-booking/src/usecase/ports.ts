@@ -27,7 +27,7 @@ export type ExpoReservationStore = {
   confirmReservation(input: {
     ticketCode: string;
     calendarEventId: string;
-    meetUrl: string;
+    meetUrl: string | null;
   }): void;
   releasePendingReservation(ticketCode: string): void;
   releaseStalePendingReservations(cutoffIso: string): void;
@@ -40,11 +40,18 @@ export type CreateInterviewEventInput = {
   summary: string;
   description: string;
   attendeeEmails: string[];
+  privateProperties?: InterviewEventPrivateProperties;
+};
+
+export type InterviewEventPrivateProperties = {
+  companyName: string;
+  personName: string;
+  ticketCode: string;
 };
 
 export type CreatedInterviewEvent = {
   calendarEventId: string;
-  meetUrl: string;
+  meetUrl: string | null;
 };
 
 export type InterviewCalendarPort = {

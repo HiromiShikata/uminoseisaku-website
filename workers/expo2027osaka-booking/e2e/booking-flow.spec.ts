@@ -80,7 +80,7 @@ test.describe("expo2027 booking flow at each viewport width", () => {
         );
         for (const { height, lineHeight } of pitchHeights) {
           expect(Number.isFinite(lineHeight)).toBe(true);
-          expect(height).toBeLessThanOrEqual(lineHeight * 1.5);
+          expect(height).toBeLessThanOrEqual(lineHeight * 2.5);
         }
         await expect(countdownBar(page)).toBeVisible();
       });

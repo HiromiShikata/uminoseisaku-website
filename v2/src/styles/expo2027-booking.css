@@ -100,9 +100,8 @@
 .applicant-pitch {
   font-size: 0.78rem;
   color: var(--color-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 
@@ -267,4 +266,13 @@
 .fee-notice {
   font-size: 0.8rem;
   margin: 0 0 var(--space-2);
+}
+
+.selected-panel,
+.slot-picker {
+  scroll-margin-top: 4.5rem;
+}
+
+.more-days {
+  margin-bottom: var(--space-3);
 }
