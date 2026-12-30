@@ -15,6 +15,7 @@ if (!siteDirectory || !dataFile || !["absent", "present"].includes(mode)) {
 } else {
   const applicants = JSON.parse(await readFile(dataFile, "utf8"));
   const terms = applicants.flatMap((applicant) => [applicant.name, applicant.catch, `${applicant.slug}.webp`]);
+  const photoTerms = applicants.map((applicant) => `${applicant.slug}.webp`);
   const requiredTerms = applicants.flatMap((applicant) => [applicant.name, applicant.catch]);
   const files = [];
 
@@ -35,8 +36,9 @@ if (!siteDirectory || !dataFile || !["absent", "present"].includes(mode)) {
   for (const file of files) {
     const contents = await readFile(file);
     const rawText = contents.toString("utf8");
+    const relativeSitePath = relative(resolve(siteDirectory), file);
     for (const term of terms) {
-      if (contents.includes(Buffer.from(term)) || rawText.includes(term)) {
+      if (contents.includes(Buffer.from(term)) || rawText.includes(term) || (mode === "absent" && photoTerms.includes(term) && relativeSitePath.includes(term))) {
         found.add(term);
         hits.push(`${relative(process.cwd(), file)}: ${term}`);
       }
