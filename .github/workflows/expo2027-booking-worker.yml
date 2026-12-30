@@ -109,9 +109,12 @@ jobs:
           INTERVIEW_EVENT_CALENDAR_ID=event-calendar@example.com
           INTERVIEW_HOST_EMAILS=host@example.com
           GOOGLE_CALENDAR_API_BASE=http://127.0.0.1:8851/calendar/v3
-          GOOGLE_ACCESS_TOKEN=ci-fake-token
+          GOOGLE_OAUTH_CLIENT_ID=ci-fake-client
+          GOOGLE_OAUTH_CLIENT_SECRET=ci-fake-client-secret
+          GOOGLE_OAUTH_REFRESH_TOKEN=ci-fake-refresh-token
+          GOOGLE_OAUTH_TOKEN_ENDPOINT=http://127.0.0.1:8851/token
           VARS
-          FAKE_CALENDAR_PORT=8851 nohup node scripts/fake-google-calendar.ts > "$RUNNER_STATE_DIR/fake-calendar.log" 2>&1 &
+          FAKE_CALENDAR_PORT=8851 FAKE_TOKEN_EXPIRES_IN=5 nohup node scripts/fake-google-calendar.ts > "$RUNNER_STATE_DIR/fake-calendar.log" 2>&1 &
           nohup ./node_modules/.bin/wrangler dev --port 8820 --ip 127.0.0.1 --persist-to "$RUNNER_STATE_DIR/wrangler-state" > "$RUNNER_STATE_DIR/wrangler.log" 2>&1 &
           nohup python3 -m http.server 4341 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/_site" > "$RUNNER_STATE_DIR/static.log" 2>&1 &
           for attempt in $(seq 1 40); do
