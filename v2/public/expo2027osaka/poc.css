@@ -49,15 +49,11 @@ body.poc-page .hero h1 {
   line-height: 1.35;
 }
 
-.card-copy {
-  margin: 0;
+.lead {
+  margin: 0 0 8px;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.6;
-}
-
-.card-copy span {
-  display: block;
 }
 
 .event {
@@ -127,6 +123,16 @@ body.poc-page .hero h1 {
   font-weight: 700;
 }
 
+.steps .step-title {
+  display: block;
+}
+
+.steps .step-note {
+  display: block;
+  font-weight: 400;
+  color: var(--poc-muted);
+}
+
 .booking {
   margin-top: 40px;
 }
@@ -164,7 +170,7 @@ body.poc-page .hero h1 {
     font-size: 32px;
   }
 
-  .card-copy {
+  .lead {
     font-size: 24px;
   }
 }

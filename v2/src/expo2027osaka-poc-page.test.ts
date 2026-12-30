@@ -70,15 +70,13 @@ describe("expo2027osaka poc page rendered output", () => {
     }
   });
 
-  it("shows the three card copy lines in order", () => {
-    const lines = [...page.querySelectorAll(".card-copy span")].map((span) =>
-      normalizedText(span),
-    );
-    expect(lines).toEqual([
+  it("shows the team lead line above the heading and the PoC offer as the h1", () => {
+    expect(normalizedText(page.querySelector(".lead"))).toBe(
       "LINE・楽天・リクルート出身のPMがいるチームが",
-      "AIエージェントのPoCを",
-      "請負で、300万円（税抜）から",
-    ]);
+    );
+    expect(normalizedText(page.querySelector("h1"))).toBe(
+      "AIエージェントのPoCを 請負で、300万円（税抜）から",
+    );
   });
 
   it("shows the visitor perk and the eligibility text in the open offer block", () => {
@@ -86,7 +84,7 @@ describe("expo2027osaka poc page rendered output", () => {
     const cases = [
       {
         name: "visitor perk",
-        text: "PoC終了後1か月、IT何でも相談サポート（2週間に1回・1時間、通常 月額5万円・税抜）を無料で",
+        text: "PoC終了後1か月、IT何でも相談サポート（2週間に1回・1時間、通常 月額5万円・税抜）を無料でお付けします",
       },
       {
         name: "eligibility",
@@ -116,8 +114,10 @@ describe("expo2027osaka poc page rendered output", () => {
   it("shows the three steps in order", () => {
     const text = visibleText(page);
     const steps = [
-      "無料相談を予約（オンライン・1時間・無料）",
-      "範囲と金額をお見積もり（検証する範囲と固定の金額を先に決めます）",
+      "無料相談を予約",
+      "オンライン・1時間・無料",
+      "範囲と金額をお見積もり",
+      "検証する範囲と固定の金額を先に決めます",
       "試作と検証、本番への計画",
     ];
     let previousIndex = -1;
