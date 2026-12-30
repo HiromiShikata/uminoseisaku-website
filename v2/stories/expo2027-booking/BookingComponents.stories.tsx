@@ -36,6 +36,7 @@ export const ApplicantGridStory: StoryObj = {
         "placeholder-c": placeholderImage,
       }}
       selectedSlug={null}
+      benefitOpen
       onSelect={noop}
     />
   ),

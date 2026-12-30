@@ -278,6 +278,7 @@ export const BookingApp = ({
             applicants={applicants}
             photos={photos}
             selectedSlug={selectedSlug}
+            benefitOpen={benefitOpen}
             onSelect={selectApplicant}
           />
           <SelectedApplicantPanel

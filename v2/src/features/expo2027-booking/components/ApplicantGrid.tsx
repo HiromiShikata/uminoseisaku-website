@@ -1,14 +1,17 @@
 import type { Applicant, ApplicantPhoto } from "../types";
+import { formatYen, halfMonthlyFeeYen } from "../../../lib/expo2027-booking";
 
 export const ApplicantGrid = ({
   applicants,
   photos,
   selectedSlug,
+  benefitOpen,
   onSelect,
 }: {
   applicants: Applicant[];
   photos: ApplicantPhoto;
   selectedSlug: string | null;
+  benefitOpen: boolean;
   onSelect: (slug: string) => void;
 }) => (
   <ol className="applicant-grid" id="applicant-grid">
@@ -41,9 +44,8 @@ export const ApplicantGrid = ({
           <span className="applicant-fee">
             月額 {person.monthlyFeeYen.toLocaleString("ja-JP")}円
           </span>
-          <span className="applicant-half-fee" hidden>
-            半額 {Math.round(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}
-            円
+          <span className="applicant-half-fee" hidden={!benefitOpen}>
+            半額 {formatYen(halfMonthlyFeeYen(person.monthlyFeeYen))}（税抜）
           </span>
         </button>
       </li>

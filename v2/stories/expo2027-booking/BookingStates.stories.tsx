@@ -27,6 +27,7 @@ const State = ({
         applicants={placeholderApplicants}
         photos={placeholderPhotos}
         selectedSlug={null}
+        benefitOpen
         onSelect={() => undefined}
       />
     )}
