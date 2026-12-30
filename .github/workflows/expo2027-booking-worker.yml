@@ -84,6 +84,9 @@ jobs:
           EXPO2027_BOOKING_ENABLED: '1'
         run: ./node_modules/.bin/astro build
 
+      - name: Assert booking data is present in the built site
+        run: node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/data/ai-shain-applicants.json --mode present
+
       - name: Install worker dependencies
         working-directory: workers/expo2027osaka-booking
         run: npm ci
@@ -152,12 +155,9 @@ jobs:
         working-directory: v2
         env:
           PUBLIC_BOOKING_API_BASE: http://127.0.0.1:8820
-        run: ./node_modules/.bin/astro build
+        run: npm run build:pages
 
       - name: Assert the booking route is absent from the built site
         run: |
           test ! -e _site/expo2027osaka
-          if grep -rl 'expo2027osaka/book' _site; then
-            echo 'booking page URL found in the built site while the flag is off' >&2
-            exit 1
-          fi
+          node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/data/ai-shain-applicants.json --mode absent
