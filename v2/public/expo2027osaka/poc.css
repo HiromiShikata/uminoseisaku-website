@@ -45,7 +45,7 @@ body.poc-page .hero-inner {
 
 body.poc-page .hero h1 {
   margin: 0 0 12px;
-  font-size: 26px;
+  font-size: clamp(17.25px, calc(6.2vw - 2.5px), 26px);
   line-height: 1.35;
 }
 
@@ -152,7 +152,8 @@ body.poc-page .hero .h1-line {
 .booking .booking-iframe {
   display: block;
   width: 100%;
-  min-height: 760px;
+  height: 720px;
+  min-height: 0;
   border: 1px solid var(--poc-line);
   border-radius: 8px;
   background: var(--color-white);
@@ -177,5 +178,11 @@ body.poc-page .hero .h1-line {
 
   .lead {
     font-size: 24px;
+  }
+}
+
+@media (max-width: 659px) {
+  .booking .booking-iframe {
+    height: 1280px;
   }
 }
