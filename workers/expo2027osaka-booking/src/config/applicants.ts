@@ -1,4 +1,4 @@
-import applicantsJson from "../../../../v2/src/data/ai-shain-applicants.json";
+import applicantsJson from "../../../../v2/src/features/expo2027-booking/applicants.json";
 import type { ApplicantRole } from "../usecase/booking-dependencies.ts";
 
 type ApplicantJsonEntry = { slug: string; role: string; name: string };

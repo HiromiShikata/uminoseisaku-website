@@ -85,7 +85,7 @@ jobs:
         run: ./node_modules/.bin/astro build
 
       - name: Assert booking data is present in the built site
-        run: node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/data/ai-shain-applicants.json --mode present
+        run: node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/features/expo2027-booking/applicants.json --mode present
 
       - name: Install worker dependencies
         working-directory: workers/expo2027osaka-booking
@@ -160,4 +160,4 @@ jobs:
       - name: Assert the booking route is absent from the built site
         run: |
           test ! -e _site/expo2027osaka
-          node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/data/ai-shain-applicants.json --mode absent
+          node v2/scripts/check-expo2027-booking-absent.mjs --site _site --data v2/src/features/expo2027-booking/applicants.json --mode absent

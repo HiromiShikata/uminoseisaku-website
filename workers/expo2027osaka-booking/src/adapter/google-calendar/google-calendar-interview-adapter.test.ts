@@ -8,7 +8,7 @@ import {
   testApplicantSlug,
   testSigningKey,
 } from "../../test-support/booking-fixture.ts";
-import applicantsJson from "../../../../../v2/src/data/ai-shain-applicants.json";
+import applicantsJson from "../../../../../v2/src/features/expo2027-booking/applicants.json";
 import {
   createGoogleCalendarInterviewAdapter,
   GoogleCalendarRequestError,
