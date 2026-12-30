@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   applicantCards,
@@ -66,13 +67,14 @@ test.describe("expo2027 booking flow at each viewport width", () => {
           page,
         }) => {
           await openTicketPage(page, width, await freshTicketCode());
-          const firstApplicant = applicants[0];
-          const halfFee = Math.round(
-            firstApplicant.monthlyFeeYen / 2,
-          ).toLocaleString("ja-JP");
-          await expect(applicantCards(page).first()).toContainText(
-            `半額 ${halfFee}円`,
-          );
+          for (const [index, applicant] of applicants.entries()) {
+            const halfFee = Math.round(
+              applicant.monthlyFeeYen / 2,
+            ).toLocaleString("ja-JP");
+            await expect(
+              applicantCards(page).nth(index).locator(".applicant-half-fee"),
+            ).toHaveText(`半額 ${halfFee}円`);
+          }
         });
       }
 
@@ -264,6 +266,9 @@ test("after the half-price window has ended the selected panel shows only the re
     signingKey: ticketSigningKey,
   });
   await openTicketPage(page, desktopWidthPixels, agedTicketCode);
+  await expect(page.locator(".applicant-half-fee")).toHaveCount(applicantCount);
+  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
+  await expect(countdownBar(page)).toContainText("半額の受付は終了しました");
   await applicantCards(page).first().click();
   await expect(
     selectedApplicantPanel(page).locator(
@@ -274,6 +279,61 @@ test("after the half-price window has ended the selected panel shows only the re
     selectedApplicantPanel(page).locator('[data-testid="selected-half-fee"]'),
   ).toBeHidden();
 });
+
+test("hides every card half fee when the benefit expires while the page is open", async ({
+  page,
+}) => {
+  const nearlyExpiredTicketCode = await issueTicketCode({
+    issuedAtEpochSeconds: Math.floor(Date.now() / 1000) - 598,
+    serial: Math.floor(Math.random() * maxTicketSerial) + 1,
+    signingKey: ticketSigningKey,
+  });
+  await openTicketPage(page, narrowWidthPixels, nearlyExpiredTicketCode);
+  await expect(countdownBar(page)).toBeVisible();
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
+  await expect(countdownBar(page)).toContainText("半額の受付は終了しました");
+});
+
+test("hides every card half fee after ten benefit companies have booked", async ({
+  page,
+}) => {
+  for (let index = 0; index < applicantCount; index += 1) {
+    await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+    if (!(await page.locator(".applicant-half-fee").first().isVisible())) break;
+    await applicantCards(page).first().click();
+    await page.locator('[data-testid="slot-button"]').first().click();
+    const uniqueId = randomUUID();
+    await page.getByLabel("会社名").fill(`半額枠テスト会社${uniqueId}`);
+    await page.locator('input[name="personName"]').fill(`半額枠テスト${index}`);
+    await page
+      .locator('input[name="email"]')
+      .fill(`half-benefit-${uniqueId}@example.com`);
+    await page.getByRole("checkbox", { name: consentCheckboxName }).check();
+    await page.getByRole("button", { name: "予約する" }).click();
+    await expect(
+      page.locator('[data-testid="booking-completion"]'),
+    ).toBeVisible();
+  }
+  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
+  await expect(countdownBar(page)).toContainText("半額の受付は終了しました");
+});
+
+for (const width of [narrowWidthPixels, desktopWidthPixels]) {
+  test(`all applicant photos load at ${width}px`, async ({ page }) => {
+    await openTicketPage(page, width, await freshTicketCode());
+    await page.waitForFunction(() => {
+      const images = Array.from(
+        document.querySelectorAll<HTMLImageElement>("#applicant-grid img"),
+      );
+      return (
+        images.length === 10 &&
+        images.every((image) => image.complete && image.naturalWidth > 0)
+      );
+    });
+  });
+}
 
 test("refreshes the calendar token after it expires during a booking", async ({
   page,

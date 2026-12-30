@@ -34,19 +34,9 @@ export const BenefitBar = ({
   status: BenefitStatus;
   remainingSeconds: number;
 }) => {
-  const [seconds, setSeconds] = useState(remainingSeconds);
-  useEffect(() => {
-    setSeconds(remainingSeconds);
-    if (status !== "open") return;
-    const timer = window.setInterval(
-      () => setSeconds((value) => Math.max(0, value - 1)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [remainingSeconds, status]);
-  const open = status === "open" && seconds > 0;
+  const open = status === "open" && remainingSeconds > 0;
   const headline = benefitHeadlineFor(
-    status === "open" && seconds <= 0 ? "expired" : status,
+    status === "open" && remainingSeconds <= 0 ? "expired" : status,
   );
   return (
     <div
@@ -61,7 +51,9 @@ export const BenefitBar = ({
             <span className="benefit-bar-label">半額の受付</span>
             <span className="benefit-bar-time">
               あと{" "}
-              <span id="benefit-countdown">{formatCountdown(seconds)}</span>
+              <span id="benefit-countdown">
+                {formatCountdown(remainingSeconds)}
+              </span>
             </span>
           </>
         ) : (
@@ -105,6 +97,14 @@ export const BookingApp = ({
     () => groupSlotsByJapanDate(slots.map((startsAtIso) => ({ startsAtIso }))),
     [slots],
   );
+  useEffect(() => {
+    if (benefitStatus !== "open") return;
+    const timer = window.setInterval(
+      () => setBenefitSeconds((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [benefitStatus]);
   const benefitOpen = benefitStatus === "open" && benefitSeconds > 0;
   const priceLines = selectedApplicant
     ? priceLinesFor({

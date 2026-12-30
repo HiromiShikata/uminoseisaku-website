@@ -34,7 +34,7 @@ export const ApplicantGrid = ({
             alt=""
             width="200"
             height="200"
-            loading="lazy"
+            loading="eager"
           />
           <span className="applicant-role">{person.role}</span>
           <span className="applicant-name">{person.name}</span>
