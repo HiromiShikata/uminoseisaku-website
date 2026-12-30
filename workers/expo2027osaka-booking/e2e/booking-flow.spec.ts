@@ -301,7 +301,7 @@ test("hides every card half fee after ten benefit companies have booked", async 
   for (let index = 0; index < applicantCount; index += 1) {
     await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
     if (!(await page.locator(".applicant-half-fee").first().isVisible())) break;
-    await applicantCards(page).first().click();
+    await page.locator(".applicant-card").first().click();
     await page.locator('[data-testid="slot-button"]').first().click();
     const uniqueId = randomUUID();
     await page.getByLabel("会社名").fill(`半額枠テスト会社${uniqueId}`);
