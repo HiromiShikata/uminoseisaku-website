@@ -5,11 +5,8 @@ const viewports = [
   { name: "desktop", width: 1280, height: 800 },
 ];
 
-const salesSupportOutcome =
-  "AIエージェントの導入後、1日に取り込む変更が平均約3件から約13件へ増え、開発の速さが約4倍に向上。";
-
 const logisticsOutcome =
-  "1日に作るプルリクエストが平均1.5件から最大50件へ増え、開発の速さが約33倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。";
+  "1日に取り込む変更が、手動で開発した4か月間の平均約3件から、AIエージェント導入後の平均約13件へ増え、開発の速さが約4倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。";
 
 const membershipSiteOutcomeStart = "2026年4月30日の着手から7月2日に本番公開。";
 
@@ -37,11 +34,21 @@ test.describe("top page development cases section", () => {
         await page.goto("/");
       });
 
-      test("shows the cases section with 7 visible cards", async ({ page }) => {
+      test("shows the cases section with 6 visible cards in order", async ({
+        page,
+      }) => {
         await expect(page.locator("#cases")).toBeVisible();
         const cards = page.locator("#cases .case");
-        await expect(cards).toHaveCount(7);
-        for (let index = 0; index < 7; index += 1) {
+        await expect(cards).toHaveCount(6);
+        await expect(cards.locator("h3")).toHaveText([
+          "ロジスティクスSaaS",
+          "専門家マッチングサービス",
+          "会員制ウェブサイト",
+          "IoT企業",
+          "上場企業の子会社であるSaaS企業",
+          "幼児向けプログラミング教育製品",
+        ]);
+        for (let index = 0; index < 6; index += 1) {
           await expect(cards.nth(index)).toBeVisible();
         }
       });
@@ -54,7 +61,7 @@ test.describe("top page development cases section", () => {
         expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
         const boxes = await caseCardBoxes(page);
-        expect(boxes).toHaveLength(7);
+        expect(boxes).toHaveLength(6);
         for (const box of boxes) {
           expect(box.left).toBeGreaterThanOrEqual(0);
           expect(box.right).toBeLessThanOrEqual(viewport.width);
@@ -64,6 +71,7 @@ test.describe("top page development cases section", () => {
       test("does not show the three withheld cases", async ({ page }) => {
         const cards = page.locator("#cases .case");
         for (const withheld of [
+          "営業支援AIプロダクト",
           "AIスタートアップ企業",
           "AI組み込み環境",
           "AIエージェント導入の技術顧問",
@@ -74,14 +82,6 @@ test.describe("top page development cases section", () => {
             }),
           ).toHaveCount(0);
         }
-      });
-
-      test("shows the 営業支援AIプロダクト outcome text", async ({ page }) => {
-        await expect(
-          page
-            .locator("#cases")
-            .getByText(salesSupportOutcome, { exact: true }),
-        ).toBeVisible();
       });
 
       test("shows the ロジスティクスSaaS outcome text", async ({ page }) => {

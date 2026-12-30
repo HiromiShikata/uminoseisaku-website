@@ -23,26 +23,27 @@ type ExpectedCard = {
 
 const expectedCards: ExpectedCard[] = [
   {
-    title: "営業支援AIプロダクト",
-    industry: "SaaS",
-    stage: "AIエージェントの開発体制の構築",
+    title: "ロジスティクスSaaS",
+    industry: "物流",
+    stage: "インフラ・バックエンド・フロントエンド開発",
     tags: [
-      "Go",
-      "Python",
-      "OpenAI API",
-      "Anthropic API",
+      "TypeScript",
+      "Hono",
+      "React",
+      "AWS",
+      "GitHub Actions",
       "Claude Code",
       "その他",
     ],
     facts: [
-      ["対象", "SaaSスタートアップ"],
+      ["対象", "ロジスティクスSaaSスタートアップ シリーズC"],
       [
         "対応",
-        "最大20のAIエージェントを同一コードベースで並行稼働させ、CI/CDとコードレビューを通じて変更を取り込む体制を構築。",
+        "最大20のAIエージェントを同一コードベースで並行稼働させ、CI/CDとコードレビューを通じて変更を取り込む体制を構築。トランクベース開発、フィーチャーフラグ、E2Eテストを整備。FSBP・CIS v1.4・PCI DSS v4・NIST 800-53に基づき、AWSの全リージョンを継続的に自動監視する体制を構築。",
       ],
       [
         "成果",
-        "AIエージェントの導入後、1日に取り込む変更が平均約3件から約13件へ増え、開発の速さが約4倍に向上。",
+        "1日に取り込む変更が、手動で開発した4か月間の平均約3件から、AIエージェント導入後の平均約13件へ増え、開発の速さが約4倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。",
       ],
     ],
   },
@@ -126,7 +127,7 @@ const expectedCards: ExpectedCard[] = [
       ],
       [
         "成果",
-        "105日間で約1,500件のプルリクエストをマージ。返信漏れを防ぎ、本番の利用者に影響を与えずに変更を検証できる体制を実現。",
+        "2つのプロダクトの機能開発、インフラ、品質保証を並行して担い、105日間で約1,500件のプルリクエストをマージ。返信漏れを防ぎ、本番の利用者に影響を与えずに変更を検証できる体制を実現。",
       ],
     ],
   },
@@ -150,23 +151,6 @@ const expectedCards: ExpectedCard[] = [
         "厳密な定義からコードを生成し、自動生成コードにテストも含めて開発。",
       ],
       ["成果", "新規開発開始から4か月でリリース。製品は日本の親会社でも販売。"],
-    ],
-  },
-  {
-    title: "ロジスティクスSaaS",
-    industry: "物流",
-    stage: "インフラ・バックエンド・フロントエンド開発",
-    tags: ["TypeScript", "Hono", "React", "AWS", "GitHub Actions", "その他"],
-    facts: [
-      ["対象", "ロジスティクスSaaSスタートアップ シリーズC"],
-      [
-        "対応",
-        "AIエージェントが開発できる環境、トランクベース開発、フィーチャーフラグ、E2Eテストを整備。FSBP・CIS v1.4・PCI DSS v4・NIST 800-53に基づき、AWSの全リージョンを継続的に自動監視する体制を構築。",
-      ],
-      [
-        "成果",
-        "1日に作るプルリクエストが平均1.5件から最大50件へ増え、開発の速さが約33倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。",
-      ],
     ],
   },
 ];
@@ -214,7 +198,7 @@ beforeEach(() => {
 });
 
 describe("src/pages/index.astro #cases section", () => {
-  it("holds exactly 7 case cards in the required order", () => {
+  it("holds exactly 6 case cards in the required order", () => {
     expect(caseCards().map(cardTitle)).toEqual(
       expectedCards.map((card) => card.title),
     );
@@ -240,6 +224,7 @@ describe("src/pages/index.astro #cases section", () => {
   it("does not show the three withheld cases", () => {
     const titles = caseCards().map(cardTitle);
     for (const withheld of [
+      "営業支援AIプロダクト",
       "AIスタートアップ企業",
       "AI組み込み環境",
       "AIエージェント導入の技術顧問",
