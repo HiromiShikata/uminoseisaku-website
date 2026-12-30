@@ -319,3 +319,39 @@ for (const width of [narrowWidthPixels, desktopWidthPixels]) {
     });
   });
 }
+
+test("after the half-price window has ended the selected panel shows only the regular fee", async ({
+  page,
+}) => {
+  const agedTicketCode = await issueTicketCode({
+    issuedAtEpochSeconds: Math.floor(Date.now() / 1000) - 700,
+    serial: Math.floor(Math.random() * maxTicketSerial) + 1,
+    signingKey: ticketSigningKey,
+  });
+  await openTicketPage(page, desktopWidthPixels, agedTicketCode);
+  await applicantCards(page).first().click();
+  await expect(
+    selectedApplicantPanel(page).locator(
+      '[data-testid="selected-monthly-fee"]',
+    ),
+  ).toContainText("月額 80,000円");
+  await expect(
+    selectedApplicantPanel(page).locator('[data-testid="selected-half-fee"]'),
+  ).toBeHidden();
+});
+
+test("without a ticket code the page explains how to open it and links to the 30-minute booking page", async ({
+  page,
+}) => {
+  await page.goto(pageBaseUrl + "/");
+  await expect(
+    page.getByRole("heading", { name: "AI社員との面接の予約" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("会場でお渡しした券のQRコードから開いてください。"),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /30分/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "この券では予約できません" }),
+  ).toBeHidden();
+});

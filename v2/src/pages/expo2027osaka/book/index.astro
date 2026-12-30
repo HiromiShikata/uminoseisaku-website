@@ -23,9 +23,6 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
   ga4={true}
   bodyClass="expo2027-book-page"
 >
-  <Fragment slot="head">
-    <meta name="robots" content="noindex" />
-  </Fragment>
   <div id="benefit-bar" class="benefit-bar" data-testid="countdown-bar" hidden>
     <p id="benefit-bar-text" class="benefit-bar-text">
       <span class="benefit-bar-label">半額の受付</span>
@@ -133,6 +130,13 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       <p id="booked-benefit" class="booked-benefit" hidden></p>
     </section>
 
+    <section id="no-ticket-view" data-testid="no-ticket-view" hidden>
+      <h1>AI社員との面接の予約</h1>
+      <p>会場でお渡しした券のQRコードから開いてください。</p>
+      <p>券をお持ちでない方は、こちらからご予約いただけます。</p>
+      <p><a id="no-ticket-link" href={fallbackBookingUrl} rel="noopener">30分の予約ページを開く</a></p>
+    </section>
+
     <section id="fallback-view" hidden>
       <h1>この券では予約できません</h1>
       <p>券のQRコードを、もう一度読み取ってください。</p>
@@ -184,10 +188,15 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         ? null
         : document.querySelector<HTMLButtonElement>(`.applicant-card[data-slug="${slug}"]`);
 
-    const showOnly = (view: "flow" | "booked" | "fallback") => {
+    const showOnly = (view: "flow" | "booked" | "fallback" | "no-ticket") => {
       $("booking-flow").hidden = view !== "flow";
       $("booked-view").hidden = view !== "booked";
       $("fallback-view").hidden = view !== "fallback";
+      $("no-ticket-view").hidden = view !== "no-ticket";
+    };
+    const showNoTicket = () => {
+      showOnly("no-ticket");
+      $<HTMLAnchorElement>("no-ticket-link").href = fallbackUrl;
     };
     const showFallback = () => {
       showOnly("fallback");
@@ -244,6 +253,7 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       for (const half of document.querySelectorAll<HTMLElement>(".applicant-half-fee")) {
         half.hidden = !benefitOpen;
       }
+      $("selected-half").hidden = !benefitOpen;
       if (!benefitOpen && headline !== null) {
         $("benefit-bar-text").textContent = headline;
       }
@@ -370,7 +380,11 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
     };
 
     const load = async () => {
-      if (apiBase.length === 0 || ticket.length === 0) {
+      if (ticket.length === 0) {
+        showNoTicket();
+        return;
+      }
+      if (apiBase.length === 0) {
         showFallback();
         return;
       }
