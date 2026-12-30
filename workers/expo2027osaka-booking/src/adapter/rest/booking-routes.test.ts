@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleBookingRequest } from "./booking-routes.ts";
+import { createRefreshTokenAccessTokenProvider } from "../google-calendar/access-token-provider.ts";
 import {
   createTestDependencies,
   reservationInput,
@@ -27,6 +28,37 @@ describe("handleBookingRequest", () => {
     const response = await handleBookingRequest(new Request(`${base}/api/interview-slots`), deps);
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "calendar-unavailable" });
+  });
+
+  it("returns 502 and logs a redacted calendar auth failure for a reservation", async () => {
+    const { deps, calendar } = createTestDependencies();
+    const refreshToken = "refresh-token-that-must-not-be-logged";
+    const provider = createRefreshTokenAccessTokenProvider({
+      clientId: "client-id-for-test",
+      clientSecret: "client-secret-that-must-not-be-logged",
+      refreshToken,
+      tokenEndpoint: "https://oauth.example.test/token",
+      fetchFn: async () => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 401 }),
+      nowEpochMilliseconds: () => 0,
+    });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    calendar.listBusyIntervals = async () => {
+      await provider.getAccessToken();
+      return [];
+    };
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const response = await handleBookingRequest(
+      new Request(`${base}/api/interviews/${ticket}`, {
+        method: "PUT",
+        body: JSON.stringify({ ...reservationInput(ticket), startsAt: reservationInput(ticket).startsAtIso }),
+      }),
+      deps,
+    );
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "calendar-auth-failed" });
+    expect(log).toHaveBeenCalledWith("calendar token refresh failed: invalid_grant");
+    expect(log.mock.calls.flat().join(" ")).not.toContain(refreshToken);
+    log.mockRestore();
   });
 
   it("PUT with an invalid ticket returns 403", async () => {

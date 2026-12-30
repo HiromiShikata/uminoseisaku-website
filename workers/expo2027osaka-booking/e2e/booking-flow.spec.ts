@@ -340,6 +340,20 @@ test("after the half-price window has ended the selected panel shows only the re
   ).toBeHidden();
 });
 
+test("refreshes the calendar token after it expires during a booking", async ({
+  page,
+}) => {
+  const email = `expired-token-${Date.now()}@example.com`;
+  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+  await new Promise((resolve) => setTimeout(resolve, 6000));
+  await selectApplicantAndSlot(page);
+  await page.getByLabel("会社名").fill("株式会社トークン更新テスト");
+  await page.getByLabel("氏名").fill("テスト 太郎");
+  await page.getByLabel("メールアドレス").fill(email);
+  await page.getByRole("button", { name: "予約する" }).click();
+  await expect(page.locator('[data-testid="booking-completion"]')).toContainText(email);
+});
+
 test("without a ticket code the page explains how to open it and links to the 30-minute booking page", async ({
   page,
 }) => {

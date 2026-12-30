@@ -5,6 +5,7 @@ import { pendingCutoffIso } from "../domain/interview-slot.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 import { listInterviewSlots } from "./list-interview-slots.ts";
+import { isGoogleOAuthTokenError } from "../adapter/google-calendar/access-token-provider.ts";
 
 export type ReserveInterviewInput = {
   ticketCode: string;
@@ -30,7 +31,8 @@ export type ReserveInterviewOutcome =
   | { kind: "invalid-input"; reason: string }
   | { kind: "slot-unavailable" }
   | { kind: "reservation-in-progress" }
-  | { kind: "calendar-failed"; message: string };
+  | { kind: "calendar-failed"; message: string }
+  | { kind: "calendar-auth-failed"; code: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -163,6 +165,9 @@ export const reserveInterview = async (
     };
   } catch (error) {
     deps.store.releasePendingReservation(ticket.ticketCode);
+    if (isGoogleOAuthTokenError(error)) {
+      return { kind: "calendar-auth-failed", code: error.code };
+    }
     const message = error instanceof Error ? error.message : String(error);
     console.error("calendar event creation failed; reservation released", message);
     return { kind: "calendar-failed", message };

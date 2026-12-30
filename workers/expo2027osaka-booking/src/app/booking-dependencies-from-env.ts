@@ -1,7 +1,6 @@
 import type { InterviewBookingConfig } from "../domain/interview-slot.ts";
 import { createGoogleCalendarInterviewAdapter } from "../adapter/google-calendar/google-calendar-interview-adapter.ts";
 import {
-  createEnvironmentAccessTokenProvider,
   createRefreshTokenAccessTokenProvider,
   type AccessTokenProvider,
 } from "../adapter/google-calendar/access-token-provider.ts";
@@ -32,11 +31,11 @@ const accessTokenProviderFrom = (env: BookingEnv): AccessTokenProvider => {
       clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
       refreshToken: env.GOOGLE_OAUTH_REFRESH_TOKEN,
       tokenEndpoint: env.GOOGLE_OAUTH_TOKEN_ENDPOINT ?? "https://oauth2.googleapis.com/token",
-      fetchFn: fetch,
+      fetchFn: (input, init) => fetch(input, init),
       nowEpochMilliseconds: () => Date.now(),
     });
   }
-  return createEnvironmentAccessTokenProvider(env.GOOGLE_ACCESS_TOKEN ?? "");
+  throw new Error("GOOGLE_OAUTH_REFRESH_TOKEN is required");
 };
 
 export const bookingDependenciesFromEnv = (input: {
@@ -58,7 +57,7 @@ export const bookingDependenciesFromEnv = (input: {
         timeZone: "Asia/Tokyo",
       },
       tokens: accessTokenProviderFrom(env),
-      fetchFn: fetch,
+      fetchFn: (input, init) => fetch(input, init),
     }),
     config: bookingConfig,
     applicants: applicantRoles,

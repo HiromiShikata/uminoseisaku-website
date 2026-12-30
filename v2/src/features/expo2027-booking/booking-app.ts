@@ -33,6 +33,7 @@ export const runBookingApp = (
     reservation: ReservationView | null;
   };
   type SlotsResponse = { interviewMinutes: number; slotStartsIso: string[] };
+  type ErrorResponse = { error?: string };
 
   const apiBase = root?.dataset.apiBase ?? "";
   const fallbackUrl = root?.dataset.fallbackUrl ?? "";
@@ -73,6 +74,11 @@ export const runBookingApp = (
     const response = await fetch(`${apiBase}${path}`);
     return { status: response.status, body: (await response.json()) as T };
   };
+  const isCalendarAuthFailure = (result: { status: number; body: unknown }): boolean =>
+    (result.status === 502 || result.status === 503) &&
+    typeof result.body === "object" &&
+    result.body !== null &&
+    (result.body as ErrorResponse).error === "calendar-auth-failed";
 
   let selectedSlug: string | null = null;
   let selectedStartsAt: string | null = null;
@@ -287,6 +293,10 @@ export const runBookingApp = (
       status.body.benefitRemainingSeconds,
     );
     const slots = await requestJson<SlotsResponse>("/api/interview-slots");
+    if (isCalendarAuthFailure(slots)) {
+      showFallback();
+      return;
+    }
     renderSlots(slots.body.slotStartsIso);
   };
 
@@ -347,6 +357,10 @@ export const runBookingApp = (
       return;
     }
     if (result.status === 403) {
+      showFallback();
+      return;
+    }
+    if (isCalendarAuthFailure({ status: result.status, body: await result.json() })) {
       showFallback();
       return;
     }

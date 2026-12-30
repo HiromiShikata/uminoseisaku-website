@@ -1,4 +1,5 @@
 import type { BookingDependencies } from "../../usecase/booking-dependencies.ts";
+import { isGoogleOAuthTokenError } from "../google-calendar/access-token-provider.ts";
 import { getExpoReservationSummary } from "../../usecase/get-expo-reservation-summary.ts";
 import { getTicketStatus } from "../../usecase/get-ticket-status.ts";
 import { listInterviewSlots } from "../../usecase/list-interview-slots.ts";
@@ -35,6 +36,9 @@ const reserveStatus = (outcome: ReserveInterviewOutcome): Response => {
       return jsonResponse(409, { error: "reservation-in-progress" });
     case "calendar-failed":
       return jsonResponse(502, { error: "calendar-failed" });
+    case "calendar-auth-failed":
+      console.error(`calendar token refresh failed: ${outcome.code}`);
+      return jsonResponse(502, { error: "calendar-auth-failed" });
   }
 };
 
@@ -56,6 +60,11 @@ export const handleBookingRequest = async (
   try {
     return await routeBookingRequest(request, deps);
   } catch (error) {
+    if (isGoogleOAuthTokenError(error)) {
+      console.error(`calendar token refresh failed: ${error.code}`);
+      const path = new URL(request.url).pathname;
+      return jsonResponse(path === "/api/interview-slots" ? 503 : 502, { error: "calendar-auth-failed" });
+    }
     console.error("booking request failed", request.method, new URL(request.url).pathname, error);
     return jsonResponse(502, { error: "calendar-unavailable" });
   }

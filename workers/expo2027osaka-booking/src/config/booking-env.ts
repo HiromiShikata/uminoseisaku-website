@@ -6,7 +6,6 @@ export type BookingEnv = {
   INTERVIEW_EVENT_CALENDAR_ID: string;
   INTERVIEW_HOST_EMAILS: string;
   GOOGLE_CALENDAR_API_BASE?: string;
-  GOOGLE_ACCESS_TOKEN?: string;
   GOOGLE_OAUTH_CLIENT_ID?: string;
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_REFRESH_TOKEN?: string;

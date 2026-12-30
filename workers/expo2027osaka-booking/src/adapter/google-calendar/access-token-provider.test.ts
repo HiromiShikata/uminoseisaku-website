@@ -78,4 +78,26 @@ describe("refresh token access token provider", () => {
     expect((error as Error).message).not.toContain(refreshToken);
     expect((error as Error).message).not.toContain(issuedToken);
   });
+
+  it("reports invalid_grant from a 401 response without exposing credentials", async () => {
+    const clientSecret = "client-secret-that-must-not-appear-in-errors";
+    const refreshToken = "refresh-token-that-must-not-appear-in-errors";
+    const { fetchFn } = createWorkerdCompatibleFetch(
+      () => new Response(JSON.stringify({ error: "invalid_grant" }), { status: 401 }),
+    );
+    const provider = createRefreshTokenAccessTokenProvider({
+      clientId: "client-id-for-test",
+      clientSecret,
+      refreshToken,
+      tokenEndpoint: "https://oauth.example.test/token",
+      fetchFn,
+      nowEpochMilliseconds: () => 0,
+    });
+
+    const error = await provider.getAccessToken().catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain("invalid_grant");
+    expect((error as Error).message).not.toContain(clientSecret);
+    expect((error as Error).message).not.toContain(refreshToken);
+  });
 });

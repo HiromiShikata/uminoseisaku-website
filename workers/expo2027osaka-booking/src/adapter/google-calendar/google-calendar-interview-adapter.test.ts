@@ -14,7 +14,6 @@ import {
   GoogleCalendarRequestError,
 } from "./google-calendar-interview-adapter.ts";
 import {
-  createEnvironmentAccessTokenProvider,
   createRefreshTokenAccessTokenProvider,
 } from "./access-token-provider.ts";
 
@@ -46,7 +45,7 @@ const adapterWith = (fetchFn: typeof fetch) =>
       eventCalendarId: "event-calendar@example.com",
       timeZone: "Asia/Tokyo",
     },
-    tokens: createEnvironmentAccessTokenProvider("token-for-test"),
+    tokens: { getAccessToken: async () => "token-for-test" },
     fetchFn,
   });
 

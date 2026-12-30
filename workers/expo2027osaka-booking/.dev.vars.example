@@ -4,4 +4,6 @@ INTERVIEW_HOST_CALENDAR_IDS=host-calendar@example.com
 INTERVIEW_EVENT_CALENDAR_ID=host-calendar@example.com
 INTERVIEW_HOST_EMAILS=host@example.com
 GOOGLE_CALENDAR_API_BASE=http://127.0.0.1:8799/calendar/v3
-GOOGLE_ACCESS_TOKEN=local-fake-token
+GOOGLE_OAUTH_CLIENT_ID=local-fake-client
+GOOGLE_OAUTH_CLIENT_SECRET=local-fake-client-secret
+GOOGLE_OAUTH_REFRESH_TOKEN=local-fake-refresh-token

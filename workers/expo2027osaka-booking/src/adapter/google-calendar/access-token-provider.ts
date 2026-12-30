@@ -2,14 +2,14 @@ export type AccessTokenProvider = {
   getAccessToken(): Promise<string>;
 };
 
-export const createEnvironmentAccessTokenProvider = (
-  accessToken: string,
-): AccessTokenProvider => ({
-  getAccessToken: async () => {
-    if (accessToken.length === 0) throw new Error("GOOGLE_ACCESS_TOKEN is empty");
-    return accessToken;
-  },
-});
+export class GoogleOAuthTokenError extends Error {
+  constructor(readonly code: string) {
+    super(`Google OAuth token refresh failed: ${code}`);
+  }
+}
+
+export const isGoogleOAuthTokenError = (error: unknown): error is GoogleOAuthTokenError =>
+  error instanceof GoogleOAuthTokenError;
 
 export type RefreshTokenConfig = {
   clientId: string;
@@ -31,27 +31,41 @@ export const createRefreshTokenAccessTokenProvider = (
       if (cached !== null && cached.expiresAtEpochMilliseconds > config.nowEpochMilliseconds()) {
         return cached.token;
       }
-      const response = await config.fetchFn(config.tokenEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
-          refresh_token: config.refreshToken,
-          grant_type: "refresh_token",
-        }).toString(),
-      });
-      if (!response.ok) {
-        throw new Error(`token refresh failed with HTTP ${response.status}`);
+      let response: Response;
+      try {
+        const fetchRequest = config.fetchFn;
+        response = await fetchRequest(config.tokenEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: config.clientId,
+            client_secret: config.clientSecret,
+            refresh_token: config.refreshToken,
+            grant_type: "refresh_token",
+          }).toString(),
+        });
+      } catch {
+        throw new GoogleOAuthTokenError("network_error");
       }
-      const body = (await response.json()) as { access_token?: unknown; expires_in?: unknown };
+      let body: { access_token?: unknown; expires_in?: unknown; error?: unknown } = {};
+      try {
+        body = (await response.json()) as typeof body;
+      } catch {
+        if (!response.ok) throw new GoogleOAuthTokenError(`HTTP ${response.status}`);
+      }
+      if (!response.ok) {
+        const code = typeof body.error === "string" && body.error.length > 0
+          ? body.error
+          : `HTTP ${response.status}`;
+        throw new GoogleOAuthTokenError(code);
+      }
       if (typeof body.access_token !== "string" || typeof body.expires_in !== "number") {
-        throw new Error("token refresh response has no access_token");
+        throw new GoogleOAuthTokenError("invalid_token_response");
       }
       cached = {
         token: body.access_token,
         expiresAtEpochMilliseconds:
-          config.nowEpochMilliseconds() + body.expires_in * 1000 - refreshSafetyMilliseconds,
+          config.nowEpochMilliseconds() + Math.max(0, body.expires_in * 1000 - refreshSafetyMilliseconds),
       };
       return cached.token;
     },
