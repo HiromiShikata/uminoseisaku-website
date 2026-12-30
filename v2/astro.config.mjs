@@ -17,7 +17,6 @@ const expo2027osakaPublicDirectory = fileURLToPath(
   new URL("./public/expo2027osaka", import.meta.url),
 );
 
-// publicDir is ../docs, so files under v2/public/expo2027osaka are otherwise never served.
 const servePublicExpo2027osakaDirectory = {
   name: "serve-public-expo2027osaka-directory",
   hooks: {
