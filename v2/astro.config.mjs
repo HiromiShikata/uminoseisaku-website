@@ -1,8 +1,11 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
+import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
+
+const gatedRoutes = { "expo2027osaka/book": expo2027BookingEnabled() };
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -53,6 +56,11 @@ const preserveIndexRoutes = {
         "v2/support",
       ];
       for (const route of routes) {
+        if (route in gatedRoutes && !gatedRoutes[route]) {
+          await rm(join(dir.pathname, `${route}.html`), { force: true });
+          await rmdir(join(dir.pathname, dirname(route))).catch(() => {});
+          continue;
+        }
         const source = join(dir.pathname, `${route}.html`);
         const target = join(dir.pathname, route, "index.html");
         await mkdir(join(dir.pathname, route), { recursive: true });

@@ -77,10 +77,11 @@ jobs:
         working-directory: v2
         run: npm ci
 
-      - name: Build site against the local Worker
+      - name: Build site against the local Worker with the booking page on
         working-directory: v2
         env:
           PUBLIC_BOOKING_API_BASE: http://127.0.0.1:8820
+          EXPO2027_BOOKING_ENABLED: '1'
         run: ./node_modules/.bin/astro build
 
       - name: Install worker dependencies
@@ -124,3 +125,39 @@ jobs:
           PAGE_BASE_URL: http://127.0.0.1:4341/expo2027osaka/book
           BOOKING_API_BASE_URL: http://127.0.0.1:8820
         run: ./node_modules/.bin/playwright test -c e2e/playwright.config.ts --shard=${{ matrix.shard }}/2 --reporter=line
+
+  booking-page-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install site dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Build site with the booking page off
+        working-directory: v2
+        env:
+          PUBLIC_BOOKING_API_BASE: http://127.0.0.1:8820
+        run: ./node_modules/.bin/astro build
+
+      - name: Assert the booking route is absent from the built site
+        run: |
+          test ! -e _site/expo2027osaka
+          if grep -rl 'expo2027osaka/book' _site; then
+            echo 'booking page URL found in the built site while the flag is off' >&2
+            exit 1
+          fi
