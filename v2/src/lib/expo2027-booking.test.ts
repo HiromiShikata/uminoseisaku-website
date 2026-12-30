@@ -6,6 +6,8 @@ import {
   formatYen,
   groupSlotsByJapanDate,
   halfMonthlyFeeYen,
+  priceLinesFor,
+  visibleDayCount,
 } from "./expo2027-booking";
 
 describe("formatCountdown", () => {
@@ -50,5 +52,26 @@ describe("money and dates", () => {
     ]);
     expect(groups.map((group) => group.dateKey)).toEqual(["2027-01-13", "2027-01-14"]);
     expect(groups[0].startsAtIsos).toHaveLength(2);
+  });
+});
+
+describe("priceLinesFor", () => {
+  it.each([
+    {
+      caseStudyConsent: true,
+      expected: ["最初の3か月 月額 40,000円", "その後 月額 80,000円"],
+    },
+    {
+      caseStudyConsent: false,
+      expected: ["月額 80,000円"],
+    },
+  ])("with caseStudyConsent $caseStudyConsent returns the price lines", ({ caseStudyConsent, expected }) => {
+    expect(priceLinesFor({ monthlyFeeYen: 80000, caseStudyConsent })).toEqual(expected);
+  });
+});
+
+describe("visibleDayCount", () => {
+  it("shows five days of interview slots", () => {
+    expect(visibleDayCount).toBe(5);
   });
 });

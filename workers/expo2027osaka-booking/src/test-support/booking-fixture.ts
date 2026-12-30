@@ -1,7 +1,7 @@
 import { createInMemoryExpoReservationStore } from "../adapter/in-memory/in-memory-expo-reservation-store.ts";
 import { applicantRoles } from "../config/applicants.ts";
 import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
-import type { BusyInterval } from "../domain/interview-slot.ts";
+import type { BusyInterval, InterviewBookingConfig } from "../domain/interview-slot.ts";
 import { issueTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "../usecase/booking-dependencies.ts";
 import type {
@@ -22,8 +22,14 @@ export const ticketIssuedSecondsAgo = async (ageSeconds: number, serial = 1): Pr
     signingKey: testSigningKey,
   });
 
+export type BusyQuery = {
+  fromEpochMilliseconds: number;
+  toEpochMilliseconds: number;
+};
+
 export type FakeCalendar = InterviewCalendarPort & {
   createdEvents: CreateInterviewEventInput[];
+  busyQueries: BusyQuery[];
   failNextCreate: boolean;
 };
 
@@ -31,8 +37,12 @@ export const createFakeCalendar = (busy: BusyInterval[] = []): FakeCalendar => {
   let counter = 0;
   const calendar: FakeCalendar = {
     createdEvents: [],
+    busyQueries: [],
     failNextCreate: false,
-    listBusyIntervals: async () => busy,
+    listBusyIntervals: async (fromEpochMilliseconds, toEpochMilliseconds) => {
+      calendar.busyQueries.push({ fromEpochMilliseconds, toEpochMilliseconds });
+      return busy;
+    },
     createInterviewEvent: async (input): Promise<CreatedInterviewEvent> => {
       calendar.createdEvents.push(input);
       if (calendar.failNextCreate) {
@@ -50,16 +60,21 @@ export const createFakeCalendar = (busy: BusyInterval[] = []): FakeCalendar => {
 };
 
 export const createTestDependencies = (
-  options: { busy?: BusyInterval[] } = {},
+  options: {
+    busy?: BusyInterval[];
+    config?: InterviewBookingConfig;
+    nowEpochMilliseconds?: number;
+  } = {},
 ): { deps: BookingDependencies; store: ReturnType<typeof createInMemoryExpoReservationStore>; calendar: FakeCalendar } => {
   const store = createInMemoryExpoReservationStore();
   const calendar = createFakeCalendar(options.busy);
+  const nowEpochMilliseconds = options.nowEpochMilliseconds ?? fixedNowEpochMilliseconds;
   const deps: BookingDependencies = {
     ticketSigningKey: testSigningKey,
-    clock: { nowEpochMilliseconds: () => fixedNowEpochMilliseconds },
+    clock: { nowEpochMilliseconds: () => nowEpochMilliseconds },
     store,
     calendar,
-    config: bookingConfig,
+    config: options.config ?? bookingConfig,
     applicants: applicantRoles,
     hostEmails: testHostEmails,
   };

@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+import { reserveInterview } from "./reserve-interview.ts";
+import { getTicketStatus } from "./get-ticket-status.ts";
+import type { ExpoReservationStore } from "./ports.ts";
+import {
+  createTestDependencies,
+  fixedNowEpochMilliseconds,
+  reservationInput,
+  testApplicantSlug,
+  ticketIssuedSecondsAgo,
+} from "../test-support/booking-fixture.ts";
+
+const japanOffsetMilliseconds = 9 * 60 * 60 * 1000;
+
+const japanDayKeyOf = (epochMilliseconds: number): string =>
+  new Date(epochMilliseconds + japanOffsetMilliseconds).toISOString().slice(0, 10);
+
+const insertPendingReservation = (
+  store: ExpoReservationStore,
+  input: {
+    ticketCode: string;
+    startsAtIso: string;
+    ageSeconds: number;
+    benefitApplied: boolean;
+    benefitKeyHashes: string[];
+  },
+) =>
+  store.insertPendingReservation({
+    reservation: {
+      ticketCode: input.ticketCode,
+      applicantSlug: testApplicantSlug,
+      startsAtIso: input.startsAtIso,
+      jstDate: japanDayKeyOf(Date.parse(input.startsAtIso)),
+      reservedAtIso: new Date(fixedNowEpochMilliseconds - input.ageSeconds * 1000).toISOString(),
+      caseStudyConsent: input.benefitApplied,
+      benefitApplied: input.benefitApplied,
+      status: "pending",
+      calendarEventId: null,
+      meetUrl: null,
+    },
+    benefitKeyHashes: input.benefitKeyHashes,
+    limits: { dailyLimit: 3, benefitLimit: 10 },
+  });
+
+const benefitDayStarts = [
+  "2027-01-22",
+  "2027-01-25",
+  "2027-01-26",
+  "2027-01-27",
+  "2027-01-28",
+  "2027-01-29",
+  "2027-02-01",
+  "2027-02-02",
+  "2027-02-03",
+  "2027-02-04",
+].map((dayKey) => `${dayKey}T01:00:00.000Z`);
+
+describe("reserveInterview returns the e-mail address it invited", () => {
+  it("a successful reservation carries the e-mail given in the input", async () => {
+    const { deps } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { email: "invitee@example.org" }));
+    expect(outcome).toMatchObject({ kind: "reserved", invitedEmail: "invitee@example.org" });
+  });
+});
+
+describe("a pending reservation older than 120 seconds does not count toward the daily limit", () => {
+  it.each([
+    { ageSeconds: 119, reserved: false },
+    { ageSeconds: 121, reserved: true },
+  ])("three pending reservations aged $ageSeconds seconds: a new one reserved is $reserved", async ({ ageSeconds, reserved }) => {
+    const { deps, store } = createTestDependencies();
+    for (const [index, startsAtIso] of ["2027-01-25T01:00:00.000Z", "2027-01-25T01:30:00.000Z", "2027-01-25T02:00:00.000Z"].entries()) {
+      insertPendingReservation(store, {
+        ticketCode: `PENDING-TICKET-0${index + 1}`,
+        startsAtIso,
+        ageSeconds,
+        benefitApplied: false,
+        benefitKeyHashes: [],
+      });
+    }
+    const ticket = await ticketIssuedSecondsAgo(60, 40);
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { startsAtIso: "2027-01-25T03:00:00.000Z" }));
+    expect(outcome.kind === "reserved").toBe(reserved);
+  });
+});
+
+describe("a pending reservation older than 120 seconds does not hold a benefit seat", () => {
+  it.each([
+    { ageSeconds: 119, benefitApplied: false },
+    { ageSeconds: 121, benefitApplied: true },
+  ])("ten pending benefit reservations aged $ageSeconds seconds: the next company gets the benefit $benefitApplied", async ({ ageSeconds, benefitApplied }) => {
+    const { deps, store } = createTestDependencies();
+    for (const [index, startsAtIso] of benefitDayStarts.entries()) {
+      insertPendingReservation(store, {
+        ticketCode: `PENDING-BENEFIT-${index + 1}`,
+        startsAtIso,
+        ageSeconds,
+        benefitApplied: true,
+        benefitKeyHashes: [`pending-benefit-key-${index + 1}`],
+      });
+    }
+    const ticket = await ticketIssuedSecondsAgo(60, 99);
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { startsAtIso: "2027-02-05T01:00:00.000Z" }));
+    expect(outcome).toMatchObject({ kind: "reserved", reservation: { benefitApplied } });
+  });
+});
+
+describe("a pending reservation older than 120 seconds does not block its ticket", () => {
+  it("the ticket reserves a later slot and ends confirmed", async () => {
+    const { deps, store } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60, 5);
+    insertPendingReservation(store, {
+      ticketCode: ticket,
+      startsAtIso: "2027-01-25T01:00:00.000Z",
+      ageSeconds: 121,
+      benefitApplied: false,
+      benefitKeyHashes: [],
+    });
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { startsAtIso: "2027-01-26T01:00:00.000Z" }));
+    expect(outcome).toMatchObject({ kind: "reserved", reservation: { status: "confirmed" } });
+    expect(await getTicketStatus(deps, ticket)).toMatchObject({
+      kind: "found",
+      reservation: { status: "confirmed", startsAtIso: "2027-01-26T01:00:00.000Z" },
+    });
+  });
+
+  it("the ticket status does not report a stale pending reservation", async () => {
+    const { deps, store } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60, 6);
+    insertPendingReservation(store, {
+      ticketCode: ticket,
+      startsAtIso: "2027-01-25T01:00:00.000Z",
+      ageSeconds: 121,
+      benefitApplied: false,
+      benefitKeyHashes: [],
+    });
+    const status = await getTicketStatus(deps, ticket);
+    expect(status).toMatchObject({ kind: "found", benefitStatus: "open" });
+    expect(status).not.toMatchObject({ reservation: { status: "pending" } });
+  });
+
+  it("another ticket can reserve the slot a stale pending reservation held", async () => {
+    const { deps, store } = createTestDependencies();
+    insertPendingReservation(store, {
+      ticketCode: "PENDING-TICKET-HOLDING-SLOT",
+      startsAtIso: "2027-01-25T01:00:00.000Z",
+      ageSeconds: 121,
+      benefitApplied: false,
+      benefitKeyHashes: [],
+    });
+    const ticket = await ticketIssuedSecondsAgo(60, 7);
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { startsAtIso: "2027-01-25T01:00:00.000Z" }));
+    expect(outcome).toMatchObject({ kind: "reserved" });
+  });
+});
