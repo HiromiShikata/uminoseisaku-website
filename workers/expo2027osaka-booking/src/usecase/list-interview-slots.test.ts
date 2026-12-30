@@ -203,3 +203,20 @@ describe("listInterviewSlots ignores a pending reservation older than 120 second
     expect(slotStartsIso.includes("2027-01-25T01:00:00.000Z")).toBe(offered);
   });
 });
+
+describe("listInterviewSlots at the start of the booking period with an empty calendar", () => {
+  it("offers the first five bookable days from 2027-01-22 under the default booking configuration", async () => {
+    const { deps } = createTestDependencies({
+      config: bookingConfig,
+      nowEpochMilliseconds: Date.parse("2026-12-30T00:00:00+09:00"),
+    });
+    const firstFiveDayKeys = [...new Set(await offeredSlotDayKeys(deps))].sort().slice(0, 5);
+    expect(firstFiveDayKeys).toEqual([
+      "2027-01-22",
+      "2027-01-25",
+      "2027-01-26",
+      "2027-01-27",
+      "2027-01-28",
+    ]);
+  });
+});

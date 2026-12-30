@@ -38,6 +38,8 @@ const priceLines = (page: Page): Locator => page.locator('[data-testid="price-li
 const selectedApplicantPanel = (page: Page): Locator => page.locator('[data-testid="selected-applicant-panel"]');
 const dateTimeSection = (page: Page): Locator => page.locator('[data-testid="date-time-section"]');
 const countdownBar = (page: Page): Locator => page.locator('[data-testid="countdown-bar"]');
+const dayChips = (page: Page): Locator => page.locator('[data-testid="day-chip"]');
+const minimumGapPixels = 8;
 
 const openTicketPage = async (page: Page, width: number, ticketCode: string): Promise<void> => {
   await page.setViewportSize({ width, height: viewportHeightPixels });
@@ -118,6 +120,57 @@ test.describe("expo2027 booking flow at each viewport width", () => {
         await page.getByRole("checkbox", { name: consentCheckboxName }).check();
         await page.getByRole("button", { name: "予約する" }).click();
         await expect(page.locator('[data-testid="booking-completion"]')).toContainText(bookingEmail);
+        await expect(page.locator('[data-testid="booking-completion"]')).toBeVisible();
+        await expect(countdownBar(page)).not.toBeVisible();
+      });
+
+      test("each applicant pitch is shown in full without text truncation", async ({ page }) => {
+        await openTicketPage(page, width, await freshTicketCode());
+        const pitches = applicantCards(page).locator('[data-testid="applicant-pitch"]');
+        await expect(pitches).toHaveCount(applicantCount);
+        const truncation = await pitches.evaluateAll((elements) =>
+          elements.map((element) => ({
+            textOverflow: getComputedStyle(element).textOverflow,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+          })),
+        );
+        for (const { textOverflow, scrollWidth, clientWidth } of truncation) {
+          expect(textOverflow).not.toBe("ellipsis");
+          expect(scrollWidth).toBe(clientWidth);
+        }
+      });
+
+      test("the selected applicant panel shows the monthly fee and the half fee", async ({ page }) => {
+        await openTicketPage(page, width, await freshTicketCode());
+        await applicantCards(page).first().click();
+        const panel = selectedApplicantPanel(page);
+        await expect(panel.locator('[data-testid="selected-monthly-fee"]')).toContainText("月額 80,000円");
+        await expect(panel.locator('[data-testid="selected-half-fee"]')).toContainText("半額 40,000円");
+      });
+
+      test("the date and time heading sits below the sticky countdown bar after choosing an applicant", async ({ page }) => {
+        await openTicketPage(page, width, await freshTicketCode());
+        await applicantCards(page).first().click();
+        await dateTimeSection(page).scrollIntoViewIfNeeded();
+        const bar = await countdownBar(page).boundingBox();
+        const section = await dateTimeSection(page).boundingBox();
+        if (bar === null || section === null) throw new Error("countdown bar and date-time section must be rendered");
+        expect(section.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+      });
+
+      test("the gap between the more-days button and the first time button is at least 8 pixels", async ({ page }) => {
+        await openTicketPage(page, width, await freshTicketCode());
+        await applicantCards(page).first().click();
+        const firstSlot = page.locator('[data-testid="slot-button"]').first();
+        await expect(firstSlot).toBeVisible();
+        const slotBox = await firstSlot.boundingBox();
+        const moreDays = page.locator("#more-days");
+        const aboveBox = (await moreDays.isVisible())
+          ? await moreDays.boundingBox()
+          : await dayChips(page).last().boundingBox();
+        if (slotBox === null || aboveBox === null) throw new Error("the time buttons and the day controls must be rendered");
+        expect(slotBox.y - (aboveBox.y + aboveBox.height)).toBeGreaterThanOrEqual(minimumGapPixels);
       });
     });
   }
