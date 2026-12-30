@@ -5,6 +5,7 @@ import {
   cp,
   mkdir,
   readFile,
+  rm,
   rename,
   writeFile,
 } from "node:fs/promises";
@@ -12,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
+import { isExpo2027OsakaPocEnabled } from "./feature-flags.mjs";
 
 const expo2027osakaPublicDirectory = fileURLToPath(
   new URL("./public/expo2027osaka", import.meta.url),
@@ -53,6 +55,15 @@ const servePublicExpo2027osakaDirectory = {
           recursive: true,
         },
       );
+      if (!isExpo2027OsakaPocEnabled(process.env)) {
+        await rm(join(dir.pathname, "expo2027osaka", "poc"), {
+          force: true,
+          recursive: true,
+        });
+        await rm(join(dir.pathname, "expo2027osaka", "poc.css"), {
+          force: true,
+        });
+      }
     },
   },
 };
