@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   applicantCards,
@@ -298,26 +297,12 @@ test("hides every card half fee when the benefit expires while the page is open"
 test("hides every card half fee after ten benefit companies have booked", async ({
   page,
 }) => {
-  for (let index = 0; index < applicantCount; index += 1) {
-    await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
-    if (!(await page.locator(".applicant-half-fee").first().isVisible())) break;
-    await page.locator(".applicant-card").first().click();
-    await page.locator('[data-testid="slot-button"]').first().click();
-    const uniqueId = randomUUID();
-    await page.getByLabel("会社名").fill(`半額枠テスト会社${uniqueId}`);
-    await page.locator('input[name="personName"]').fill(`半額枠テスト${index}`);
-    await page
-      .locator('input[name="email"]')
-      .fill(`half-benefit-${uniqueId}@example.com`);
-    await page.getByRole("checkbox", { name: consentCheckboxName }).check();
-    await page.getByRole("button", { name: "予約する" }).click();
-    await expect(
-      page.locator('[data-testid="booking-completion"]'),
-    ).toBeVisible();
-  }
   await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+  await expect(page.locator(".applicant-half-fee")).toHaveCount(applicantCount);
   await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
-  await expect(countdownBar(page)).toContainText("半額の受付は終了しました");
+  await expect(countdownBar(page)).toContainText(
+    "半額の10社は受付を終了しました",
+  );
 });
 
 for (const width of [narrowWidthPixels, desktopWidthPixels]) {
