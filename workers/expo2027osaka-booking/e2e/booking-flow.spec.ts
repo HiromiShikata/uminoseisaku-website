@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { issueTicketCode, maxTicketSerial } from "../src/domain/ticket-code.ts";
 
 const requireEnv = (name: string): string => {
   const value = process.env[name];
@@ -10,7 +11,14 @@ const requireEnv = (name: string): string => {
 
 const pageBaseUrl = requireEnv("PAGE_BASE_URL");
 const bookingApiBaseUrl = requireEnv("BOOKING_API_BASE_URL");
-const testTicketCode = requireEnv("BOOKING_TEST_TICKET_CODE");
+const ticketSigningKey = requireEnv("TICKET_SIGNING_KEY");
+
+const freshTicketCode = async (): Promise<string> =>
+  issueTicketCode({
+    issuedAtEpochSeconds: Math.floor(Date.now() / 1000),
+    serial: Math.floor(Math.random() * maxTicketSerial) + 1,
+    signingKey: ticketSigningKey,
+  });
 
 const invalidTicketCode = "INVALIDTICKET000000";
 const desktopWidthPixels = 1280;
@@ -19,8 +27,8 @@ const viewportHeightPixels = 900;
 const fiveCardsPerRow = 5;
 const applicantCount = 10;
 const consentCheckboxName = /事例としてのご紹介への同意/;
-const consentPriceLines = ["最初の3か月 月額 40,000円", "その後 月額 80,000円"];
-const regularPriceLines = ["月額 80,000円"];
+const consentPriceLines = ["最初の3か月 月額 40,000円（税抜）", "その後 月額 80,000円（税抜）"];
+const regularPriceLines = ["月額 80,000円（税抜）"];
 const bookingEmail = `invitee-${Date.now()}@example.com`;
 
 const ticketPageUrl = (ticketCode: string): string => `${pageBaseUrl}/?ticket=${ticketCode}`;
@@ -42,29 +50,23 @@ const openInvalidTicketPage = async (page: Page): Promise<void> => {
   await page.goto(ticketPageUrl(invalidTicketCode));
 };
 
-const boxOf = async (locator: Locator): Promise<{ y: number; height: number }> => {
-  const box = await locator.boundingBox();
-  if (box === null) throw new Error("element has no bounding box");
-  return { y: box.y, height: box.height };
-};
+const boxOf = async (locator: Locator): Promise<{ y: number; height: number }> =>
+  locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { y: rect.top + window.scrollY, height: rect.height };
+  });
 
 const selectApplicantAndSlot = async (page: Page): Promise<void> => {
   await applicantCards(page).first().click();
   await page.locator('[data-testid="slot-button"]').first().click();
 };
 
-test.beforeAll(async () => {
-  const response = await fetch(`${bookingApiBaseUrl}/api/tickets/${testTicketCode}`);
-  if (!response.ok) {
-    throw new Error(`BOOKING_TEST_TICKET_CODE is not accepted by ${bookingApiBaseUrl}: HTTP ${response.status}`);
-  }
-});
 
 test.describe("expo2027 booking flow at each viewport width", () => {
   for (const width of [narrowWidthPixels, desktopWidthPixels]) {
     test.describe(`viewport ${width}px`, () => {
       test("the ticket page shows ten applicant cards with a one-line pitch and the countdown bar", async ({ page }) => {
-        await openTicketPage(page, width, testTicketCode);
+        await openTicketPage(page, width, await freshTicketCode());
         await expect(applicantCards(page)).toHaveCount(applicantCount);
         const pitches = applicantCards(page).locator('[data-testid="applicant-pitch"]');
         await expect(pitches).toHaveCount(applicantCount);
@@ -82,7 +84,7 @@ test.describe("expo2027 booking flow at each viewport width", () => {
       });
 
       test("choosing an applicant shows the panel directly above the date and time section and can be changed", async ({ page }) => {
-        await openTicketPage(page, width, testTicketCode);
+        await openTicketPage(page, width, await freshTicketCode());
         await applicantCards(page).first().click();
         const panel = selectedApplicantPanel(page);
         await expect(panel).toBeVisible();
@@ -96,7 +98,7 @@ test.describe("expo2027 booking flow at each viewport width", () => {
       });
 
       test("the consent checkbox is unchecked by default and the price line follows it", async ({ page }) => {
-        await openTicketPage(page, width, testTicketCode);
+        await openTicketPage(page, width, await freshTicketCode());
         await selectApplicantAndSlot(page);
         const consent = page.getByRole("checkbox", { name: consentCheckboxName });
         await expect(consent).not.toBeChecked();
@@ -108,10 +110,10 @@ test.describe("expo2027 booking flow at each viewport width", () => {
       });
 
       test("after booking the completion view shows the invited e-mail address", async ({ page }) => {
-        await openTicketPage(page, width, testTicketCode);
+        await openTicketPage(page, width, await freshTicketCode());
         await selectApplicantAndSlot(page);
         await page.getByLabel("会社名").fill("株式会社テスト商事");
-        await page.getByLabel("お名前").fill("テスト 太郎");
+        await page.getByLabel("氏名").fill("テスト 太郎");
         await page.getByLabel("メールアドレス").fill(bookingEmail);
         await page.getByRole("checkbox", { name: consentCheckboxName }).check();
         await page.getByRole("button", { name: "予約する" }).click();
@@ -122,7 +124,7 @@ test.describe("expo2027 booking flow at each viewport width", () => {
 });
 
 test("the applicant grid shows five cards per row at 1280px", async ({ page }) => {
-  await openTicketPage(page, desktopWidthPixels, testTicketCode);
+  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
   await expect(applicantCards(page)).toHaveCount(applicantCount);
   const tops = await applicantCards(page).evaluateAll((elements) =>
     elements.map((element) => element.getBoundingClientRect().top),
@@ -132,14 +134,15 @@ test("the applicant grid shows five cards per row at 1280px", async ({ page }) =
 });
 
 test("the countdown bar stays at the top of the viewport after scrolling down", async ({ page }) => {
-  await openTicketPage(page, narrowWidthPixels, testTicketCode);
+  await openTicketPage(page, narrowWidthPixels, await freshTicketCode());
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(countdownBar(page)).toBeVisible();
-  expect(Math.abs((await boxOf(countdownBar(page))).y)).toBeLessThanOrEqual(1);
+  const bar = await countdownBar(page).boundingBox();
+  expect(Math.abs(bar?.y ?? Number.POSITIVE_INFINITY)).toBeLessThanOrEqual(1);
 });
 
 test("the first guidance sentence mentions the case-study consent", async ({ page }) => {
-  await openTicketPage(page, desktopWidthPixels, testTicketCode);
+  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
   await expect(page.locator('[data-testid="guidance-sentence"]').first()).toContainText("事例としてのご紹介への同意");
 });
 

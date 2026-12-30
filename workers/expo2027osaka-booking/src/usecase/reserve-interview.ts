@@ -1,6 +1,7 @@
 import { benefitDuplicateKeyHashes } from "../domain/benefit.ts";
 import type { InterviewReservation } from "../domain/interview-reservation.ts";
 import { jstDateKey } from "../domain/jst-time.ts";
+import { pendingCutoffIso } from "../domain/interview-slot.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 import { listInterviewSlots } from "./list-interview-slots.ts";
@@ -16,7 +17,7 @@ export type ReserveInterviewInput = {
 };
 
 export type ReserveInterviewOutcome =
-  | { kind: "reserved"; reservation: InterviewReservation }
+  | { kind: "reserved"; reservation: InterviewReservation; invitedEmail: string }
   | { kind: "already-reserved"; reservation: InterviewReservation }
   | { kind: "invalid-ticket" }
   | { kind: "invalid-input"; reason: string }
@@ -42,6 +43,9 @@ export const reserveInterview = async (
   if (ticket === null) return { kind: "invalid-ticket" };
   const reason = validationReason(input);
   if (reason !== null) return { kind: "invalid-input", reason };
+  deps.store.releaseStalePendingReservations(
+    pendingCutoffIso(deps.clock.nowEpochMilliseconds(), deps.config),
+  );
   if (!deps.applicants.some((applicant) => applicant.slug === input.applicantSlug)) {
     return { kind: "invalid-input", reason: "applicantSlug" };
   }
@@ -124,6 +128,7 @@ export const reserveInterview = async (
         calendarEventId: created.calendarEventId,
         meetUrl: created.meetUrl,
       },
+      invitedEmail: input.email,
     };
   } catch (error) {
     deps.store.releasePendingReservation(ticket.ticketCode);

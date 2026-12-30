@@ -131,6 +131,18 @@ export const createDurableObjectExpoReservationStore = (input: {
         ticketCode,
       );
     },
+    releaseStalePendingReservations: (cutoffIso) => {
+      runAtomically(() => {
+        sql.exec(
+          "DELETE FROM benefit_duplicate_keys WHERE ticket_code IN (SELECT ticket_code FROM interview_reservations WHERE status = 'pending' AND reserved_at_iso <= ?)",
+          cutoffIso,
+        );
+        sql.exec(
+          "DELETE FROM interview_reservations WHERE status = 'pending' AND reserved_at_iso <= ?",
+          cutoffIso,
+        );
+      });
+    },
     releasePendingReservation: (ticketCode) => {
       runAtomically(() => {
         const pending = rows(

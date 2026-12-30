@@ -57,6 +57,15 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
         meetUrl,
       });
     },
+    releaseStalePendingReservations: (cutoffIso) => {
+      for (const [ticketCode, stored] of [...reservations.entries()]) {
+        if (stored.status !== "pending" || stored.reservedAtIso > cutoffIso) continue;
+        reservations.delete(ticketCode);
+        for (let index = benefitKeys.length - 1; index >= 0; index--) {
+          if (benefitKeys[index].ticketCode === ticketCode) benefitKeys.splice(index, 1);
+        }
+      }
+    },
     releasePendingReservation: (ticketCode) => {
       const current = reservations.get(ticketCode);
       if (current === undefined || current.status !== "pending") return;

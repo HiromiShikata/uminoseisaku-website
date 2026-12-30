@@ -1,8 +1,10 @@
 import {
+  bookableWindowEpochMilliseconds,
   candidateInterviewStartsEpochMilliseconds,
   overlapsBusyInterval,
+  pendingCutoffIso,
 } from "../domain/interview-slot.ts";
-import { jstDateKey, millisecondsPerDay } from "../domain/jst-time.ts";
+import { jstDateKey } from "../domain/jst-time.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 
 export type InterviewSlotsResult = {
@@ -14,6 +16,7 @@ export const listInterviewSlots = async (
   deps: BookingDependencies,
 ): Promise<InterviewSlotsResult> => {
   const nowEpochMilliseconds = deps.clock.nowEpochMilliseconds();
+  deps.store.releaseStalePendingReservations(pendingCutoffIso(nowEpochMilliseconds, deps.config));
   const candidates = candidateInterviewStartsEpochMilliseconds(
     nowEpochMilliseconds,
     deps.config,
@@ -21,9 +24,8 @@ export const listInterviewSlots = async (
   if (candidates.length === 0) {
     return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso: [] };
   }
-  const windowStart = candidates[0];
-  const windowEnd = candidates[candidates.length - 1] + millisecondsPerDay;
-  const busy = await deps.calendar.listBusyIntervals(windowStart, windowEnd);
+  const window = bookableWindowEpochMilliseconds(deps.config);
+  const busy = await deps.calendar.listBusyIntervals(window.fromEpochMilliseconds, window.toEpochMilliseconds);
   const active = deps.store.listActiveReservations();
   const takenStarts = new Set(active.map((reservation) => Date.parse(reservation.startsAtIso)));
   const countByJstDate = new Map<string, number>();

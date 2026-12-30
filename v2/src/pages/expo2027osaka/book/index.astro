@@ -1,13 +1,15 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import applicants from "../../../data/ai-shain-applicants.json";
+import "../../../styles/expo2027-booking.css";
+
 type AiShainApplicant = {
   slug: string;
   role: string;
   name: string;
+  catch: string;
   monthlyFeeYen: number;
 };
-import "../../../styles/expo2027-booking.css";
 
 const people = applicants as AiShainApplicant[];
 const bookingApiBase = import.meta.env.PUBLIC_BOOKING_API_BASE ?? "";
@@ -20,22 +22,22 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
   ga4={true}
   bodyClass="expo2027-book-page"
 >
-  <Fragment slot="head">
-    <meta name="referrer" content="no-referrer" />
-  </Fragment>
-  <div id="benefit-bar" class="benefit-bar" hidden>
-    <p id="benefit-bar-text">
+  <div id="benefit-bar" class="benefit-bar" data-testid="countdown-bar" hidden>
+    <p id="benefit-bar-text" class="benefit-bar-text">
       <span class="benefit-bar-label">半額の受付</span>
-      <span class="benefit-bar-time" id="benefit-bar-time">あと <span id="benefit-countdown"></span></span>
+      <span class="benefit-bar-time">あと <span id="benefit-countdown"></span></span>
     </p>
   </div>
   <main class="book" data-api-base={bookingApiBase} data-fallback-url={fallbackBookingUrl}>
     <section id="booking-flow" hidden>
       <header class="book-head">
         <h1>どの応募者と面接しますか。</h1>
-        <p id="benefit-lead" class="book-lead">会場でのご予約で、最初の3か月は半額。先着10社。</p>
+        <p id="benefit-lead" class="book-lead" data-testid="guidance-sentence">
+          会場でのご予約は、事例としてのご紹介への同意で最初の3か月が半額。先着10社。
+        </p>
       </header>
 
+      <p class="fee-notice" data-testid="fee-notice">表示の月額料金はすべて（税抜）です。</p>
       <ol class="applicant-grid" id="applicant-grid">
         {
           people.map((person) => (
@@ -43,15 +45,18 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
               <button
                 type="button"
                 class="applicant-card"
+                data-testid="applicant-card"
                 data-slug={person.slug}
                 data-role={person.role}
                 data-name={person.name}
+                data-catch={person.catch}
                 data-monthly-fee={person.monthlyFeeYen}
                 aria-pressed="false"
               >
                 <img src={`/ai-shain/${person.slug}.webp`} alt="" width="200" height="200" loading="lazy" />
                 <span class="applicant-role">{person.role}</span>
                 <span class="applicant-name">{person.name}</span>
+                <span class="applicant-pitch" data-testid="applicant-pitch">{person.catch}</span>
                 <span class="applicant-fee">月額 {person.monthlyFeeYen.toLocaleString("ja-JP")}円</span>
                 <span class="applicant-half-fee" hidden>
                   半額 {Math.round(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円
@@ -62,10 +67,21 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         }
       </ol>
 
-      <section class="slot-picker" aria-labelledby="slot-title">
+      <section id="selected-applicant-panel" class="selected-panel" data-testid="selected-applicant-panel" hidden>
+        <img id="selected-photo" src="" alt="" width="200" height="200" />
+        <div class="selected-body">
+          <p class="applicant-role" id="selected-role"></p>
+          <p class="applicant-name" id="selected-name"></p>
+          <p class="applicant-pitch" id="selected-pitch"></p>
+        </div>
+        <button type="button" id="change-applicant" class="change-applicant" data-testid="change-applicant">変更</button>
+      </section>
+
+      <section class="slot-picker" data-testid="date-time-section" id="date-time-section" aria-labelledby="slot-title">
         <h2 id="slot-title">日時</h2>
         <p id="slot-empty" class="slot-empty" hidden>空きがありません。</p>
         <div id="slot-days" class="slot-days"></div>
+        <button type="button" id="more-days" class="more-days" hidden>ほかの日を見る</button>
         <div id="slot-times" class="slot-times"></div>
       </section>
 
@@ -84,12 +100,13 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         </label>
         <p class="purpose">面接のご連絡と準備に使います。<a href="/privacypolicy/">プライバシーポリシー</a></p>
         <label id="consent-row" class="consent-row" hidden>
-          <input name="caseStudyConsent" type="checkbox" />
-          <span>事例としてのご紹介に同意して、最初の3か月を半額にする</span>
+          <input name="caseStudyConsent" type="checkbox" id="consent-checkbox" />
+          <span>事例としてのご紹介への同意で、最初の3か月を半額にする</span>
         </label>
         <p id="consent-disclosure" class="disclosure" hidden>
           紹介するのは、会社名、任せた役割、使う前と後の変化、ご感想です。公開の前に内容をお確かめいただきます。
         </p>
+        <div id="price-line" class="price-line" hidden></div>
         <p id="form-error" class="form-error" role="alert" hidden></p>
         <button type="submit" class="reserve-button" id="reserve-button">面接を予約する</button>
       </form>
@@ -100,10 +117,11 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       </p>
     </section>
 
-    <section id="booked-view" hidden aria-live="polite">
+    <section id="booked-view" data-testid="booking-completion" hidden aria-live="polite">
       <h1 id="booked-title">面接を予約しました</h1>
       <img id="booked-photo" class="booked-photo" src="" alt="" width="200" height="200" />
       <p id="booked-when" class="booked-when"></p>
+      <p id="booked-invite">招待メールを <span id="booked-email"></span> に送りました。</p>
       <p><a id="booked-meet" href="#" rel="noopener">Google Meet を開く</a></p>
       <p id="booked-benefit" class="booked-benefit" hidden></p>
     </section>
@@ -124,18 +142,22 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       formatYen,
       groupSlotsByJapanDate,
       halfMonthlyFeeYen,
+      priceLinesFor,
+      visibleDayCount,
       type BenefitStatus,
     } from "../../../lib/expo2027-booking";
 
+    type ReservationView = {
+      startsAt: string;
+      applicantSlug: string;
+      meetUrl: string | null;
+      benefitApplied: boolean;
+      invitedEmail?: string | null;
+    };
     type TicketResponse = {
       benefitStatus: BenefitStatus;
       benefitRemainingSeconds: number;
-      reservation: {
-        startsAt: string;
-        applicantSlug: string;
-        meetUrl: string | null;
-        benefitApplied: boolean;
-      } | null;
+      reservation: ReservationView | null;
     };
     type SlotsResponse = { interviewMinutes: number; slotStartsIso: string[] };
 
@@ -145,61 +167,91 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
     const ticket = new URLSearchParams(window.location.search).get("ticket") ?? "";
     const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
       document.getElementById(id) as T;
+    const cardFor = (slug: string | null) =>
+      slug === null
+        ? null
+        : document.querySelector<HTMLButtonElement>(`.applicant-card[data-slug="${slug}"]`);
 
     const showOnly = (view: "flow" | "booked" | "fallback") => {
       $("booking-flow").hidden = view !== "flow";
       $("booked-view").hidden = view !== "booked";
       $("fallback-view").hidden = view !== "fallback";
     };
-    const showNotice = (text: string) => {
-      const notice = $("notice");
-      notice.textContent = text;
-      notice.hidden = text.length === 0;
-    };
     const showFallback = () => {
       showOnly("fallback");
       $<HTMLAnchorElement>("fallback-link").href = fallbackUrl;
     };
+    const showError = (text: string) => {
+      const box = $("form-error");
+      box.textContent = text;
+      box.hidden = false;
+    };
 
-    const requestJson = async <T,>(path: string, init?: RequestInit): Promise<{ status: number; body: T }> => {
-      const response = await fetch(`${apiBase}${path}`, init);
+    const requestJson = async <T,>(path: string): Promise<{ status: number; body: T }> => {
+      const response = await fetch(`${apiBase}${path}`);
       return { status: response.status, body: (await response.json()) as T };
     };
 
     let selectedSlug: string | null = null;
     let selectedStartsAt: string | null = null;
     let benefitOpen = false;
+    let countdownTimer: number | undefined;
+
+    const renderPriceLine = () => {
+      const price = $("price-line");
+      const card = cardFor(selectedSlug);
+      if (card === null) {
+        price.hidden = true;
+        return;
+      }
+      const monthly = Number(card.dataset.monthlyFee);
+      const consent = benefitOpen && $<HTMLInputElement>("consent-checkbox").checked;
+      price.replaceChildren(
+        ...priceLinesFor({ monthlyFeeYen: monthly, caseStudyConsent: consent }).map((line) => {
+          const span = document.createElement("span");
+          span.dataset.testid = "price-line";
+          span.textContent = line;
+          return span;
+        }),
+      );
+      price.hidden = false;
+    };
 
     const setBenefitState = (status: BenefitStatus, remainingSeconds: number) => {
+      window.clearTimeout(countdownTimer);
       const headline = benefitHeadlineFor(status);
       benefitOpen = status === "open";
       const bar = $("benefit-bar");
       bar.hidden = !benefitOpen && headline === null;
-      if (headline !== null) {
-        $("benefit-bar-text").textContent = headline;
-      }
       $("benefit-lead").hidden = !benefitOpen;
       $("consent-row").hidden = !benefitOpen;
       $("consent-disclosure").hidden = !benefitOpen;
+      if (!benefitOpen) {
+        $<HTMLInputElement>("consent-checkbox").checked = false;
+      }
       for (const half of document.querySelectorAll<HTMLElement>(".applicant-half-fee")) {
         half.hidden = !benefitOpen;
+      }
+      if (!benefitOpen && headline !== null) {
+        $("benefit-bar-text").textContent = headline;
       }
       if (benefitOpen) {
         const startedAt = performance.now();
         const tick = () => {
-          const elapsed = (performance.now() - startedAt) / 1000;
-          const left = remainingSeconds - elapsed;
-          $("benefit-countdown").textContent = formatCountdown(left);
+          const left = remainingSeconds - (performance.now() - startedAt) / 1000;
           if (left <= 0) {
             setBenefitState("expired", 0);
             return;
           }
-          window.setTimeout(tick, 1000);
+          $("benefit-countdown").textContent = formatCountdown(left);
+          countdownTimer = window.setTimeout(tick, 1000);
         };
+        $("benefit-bar-text").innerHTML =
+          '<span class="benefit-bar-label">半額の受付</span><span class="benefit-bar-time">あと <span id="benefit-countdown"></span></span>';
         bar.hidden = false;
-        $("benefit-bar-text").querySelector(".benefit-bar-label")!.textContent = "半額の受付";
         tick();
       }
+      renderPriceLine();
     };
 
     const renderApplicantHalfFees = () => {
@@ -210,29 +262,6 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       }
     };
 
-    const renderSlots = (slotStartsIso: string[]) => {
-      const days = $("slot-days");
-      const times = $("slot-times");
-      days.replaceChildren();
-      times.replaceChildren();
-      $("slot-empty").hidden = slotStartsIso.length > 0;
-      const groups = groupSlotsByJapanDate(slotStartsIso.map((startsAtIso) => ({ startsAtIso })));
-      groups.forEach((group, index) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "slot-day";
-        chip.textContent = group.label;
-        chip.setAttribute("aria-pressed", String(index === 0));
-        chip.addEventListener("click", () => {
-          for (const other of days.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
-          chip.setAttribute("aria-pressed", "true");
-          renderTimes(group.startsAtIsos);
-        });
-        days.appendChild(chip);
-        if (index === 0) renderTimes(group.startsAtIsos);
-      });
-    };
-
     const renderTimes = (startsAtIsos: string[]) => {
       const times = $("slot-times");
       times.replaceChildren();
@@ -240,6 +269,7 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "slot-time";
+        button.dataset.testid = "slot-button";
         button.textContent = formatJapanDateTime(startsAtIso).timeLabel;
         button.dataset.startsAt = startsAtIso;
         button.setAttribute("aria-pressed", String(startsAtIso === selectedStartsAt));
@@ -252,14 +282,60 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       }
     };
 
-    const renderBooked = (reservation: { startsAt: string; applicantSlug: string; meetUrl: string | null; benefitApplied: boolean }) => {
-      const card = document.querySelector<HTMLButtonElement>(`.applicant-card[data-slug="${reservation.applicantSlug}"]`);
-      const name = card?.dataset.name ?? "";
-      $("booked-title").textContent = `${name}との面接を予約しました`;
+    const renderSlots = (slotStartsIso: string[]) => {
+      const days = $("slot-days");
+      const more = $<HTMLButtonElement>("more-days");
+      days.replaceChildren();
+      $("slot-times").replaceChildren();
+      $("slot-empty").hidden = slotStartsIso.length > 0;
+      const groups = groupSlotsByJapanDate(slotStartsIso.map((startsAtIso) => ({ startsAtIso })));
+      groups.forEach((group, index) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "slot-day";
+        chip.textContent = group.label;
+        chip.setAttribute("aria-pressed", String(index === 0));
+        if (index >= visibleDayCount) chip.hidden = true;
+        chip.addEventListener("click", () => {
+          for (const other of days.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
+          chip.setAttribute("aria-pressed", "true");
+          renderTimes(group.startsAtIsos);
+        });
+        days.appendChild(chip);
+        if (index === 0) renderTimes(group.startsAtIsos);
+      });
+      more.hidden = groups.length <= visibleDayCount;
+      more.onclick = () => {
+        for (const chip of days.querySelectorAll<HTMLButtonElement>(".slot-day")) chip.hidden = false;
+        more.hidden = true;
+      };
+    };
+
+    const renderSelectedApplicant = () => {
+      const card = cardFor(selectedSlug);
+      const panel = $("selected-applicant-panel");
+      if (card === null || selectedSlug === null) {
+        panel.hidden = true;
+        return;
+      }
+      const photo = $<HTMLImageElement>("selected-photo");
+      photo.src = `/ai-shain/${selectedSlug}.webp`;
+      $("selected-role").textContent = card.dataset.role ?? "";
+      $("selected-name").textContent = card.dataset.name ?? "";
+      $("selected-pitch").textContent = card.dataset.catch ?? "";
+      panel.hidden = false;
+    };
+
+    const renderBooked = (reservation: ReservationView) => {
+      const card = cardFor(reservation.applicantSlug);
+      $("booked-title").textContent = `${card?.dataset.name ?? ""}との面接を予約しました`;
       const photo = $<HTMLImageElement>("booked-photo");
       photo.src = `/ai-shain/${reservation.applicantSlug}.webp`;
       const when = formatJapanDateTime(reservation.startsAt);
       $("booked-when").textContent = `${when.dateLabel} ${when.timeLabel}（日本時間）、30分`;
+      const invite = $("booked-invite");
+      invite.hidden = !reservation.invitedEmail;
+      $("booked-email").textContent = reservation.invitedEmail ?? "";
       const meet = $<HTMLAnchorElement>("booked-meet");
       meet.href = reservation.meetUrl ?? "#";
       const benefit = $("booked-benefit");
@@ -298,17 +374,24 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       for (const other of document.querySelectorAll<HTMLButtonElement>(".applicant-card")) {
         other.setAttribute("aria-pressed", String(other === card));
       }
+      renderSelectedApplicant();
+      renderPriceLine();
+      $("date-time-section").scrollIntoView({ behavior: "smooth", block: "start" });
     });
+
+    $("change-applicant").addEventListener("click", () => {
+      $("applicant-grid").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    $("consent-checkbox").addEventListener("change", renderPriceLine);
 
     $("reserve-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget as HTMLFormElement;
       const data = new FormData(form);
-      const errorBox = $("form-error");
-      errorBox.hidden = true;
+      $("form-error").hidden = true;
       if (selectedSlug === null || selectedStartsAt === null) {
-        errorBox.textContent = "応募者と日時を選んでください。";
-        errorBox.hidden = false;
+        showError("応募者と日時を選んでください。");
         return;
       }
       if (!form.reportValidity()) return;
@@ -328,8 +411,7 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       });
       button.disabled = false;
       if (result.status === 200) {
-        const body = (await result.json()) as { startsAt: string; applicantSlug: string; meetUrl: string | null; benefitApplied: boolean };
-        renderBooked(body);
+        renderBooked((await result.json()) as ReservationView);
         return;
       }
       if (result.status === 403) {
@@ -337,18 +419,18 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         return;
       }
       if (result.status === 409) {
-        errorBox.textContent = "その時間は埋まりました。別の日時を選んでください。";
-        errorBox.hidden = false;
+        showError("その時間は埋まりました。別の日時を選んでください。");
         const slots = await requestJson<SlotsResponse>("/api/interview-slots");
         renderSlots(slots.body.slotStartsIso);
         return;
       }
-      errorBox.textContent = "予約できませんでした。少し後に、もう一度お試しください。";
-      errorBox.hidden = false;
+      showError("予約できませんでした。少し後に、もう一度お試しください。");
     });
 
     load().catch(() => {
-      showNotice("読み込めませんでした。少し後に、もう一度お試しください。");
+      const notice = $("notice");
+      notice.textContent = "読み込めませんでした。少し後に、もう一度お試しください。";
+      notice.hidden = false;
     });
   </script>
 </BaseLayout>

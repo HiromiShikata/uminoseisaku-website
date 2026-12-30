@@ -72,7 +72,8 @@ describe("reserveInterview acceptance rows", () => {
     const { deps, store } = createTestDependencies();
     for (let index = 0; index < 10; index++) {
       const ticket = await ticketIssuedSecondsAgo(60, index + 1);
-      const startsAtIso = `2027-01-${String(13 + index).padStart(2, "0")}T05:00:00.000Z`;
+      const weekdayDays = [13, 14, 15, 18, 19, 20, 21, 22, 25, 26];
+      const startsAtIso = `2027-01-${String(weekdayDays[index]).padStart(2, "0")}T05:00:00.000Z`;
       const outcome = await reserveInterview(
         deps,
         reservationInput(ticket, { startsAtIso, companyName: `会社${index}`, email: `p${index}@company${index}.example` }),

@@ -19,7 +19,10 @@ export const bookingConfig: InterviewBookingConfig = {
   closingHourJst: 19,
   benefitLimit: 10,
   benefitWindowSeconds: 10 * 60,
-  slotSearchDays: 21,
+  firstBookableDayJst: "2027-01-22",
+  lastBookableDayJst: "2027-02-19",
+  excludedDaysJst: ["2027-02-11"],
+  pendingReservationTimeoutSeconds: 120,
 };
 
 const accessTokenProviderFrom = (env: BookingEnv): AccessTokenProvider => {

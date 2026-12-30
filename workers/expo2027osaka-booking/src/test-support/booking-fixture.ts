@@ -13,6 +13,13 @@ import type {
 export const fixedNowEpochMilliseconds = Date.parse("2027-01-13T00:00:00.000Z");
 export const testSigningKey = "test-signing-key-for-unit-tests";
 export const testApplicantSlug = applicantRoles[0].slug;
+const testWindowConfig: InterviewBookingConfig = {
+  ...bookingConfig,
+  firstBookableDayJst: "2027-01-13",
+  lastBookableDayJst: "2027-03-31",
+  excludedDaysJst: [],
+};
+
 export const testHostEmails = ["host@example.com"];
 
 export const ticketIssuedSecondsAgo = async (ageSeconds: number, serial = 1): Promise<string> =>
@@ -74,7 +81,7 @@ export const createTestDependencies = (
     clock: { nowEpochMilliseconds: () => nowEpochMilliseconds },
     store,
     calendar,
-    config: options.config ?? bookingConfig,
+    config: options.config ?? testWindowConfig,
     applicants: applicantRoles,
     hostEmails: testHostEmails,
   };

@@ -19,9 +19,11 @@ export const formatCountdown = (remainingSeconds: number): string => {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 };
 
-export const halfMonthlyFeeYen = (monthlyFeeYen: number): number => monthlyFeeYen / 2;
+export const halfMonthlyFeeYen = (monthlyFeeYen: number): number =>
+  monthlyFeeYen / 2;
 
-export const formatYen = (amount: number): string => `${amount.toLocaleString("ja-JP")}円`;
+export const formatYen = (amount: number): string =>
+  `${amount.toLocaleString("ja-JP")}円`;
 
 const japanDateParts = (iso: string) => {
   const parts = new Intl.DateTimeFormat("ja-JP", {
@@ -43,16 +45,24 @@ const japanDateParts = (iso: string) => {
   };
 };
 
-export const formatJapanDateTime = (iso: string): { dateLabel: string; timeLabel: string } => {
+export const formatJapanDateTime = (
+  iso: string,
+): { dateLabel: string; timeLabel: string } => {
   const { dateLabel, timeLabel } = japanDateParts(iso);
   return { dateLabel, timeLabel };
 };
 
-export const groupSlotsByJapanDate = (slots: InterviewSlotView[]): SlotDayGroup[] => {
+export const groupSlotsByJapanDate = (
+  slots: InterviewSlotView[],
+): SlotDayGroup[] => {
   const groups = new Map<string, SlotDayGroup>();
   for (const slot of slots) {
     const { dateKey, dateLabel } = japanDateParts(slot.startsAtIso);
-    const group = groups.get(dateKey) ?? { dateKey, label: dateLabel, startsAtIsos: [] };
+    const group = groups.get(dateKey) ?? {
+      dateKey,
+      label: dateLabel,
+      startsAtIsos: [],
+    };
     group.startsAtIsos.push(slot.startsAtIso);
     groups.set(dateKey, group);
   }
@@ -72,3 +82,16 @@ export const benefitHeadlineFor = (status: BenefitStatus): string | null => {
       return null;
   }
 };
+
+export const visibleDayCount = 5;
+
+export const priceLinesFor = (input: {
+  monthlyFeeYen: number;
+  caseStudyConsent: boolean;
+}): string[] =>
+  input.caseStudyConsent
+    ? [
+        `最初の3か月 月額 ${formatYen(halfMonthlyFeeYen(input.monthlyFeeYen))}（税抜）`,
+        `その後 月額 ${formatYen(input.monthlyFeeYen)}（税抜）`,
+      ]
+    : [`月額 ${formatYen(input.monthlyFeeYen)}（税抜）`];

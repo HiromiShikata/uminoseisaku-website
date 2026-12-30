@@ -9,6 +9,7 @@ import {
   ticketIssuedSecondsAgo,
 } from "../test-support/booking-fixture.ts";
 import type { ExpoReservationStore } from "./ports.ts";
+import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
 
 const japanOffsetMilliseconds = 9 * 60 * 60 * 1000;
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
@@ -79,12 +80,12 @@ describe("listInterviewSlots offers only bookable days", () => {
     { dayKey: "2027-02-20", offered: false },
     { dayKey: "2027-02-22", offered: false },
   ])("$dayKey offered: $offered", async ({ dayKey, offered }) => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     expect((await offeredSlotDayKeys(deps)).includes(dayKey)).toBe(offered);
   });
 
   it("every offered slot falls on a bookable day when the clock is before the window", async () => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     const dayKeys = await offeredSlotDayKeys(deps);
     expect(dayKeys.length).toBeGreaterThan(0);
     for (const dayKey of dayKeys) {
@@ -93,20 +94,20 @@ describe("listInterviewSlots offers only bookable days", () => {
   });
 
   it("the first offered slot is at 10:00 Japan time on the first bookable day", async () => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     const { slotStartsIso } = await listInterviewSlots(deps);
     expect(slotStartsIso[0]).toBe("2027-01-22T01:00:00.000Z");
   });
 
   it("offers nothing when the clock is after the last bookable day", async () => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: Date.parse("2027-02-19T15:00:00.000Z") });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: Date.parse("2027-02-19T15:00:00.000Z") });
     expect(await listInterviewSlots(deps)).toMatchObject({ slotStartsIso: [] });
   });
 });
 
 describe("listInterviewSlots asks the calendar for busy time over the bookable window", () => {
   it("queries from the first bookable day's Japan midnight to the end of the last bookable day", async () => {
-    const { deps, calendar } = createTestDependencies({ nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
+    const { deps, calendar } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     await listInterviewSlots(deps);
     expect(calendar.busyQueries).toEqual([
       {
@@ -119,7 +120,7 @@ describe("listInterviewSlots asks the calendar for busy time over the bookable w
 
 describe("listInterviewSlots keeps the minimum notice, opening hours and half-hour grid", () => {
   it("offers no slot earlier than four hours from now", async () => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: Date.parse("2027-01-22T01:00:00.000Z") });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: Date.parse("2027-01-22T01:00:00.000Z") });
     const { slotStartsIso } = await listInterviewSlots(deps);
     expect(slotStartsIso[0]).toBe("2027-01-22T05:00:00.000Z");
   });
@@ -131,13 +132,13 @@ describe("listInterviewSlots keeps the minimum notice, opening hours and half-ho
     { name: "18:30 Japan time is the last slot", startIso: "2027-01-22T09:30:00.000Z", offered: true },
     { name: "19:00 Japan time is after closing", startIso: "2027-01-22T10:00:00.000Z", offered: false },
   ])("$name", async ({ startIso, offered }) => {
-    const { deps } = createTestDependencies({ nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     const { slotStartsIso } = await listInterviewSlots(deps);
     expect(slotStartsIso.includes(startIso)).toBe(offered);
   });
 
   it("stops offering a day once three reservations are made on it", async () => {
-    const { deps } = createTestDependencies();
+    const { deps } = createTestDependencies({ config: bookingConfig });
     const startsAtIsos = ["2027-01-25T01:00:00.000Z", "2027-01-25T01:30:00.000Z", "2027-01-25T02:00:00.000Z"];
     for (const [index, startsAtIso] of startsAtIsos.entries()) {
       const ticket = await ticketIssuedSecondsAgo(60, index + 1);
@@ -176,6 +177,7 @@ describe("listInterviewSlots keeps the minimum notice, opening hours and half-ho
     },
   ])("$name", async ({ busyStartIso, busyEndIso, slotIso, offered }) => {
     const { deps } = createTestDependencies({
+      config: bookingConfig,
       nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds,
       busy: [{ startEpochMilliseconds: Date.parse(busyStartIso), endEpochMilliseconds: Date.parse(busyEndIso) }],
     });
@@ -189,7 +191,7 @@ describe("listInterviewSlots ignores a pending reservation older than 120 second
     { ageSeconds: 119, offered: false },
     { ageSeconds: 121, offered: true },
   ])("a pending reservation aged $ageSeconds seconds: slot offered is $offered", async ({ ageSeconds, offered }) => {
-    const { deps, store } = createTestDependencies();
+    const { deps, store } = createTestDependencies({ config: bookingConfig });
     insertPendingReservation(store, {
       ticketCode: "STALE-PENDING-TICKET-01",
       startsAtIso: "2027-01-25T01:00:00.000Z",

@@ -30,6 +30,7 @@ export type ExpoReservationStore = {
     meetUrl: string;
   }): void;
   releasePendingReservation(ticketCode: string): void;
+  releaseStalePendingReservations(cutoffIso: string): void;
 };
 
 export type CreateInterviewEventInput = {

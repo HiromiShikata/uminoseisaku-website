@@ -8,7 +8,7 @@ import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
 describe("candidateInterviewStartsEpochMilliseconds", () => {
   it("starts no earlier than the lead time and stays inside the opening hours in Japan time", () => {
     const now = Date.parse("2027-01-13T00:00:00.000Z");
-    const starts = candidateInterviewStartsEpochMilliseconds(now, { ...bookingConfig, slotSearchDays: 1 });
+    const starts = candidateInterviewStartsEpochMilliseconds(now, { ...bookingConfig, firstBookableDayJst: "2027-01-13", lastBookableDayJst: "2027-01-13", excludedDaysJst: [] });
     expect(new Date(starts[0]).toISOString()).toBe("2027-01-13T04:00:00.000Z");
     expect(new Date(starts[starts.length - 1]).toISOString()).toBe("2027-01-13T09:30:00.000Z");
   });

@@ -50,7 +50,10 @@ describe("money and dates", () => {
       { startsAtIso: "2027-01-13T04:30:00.000Z" },
       { startsAtIso: "2027-01-14T05:00:00.000Z" },
     ]);
-    expect(groups.map((group) => group.dateKey)).toEqual(["2027-01-13", "2027-01-14"]);
+    expect(groups.map((group) => group.dateKey)).toEqual([
+      "2027-01-13",
+      "2027-01-14",
+    ]);
     expect(groups[0].startsAtIsos).toHaveLength(2);
   });
 });
@@ -59,15 +62,23 @@ describe("priceLinesFor", () => {
   it.each([
     {
       caseStudyConsent: true,
-      expected: ["最初の3か月 月額 40,000円", "その後 月額 80,000円"],
+      expected: [
+        "最初の3か月 月額 40,000円（税抜）",
+        "その後 月額 80,000円（税抜）",
+      ],
     },
     {
       caseStudyConsent: false,
-      expected: ["月額 80,000円"],
+      expected: ["月額 80,000円（税抜）"],
     },
-  ])("with caseStudyConsent $caseStudyConsent returns the price lines", ({ caseStudyConsent, expected }) => {
-    expect(priceLinesFor({ monthlyFeeYen: 80000, caseStudyConsent })).toEqual(expected);
-  });
+  ])(
+    "with caseStudyConsent $caseStudyConsent returns the price lines",
+    ({ caseStudyConsent, expected }) => {
+      expect(priceLinesFor({ monthlyFeeYen: 80000, caseStudyConsent })).toEqual(
+        expected,
+      );
+    },
+  );
 });
 
 describe("visibleDayCount", () => {

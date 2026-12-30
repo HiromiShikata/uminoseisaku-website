@@ -3,6 +3,7 @@ import {
   type BenefitStatus,
 } from "../domain/benefit.ts";
 import type { InterviewReservation } from "../domain/interview-reservation.ts";
+import { pendingCutoffIso } from "../domain/interview-slot.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 
@@ -21,6 +22,9 @@ export const getTicketStatus = async (
 ): Promise<TicketStatusResult> => {
   const ticket = await verifyTicketCode(ticketText, deps.ticketSigningKey);
   if (ticket === null) return { kind: "invalid" };
+  deps.store.releaseStalePendingReservations(
+    pendingCutoffIso(deps.clock.nowEpochMilliseconds(), deps.config),
+  );
   const nowEpochSeconds = Math.floor(deps.clock.nowEpochMilliseconds() / 1000);
   const ageSeconds = nowEpochSeconds - ticket.issuedAtEpochSeconds;
   const reservation = deps.store.findReservation(ticket.ticketCode);
