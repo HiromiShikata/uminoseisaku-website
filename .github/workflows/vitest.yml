@@ -10,6 +10,7 @@ on:
       - 'docs/guide/ai/**'
       - 'docs/js/**'
       - 'docs/expo2026/**'
+      - 'docs/expo2027osaka/**'
       - 'docs/data-analysis/**'
       - '.github/workflows/vitest.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - 'docs/guide/ai/**'
       - 'docs/js/**'
       - 'docs/expo2026/**'
+      - 'docs/expo2027osaka/**'
       - 'docs/data-analysis/**'
       - '.github/workflows/vitest.yml'
 
@@ -82,7 +84,7 @@ jobs:
         id: scope
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet HEAD^1 HEAD -- v2 .github/workflows/vitest.yml; then
+          if git diff --quiet HEAD^1 HEAD -- v2 docs/expo2027osaka .github/workflows/vitest.yml; then
             echo "v2_changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "v2_changed=true" >> "$GITHUB_OUTPUT"
@@ -101,6 +103,11 @@ jobs:
   layout-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    strategy:
+      matrix:
+        feature_flag: ['off', 'on']
+    env:
+      FEATURE_EXPO2027OSAKA_POC: ${{ matrix.feature_flag }}
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -131,14 +138,25 @@ jobs:
       - name: Install the fonts the reference layout was measured with
         run: sudo apt-get install -y fonts-takao-pgothic fonts-noto-core
 
-      - name: Run PoC flag-off e2e tests
+      - name: Run layout e2e tests
         working-directory: v2
-        run: npx playwright test e2e/poc-flag.spec.ts
+        run: npx playwright test
 
-      - name: Build Astro site with PoC enabled
-        working-directory: v2
-        run: FEATURE_EXPO2027OSAKA_POC=on npm run build
+  expo2027osaka-poc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
 
-      - name: Run layout e2e tests with PoC enabled
-        working-directory: v2
-        run: FEATURE_EXPO2027OSAKA_POC=on npx playwright test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Run PoC tests
+        run: node --test docs/expo2027osaka/poc/poc-attribution.test.js docs/expo2027osaka/poc/poc-view.test.js
