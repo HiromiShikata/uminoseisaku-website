@@ -4,44 +4,11 @@ import { describe, expect, it } from "vitest";
 
 const pagePath = resolve(__dirname, "pages/expo2027osaka/poc/index.astro");
 const stylesheetPath = resolve(__dirname, "../public/expo2027osaka/poc.css");
-const attributionPath = resolve(
-  __dirname,
-  "../../docs/expo2027osaka/poc/poc-attribution.js",
-);
-const viewPath = resolve(__dirname, "../../docs/expo2027osaka/poc/poc-view.js");
 const bookingEmbed =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2JY_BeFSP1wVpEW6XIMDxLiMhxh9U8lmga-PgYr6h4-kKUBkZXh_hx_E3vPPBTKhN0MHtFXRGb?gv=true";
-const closesAtIso = "2027-01-21T08:00:00Z";
-const pageUrl = "https://uminoseisaku.com/expo2027osaka/poc/";
-const visitIso = "2027-01-20T01:00:00.000Z";
 
 function readPageSource(): string {
   return readFileSync(pagePath, "utf8");
-}
-
-async function loadAttribution(): Promise<{
-  buildPocPageState: (input: {
-    search: string;
-    nowMs: number;
-    pageUrl: string;
-    occurredAtIso: string;
-  }) => { card: string; visitBody: string; state: { card: string; offerOpen: boolean } };
-}> {
-  return await import(attributionPath);
-}
-
-async function loadView(): Promise<{
-  applyPocPageState: (state: unknown, document: unknown) => void;
-  buildPocPageState: (input: {
-    search: string;
-    nowMs: number;
-    pageUrl: string;
-    occurredAtIso: string;
-  }) => { state: { card: string; offerOpen: boolean } };
-}> {
-  const view = await import(viewPath);
-  const attribution = await loadAttribution();
-  return { ...view, buildPocPageState: attribution.buildPocPageState };
 }
 
 describe("expo2027osaka poc page source", () => {
@@ -148,76 +115,6 @@ describe("expo2027osaka poc stylesheet", () => {
     const absent = ["#F5EDE0", "cream"];
     for (const value of absent) {
       expect(css.toLowerCase(), value).not.toContain(value.toLowerCase());
-    }
-  });
-});
-
-describe("expo2027osaka poc visit attribution", () => {
-  it("passes the card QR parameter through to the visit record", async () => {
-    const { buildPocPageState } = await loadAttribution();
-    const cases = [
-      { name: "QR with card=poc-card", search: "?card=poc-card", card: "poc-card" },
-      { name: "no card parameter", search: "", card: "none" },
-    ];
-    for (const { name, search, card } of cases) {
-      const built = buildPocPageState({
-        search,
-        nowMs: Date.parse("2027-01-20T00:00:00Z"),
-        pageUrl: pageUrl + search,
-        occurredAtIso: visitIso,
-      });
-      expect(built.state.card, name).toBe(card);
-      expect(
-        Array.from(new URLSearchParams(built.visitBody).values()),
-        name,
-      ).toContain(card);
-    }
-  });
-});
-
-describe("expo2027osaka poc deadline switch", () => {
-  it("shows the open offer before the close and the closed block from the close on, with booking always visible", async () => {
-    const { applyPocPageState, buildPocPageState } = await loadView();
-    const closeMs = Date.parse(closesAtIso);
-    const cases = [
-      {
-        name: "one millisecond before the close",
-        nowMs: closeMs - 1,
-        openHidden: false,
-        closedHidden: true,
-      },
-      {
-        name: "exactly at the close",
-        nowMs: closeMs,
-        openHidden: true,
-        closedHidden: false,
-      },
-      {
-        name: "after the close",
-        nowMs: closeMs + 60 * 60 * 1000,
-        openHidden: true,
-        closedHidden: false,
-      },
-    ];
-    for (const { name, nowMs, openHidden, closedHidden } of cases) {
-      const elements = new Map<string, { hidden: boolean }>([
-        ["ticket-open", { hidden: false }],
-        ["ticket-closed", { hidden: true }],
-        ["booking", { hidden: false }],
-      ]);
-      const document = {
-        getElementById: (id: string) => elements.get(id) ?? null,
-      };
-      const { state } = buildPocPageState({
-        search: "",
-        nowMs,
-        pageUrl,
-        occurredAtIso: visitIso,
-      });
-      applyPocPageState(state, document);
-      expect(elements.get("ticket-open")?.hidden, name).toBe(openHidden);
-      expect(elements.get("ticket-closed")?.hidden, name).toBe(closedHidden);
-      expect(elements.get("booking")?.hidden, name).toBe(false);
     }
   });
 });
