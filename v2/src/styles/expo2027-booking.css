@@ -117,10 +117,10 @@
 
 .selected-panel {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: var(--space-2);
   align-items: center;
-  padding: var(--space-3);
+  padding: var(--space-2);
   margin: 0 0 var(--space-6);
   background: var(--color-surface);
   border: 2px solid var(--color-accent);
@@ -133,6 +133,12 @@
 
 .selected-body {
   min-width: 0;
+}
+
+#selected-photo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
 }
 
 .selected-body .applicant-pitch {

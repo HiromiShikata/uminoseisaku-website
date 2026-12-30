@@ -134,7 +134,9 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
     </section>
 
     <section id="fallback-view" hidden>
-      <h1>30分の予約</h1>
+      <h1>この券では予約できません</h1>
+      <p>券のQRコードを、もう一度読み取ってください。</p>
+      <p>読み取れないときは、こちらからご予約いただけます。</p>
       <p><a id="fallback-link" href={fallbackBookingUrl} rel="noopener">30分の予約ページを開く</a></p>
     </section>
 
@@ -391,7 +393,6 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       }
       renderSelectedApplicant();
       renderPriceLine();
-      $("date-time-section").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     $("change-applicant").addEventListener("click", () => {
