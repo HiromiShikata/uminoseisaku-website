@@ -75,7 +75,7 @@ describe("expo2027osaka poc page rendered output", () => {
       "LINE・楽天・リクルート出身のPMがいるチームが",
     );
     expect(normalizedText(page.querySelector("h1"))).toBe(
-      "AIエージェントのPoCを 請負で、300万円（税抜）から",
+      "AIエージェントのPoCを請負で、300万円（税抜）から",
     );
   });
 

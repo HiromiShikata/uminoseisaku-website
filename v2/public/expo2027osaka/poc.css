@@ -49,6 +49,11 @@ body.poc-page .hero h1 {
   line-height: 1.35;
 }
 
+body.poc-page .hero .h1-line {
+  display: block;
+  white-space: nowrap;
+}
+
 .lead {
   margin: 0 0 8px;
   font-size: 18px;
