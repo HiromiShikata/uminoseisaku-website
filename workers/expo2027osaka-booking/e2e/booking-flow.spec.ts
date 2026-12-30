@@ -71,7 +71,7 @@ test.describe("expo2027 booking flow at each viewport width", () => {
             firstApplicant.monthlyFeeYen / 2,
           ).toLocaleString("ja-JP");
           await expect(applicantCards(page).first()).toContainText(
-            `半額 ${halfFee}円（税抜）`,
+            `半額 ${halfFee}円`,
           );
         });
       }

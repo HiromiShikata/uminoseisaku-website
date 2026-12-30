@@ -45,7 +45,7 @@ export const ApplicantGrid = ({
             月額 {person.monthlyFeeYen.toLocaleString("ja-JP")}円
           </span>
           <span className="applicant-half-fee" hidden={!benefitOpen}>
-            半額 {formatYen(halfMonthlyFeeYen(person.monthlyFeeYen))}（税抜）
+            半額 {formatYen(halfMonthlyFeeYen(person.monthlyFeeYen))}
           </span>
         </button>
       </li>
