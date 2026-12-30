@@ -152,6 +152,8 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       groupSlotsByJapanDate,
       halfMonthlyFeeYen,
       priceLinesFor,
+      regularBookingMessageFor,
+      type BenefitNotAppliedReason,
       visibleDayCount,
       type BenefitStatus,
     } from "../../../lib/expo2027-booking";
@@ -161,6 +163,7 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       applicantSlug: string;
       meetUrl: string | null;
       benefitApplied: boolean;
+      benefitReason?: BenefitNotAppliedReason | null;
       invitedEmail?: string | null;
     };
     type TicketResponse = {
@@ -359,7 +362,10 @@ const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       benefit.hidden = false;
       benefit.textContent = reservation.benefitApplied
         ? "最初の3か月は半額の対象です。"
-        : "通常の月額での予約です。";
+        : regularBookingMessageFor({
+            reason: reservation.benefitReason ?? null,
+            monthlyFeeYen: Number(card?.dataset.monthlyFee ?? 0),
+          });
       showOnly("booked");
     };
 

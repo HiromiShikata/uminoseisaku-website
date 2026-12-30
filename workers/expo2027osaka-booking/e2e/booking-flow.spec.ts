@@ -303,23 +303,19 @@ for (const width of [narrowWidthPixels, desktopWidthPixels]) {
       await expect(panel).toBeVisible();
       const heading = page.locator("#slot-title");
       const firstDate = page.locator("#slot-days button").first();
+      await expect(firstDate).toBeVisible();
       await expect(async () => {
         const barBox = await countdownBar(page).boundingBox();
-        const panelBox = await panel.boundingBox();
-        if (barBox === null || panelBox === null)
-          throw new Error("element has no bounding box");
-        expect(panelBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
+        const viewport = page.viewportSize();
+        if (barBox === null || viewport === null)
+          throw new Error("countdown bar or viewport is missing");
+        for (const target of [panel, heading, firstDate]) {
+          const box = await target.boundingBox();
+          if (box === null) throw new Error("element has no bounding box");
+          expect(box.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
+          expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+        }
       }).toPass();
-      const viewport = page.viewportSize();
-      const barBox = await countdownBar(page).boundingBox();
-      if (viewport === null || barBox === null)
-        throw new Error("viewport or countdown bar is missing");
-      for (const target of [panel, heading, firstDate]) {
-        const box = await target.boundingBox();
-        if (box === null) throw new Error("element has no bounding box");
-        expect(box.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
-        expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-      }
     });
   });
 }

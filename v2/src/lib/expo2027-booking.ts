@@ -95,3 +95,24 @@ export const priceLinesFor = (input: {
         `その後 月額 ${formatYen(input.monthlyFeeYen)}（税抜）`,
       ]
     : [`月額 ${formatYen(input.monthlyFeeYen)}（税抜）`];
+
+export type BenefitNotAppliedReason =
+  "no-consent" | "window-expired" | "seats-full" | "company-already-used";
+
+export const regularBookingMessageFor = (input: {
+  reason: BenefitNotAppliedReason | null;
+  monthlyFeeYen: number;
+}): string => {
+  const regularFee = `通常の月額（${formatYen(input.monthlyFeeYen)}・税抜）での予約です。`;
+  switch (input.reason) {
+    case "company-already-used":
+      return `半額は1社1名のため、${regularFee}`;
+    case "window-expired":
+      return `10分を過ぎたため、${regularFee}`;
+    case "seats-full":
+      return `半額の10社に届いたため、${regularFee}`;
+    case "no-consent":
+    case null:
+      return regularFee;
+  }
+};

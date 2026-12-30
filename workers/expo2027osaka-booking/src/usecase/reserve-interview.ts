@@ -16,8 +16,15 @@ export type ReserveInterviewInput = {
   caseStudyConsent: boolean;
 };
 
+export type BenefitNotAppliedReason = "no-consent" | "window-expired" | "seats-full" | "company-already-used";
+
 export type ReserveInterviewOutcome =
-  | { kind: "reserved"; reservation: InterviewReservation; invitedEmail: string }
+  | {
+      kind: "reserved";
+      reservation: InterviewReservation;
+      invitedEmail: string;
+      benefitReason: BenefitNotAppliedReason | null;
+    }
   | { kind: "already-reserved"; reservation: InterviewReservation }
   | { kind: "invalid-ticket" }
   | { kind: "invalid-input"; reason: string }
@@ -78,6 +85,9 @@ export const reserveInterview = async (
   const ageSeconds = Math.floor(nowEpochMilliseconds / 1000) - ticket.issuedAtEpochSeconds;
   const benefitRequested =
     input.caseStudyConsent && ageSeconds <= deps.config.benefitWindowSeconds;
+  let benefitReason: BenefitNotAppliedReason | null = null;
+  if (!input.caseStudyConsent) benefitReason = "no-consent";
+  else if (!benefitRequested) benefitReason = "window-expired";
   const benefitKeyHashes = benefitRequested
     ? await benefitDuplicateKeyHashes(
         { companyName: input.companyName, email: input.email },
@@ -105,6 +115,7 @@ export const reserveInterview = async (
     limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
   });
   if (inserted.kind === "benefit-seats-full" || inserted.kind === "benefit-already-used") {
+    benefitReason = inserted.kind === "benefit-seats-full" ? "seats-full" : "company-already-used";
     reservation = reservationFor(false);
     inserted = deps.store.insertPendingReservation({
       reservation,
@@ -148,6 +159,7 @@ export const reserveInterview = async (
         meetUrl: created.meetUrl,
       },
       invitedEmail: input.email,
+      benefitReason: reservation.benefitApplied ? null : benefitReason,
     };
   } catch (error) {
     deps.store.releasePendingReservation(ticket.ticketCode);

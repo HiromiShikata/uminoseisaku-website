@@ -23,6 +23,7 @@ const reserveStatus = (outcome: ReserveInterviewOutcome): Response => {
         meetUrl: outcome.reservation.meetUrl,
         benefitApplied: outcome.reservation.benefitApplied,
         invitedEmail: outcome.kind === "reserved" ? outcome.invitedEmail : null,
+        benefitReason: outcome.kind === "reserved" ? outcome.benefitReason : null,
       });
     case "invalid-ticket":
       return jsonResponse(403, { error: "invalid-ticket" });
