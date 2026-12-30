@@ -12,17 +12,42 @@ import support from "./photos/support.webp";
 import testing from "./photos/testing.webp";
 import translation from "./photos/translation.webp";
 import webDesign from "./photos/web-design.webp";
-import { expo2027BookingApiDefault, resolveBookingApiBase } from "../../lib/expo2027-booking-api-base";
+import {
+  expo2027BookingApiDefault,
+  resolveBookingApiBase,
+} from "../../lib/expo2027-booking-api-base";
 import "../../styles/expo2027-booking.css";
 
-const bookingApiBase = resolveBookingApiBase(import.meta.env.PUBLIC_BOOKING_API_BASE, expo2027BookingApiDefault);
+const bookingApiBase = resolveBookingApiBase(
+  import.meta.env.PUBLIC_BOOKING_API_BASE,
+  expo2027BookingApiDefault,
+);
 const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
-const photos = { accounting: accounting.src, "data-analysis": dataAnalysis.src, "data-entry": dataEntry.src, ec: ec.src, engineering: engineering.src, payroll: payroll.src, support: support.src, testing: testing.src, translation: translation.src, "web-design": webDesign.src };
+const photos = {
+  accounting: accounting.src,
+  "data-analysis": dataAnalysis.src,
+  "data-entry": dataEntry.src,
+  ec: ec.src,
+  engineering: engineering.src,
+  payroll: payroll.src,
+  support: support.src,
+  testing: testing.src,
+  translation: translation.src,
+  "web-design": webDesign.src,
+};
 ---
 
-<BaseLayout title="AI社員と面接の予約｜海野制作株式会社" description="AI博覧会 Osaka 2027 でご来場の方の、AI社員との30分の面接の予約ページです。" ga4={true} bodyClass="expo2027-book-page">
-  <div id="benefit-bar" class="benefit-bar" data-testid="countdown-bar" hidden>
-    <p id="benefit-bar-text" class="benefit-bar-text"><span class="benefit-bar-label">半額の受付</span><span class="benefit-bar-time">あと <span id="benefit-countdown" /></span></p>
-  </div>
-  <BookingApp client:load applicants={applicants} photos={photos} apiBase={bookingApiBase} fallbackUrl={fallbackBookingUrl} />
+<BaseLayout
+  title="AI社員と面接の予約｜海野制作株式会社"
+  description="AI博覧会 Osaka 2027 でご来場の方の、AI社員との30分の面接の予約ページです。"
+  ga4={true}
+  bodyClass="expo2027-book-page"
+>
+  <BookingApp
+    client:load
+    applicants={applicants}
+    photos={photos}
+    apiBase={bookingApiBase}
+    fallbackUrl={fallbackBookingUrl}
+  />
 </BaseLayout>

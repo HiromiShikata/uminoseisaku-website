@@ -4,11 +4,10 @@ on:
   pull_request:
     paths:
       - 'workers/expo2027osaka-booking/**'
-      - 'v2/src/pages/expo2027osaka/**'
+      - 'v2/src/features/expo2027-booking/**'
+      - 'v2/stories/expo2027-booking/**'
       - 'v2/src/lib/expo2027-booking*.ts'
-      - 'v2/src/components/Expo2027BookingPreview.tsx'
       - 'v2/src/styles/expo2027-booking.css'
-      - 'v2/src/data/ai-shain-applicants.json'
       - '.github/workflows/expo2027-booking-worker.yml'
 
 permissions:

@@ -3,9 +3,13 @@ import type { Applicant, ApplicantPhoto } from "../types";
 export const ApplicantGrid = ({
   applicants,
   photos,
+  selectedSlug,
+  onSelect,
 }: {
   applicants: Applicant[];
   photos: ApplicantPhoto;
+  selectedSlug: string | null;
+  onSelect: (slug: string) => void;
 }) => (
   <ol className="applicant-grid" id="applicant-grid">
     {applicants.map((person) => (
@@ -19,7 +23,8 @@ export const ApplicantGrid = ({
           data-name={person.name}
           data-catch={person.catch}
           data-monthly-fee={person.monthlyFeeYen}
-          aria-pressed="false"
+          aria-pressed={person.slug === selectedSlug}
+          onClick={() => onSelect(person.slug)}
         >
           <img
             src={photos[person.slug]}

@@ -19,11 +19,15 @@ const State = ({
       <SelectedApplicantPanel
         applicant={placeholderApplicants[0]}
         photo={placeholderPhotos["placeholder-a"]}
+        benefitOpen
+        onChange={() => undefined}
       />
     ) : (
       <ApplicantGrid
         applicants={placeholderApplicants}
         photos={placeholderPhotos}
+        selectedSlug={null}
+        onSelect={() => undefined}
       />
     )}
   </div>
