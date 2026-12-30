@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import {
   applicantCards,
   applicantCount,
@@ -25,6 +26,16 @@ import {
   ticketSigningKey,
 } from "./booking-helpers.ts";
 
+const applicants = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../v2/src/features/expo2027-booking/applicants.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as Array<{ monthlyFeeYen: number }>;
+
 test.describe("expo2027 booking flow at each viewport width", () => {
   for (const width of [narrowWidthPixels, desktopWidthPixels]) {
     test.describe(`viewport ${width}px`, () => {
@@ -49,6 +60,21 @@ test.describe("expo2027 booking flow at each viewport width", () => {
         }
         await expect(countdownBar(page)).toBeVisible();
       });
+
+      if (width === narrowWidthPixels) {
+        test("each applicant card shows the half fee while the half-price benefit is open", async ({
+          page,
+        }) => {
+          await openTicketPage(page, width, await freshTicketCode());
+          const firstApplicant = applicants[0];
+          const halfFee = Math.round(
+            firstApplicant.monthlyFeeYen / 2,
+          ).toLocaleString("ja-JP");
+          await expect(applicantCards(page).first()).toContainText(
+            `半額 ${halfFee}円（税抜）`,
+          );
+        });
+      }
 
       test("choosing an applicant shows the panel directly above the date and time section and can be changed", async ({
         page,
