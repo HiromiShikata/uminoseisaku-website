@@ -1,13 +1,13 @@
 :root {
-  --poc-navy: #1b3b48;
-  --poc-ink: #1d2a30;
-  --poc-muted: #4a5a62;
-  --poc-line: #d5dde0;
+  --poc-navy: var(--color-hero);
+  --poc-ink: var(--color-text);
+  --poc-muted: var(--color-muted);
+  --poc-line: var(--color-grey-100);
 }
 
 body.poc-page {
   margin: 0;
-  background: #ffffff;
+  background: var(--color-white);
   color: var(--poc-ink);
   line-height: 1.7;
 }
@@ -19,7 +19,7 @@ body.poc-page {
 /* The site stylesheet also defines .hero and .hero-inner; body.poc-page raises specificity over it. */
 body.poc-page .hero {
   background: var(--poc-navy);
-  color: #ffffff;
+  color: var(--color-white);
   width: auto;
   max-width: none;
   margin-left: 0;
@@ -63,17 +63,17 @@ body.poc-page .hero h1 {
 .event {
   margin: 12px 0 0;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 .booking-link {
   display: inline-block;
   margin-top: 16px;
   padding: 12px 24px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--color-white);
   border-radius: 6px;
   background: var(--poc-navy);
-  color: #ffffff;
+  color: var(--color-white);
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
@@ -104,7 +104,7 @@ body.poc-page .hero h1 {
   padding: 2px 10px;
   border-radius: 4px;
   background: var(--poc-navy);
-  color: #ffffff;
+  color: var(--color-white);
   font-size: 14px;
   font-weight: 700;
 }
@@ -144,7 +144,7 @@ body.poc-page .hero h1 {
   min-height: 760px;
   border: 1px solid var(--poc-line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-white);
 }
 
 .company {
