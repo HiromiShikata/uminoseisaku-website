@@ -124,6 +124,19 @@ jobs:
           test "$code" = "200"
           curl -sf -o /dev/null http://127.0.0.1:4341/expo2027osaka/book/
 
+      - name: Assert booking flow shard has tests (shard ${{ matrix.shard }} of 2)
+        working-directory: workers/expo2027osaka-booking
+        env:
+          TICKET_SIGNING_KEY: ${{ env.TICKET_SIGNING_KEY }}
+          PAGE_BASE_URL: http://127.0.0.1:4341/expo2027osaka/book
+          BOOKING_API_BASE_URL: http://127.0.0.1:8820
+        run: |
+          test_count=$(./node_modules/.bin/playwright test -c e2e/playwright.config.ts --list --shard=${{ matrix.shard }}/2 | grep -c '\[chromium\]' || true)
+          if [ "$test_count" -eq 0 ]; then
+            echo "No Playwright tests collected for shard ${{ matrix.shard }}/2" >&2
+            exit 1
+          fi
+
       - name: Booking flow (shard ${{ matrix.shard }} of 2)
         working-directory: workers/expo2027osaka-booking
         env:
