@@ -49,6 +49,7 @@ const preserveIndexRoutes = {
         "expo2026/it-support",
         "expo2026/letter",
         ...(expo2027BookingEnabled() ? ["expo2027osaka/book"] : []),
+        "expo2027osaka/poc",
         "guide/ai",
         "lp-preview/generative-ai",
         "lp-preview/system-development",

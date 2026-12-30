@@ -1,0 +1,157 @@
+:root {
+  --poc-navy: #1B3B48;
+  --poc-ink: #1d2a30;
+  --poc-muted: #4a5a62;
+  --poc-line: #d5dde0;
+}
+
+body.poc-page {
+  margin: 0;
+  background: #ffffff;
+  color: var(--poc-ink);
+  line-height: 1.7;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hero {
+  background: var(--poc-navy);
+  color: #ffffff;
+  padding: 32px 20px 28px;
+}
+
+.hero-inner,
+.content {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hero h1 {
+  margin: 0 0 20px;
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.card-copy {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.card-copy span {
+  display: block;
+}
+
+.event {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.booking-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.content {
+  padding: 0 20px;
+}
+
+.offer {
+  margin-top: 32px;
+}
+
+.offer h2 {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 5px solid var(--poc-navy);
+  font-size: 20px;
+}
+
+.offer p {
+  margin: 0 0 12px;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--poc-navy);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.badge-closed {
+  background: var(--poc-muted);
+}
+
+.steps {
+  margin-top: 32px;
+}
+
+.steps ol {
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.steps li {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.booking {
+  margin-top: 40px;
+}
+
+.booking h2 {
+  margin: 0 0 16px;
+  padding-left: 12px;
+  border-left: 5px solid var(--poc-navy);
+  font-size: 20px;
+}
+
+.booking .booking-iframe {
+  display: block;
+  width: 100%;
+  min-height: 760px;
+  border: 1px solid var(--poc-line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.company {
+  margin: 40px 0 0;
+  padding-bottom: 32px;
+  color: var(--poc-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .hero {
+    padding: 48px 24px 40px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .card-copy {
+    font-size: 24px;
+  }
+}
