@@ -2238,7 +2238,7 @@
     "requiredDataAttributes": []
   },
   "expo2026/index.html": {
-    "bodyText": "技術事例サービス技術情報会社概要相談するAIエージェント博2026ご来場の方限定IT何でも相談サポートの隔週プラン（通常は月額15万円）の1か月無料チケットIT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。初期費用は通常税抜20万円のところ、ブースにお越しいただいた方は0円です。限定10社お申し込みは会期終了（2026年12月16日（水）17:00）まで。お申し込みが10社を超えた場合は、抽選を行います。会期2026年12月15日（火）・16日（水）／会場新宿住友ビル三角広場1Fメインエリア海野制作株式会社ブースお申し込み会社名*お名前*部署・役職メールアドレス*電話番号ご相談したいこと申し込むプライバシーポリシーお申し込みを受け付けました。抽選結果またはお申し込み確定のご連絡をメールでお送りします。お申し込みの受付は終了しました。SubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
+    "bodyText": "技術事例サービス技術情報会社概要相談するAIエージェント博2026ご来場の方限定IT何でも相談サポートの隔週プラン（通常は月額15万円）の1か月無料チケットIT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。初期費用は通常税抜20万円のところ、ブースにお越しいただいた方は0円です。受付終了1か月無料チケットのお申し込みは、2026年12月16日（水）17:00に終了しました。ご相談の予約は引き続き受け付けています。ご相談の予約へ進む会期2026年12月15日（火）・16日（水）／会場新宿住友ビル三角広場1Fメインエリア海野制作株式会社ブースSubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
     "anchors": [
       "/#top",
       "/#technology",
@@ -2247,56 +2247,14 @@
       "/#information",
       "/#company",
       "mailto:contact@uminoseisaku.com",
-      "https://uminoseisaku.com/privacypolicy.html",
+      "/expo2026/book/",
       "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.",
       "/privacypolicy.html",
       "/termsofservice.html",
       "/about.html",
       "/#services"
     ],
-    "forms": [
-      {
-        "action": "",
-        "method": "get",
-        "fields": [
-          {
-            "tag": "input",
-            "name": "company",
-            "type": "text"
-          },
-          {
-            "tag": "input",
-            "name": "name",
-            "type": "text"
-          },
-          {
-            "tag": "input",
-            "name": "department",
-            "type": "text"
-          },
-          {
-            "tag": "input",
-            "name": "email",
-            "type": "email"
-          },
-          {
-            "tag": "input",
-            "name": "phone",
-            "type": "tel"
-          },
-          {
-            "tag": "textarea",
-            "name": "consultation",
-            "type": ""
-          },
-          {
-            "tag": "button",
-            "name": "",
-            "type": "submit"
-          }
-        ]
-      }
-    ],
+    "forms": [],
     "images": [
       {
         "src": "/img/umino-logo-ja.svg",
@@ -2313,23 +2271,13 @@
         "inline": ""
       },
       {
-        "src": "expo-page.js",
-        "inline": ""
-      },
-      {
         "src": "ga-page.js",
         "inline": ""
       }
     ],
     "title": "IT何でも相談サポート 1か月無料チケットのお申し込み | 海野制作株式会社",
     "metaDescription": "AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートの1か月無料チケットのお申し込みページです。",
-    "requiredElementIds": [
-      "expo-closed",
-      "expo-error",
-      "expo-form",
-      "expo-submit",
-      "expo-thanks"
-    ],
+    "requiredElementIds": ["ticket-closed"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
