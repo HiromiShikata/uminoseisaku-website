@@ -36,6 +36,10 @@ const openBookingPage = async (
 };
 
 test.describe("Expo 2027 Osaka booking layout", () => {
+  test.skip(
+    process.env.FEATURE_EXPO2027OSAKA_POC !== "on",
+    "FEATURE_EXPO2027OSAKA_POC is not on",
+  );
   for (const iframeHeightCase of bookingIframeHeightCases) {
     test(`booking iframe height at ${iframeHeightCase.viewportSize.width}px`, async ({
       page,
