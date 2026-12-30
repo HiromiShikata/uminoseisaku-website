@@ -1,9 +1,62 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  readFile,
+  rename,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
+
+const expo2027osakaPublicDirectory = fileURLToPath(
+  new URL("./public/expo2027osaka", import.meta.url),
+);
+
+// publicDir is ../docs, so files under v2/public/expo2027osaka are otherwise never served.
+const servePublicExpo2027osakaDirectory = {
+  name: "serve-public-expo2027osaka-directory",
+  hooks: {
+    "astro:server:setup": ({ server }) => {
+      server.middlewares.use(async (request, response, next) => {
+        const pathname = new URL(request.url ?? "/", "http://localhost")
+          .pathname;
+        if (
+          !pathname.startsWith("/expo2027osaka/") ||
+          !pathname.endsWith(".css")
+        ) {
+          return next();
+        }
+        const file = fileURLToPath(
+          new URL(`./public${pathname}`, import.meta.url),
+        );
+        try {
+          const content = await readFile(file);
+          response.setHeader("Content-Type", "text/css; charset=utf-8");
+          response.end(content);
+        } catch (error) {
+          if (error.code === "ENOENT") {
+            return next();
+          }
+          next(error);
+        }
+      });
+    },
+    "astro:build:done": async ({ dir }) => {
+      await cp(
+        expo2027osakaPublicDirectory,
+        join(dir.pathname, "expo2027osaka"),
+        {
+          recursive: true,
+        },
+      );
+    },
+  },
+};
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -95,7 +148,11 @@ export default defineConfig({
     format: "file",
     assets: "astro-assets",
   },
-  integrations: [react(), preserveIndexRoutes],
+  integrations: [
+    react(),
+    preserveIndexRoutes,
+    servePublicExpo2027osakaDirectory,
+  ],
   vite: {
     build: { emptyOutDir: false },
   },

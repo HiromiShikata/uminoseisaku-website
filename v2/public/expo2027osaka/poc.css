@@ -1,5 +1,5 @@
 :root {
-  --poc-navy: #1B3B48;
+  --poc-navy: #1b3b48;
   --poc-ink: #1d2a30;
   --poc-muted: #4a5a62;
   --poc-line: #d5dde0;
@@ -16,27 +16,35 @@ body.poc-page {
   display: none !important;
 }
 
-.hero {
+/* The site stylesheet also defines .hero and .hero-inner; body.poc-page raises specificity over it. */
+body.poc-page .hero {
   background: var(--poc-navy);
   color: #ffffff;
-  padding: 32px 20px 28px;
+  width: auto;
+  max-width: none;
+  margin-left: 0;
+  padding: 24px 20px 20px;
 }
 
-.hero-inner,
+body.poc-page .hero-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 .content {
   max-width: 720px;
   margin: 0 auto;
 }
 
 .eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
-.hero h1 {
-  margin: 0 0 20px;
+body.poc-page .hero h1 {
+  margin: 0 0 12px;
   font-size: 26px;
   line-height: 1.35;
 }
@@ -53,17 +61,22 @@ body.poc-page {
 }
 
 .event {
-  margin: 20px 0 0;
+  margin: 12px 0 0;
   font-size: 14px;
   color: #ffffff;
 }
 
 .booking-link {
   display: inline-block;
-  margin-top: 20px;
+  margin-top: 16px;
+  padding: 12px 24px;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  background: var(--poc-navy);
   color: #ffffff;
+  font-size: 16px;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .content {
@@ -143,11 +156,11 @@ body.poc-page {
 }
 
 @media (min-width: 640px) {
-  .hero {
+  body.poc-page .hero {
     padding: 48px 24px 40px;
   }
 
-  .hero h1 {
+  body.poc-page .hero h1 {
     font-size: 32px;
   }
 
