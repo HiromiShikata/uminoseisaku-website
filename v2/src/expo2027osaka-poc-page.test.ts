@@ -176,6 +176,22 @@ describe("expo2027osaka poc page rendered output", () => {
     expect(hrefs).toContain("/expo2027osaka/poc.css");
   });
 
+  it("places an in-page booking link inside the hero above the booking section", () => {
+    const anchor = [...page.querySelectorAll("a")].find(
+      (element) => normalizedText(element) === "無料相談を予約する",
+    );
+    expect(anchor, "booking link text").toBeDefined();
+    expect(anchor?.getAttribute("href")).toBe("#booking");
+    const booking = page.getElementById("booking");
+    expect(booking, "booking section").not.toBeNull();
+    const followsAnchor =
+      anchor !== undefined &&
+      booking !== null &&
+      (anchor.compareDocumentPosition(booking) & 4) !== 0;
+    expect(followsAnchor, "booking section follows the link").toBe(true);
+    expect(anchor?.closest(".hero"), "hero ancestor").not.toBeNull();
+  });
+
   it("references the poc visit script", () => {
     const sources = [...page.querySelectorAll("script[src]")].map(
       (script) => new URL(script.getAttribute("src") ?? "", pageUrl).pathname,
