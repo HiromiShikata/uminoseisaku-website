@@ -58,25 +58,50 @@ describe("expo2027osaka poc page rendered output", () => {
     );
   });
 
-  it("shows both event dates and the venue in the schedule", () => {
-    const schedule = normalizedText(page.querySelector(".event"));
-    const cases = [
-      { name: "day 1 schedule", text: "2027年1月20日（水）10:00〜18:00" },
-      { name: "day 2 schedule", text: "2027年1月21日（木）10:00〜17:00" },
-      { name: "venue", text: "マイドームおおさか" },
-    ];
-    for (const { name, text } of cases) {
-      expect(schedule, name).toContain(text);
+  it("omits the event dates and venue from the page", () => {
+    expect(page.querySelector(".event")).toBeNull();
+    const text = visibleText(page);
+    for (const value of ["会期", "2027年1月20日", "マイドームおおさか"]) {
+      expect(text, value).not.toContain(value);
     }
   });
 
-  it("shows the team lead line above the heading and the PoC offer as the h1", () => {
-    expect(normalizedText(page.querySelector(".lead"))).toBe(
-      "LINE・楽天・リクルート出身のPMがいるチームが",
+  it("shows the question as the h1 in two lines and the lead below it", () => {
+    const lines = [...page.querySelectorAll("#poc-title .h1-line")].map(
+      (line) => normalizedText(line),
     );
+    expect(lines).toEqual(["AIに何を任せるか、", "決まっていなくて大丈夫"]);
     expect(normalizedText(page.querySelector("h1"))).toBe(
-      "AIエージェントのPoCを請負で、300万円（税抜）から",
+      "AIに何を任せるか、決まっていなくて大丈夫",
     );
+    expect(normalizedText(page.querySelector(".lead"))).toBe(
+      "メールの返信、資料づくり、調べもの。任せる仕事を、1時間の無料相談で一緒に探します。",
+    );
+    const h1 = page.querySelector("h1");
+    const lead = page.querySelector(".lead");
+    expect(
+      h1 !== null &&
+        lead !== null &&
+        (h1.compareDocumentPosition(lead) & 4) !== 0,
+      "lead follows the h1",
+    ).toBe(true);
+  });
+
+  it("shows the page title and description without retired wording", () => {
+    const title = normalizedText(page.querySelector("title"));
+    const description = page
+      .querySelector('meta[name="description"]')
+      ?.getAttribute("content");
+    expect(title).toBe("AIに何を任せるか、無料でご相談 | 海野制作株式会社");
+    expect(description).toBe(
+      "AI博覧会 Osaka 2027 のブース「AIラボチーム☆」にお越しの方の、1時間の無料相談の予約ページ。",
+    );
+    const retired = ["PM", "LINE", "楽天", "リクルート", "請負"];
+    for (const value of retired) {
+      expect(title, `title ${value}`).not.toContain(value);
+      expect(description ?? "", `description ${value}`).not.toContain(value);
+      expect(visibleText(page), `body ${value}`).not.toContain(value);
+    }
   });
 
   it("shows the visitor perk and the eligibility text in the open offer block", () => {
@@ -84,7 +109,7 @@ describe("expo2027osaka poc page rendered output", () => {
     const cases = [
       {
         name: "visitor perk",
-        text: "PoC終了後1か月、IT何でも相談サポート（2週間に1回・1時間、通常 月額5万円・税抜）を無料でお付けします",
+        text: "PoC終了後1か月、IT何でも相談サポート（2週間に1回・1時間、通常 月額5万円・税抜）が無料です。",
       },
       {
         name: "eligibility",
@@ -111,14 +136,15 @@ describe("expo2027osaka poc page rendered output", () => {
     expect(closed?.hasAttribute("hidden"), "closed block hidden").toBe(true);
   });
 
-  it("shows the three steps in order", () => {
+  it("shows the three steps in order after the flow heading", () => {
     const text = visibleText(page);
     const steps = [
-      "無料相談を予約",
+      "相談から始める流れ",
+      "任せる仕事を一緒に探す",
       "オンライン・1時間・無料",
-      "範囲と金額をお見積もり",
-      "検証する範囲と固定の金額を先に決めます",
-      "試作と検証、本番への計画",
+      "作る前に金額を決める",
+      "試しに作って確かめる（PoC）",
+      "本番への計画を出します",
     ];
     let previousIndex = -1;
     for (const step of steps) {
@@ -178,7 +204,7 @@ describe("expo2027osaka poc page rendered output", () => {
 
   it("places an in-page booking link inside the hero above the booking section", () => {
     const anchor = [...page.querySelectorAll("a")].find(
-      (element) => normalizedText(element) === "無料相談を予約する",
+      (element) => normalizedText(element) === "無料相談の時間を選ぶ",
     );
     expect(anchor, "booking link text").toBeDefined();
     expect(anchor?.getAttribute("href")).toBe("#booking");

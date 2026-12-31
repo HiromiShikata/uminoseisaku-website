@@ -3,8 +3,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="AIエージェントのPoC 請負とご来場特典 | 海野制作株式会社"
-  description="AI博覧会 Osaka 2027 のブース「AIラボチーム☆」のご来場特典と、1時間の無料相談の予約ページ。"
+  title="AIに何を任せるか、無料でご相談 | 海野制作株式会社"
+  description="AI博覧会 Osaka 2027 のブース「AIラボチーム☆」にお越しの方の、1時間の無料相談の予約ページ。"
   ga4={true}
   bodyClass="poc-page"
 >
@@ -15,27 +15,45 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     <section class="hero" aria-labelledby="poc-title">
       <div class="hero-inner">
         <p class="eyebrow">AI博覧会 Osaka 2027 ブース「AIラボチーム☆」</p>
-        <p class="lead">LINE・楽天・リクルート出身のPMがいるチームが</p>
         <h1 id="poc-title">
-          <span class="h1-line">AIエージェントのPoCを</span>
-          <span class="h1-line">請負で、300万円（税抜）から</span>
+          <span class="h1-line">AIに何を任せるか、</span>
+          <span class="h1-line">決まっていなくて大丈夫</span>
         </h1>
-        <p class="event">
-          会期
-          2027年1月20日（水）10:00〜18:00・2027年1月21日（木）10:00〜17:00／会場
-          マイドームおおさか
+        <p class="lead">
+          メールの返信、資料づくり、調べもの。任せる仕事を、1時間の無料相談で一緒に探します。
         </p>
         <a class="booking-link" href="#booking">
-          無料相談を予約する
+          無料相談の時間を選ぶ
         </a>
       </div>
     </section>
     <div class="content">
+      <section class="steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">相談から始める流れ</h2>
+        <ol>
+          <li>
+            <span class="step-title">任せる仕事を一緒に探す</span>
+            <span class="step-note">オンライン・1時間・無料</span>
+          </li>
+          <li>
+            <span class="step-title">作る前に金額を決める</span>
+            <span class="step-note">
+              試す範囲と固定の金額を先に決めます。300万円（税抜）から
+            </span>
+          </li>
+          <li>
+            <span class="step-title">試しに作って確かめる（PoC）</span>
+            <span class="step-note">
+              自社の仕事で使えるか確かめ、本番への計画を出します
+            </span>
+          </li>
+        </ol>
+      </section>
       <section id="ticket-open" class="offer">
         <h2>ご来場特典</h2>
         <p>
           PoC終了後1か月、IT何でも相談サポート（2週間に1回・1時間、通常
-          月額5万円・税抜）を無料でお付けします
+          月額5万円・税抜）が無料です。
         </p>
         <p>
           2027年1月21日（木）17:00までにお問い合わせいただき、300万円（税抜）以上のPoCをご契約の企業さまが対象です。
@@ -47,23 +65,6 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
         <p>
           無料相談の予約は引き続き受け付けています。下の予約欄からお選びください。
         </p>
-      </section>
-      <section class="steps" aria-label="ご相談の流れ">
-        <ol>
-          <li>
-            <span class="step-title">無料相談を予約</span>
-            <span class="step-note">オンライン・1時間・無料</span>
-          </li>
-          <li>
-            <span class="step-title">範囲と金額をお見積もり</span>
-            <span class="step-note">
-              検証する範囲と固定の金額を先に決めます
-            </span>
-          </li>
-          <li>
-            <span class="step-title">試作と検証、本番への計画</span>
-          </li>
-        </ol>
       </section>
       <section id="booking" class="booking" aria-labelledby="booking-title">
         <h2 id="booking-title">ご相談の予約</h2>

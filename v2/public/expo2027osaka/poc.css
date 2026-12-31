@@ -61,12 +61,6 @@ body.poc-page .hero .h1-line {
   line-height: 1.6;
 }
 
-.event {
-  margin: 12px 0 0;
-  font-size: 14px;
-  color: var(--color-white);
-}
-
 .booking-link {
   display: inline-block;
   margin-top: 16px;
@@ -116,6 +110,13 @@ body.poc-page .hero .h1-line {
 
 .steps {
   margin-top: 32px;
+}
+
+.steps h2 {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 5px solid var(--poc-navy);
+  font-size: 20px;
 }
 
 .steps ol {
