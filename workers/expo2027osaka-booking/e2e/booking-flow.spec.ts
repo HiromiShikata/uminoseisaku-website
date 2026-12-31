@@ -294,16 +294,6 @@ test("hides every card half fee when the benefit expires while the page is open"
   await expect(countdownBar(page)).toContainText("半額の受付は終了しました");
 });
 
-test("hides every card half fee after ten benefit companies have booked", async ({
-  page,
-}) => {
-  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
-  await expect(page.locator(".applicant-half-fee")).toHaveCount(applicantCount);
-  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
-  await expect(countdownBar(page)).toContainText(
-    "半額の10社は受付を終了しました",
-  );
-});
 
 for (const width of [narrowWidthPixels, desktopWidthPixels]) {
   test(`all applicant photos load at ${width}px`, async ({ page }) => {
@@ -350,4 +340,30 @@ test("without a ticket code the page explains how to open it and links to the 30
   await expect(
     page.getByRole("heading", { name: "この券では予約できません" }),
   ).toBeHidden();
+});
+
+test("hides every card half fee after ten benefit companies have booked", async ({
+  page,
+}) => {
+  for (let company = 0; company < applicantCount; company += 1) {
+    await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+    await applicantCards(page).nth(company).click();
+    await page.locator('[data-testid="slot-button"]').first().click();
+    await page.getByLabel("会社名").fill(`株式会社半額テスト${company + 1}`);
+    await page.getByLabel("氏名").fill("テスト 太郎");
+    await page
+      .getByLabel("メールアドレス")
+      .fill(`half-fee-${company + 1}-${Date.now()}@example.com`);
+    await page.getByRole("checkbox", { name: consentCheckboxName }).check();
+    await page.getByRole("button", { name: "予約する" }).click();
+    await expect(
+      page.locator('[data-testid="booking-completion"]'),
+    ).toBeVisible();
+  }
+  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
+  await expect(page.locator(".applicant-half-fee")).toHaveCount(applicantCount);
+  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
+  await expect(countdownBar(page)).toContainText(
+    "半額の10社は受付を終了しました",
+  );
 });

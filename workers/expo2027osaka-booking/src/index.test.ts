@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("cloudflare:workers", () => ({
@@ -45,4 +46,26 @@ describe("worker fetch handler with interview variables missing", () => {
       expect(logged.join("\n")).toContain(name);
     },
   );
+});
+
+describe("worker CORS for the configured origins", () => {
+  const configuredOrigins = (
+    JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url).pathname, "utf8")) as {
+      vars: { CORS_ALLOWED_ORIGINS: string };
+    }
+  ).vars.CORS_ALLOWED_ORIGINS;
+
+  it.each([
+    { origin: "https://uminoseisaku.com", allowed: true },
+    { origin: "https://fleet-live.umino-seisaku.workers.dev", allowed: true },
+    { origin: "https://evil.example.test", allowed: false },
+  ])("answers the GET reservation read with the CORS origin for $origin when allowed=$allowed", async ({ origin, allowed }) => {
+    const response = await worker.fetch(
+      new Request("https://booking.example.test/api/expo-reservations", { headers: { Origin: origin } }),
+      envWith({ CORS_ALLOWED_ORIGINS: configuredOrigins }),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(allowed ? origin : null);
+    expect(await response.text()).toBe("{}");
+  });
 });
