@@ -45,7 +45,8 @@ body.poc-page .hero-inner {
 
 body.poc-page .hero h1 {
   margin: 0 0 12px;
-  font-size: clamp(17.25px, calc(6.2vw - 2.5px), 26px);
+  font-size: clamp(22px, 7.2vw, 28px);
+  font-weight: 700;
   line-height: 1.35;
 }
 
@@ -54,11 +55,16 @@ body.poc-page .hero .h1-line {
   white-space: nowrap;
 }
 
+/* Keeps each listed word on one line in engines without phrase-based breaking. */
+.nb {
+  white-space: nowrap;
+}
+
 .lead {
   margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.6;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.7;
 }
 
 .booking-link {
@@ -174,11 +180,11 @@ body.poc-page .hero .h1-line {
   }
 
   body.poc-page .hero h1 {
-    font-size: 32px;
+    font-size: 36px;
   }
 
   .lead {
-    font-size: 24px;
+    font-size: 18px;
   }
 }
 

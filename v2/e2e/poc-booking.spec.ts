@@ -105,4 +105,89 @@ test.describe("Expo 2027 Osaka booking layout", () => {
       }
     });
   }
+
+  for (const viewportSize of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 860 },
+  ]) {
+    test(`requested words stay on one line at ${viewportSize.width}px`, async ({
+      page,
+    }) => {
+      await openBookingPage(page, viewportSize);
+      const splitWords = await page.evaluate(
+        (words: string[]) => {
+          const splits: string[] = [];
+          const walker = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT,
+          );
+          const textNodes: Text[] = [];
+          while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+          for (const word of words) {
+            for (const node of textNodes) {
+              const text = node.textContent ?? "";
+              let index = text.indexOf(word);
+              while (index !== -1) {
+                const range = document.createRange();
+                range.setStart(node, index);
+                range.setEnd(node, index + word.length);
+                const tops = new Set(
+                  [...range.getClientRects()].map((rect) =>
+                    Math.round(rect.top),
+                  ),
+                );
+                if (tops.size > 1) splits.push(word);
+                index = text.indexOf(word, index + word.length);
+              }
+            }
+          }
+          return splits;
+        },
+        ["無料", "任せる", "計画", "300万円", "探します", "1時間", "大丈夫"],
+      );
+      expect(splitWords).toEqual([]);
+    });
+  }
+
+  test("starts the second lead sentence on a new line and keeps the h1 heavier and larger", async ({
+    page,
+  }) => {
+    await openBookingPage(page, { width: 390, height: 844 });
+    const measured = await page.evaluate(() => {
+      const lead = document.querySelector(".lead");
+      const h1 = document.querySelector("#poc-title");
+      const topOf = (text: string) => {
+        const walker = document.createTreeWalker(
+          lead ?? document.body,
+          NodeFilter.SHOW_TEXT,
+        );
+        while (walker.nextNode()) {
+          const node = walker.currentNode as Text;
+          const index = (node.textContent ?? "").indexOf(text);
+          if (index !== -1) {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + text.length);
+            return Math.round(range.getBoundingClientRect().top);
+          }
+        }
+        return null;
+      };
+      return {
+        firstTop: topOf("メールの返信"),
+        secondTop: topOf("任せる"),
+        h1Size: Number.parseFloat(
+          getComputedStyle(h1 ?? document.body).fontSize,
+        ),
+        h1Weight: Number(getComputedStyle(h1 ?? document.body).fontWeight),
+        leadSize: Number.parseFloat(
+          getComputedStyle(lead ?? document.body).fontSize,
+        ),
+        leadWeight: Number(getComputedStyle(lead ?? document.body).fontWeight),
+      };
+    });
+    expect(measured.secondTop).not.toBe(measured.firstTop);
+    expect(measured.h1Size).toBeGreaterThan(measured.leadSize);
+    expect(measured.h1Weight).toBeGreaterThan(measured.leadWeight);
+  });
 });
