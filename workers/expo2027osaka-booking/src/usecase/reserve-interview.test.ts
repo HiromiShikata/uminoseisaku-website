@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { reserveInterview } from "./reserve-interview.ts";
 import { getTicketStatus } from "./get-ticket-status.ts";
+import { InterviewCalendarAuthError } from "./ports.ts";
 import type { ExpoReservationStore } from "./ports.ts";
+import { GoogleOAuthTokenError } from "../adapter/google-calendar/access-token-provider.ts";
 import {
   createTestDependencies,
   fixedNowEpochMilliseconds,
@@ -61,6 +63,36 @@ describe("reserveInterview returns the e-mail address it invited", () => {
     const ticket = await ticketIssuedSecondsAgo(60);
     const outcome = await reserveInterview(deps, reservationInput(ticket, { email: "invitee@example.org" }));
     expect(outcome).toMatchObject({ kind: "reserved", invitedEmail: "invitee@example.org" });
+  });
+});
+
+describe("reserveInterview calendar authentication failures", () => {
+  it("returns the token failure code and releases the reservation state", async () => {
+    const { deps, store, calendar } = createTestDependencies();
+    calendar.createInterviewEvent = async () => {
+      throw new GoogleOAuthTokenError("invalid_grant");
+    };
+    const ticket = await ticketIssuedSecondsAgo(60);
+
+    const outcome = await reserveInterview(deps, reservationInput(ticket));
+
+    expect(outcome).toEqual({ kind: "calendar-auth-failed", code: "invalid_grant" });
+    expect(store.listAllReservations()).toHaveLength(0);
+    expect(store.countBenefitSeatsTaken()).toBe(0);
+  });
+
+  it("returns the calendar port authentication code and releases the reservation state", async () => {
+    const { deps, store, calendar } = createTestDependencies();
+    calendar.createInterviewEvent = async () => {
+      throw new InterviewCalendarAuthError("calendar_auth");
+    };
+    const ticket = await ticketIssuedSecondsAgo(60);
+
+    const outcome = await reserveInterview(deps, reservationInput(ticket));
+
+    expect(outcome).toEqual({ kind: "calendar-auth-failed", code: "calendar_auth" });
+    expect(store.listAllReservations()).toHaveLength(0);
+    expect(store.countBenefitSeatsTaken()).toBe(0);
   });
 });
 
