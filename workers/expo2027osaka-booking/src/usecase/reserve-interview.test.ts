@@ -66,6 +66,41 @@ describe("reserveInterview returns the e-mail address it invited", () => {
   });
 });
 
+describe("reserveInterview calendar event descriptions", () => {
+  it.each([
+    {
+      caseStudyConsent: true,
+      expectedDescription: [
+        "ご予約ありがとうございます。",
+        "開始時刻に、この予定の Google Meet のリンクからお入りください。",
+        "30分、オンラインで、当社の担当がお話しします。",
+        "最初の3か月は、月額が半額になります。",
+        "日時を変えたいときは、この招待のメールにご返信ください。",
+        "",
+        "海野制作株式会社",
+      ].join("\n"),
+    },
+    {
+      caseStudyConsent: false,
+      expectedDescription: [
+        "ご予約ありがとうございます。",
+        "開始時刻に、この予定の Google Meet のリンクからお入りください。",
+        "30分、オンラインで、当社の担当がお話しします。",
+        "日時を変えたいときは、この招待のメールにご返信ください。",
+        "",
+        "海野制作株式会社",
+      ].join("\n"),
+    },
+  ])("creates the approved description for consent=$caseStudyConsent", async ({ caseStudyConsent, expectedDescription }) => {
+    const { deps, calendar } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60);
+
+    await reserveInterview(deps, reservationInput(ticket, { caseStudyConsent, companyName: "海野制作株式会社" }));
+
+    expect(calendar.createdEvents[0]?.description).toBe(expectedDescription);
+  });
+});
+
 describe("reserveInterview calendar authentication failures", () => {
   it("returns the token failure code and releases the reservation state", async () => {
     const { deps, store, calendar } = createTestDependencies();
