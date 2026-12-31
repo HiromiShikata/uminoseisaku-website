@@ -245,3 +245,8 @@ body.expo-page .hero {
 body.expo-page main h2 {
   line-height: inherit;
 }
+
+.hero .book-link {
+  color: var(--color-amber);
+  font-weight: 700;
+}

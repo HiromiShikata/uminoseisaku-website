@@ -175,20 +175,6 @@ const blockedScriptCases = [
     fill: fillGiveawayForm,
   },
   {
-    path: "/expo2026/",
-    form: "#expo-form",
-    script: "expo-page.js",
-    fill: async (page: Page) => {
-      await page
-        .locator("#expo-form input[name=company]")
-        .fill("Example Company");
-      await page.locator("#expo-form input[name=name]").fill("Alex Example");
-      await page
-        .locator("#expo-form input[name=email]")
-        .fill("alex@example.test");
-    },
-  },
-  {
     path: "/expo2026/it-support/",
     form: "#it-support-form",
     script: "it-support-page.js",

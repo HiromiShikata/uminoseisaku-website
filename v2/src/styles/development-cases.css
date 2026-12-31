@@ -1,0 +1,156 @@
+/* Development cases section (#cases). Values match the approved card layout. */
+#cases {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 96px 0;
+}
+
+#cases .kicker {
+  font: 500 13px/1.4 var(--font-head);
+  letter-spacing: 0.14em;
+}
+
+#cases .section-head {
+  display: flex;
+  align-items: end;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+  margin-bottom: 40px;
+}
+
+#cases .section-head .kicker {
+  color: var(--blue);
+  margin: 0 0 8px;
+}
+
+#cases .section-head h2 {
+  font: 500 31px/1.4 var(--font-head);
+  margin: 0;
+}
+
+#cases .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+#cases .tags span {
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+#cases .case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+#cases .case {
+  min-height: 220px;
+  padding: 24px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+#cases .case .meta {
+  font-size: 13px;
+  color: var(--blue);
+  margin: 0 0 16px;
+}
+
+#cases .case h3 {
+  font: 500 20px/1.5 var(--font-head);
+  margin: 0 0 8px;
+}
+
+#cases .case > p:not(.meta) {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+
+#cases .case .tags {
+  gap: 8px;
+}
+
+#cases .case .tags span {
+  font-size: 13px;
+}
+
+#cases .case-facts {
+  margin: 16px 0 0;
+  font-family:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo,
+    "Noto Sans JP", sans-serif;
+}
+
+#cases .case-facts > div {
+  margin: 0 0 12px;
+}
+
+#cases .case-facts dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+#cases .case-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  #cases {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  #cases .case-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  #cases {
+    padding: 64px 24px;
+  }
+
+  #cases .section-head {
+    display: block;
+    margin-bottom: 28px;
+  }
+
+  #cases .section-head h2 {
+    font-size: 26px;
+  }
+
+  #cases .tags {
+    gap: 8px;
+  }
+
+  #cases .tags span {
+    font-size: 13px;
+    padding: 4px 6px;
+  }
+
+  #cases .case-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #cases .case {
+    min-height: 0;
+    padding: 24px 16px;
+  }
+
+  #cases .case h3 {
+    font-size: 18px;
+  }
+}

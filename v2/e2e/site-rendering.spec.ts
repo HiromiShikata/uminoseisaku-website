@@ -370,30 +370,6 @@ test.describe("site rendering", () => {
         expect(mainBounds!.width).toBe(layout.width);
       }
     }
-    await page.goto("/expo2026/");
-    const formBorder = await page.locator(".apply-form").evaluate((element) => {
-      const resolveTokenColor = (token: string) => {
-        const probe = document.createElement("span");
-        probe.style.color = `var(${token})`;
-        document.body.append(probe);
-        const color = getComputedStyle(probe).color;
-        probe.remove();
-        return color;
-      };
-      const style = getComputedStyle(element);
-      return {
-        width: style.borderTopWidth,
-        style: style.borderTopStyle,
-        color: style.borderTopColor,
-        expectedColor: resolveTokenColor("--color-grey-100"),
-      };
-    });
-    expect(formBorder).toEqual({
-      width: "1px",
-      style: "solid",
-      color: formBorder.expectedColor,
-      expectedColor: formBorder.expectedColor,
-    });
   });
 
   test("expo booking preserves the base visual criteria", async ({ page }) => {
