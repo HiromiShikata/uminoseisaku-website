@@ -178,11 +178,12 @@ export const useInterviewBooking = ({
         setView("booked");
         return;
       }
-      const body = await result.json();
-      if (
-        result.status === 403 ||
-        calendarAuthFailure({ status: result.status, body })
-      ) {
+      if (result.status === 403) {
+        showFallback();
+        return;
+      }
+      const body = (await result.json()) as ErrorResponse;
+      if (calendarAuthFailure({ status: result.status, body })) {
         showFallback();
         return;
       }
