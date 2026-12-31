@@ -51,7 +51,7 @@ describe("expo letter page", () => {
       "IT何でも相談サポートの隔週プランを、3か月のご契約で、初月は無料、2か月目と3か月目は月額5万円でご利用いただけます。",
       "通常は月額15万円のプランです。",
       "2週間に1回、1時間のご相談です。相談ごとの内容を共有いただき、貴社の体制に合わせた方法を考え、運用の定着まで伴走します。顧問は助言を行い、作業はお引き受けしません。",
-      "初期費用は20万円です。",
+      "初期費用は通常税抜20万円のところ、ブースにお越しいただいた方は0円です。",
       "ご契約の期間は3か月で、短縮と延長はお受けしていません。",
       "お支払いは、翌月分の先払いです。",
       "月末までの内容にご満足いただけなかった場合は、翌月5営業日までのご連絡で、全額を返金します。",
@@ -64,6 +64,7 @@ describe("expo letter page", () => {
     ).toBe("下の予約欄から、ご都合のよい日時をお選びください。");
     expect(document.querySelector("section#ticket-open")).toBeNull();
     expect(document.querySelector("section#ticket-closed")).toBeNull();
+    expect(document.body.textContent).not.toContain("初期費用は20万円です。");
 
     const iframe = document.querySelector<HTMLIFrameElement>(
       "iframe#booking.booking-iframe",

@@ -13,12 +13,15 @@ import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "./article-flag.mjs";
 import { writeSitemapFromBuild } from "./sitemap-build.mjs";
+import { fillEmptyDescriptions } from "./meta-description-build.mjs";
+import { readFileSync } from "node:fs";
 import {
   articleOutputPathsWhenDisabled,
   canonicalHrefFor,
   nestedArticleListPath,
   servedPathFor,
 } from "./served-routes.mjs";
+import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -30,6 +33,14 @@ const buildCacheDirectory = requestedOutputDirectory
 const preserveIndexRoutes = {
   name: "preserve-index-html-routes",
   hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (expo2027BookingEnabled()) {
+        injectRoute({
+          pattern: "/expo2027osaka/book",
+          entrypoint: resolve("./src/features/expo2027-booking/index.astro"),
+        });
+      }
+    },
     "astro:build:done": async ({ dir }) => {
       const routes = [
         "data-analysis",
@@ -55,6 +66,7 @@ const preserveIndexRoutes = {
         "expo2026",
         "expo2026/it-support",
         "expo2026/letter",
+        ...(expo2027BookingEnabled() ? ["expo2027osaka/book"] : []),
         "guide/ai",
         "lp-preview/generative-ai",
         "lp-preview/system-development",
@@ -111,7 +123,10 @@ const preserveIndexRoutes = {
           await rename(page.absolutePath, target);
         }
       }
-      if (!articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV])) {
+      const articlesEnabled = articlePagesEnabled(
+        process.env[ARTICLES_ENABLED_ENV],
+      );
+      if (!articlesEnabled) {
         for (const relativePath of [
           ...articleOutputPathsWhenDisabled(),
           "works.html",
@@ -122,17 +137,34 @@ const preserveIndexRoutes = {
             recursive: true,
           });
         }
+        return;
       }
       for (const page of await generatedHtmlPaths(dir.pathname)) {
         const output = await readFile(page.absolutePath, "utf8");
+        let described;
+        try {
+          described = fillEmptyDescriptions(output, (source) =>
+            readFileSync(resolve("../docs", source.replace(/^\//, "")), "utf8"),
+          );
+        } catch (error) {
+          throw new Error(`${page.relativePath}: ${error.message}`, {
+            cause: error,
+          });
+        }
         await writeFile(
           page.absolutePath,
           canonicalHrefFor(
-            output,
+            described,
             `https://uminoseisaku.com${servedPathFor(page.relativePath)}`,
           ),
         );
       }
+      const robotsPath = join(dir.pathname, "robots.txt");
+      const robots = await readFile(robotsPath, "utf8");
+      await writeFile(
+        robotsPath,
+        `${robots}Sitemap: https://uminoseisaku.com/sitemap.xml\n`,
+      );
       await writeSitemapFromBuild(dir.pathname, "https://uminoseisaku.com");
     },
   },

@@ -135,6 +135,18 @@ jobs:
         working-directory: v2
         run: npx playwright test
 
+      - name: Build the site with the development cases flag OFF
+        working-directory: v2
+        env:
+          TOP_PAGE_DEVELOPMENT_CASES_ENABLED: '0'
+        run: npm run build
+
+      - name: Run the flag-OFF top page e2e test
+        working-directory: v2
+        env:
+          E2E_TOP_PAGE_CASES_FLAG_OFF: '1'
+        run: npx playwright test e2e/top-page-development-cases-off.spec.ts
+
   articles-flag-on:
     runs-on: ubuntu-latest
     timeout-minutes: 7

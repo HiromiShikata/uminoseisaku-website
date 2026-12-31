@@ -47,9 +47,7 @@ describe("Google Ads conversion tags on thank-you pages", () => {
       const sandbox: Record<string, unknown> = {};
       sandbox.window = sandbox;
       vm.createContext(sandbox);
-      for (const script of document.querySelectorAll(
-        'script:not([src]):not([type="application/ld+json"])',
-      )) {
+      for (const script of document.querySelectorAll("script:not([src])")) {
         vm.runInContext(script.textContent ?? "", sandbox);
       }
 

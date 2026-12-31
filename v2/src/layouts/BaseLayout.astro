@@ -41,28 +41,29 @@ const {
 } = Astro.props;
 const buildTime = new Date();
 const articlesEnabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
-const publicWorks = visibleArticles(
-  await getCollection("works"),
-  buildTime,
-  articlesEnabled,
-).length > 0;
-const publicNews = visibleArticles(
-  await getCollection("news"),
-  buildTime,
-  articlesEnabled,
-).length > 0;
-const canonicalPath = Astro.url.pathname === "/index.html"
-  ? "/"
-  : Astro.url.pathname.endsWith("/index.html")
-    ? `/${Astro.url.pathname.slice(1, -"index.html".length)}`
-    : Astro.url.pathname.endsWith(".html")
-      ? Astro.url.pathname
-      : Astro.url.pathname.endsWith("/")
+const publicWorks =
+  visibleArticles(await getCollection("works"), buildTime, articlesEnabled)
+    .length > 0;
+const publicNews =
+  visibleArticles(await getCollection("news"), buildTime, articlesEnabled)
+    .length > 0;
+const canonicalPath =
+  Astro.url.pathname === "/index.html"
+    ? "/"
+    : Astro.url.pathname.endsWith("/index.html")
+      ? `/${Astro.url.pathname.slice(1, -"index.html".length)}`
+      : Astro.url.pathname.endsWith(".html")
         ? Astro.url.pathname
-        : `${Astro.url.pathname}/`;
+        : Astro.url.pathname.endsWith("/")
+          ? Astro.url.pathname
+          : `${Astro.url.pathname}/`;
 const pageUrl = absoluteUrl(canonicalPath);
 const metadata = socialTags({ title, description, url: pageUrl, type: ogType });
-const pageJsonLd = Astro.props.jsonLd ?? [webPageJsonLd({ name: title, description, url: pageUrl })];
+const pageJsonLd = articlesEnabled
+  ? (Astro.props.jsonLd ?? [
+      webPageJsonLd({ name: title, description, url: pageUrl }),
+    ])
+  : [];
 ---
 
 <!doctype html>
@@ -72,14 +73,15 @@ const pageJsonLd = Astro.props.jsonLd ?? [webPageJsonLd({ name: title, descripti
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={pageUrl} />
-    {Object.entries(metadata).map(([key, content]) =>
-      key.startsWith("twitter:") ? (
-        <meta name={key} content={content} />
-      ) : (
-        <meta property={key} content={content} />
-      ),
-    )}
+    {articlesEnabled && <link rel="canonical" href={pageUrl} />}
+    {articlesEnabled &&
+      Object.entries(metadata).map(([key, content]) =>
+        key.startsWith("twitter:") ? (
+          <meta name={key} content={content} />
+        ) : (
+          <meta property={key} content={content} />
+        ),
+      )}
     {pageJsonLd.map((value) => (
       <script type="application/ld+json" set:html={jsonLdHtml(value)} />
     ))}

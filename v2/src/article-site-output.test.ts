@@ -3,7 +3,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
-const siteRoot = resolve(repositoryRoot, "_site");
+const articlesOn = Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT);
+const siteRoot = articlesOn
+  ? resolve(process.cwd(), process.env.UMINO_ARTICLES_ON_OUTPUT as string)
+  : resolve(repositoryRoot, "_site");
 const siteOrigin = "https://uminoseisaku.com";
 
 const htmlFilesUnder = (directory: string): string[] =>
@@ -134,148 +137,196 @@ describe("article site output", () => {
     );
   });
 
-  it("gives every indexable page a canonical URL, absolute social image, and parseable JSON-LD", () => {
-    for (const htmlFile of indexableHtmlFiles()) {
-      const html = readFileSync(htmlFile, "utf8");
-      const servedUrl = servedUrlFor(htmlFile);
-      expect(html, htmlFile).toContain(
-        `rel="canonical" href="${siteOrigin}${servedUrl}"`,
-      );
-      expect(metaContent(html, "og:image"), htmlFile).toMatch(
-        new RegExp(`^${siteOrigin}/`),
-      );
-      expect(metaContent(html, "twitter:image"), htmlFile).toMatch(
-        new RegExp(`^${siteOrigin}/`),
-      );
+  it.runIf(articlesOn)(
+    "gives every indexable page a canonical URL, absolute social image, and parseable JSON-LD",
+    () => {
+      for (const htmlFile of indexableHtmlFiles()) {
+        const html = readFileSync(htmlFile, "utf8");
+        const servedUrl = servedUrlFor(htmlFile);
+        expect(html, htmlFile).toContain(
+          `rel="canonical" href="${siteOrigin}${servedUrl}"`,
+        );
+        expect(metaContent(html, "og:image"), htmlFile).toMatch(
+          new RegExp(`^${siteOrigin}/`),
+        );
+        expect(metaContent(html, "twitter:image"), htmlFile).toMatch(
+          new RegExp(`^${siteOrigin}/`),
+        );
 
-      const imagePath = new URL(metaContent(html, "og:image") ?? "").pathname;
-      expect(existsSync(resolve(siteRoot, imagePath.slice(1))), htmlFile).toBe(
-        true,
-      );
-
-      const blocks = jsonLdBlocks(html);
-      expect(blocks.length, htmlFile).toBeGreaterThan(0);
-      for (const block of blocks) {
-        expect(() => JSON.parse(block), htmlFile).not.toThrow();
-      }
-    }
-  });
-
-  it("keeps descriptions and page URLs aligned on every sitemap page", () => {
-    const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
-    for (const url of extractUrls(sitemap)) {
-      const pathname = new URL(url).pathname;
-      const relativePath = pathname.endsWith(".html")
-        ? pathname.slice(1)
-        : pathname === "/"
-          ? "index.html"
-          : `${pathname.slice(1)}index.html`;
-      assertPageMetadata(resolve(siteRoot, relativePath));
-      if (pathname === "/") {
+        const imagePath = new URL(metaContent(html, "og:image") ?? "").pathname;
         expect(
-          metaContent(
-            readFileSync(resolve(siteRoot, relativePath), "utf8"),
-            "description",
-          ),
-        ).toBe(
-          "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
+          existsSync(resolve(siteRoot, imagePath.slice(1))),
+          htmlFile,
+        ).toBe(true);
+
+        const blocks = jsonLdBlocks(html);
+        expect(blocks.length, htmlFile).toBeGreaterThan(0);
+        for (const block of blocks) {
+          expect(() => JSON.parse(block), htmlFile).not.toThrow();
+        }
+      }
+    },
+  );
+
+  it.runIf(articlesOn)(
+    "keeps descriptions and page URLs aligned on every sitemap page",
+    () => {
+      const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
+      for (const url of extractUrls(sitemap)) {
+        const pathname = new URL(url).pathname;
+        const relativePath = pathname.endsWith(".html")
+          ? pathname.slice(1)
+          : pathname === "/"
+            ? "index.html"
+            : `${pathname.slice(1)}index.html`;
+        assertPageMetadata(resolve(siteRoot, relativePath));
+        if (pathname === "/") {
+          expect(
+            metaContent(
+              readFileSync(resolve(siteRoot, relativePath), "utf8"),
+              "description",
+            ),
+          ).toBe(
+            "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
+          );
+        }
+      }
+    },
+  );
+
+  it.runIf(articlesOn)(
+    "keeps canonical, social, and structured-data URLs equal to served URLs",
+    () => {
+      for (const htmlFile of nonRedirectHtmlFiles()) {
+        const html = readFileSync(htmlFile, "utf8");
+        const servedUrl = `${siteOrigin}${servedUrlFor(htmlFile)}`;
+        expect(html, htmlFile).toContain(
+          `<link rel="canonical" href="${servedUrl}">`,
+        );
+        expect(metaContent(html, "og:url"), htmlFile).toBe(servedUrl);
+        for (const jsonLdUrl of jsonLdPageUrls(html)) {
+          expect(jsonLdUrl, htmlFile).toBe(servedUrl);
+        }
+      }
+    },
+  );
+
+  it.runIf(articlesOn)(
+    "publishes the required PNG assets without the unrelated logo",
+    () => {
+      const pngDimensions = (relativePath: string) => {
+        const bytes = readFileSync(resolve(siteRoot, relativePath));
+        return {
+          width: bytes.readUInt32BE(16),
+          height: bytes.readUInt32BE(20),
+        };
+      };
+      expect(pngDimensions("img/umino-social-card.png")).toEqual({
+        width: 1200,
+        height: 630,
+      });
+      const logoDimensions = pngDimensions("img/umino-logo-ja.png");
+      expect(logoDimensions.width).toBeGreaterThanOrEqual(112);
+      expect(logoDimensions.height).toBeGreaterThanOrEqual(112);
+      for (const htmlFile of htmlFilesUnder(siteRoot)) {
+        expect(readFileSync(htmlFile, "utf8"), htmlFile).not.toContain(
+          "/img/logo.png",
         );
       }
-    }
-  });
+    },
+  );
 
-  it("keeps canonical, social, and structured-data URLs equal to served URLs", () => {
-    for (const htmlFile of nonRedirectHtmlFiles()) {
-      const html = readFileSync(htmlFile, "utf8");
-      const servedUrl = `${siteOrigin}${servedUrlFor(htmlFile)}`;
-      expect(html, htmlFile).toContain(
-        `<link rel="canonical" href="${servedUrl}">`,
+  it.runIf(articlesOn)(
+    "keeps a sitemap containing exactly the indexable URLs",
+    () => {
+      expect(existsSync(resolve(siteRoot, "sitemap.xml"))).toBe(true);
+
+      const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
+      const sitemapUrls = extractUrls(sitemap).sort();
+      const indexableUrls = indexableHtmlFiles()
+        .filter((file) => !/\/thanks(?:\/|\.html$)/.test(servedUrlFor(file)))
+        .map((file) => `${siteOrigin}${servedUrlFor(file)}`)
+        .sort();
+      expect(sitemapUrls).toEqual(indexableUrls);
+      expect(
+        sitemapUrls.some((url) => url.endsWith("/google8ac6c2c5c02c79f8.html")),
+      ).toBe(false);
+      expect(sitemapUrls).not.toContain(
+        `${siteOrigin}/guide/ai/guide-7k2f9.html`,
       );
-      expect(metaContent(html, "og:url"), htmlFile).toBe(servedUrl);
-      for (const jsonLdUrl of jsonLdPageUrls(html)) {
-        expect(jsonLdUrl, htmlFile).toBe(servedUrl);
-      }
-    }
-  });
-
-  it("publishes the required PNG assets without the unrelated logo", () => {
-    const pngDimensions = (relativePath: string) => {
-      const bytes = readFileSync(resolve(siteRoot, relativePath));
-      return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-    };
-    expect(pngDimensions("img/umino-social-card.png")).toEqual({
-      width: 1200,
-      height: 630,
-    });
-    const logoDimensions = pngDimensions("img/umino-logo-ja.png");
-    expect(logoDimensions.width).toBeGreaterThanOrEqual(112);
-    expect(logoDimensions.height).toBeGreaterThanOrEqual(112);
-    for (const htmlFile of htmlFilesUnder(siteRoot)) {
-      expect(readFileSync(htmlFile, "utf8"), htmlFile).not.toContain(
-        "/img/logo.png",
+      expect(sitemapUrls).not.toContain(`${siteOrigin}/guide/ai/thanks.html`);
+      expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
+      expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(
+        false,
       );
-    }
-  });
+      expect(
+        sitemapUrls.some((url) => /\/thanks(?:\/|\.html|$)/.test(url)),
+      ).toBe(false);
+      expect(sitemapUrls.some((url) => /\/v2(?:\/|\.html|$)/.test(url))).toBe(
+        false,
+      );
+      expect(sitemapUrls.some((url) => url.includes("/md/"))).toBe(false);
+    },
+  );
 
-  it("removes article output and keeps a sitemap containing exactly the indexable URLs", () => {
-    expect(existsSync(resolve(siteRoot, "works"))).toBe(false);
-    expect(existsSync(resolve(siteRoot, "news"))).toBe(false);
-    expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
-    expect(existsSync(resolve(siteRoot, "sitemap.xml"))).toBe(true);
+  it.runIf(articlesOn)(
+    "records the sitemap in robots.txt without a Disallow directive",
+    () => {
+      const robots = readFileSync(resolve(siteRoot, "robots.txt"), "utf8");
+      expect(robots).toContain("Sitemap: https://uminoseisaku.com/sitemap.xml");
+      expect(robots).not.toMatch(/^Disallow:/m);
+    },
+  );
 
-    const sitemap = readFileSync(resolve(siteRoot, "sitemap.xml"), "utf8");
-    const sitemapUrls = extractUrls(sitemap).sort();
-    const indexableUrls = indexableHtmlFiles()
-      .filter((file) => !/\/thanks(?:\/|\.html$)/.test(servedUrlFor(file)))
-      .map((file) => `${siteOrigin}${servedUrlFor(file)}`)
-      .sort();
-    expect(sitemapUrls).toEqual(indexableUrls);
-    expect(
-      sitemapUrls.some((url) => url.endsWith("/google8ac6c2c5c02c79f8.html")),
-    ).toBe(false);
-    expect(sitemapUrls).not.toContain(
-      `${siteOrigin}/guide/ai/guide-7k2f9.html`,
-    );
-    expect(sitemapUrls).not.toContain(`${siteOrigin}/guide/ai/thanks.html`);
-    expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
-    expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(false);
-    expect(sitemapUrls.some((url) => /\/thanks(?:\/|\.html|$)/.test(url))).toBe(
-      false,
-    );
-    expect(sitemapUrls.some((url) => /\/v2(?:\/|\.html|$)/.test(url))).toBe(
-      false,
-    );
-    expect(sitemapUrls.some((url) => url.includes("/md/"))).toBe(false);
-  });
-
-  it("records the sitemap in robots.txt without a Disallow directive", () => {
-    const robots = readFileSync(resolve(siteRoot, "robots.txt"), "utf8");
-    expect(robots).toContain("Sitemap: https://uminoseisaku.com/sitemap.xml");
-    expect(robots).not.toMatch(/^Disallow:/m);
-  });
-
-  it("removes article navigation and fixture titles when articles are disabled", () => {
-    for (const file of htmlFilesUnder(siteRoot)) {
-      const html = readFileSync(file, "utf8");
-      for (const fixtureTitle of [
-        "Fictional article title",
-        "Fictional title",
-        "Fictional headline",
-      ]) {
-        expect(html, file).not.toContain(fixtureTitle);
+  it.runIf(!articlesOn)(
+    "removes article navigation and fixture titles when articles are disabled",
+    () => {
+      for (const file of htmlFilesUnder(siteRoot)) {
+        const html = readFileSync(file, "utf8");
+        for (const fixtureTitle of [
+          "Fictional article title",
+          "Fictional title",
+          "Fictional headline",
+        ]) {
+          expect(html, file).not.toContain(fixtureTitle);
+        }
       }
-    }
 
-    expect(existsSync(resolve(siteRoot, "works.html"))).toBe(false);
-    expect(existsSync(resolve(siteRoot, "news.html"))).toBe(false);
-    for (const file of htmlFilesUnder(siteRoot)) {
-      const html = readFileSync(file, "utf8");
-      expect(html, file).not.toMatch(/href=["']\/works\/["']/);
-      expect(html, file).not.toMatch(/href=["']\/news\/["']/);
-    }
-  });
+      expect(existsSync(resolve(siteRoot, "works.html"))).toBe(false);
+      expect(existsSync(resolve(siteRoot, "news.html"))).toBe(false);
+      for (const file of htmlFilesUnder(siteRoot)) {
+        const html = readFileSync(file, "utf8");
+        expect(html, file).not.toMatch(/href=["']\/works\/["']/);
+        expect(html, file).not.toMatch(/href=["']\/news\/["']/);
+      }
+    },
+  );
 
-  it("does not publish an article feed in the disabled output", () => {
-    expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
-  });
+  it.runIf(!articlesOn)(
+    "does not publish an article feed in the disabled output",
+    () => {
+      expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
+    },
+  );
+
+  it.runIf(!articlesOn)(
+    "keeps the disabled output free of the SEO head, sitemap, feed and article pages",
+    () => {
+      for (const htmlFile of indexableHtmlFiles()) {
+        const html = readFileSync(htmlFile, "utf8");
+        expect(html, htmlFile).not.toMatch(
+          /<link\b[^>]*\brel=["']canonical["']/i,
+        );
+        expect(html, htmlFile).not.toMatch(/property=["']og:/i);
+        expect(html, htmlFile).not.toMatch(/application\/ld\+json/i);
+      }
+      expect(existsSync(resolve(siteRoot, "sitemap.xml"))).toBe(false);
+      expect(existsSync(resolve(siteRoot, "works"))).toBe(false);
+      expect(existsSync(resolve(siteRoot, "news"))).toBe(false);
+      expect(existsSync(resolve(siteRoot, "rss.xml"))).toBe(false);
+      expect(readFileSync(resolve(siteRoot, "robots.txt"), "utf8")).not.toMatch(
+        /Sitemap:/,
+      );
+    },
+  );
 });

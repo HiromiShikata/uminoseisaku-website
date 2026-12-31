@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "data-entry",
+    "role": "データ入力",
+    "name": "野々村 えま",
+    "catch": "同じ調子で、最後の1枚まで。",
+    "monthlyFeeYen": 80000
+  },
+  {
+    "slug": "translation",
+    "role": "翻訳",
+    "name": "長谷部 玲",
+    "catch": "読む人の顔を思い浮かべて訳します。",
+    "monthlyFeeYen": 80000
+  },
+  {
+    "slug": "ec",
+    "role": "ECサイト運営",
+    "name": "西尾 かな",
+    "catch": "棚の乱れは、その日のうちに直します。",
+    "monthlyFeeYen": 85000
+  },
+  {
+    "slug": "web-design",
+    "role": "Webデザイナー",
+    "name": "白川 航",
+    "catch": "足す前に、減らせるものを探します。",
+    "monthlyFeeYen": 85000
+  },
+  {
+    "slug": "accounting",
+    "role": "経理",
+    "name": "八木澤 果歩",
+    "catch": "1円のずれも、理由が分かるまで。",
+    "monthlyFeeYen": 90000
+  },
+  {
+    "slug": "payroll",
+    "role": "給与計算",
+    "name": "戸塚 直哉",
+    "catch": "締切の前の日には、終えていたい。",
+    "monthlyFeeYen": 90000
+  },
+  {
+    "slug": "support",
+    "role": "カスタマーサポート",
+    "name": "森川 ひかり",
+    "catch": "まず、お困りごとを一言にまとめます。",
+    "monthlyFeeYen": 90000
+  },
+  {
+    "slug": "testing",
+    "role": "ソフトウェアテスター",
+    "name": "黒沢 慎",
+    "catch": "「たぶん大丈夫」を、確かめに行きます。",
+    "monthlyFeeYen": 90000
+  },
+  {
+    "slug": "data-analysis",
+    "role": "データアナリスト",
+    "name": "三輪 朔",
+    "catch": "グラフは、1枚で1つのことだけ。",
+    "monthlyFeeYen": 90000
+  },
+  {
+    "slug": "engineering",
+    "role": "プログラマーエンジニア",
+    "name": "矢代 陸",
+    "catch": "動いた後の片付けまでが、仕事です。",
+    "monthlyFeeYen": 95000
+  }
+]
