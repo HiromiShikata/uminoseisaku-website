@@ -30,6 +30,7 @@ export const narrowWidthPixels = 400;
 export const viewportHeightPixels = 900;
 export const fiveCardsPerRow = 5;
 export const applicantCount = 10;
+export const benefitCompanyLimit = 10;
 export const consentCheckboxName = /事例としてのご紹介への同意/;
 export const consentPriceLines = [
   "最初の3か月 月額 40,000円（税抜）",

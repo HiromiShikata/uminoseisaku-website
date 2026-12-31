@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import {
   applicantCards,
   applicantCount,
+  benefitCompanyLimit,
+  bookingApiBaseUrl,
   boxOf,
   bookingEmail,
   consentCheckboxName,
@@ -25,6 +27,10 @@ import {
   selectedApplicantPanel,
   ticketSigningKey,
 } from "./booking-helpers.ts";
+import {
+  startIsolatedBookingWorker,
+  type IsolatedBookingWorker,
+} from "./isolated-booking-worker.ts";
 
 const applicants = JSON.parse(
   readFileSync(
@@ -342,28 +348,63 @@ test("without a ticket code the page explains how to open it and links to the 30
   ).toBeHidden();
 });
 
-test("hides every card half fee after ten benefit companies have booked", async ({
-  page,
-}) => {
-  for (let company = 0; company < applicantCount; company += 1) {
+test.describe("after ten benefit companies have booked", () => {
+  let isolatedWorker: IsolatedBookingWorker;
+
+  test.beforeAll(async () => {
+    isolatedWorker = await startIsolatedBookingWorker();
+  });
+
+  test.afterAll(async () => {
+    await isolatedWorker.stop();
+  });
+
+  test("hides every card half fee after ten benefit companies have booked", async ({
+    page,
+    request,
+  }) => {
+    const { apiBaseUrl } = isolatedWorker;
+    for (let company = 1; company <= benefitCompanyLimit; company += 1) {
+      const slotsResponse = await request.get(
+        `${apiBaseUrl}/api/interview-slots`,
+      );
+      const { slotStartsIso } = (await slotsResponse.json()) as {
+        slotStartsIso: string[];
+      };
+      const bookingResponse = await request.put(
+        `${apiBaseUrl}/api/interviews/${await freshTicketCode()}`,
+        {
+          data: {
+            applicantSlug: "data-entry",
+            startsAt: slotStartsIso[0],
+            companyName: `株式会社半額テスト${company}`,
+            personName: "テスト 太郎",
+            email: `half-fee@company-${company}.example.test`,
+            caseStudyConsent: true,
+          },
+        },
+      );
+      expect(bookingResponse.status()).toBe(200);
+    }
+    const summaryResponse = await request.get(
+      `${apiBaseUrl}/api/expo-reservations`,
+    );
+    expect(await summaryResponse.json()).toMatchObject({
+      count: benefitCompanyLimit,
+      limit: benefitCompanyLimit,
+    });
+
+    await page.route(`${bookingApiBaseUrl}/**`, async (route) => {
+      const url = route.request().url().replace(bookingApiBaseUrl, apiBaseUrl);
+      await route.fulfill({ response: await route.fetch({ url }) });
+    });
     await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
-    await applicantCards(page).nth(company).click();
-    await page.locator('[data-testid="slot-button"]').first().click();
-    await page.getByLabel("会社名").fill(`株式会社半額テスト${company + 1}`);
-    await page.getByLabel("氏名").fill("テスト 太郎");
-    await page
-      .getByLabel("メールアドレス")
-      .fill(`half-fee-${company + 1}-${Date.now()}@example.com`);
-    await page.getByRole("checkbox", { name: consentCheckboxName }).check();
-    await page.getByRole("button", { name: "予約する" }).click();
-    await expect(
-      page.locator('[data-testid="booking-completion"]'),
-    ).toBeVisible();
-  }
-  await openTicketPage(page, desktopWidthPixels, await freshTicketCode());
-  await expect(page.locator(".applicant-half-fee")).toHaveCount(applicantCount);
-  await expect(page.locator(".applicant-half-fee").first()).toBeHidden();
-  await expect(countdownBar(page)).toContainText(
-    "半額の10社は受付を終了しました",
-  );
+    await expect(page.locator(".applicant-half-fee")).toHaveCount(
+      applicantCount,
+    );
+    await expect(page.locator(".applicant-half-fee:visible")).toHaveCount(0);
+    await expect(countdownBar(page)).toContainText(
+      "半額の10社は受付を終了しました",
+    );
+  });
 });
