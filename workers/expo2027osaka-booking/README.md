@@ -21,7 +21,7 @@ Set each name below on the deployed Worker. Do not put values in `wrangler.jsonc
 - `INTERVIEW_EVENT_CALENDAR_ID`: calendar that holds the created interview events.
 - `INTERVIEW_HOST_EMAILS`: host email addresses invited as guests.
 - `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`: OAuth credentials for the Google Calendar API.
-- `CORS_ALLOWED_ORIGINS` (optional): allowed origins. Set `https://uminoseisaku.com` if the value is not already in `wrangler.jsonc`.
+- `EXPO2027_BOOKING_CORS_ALLOWED_ORIGINS`: GitHub Actions repository variable containing a comma-separated list of allowed origins, including `https://uminoseisaku.com` and every other origin that reads the reservation counts.
 - `GOOGLE_OAUTH_TOKEN_ENDPOINT` and `GOOGLE_CALENDAR_API_BASE` (optional): override only for tests.
 
 If any of the three `INTERVIEW_*` values is missing, the Worker answers `503 {"error":"not-configured"}` and does not serve bookings.
@@ -44,7 +44,7 @@ Each `secret put` prompts for the value on standard input. Do not pass the value
 
 Run the workflow manually from the Actions tab (`expo2027-booking-worker-deploy`, Run workflow). Or deploy from a machine that holds the Cloudflare credentials:
 
-Extra allowed origins are passed with `wrangler deploy --var CORS_ALLOWED_ORIGINS:...`.
+The workflow passes `EXPO2027_BOOKING_CORS_ALLOWED_ORIGINS` with `wrangler deploy --var "CORS_ALLOWED_ORIGINS:$CORS_ALLOWED_ORIGINS"` and refuses to deploy when the variable is empty.
 
 ```sh
 cd workers/expo2027osaka-booking
