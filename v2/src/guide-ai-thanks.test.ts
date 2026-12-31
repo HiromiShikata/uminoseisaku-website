@@ -159,9 +159,11 @@ describe("AI guide thank-you booking", () => {
           );
         }
         if (expected === "booking page") {
-          expect(root.querySelector("a")?.getAttribute("href")).toBe(
+          const bookingLink = root.querySelector("a.slot-button");
+          expect(bookingLink?.getAttribute("href")).toBe(
             "https://calendar.app.google/ToZgJyJXy7GNN57M6",
           );
+          expect(bookingLink?.textContent).toBe("空き時刻を見て予約する");
           expect(error).toHaveBeenCalled();
         }
       } finally {
@@ -171,7 +173,7 @@ describe("AI guide thank-you booking", () => {
   );
 
   it.each([
-    [403, { status: 403 }, "https://calendar.app.google/ToZgJyJXy7GNN57M6"],
+    [403, { status: 403 }, "空き時刻を見て予約する"],
     [409, { status: 409, slots }, "空き枠"],
     [500, { status: 500 }, "予約"],
   ])("handles booking status %s", async (status, body, expected) => {
@@ -184,6 +186,11 @@ describe("AI guide thank-you booking", () => {
         module as typeof module & { renderBookingResult: Function }
       ).renderBookingResult({ root, status, body, session });
       expect(document.body.textContent).toContain(expected);
+      if (status === 403) {
+        expect(root.querySelector("a.slot-button")?.getAttribute("href")).toBe(
+          "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+        );
+      }
       if (status === 403 || status === 500) expect(error).toHaveBeenCalled();
     } finally {
       error.mockRestore();
@@ -348,22 +355,26 @@ describe("AI guide thank-you fallbacks and recording", () => {
 });
 
 describe("AI guide thank-you page", () => {
-  it("keeps only the company logo and name in the thank-you footer and no visible intermediate links", () => {
+  it("keeps only the company logo in the header and copyright in the footer without intermediate links", () => {
     const html = readFileSync(
       resolve(__dirname, "../../_site/guide/ai/thanks.html"),
       "utf8",
     );
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    expect(parsed.querySelector("header, nav")).toBeNull();
-    expect(parsed.querySelector("main a:not([hidden])")).toBeNull();
+    const header = parsed.querySelector("header");
+    expect(header).not.toBeNull();
+    expect(header?.querySelector("img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
+    expect(header?.querySelector("nav, a, button")).toBeNull();
+    expect(parsed.querySelector("nav")).toBeNull();
+    expect(parsed.querySelectorAll("a")).toHaveLength(0);
     expect(parsed.querySelector("[href*='Subscribe']")).toBeNull();
     expect(parsed.body.textContent).not.toContain("Subscribe to Our Newsletter");
     expect(parsed.body.textContent).not.toContain("相談する");
     const footer = parsed.querySelector("footer");
-    expect(footer?.querySelector("img")?.getAttribute("alt")).toBe(
-      "海野制作株式会社",
-    );
-    expect(footer?.textContent?.trim()).toBe("海野制作株式会社");
+    expect(footer?.querySelector("img, a")).toBeNull();
+    expect(footer?.textContent?.trim()).toBe("© 海野制作株式会社");
   });
 
   it("publishes the revised measured-result wording on the application page", () => {
