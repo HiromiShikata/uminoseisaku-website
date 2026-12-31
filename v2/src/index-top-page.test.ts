@@ -346,7 +346,10 @@ describe("docs/index.html top page: technology list and case periods", () => {
         title: "上場企業の子会社であるSaaS企業",
         href: "/cases/customer-email-follow-up/",
       },
-      { title: "幼児向けプログラミング教育製品", href: null },
+      {
+        title: "幼児向けプログラミング教育製品",
+        href: "/cases/early-childhood-programming-product/",
+      },
     ]);
     expect(
       document.querySelector("#cases .section-link a")?.getAttribute("href"),
@@ -358,7 +361,7 @@ describe("docs/index.html top page: technology list and case periods", () => {
       document.querySelectorAll("#technology span, #information span"),
     ).map((chip) => chip.textContent?.trim());
     expect(plainChips).toEqual(["AIエージェント"]);
-    expect(document.querySelectorAll("#cases .case h3 a")).toHaveLength(5);
+    expect(document.querySelectorAll("#cases .case h3 a")).toHaveLength(6);
     const leadTags = Array.from(
       document.querySelectorAll("#information .updates article > div > p"),
     ).map((line) => line.firstElementChild?.tagName);

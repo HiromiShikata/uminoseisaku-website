@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  CASE_CARD_DETAIL_SLUGS,
+  hasDetailPage,
   resolveTechnologySlug,
   technologiesByCategory,
+  technologyCaseContent,
   techResults,
   workMentionsTechnology,
   type CaseItem,
@@ -127,5 +130,46 @@ describe("technologiesByCategory and resolveTechnologySlug", () => {
     expect(() => resolveTechnologySlug(content, "Unknown")).toThrow(
       "top page shows technology Unknown without a detail page",
     );
+  });
+
+  it("links each home case card whose title has a detail page with results to that page", () => {
+    const homeCaseCardTitles = [
+      "ロジスティクスSaaS",
+      "専門家マッチングサービス",
+      "会員制ウェブサイト",
+      "IoT企業",
+      "上場企業の子会社であるSaaS企業",
+      "幼児向けプログラミング教育製品",
+    ];
+    const hrefs = homeCaseCardTitles.map((title) => {
+      const slug = CASE_CARD_DETAIL_SLUGS[title];
+      const caseItem = technologyCaseContent.cases.find(
+        (item) => item.slug === slug,
+      );
+      return {
+        title,
+        href:
+          caseItem !== undefined && hasDetailPage(caseItem)
+            ? `/cases/${slug}/`
+            : null,
+      };
+    });
+    expect(hrefs).toEqual([
+      { title: "ロジスティクスSaaS", href: "/cases/logistics-saas/" },
+      {
+        title: "専門家マッチングサービス",
+        href: "/cases/medical-expert-matching-service/",
+      },
+      { title: "会員制ウェブサイト", href: "/cases/membership-website/" },
+      { title: "IoT企業", href: "/cases/iot-api-platform/" },
+      {
+        title: "上場企業の子会社であるSaaS企業",
+        href: "/cases/customer-email-follow-up/",
+      },
+      {
+        title: "幼児向けプログラミング教育製品",
+        href: "/cases/early-childhood-programming-product/",
+      },
+    ]);
   });
 });

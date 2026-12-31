@@ -101,6 +101,7 @@ export const CASE_CARD_DETAIL_SLUGS: Record<string, string> = {
   IoT企業: "iot-api-platform",
   上場企業の子会社であるSaaS企業: "customer-email-follow-up",
   ロジスティクスSaaS: "logistics-saas",
+  幼児向けプログラミング教育製品: "early-childhood-programming-product",
 };
 
 export const hasDetailPage = (caseItem: CaseItem): boolean =>
