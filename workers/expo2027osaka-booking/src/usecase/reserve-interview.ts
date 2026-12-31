@@ -30,6 +30,7 @@ export type ReserveInterviewOutcome =
   | { kind: "invalid-ticket" }
   | { kind: "invalid-input"; reason: string }
   | { kind: "slot-unavailable" }
+  | { kind: "daily-limit-reached" }
   | { kind: "reservation-in-progress" }
   | { kind: "calendar-failed"; message: string }
   | { kind: "calendar-auth-failed"; code: string };
@@ -131,6 +132,7 @@ export const reserveInterview = async (
       limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
     });
   }
+  if (inserted.kind === "daily-limit-reached") return { kind: "daily-limit-reached" };
   if (inserted.kind === "ticket-already-reserved") {
     const current = deps.store.findReservation(ticket.ticketCode);
     if (current?.status === "confirmed") return { kind: "already-reserved", reservation: current };

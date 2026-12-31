@@ -32,6 +32,8 @@ const reserveStatus = (outcome: ReserveInterviewOutcome): Response => {
       return jsonResponse(400, { error: "invalid-input", field: outcome.reason });
     case "slot-unavailable":
       return jsonResponse(409, { error: "slot-unavailable" });
+    case "daily-limit-reached":
+      return jsonResponse(409, { error: "daily-limit-reached" });
     case "reservation-in-progress":
       return jsonResponse(409, { error: "reservation-in-progress" });
     case "calendar-failed":
