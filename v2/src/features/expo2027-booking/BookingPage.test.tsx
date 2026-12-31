@@ -137,6 +137,19 @@ describe("BookingPage current booking flow", () => {
     expect(await screen.findByText("この券では予約できません")).toBeVisible();
   });
 
+  it("shows the fallback view when booking is forbidden with a non-JSON response", async () => {
+    window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    loadFlow(fetchMock);
+    fetchMock.mockResolvedValueOnce(new Response("Forbidden", { status: 403 }));
+
+    renderPage();
+    await screen.findByText("どの応募者と面接しますか。");
+    fillAndSubmit();
+
+    expect(await screen.findByText("この券では予約できません")).toBeVisible();
+  });
+
   it("shows the slot-taken message and reloads slots after a 409", async () => {
     window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
     const fetchMock = vi.spyOn(globalThis, "fetch");
