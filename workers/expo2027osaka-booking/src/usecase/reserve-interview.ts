@@ -46,6 +46,7 @@ const invitationDescription = (benefitApplied: boolean): string =>
     "30分、オンラインで、当社の担当がお話しします。",
     ...(benefitApplied ? ["最初の3か月は、月額が半額になります。"] : []),
     "日時を変えたいときは、この招待のメールにご返信ください。",
+    "",
     "海野制作株式会社",
   ].join("\n");
 
