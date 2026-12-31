@@ -3,6 +3,8 @@ import "../styles/services.css";
 import "../styles/top.css";
 import "../styles/development-cases.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { topPageDevelopmentCasesEnabled } from "../../top-page-development-cases-flag.mjs";
+const showTopPageDevelopmentCases = topPageDevelopmentCasesEnabled();
 ---
 
 <BaseLayout
@@ -182,6 +184,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </section>
+    {showTopPageDevelopmentCases && (
     <section class="section cases" id="cases">
       <div class="section-head">
         <p class="kicker">開発事例</p>
@@ -196,6 +199,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <article class="case"><p class="meta">教育</p><h3>幼児向けプログラミング教育製品</h3><p>新規開発</p><div class="tags"><span>TypeScript</span><span>React</span><span>AWS Lambda</span><span>CDK</span><span>DynamoDB</span><span>GraphQL</span><span>その他</span></div><dl class="case-facts"><div><dt>対象</dt><dd>教育系SaaSスタートアップのアメリカ子会社</dd></div><div><dt>対応</dt><dd>厳密な定義からコードを生成し、自動生成コードにテストも含めて開発。</dd></div><div><dt>成果</dt><dd>新規開発開始から4か月でリリース。製品は日本の親会社でも販売。</dd></div></dl></article>
       </div>
     </section>
+    )}
     <section class="section services" id="services">
       <div class="section-head">
         <p class="kicker">支援内容</p>
