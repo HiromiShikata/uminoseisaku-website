@@ -250,7 +250,9 @@ describe("BookingPage current booking flow", () => {
 
     fireEvent.submit(submitButton);
 
-    expect(await screen.findByText("あかりとの面接を予約しました")).toBeVisible();
+    expect(
+      await screen.findByText("あかりとの面接を予約しました"),
+    ).toBeVisible();
   });
 
   it("shows a generic error after a non-JSON 500 booking failure", async () => {
@@ -271,10 +273,7 @@ describe("BookingPage current booking flow", () => {
   });
 
   it.each([
-    [
-      "slot-unavailable",
-      "その時間は埋まりました。別の日時を選んでください。",
-    ],
+    ["slot-unavailable", "その時間は埋まりました。別の日時を選んでください。"],
     [
       "daily-limit-reached",
       "その日の予約は上限に達しました。別の日を選んでください。",
@@ -282,7 +281,11 @@ describe("BookingPage current booking flow", () => {
   ])(
     "keeps the original 409 message when reloading slots fails (%s)",
     async (error, message) => {
-      window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+      window.history.replaceState(
+        {},
+        "",
+        "/expo2027/book/?ticket=valid-ticket",
+      );
       const fetchMock = vi.spyOn(globalThis, "fetch");
       loadFlow(fetchMock);
       fetchMock
