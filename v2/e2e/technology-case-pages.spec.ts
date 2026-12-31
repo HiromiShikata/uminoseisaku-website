@@ -75,7 +75,7 @@ test("reaches a case page from the top page card and returns through the breadcr
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.locator("a.case[href='/cases/membership-website/']").click();
+  await page.locator("#cases h3 a[href='/cases/membership-website/']").click();
   await expect(page).toHaveURL(/\/cases\/membership-website\/$/);
   await expect(page.locator("h1")).toHaveText("会員制ウェブサイト");
   await page.locator(".crumbs a[href='/cases/']").click();
@@ -226,7 +226,10 @@ test("the top page links each card whose heading is in the agreed table and ends
       await expect(card.locator("a")).toHaveCount(0);
       continue;
     }
-    await expect(card).toHaveAttribute("href", `/cases/${slug}/`);
+    await expect(card.locator("h3 a")).toHaveAttribute(
+      "href",
+      `/cases/${slug}/`,
+    );
   }
   const lastField = page.locator(".tech-list .tech-rows > div").last();
   await expect(lastField.locator("h3")).toHaveText("その他");

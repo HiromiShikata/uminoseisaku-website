@@ -1,12 +1,14 @@
 ---
 import "../styles/services.css";
 import "../styles/top.css";
+import "../styles/development-cases.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { topPageDevelopmentCasesEnabled } from "../../top-page-development-cases-flag.mjs";
 import { technologyCaseContent } from "../technology-case/rules";
-import { topCaseCards, topTechnologyFields } from "../technology-case/views";
+import { topTechnologyFields } from "../technology-case/views";
 
+const showTopPageDevelopmentCases = topPageDevelopmentCasesEnabled();
 const techFields = topTechnologyFields(technologyCaseContent);
-const caseCards = topCaseCards(technologyCaseContent);
 ---
 
 <BaseLayout
@@ -125,6 +127,7 @@ const caseCards = topCaseCards(technologyCaseContent);
         }
       </div>
     </section>
+    {showTopPageDevelopmentCases && (
     <section class="section cases" id="cases">
       <div class="section-head">
         <p class="kicker">開発事例</p>
@@ -132,31 +135,15 @@ const caseCards = topCaseCards(technologyCaseContent);
       </div>
       <p class="section-link"><a href="/cases/">事例の一覧</a></p>
       <div class="case-grid">
-        {
-          caseCards.map(({ card, href }) =>
-            href ? (
-              <a class="case" href={href}>
-                <p class="meta">{card.meta}</p>
-                <h3>{card.title}</h3>
-                <p>{card.work}</p>
-                <div class="tags">
-                  {card.tags.map((tag) => <span>{tag}</span>)}
-                </div>
-              </a>
-            ) : (
-              <div class="case">
-                <p class="meta">{card.meta}</p>
-                <h3>{card.title}</h3>
-                <p>{card.work}</p>
-                <div class="tags">
-                  {card.tags.map((tag) => <span>{tag}</span>)}
-                </div>
-              </div>
-            ),
-          )
-        }
+        <article class="case"><p class="meta">物流</p><h3><a href="/cases/logistics-saas/">ロジスティクスSaaS</a></h3><p>インフラ・バックエンド・フロントエンド開発</p><div class="tags"><span>TypeScript</span><span>Hono</span><span>React</span><span>AWS</span><span>GitHub Actions</span><span>Claude Code</span><span>その他</span></div><dl class="case-facts"><div><dt>対象</dt><dd>ロジスティクスSaaSスタートアップ シリーズC</dd></div><div><dt>対応</dt><dd>最大20のAIエージェントを同一コードベースで並行稼働させ、CI/CDとコードレビューを通じて変更を取り込む体制を構築。トランクベース開発、フィーチャーフラグ、E2Eテストを整備。FSBP・CIS v1.4・PCI DSS v4・NIST 800-53に基づき、AWSの全リージョンを継続的に自動監視する体制を構築。</dd></div><div><dt>成果</dt><dd>1日に取り込む変更が、手動で開発した4か月間の平均約3件から、AIエージェント導入後の平均約13件へ増え、開発の速さが約4倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。</dd></div></dl></article>
+        <article class="case"><p class="meta">医療</p><h3><a href="/cases/medical-expert-matching-service/">専門家マッチングサービス</a></h3><p>フルスタック・インフラ開発</p><div class="tags"><span>TypeScript</span><span>React</span><span>Python</span><span>Django</span><span>AWS</span><span>Terraform</span><span>Docker</span><span>PostgreSQL</span></div><dl class="case-facts"><div><dt>対象</dt><dd>医療分野の専門家マッチングサービス企業</dd></div><div><dt>課題</dt><dd>PDF生成に20秒以上かかり、同時生成ではタイムアウト。</dd></div><div><dt>対応</dt><dd>フォント処理をコンテナイメージのビルド時に移す設計へ変更。</dd></div><div><dt>成果</dt><dd>1件あたりの生成時間を20秒以上から2〜3秒へ短縮。同時生成時の30秒のタイムアウトも解消。</dd></div></dl></article>
+        <article class="case"><p class="meta">エンターテインメント</p><h3><a href="/cases/membership-website/">会員制ウェブサイト</a></h3><p>新規構築</p><div class="tags"><span>TypeScript</span><span>React</span><span>Cloudflare Workers</span><span>Cloudflare R2</span><span>Cloudflare Stream</span><span>Terraform</span><span>GMO-PG</span></div><dl class="case-facts"><div><dt>対象</dt><dd>エンターテインメント業界向けAIエージェント事業のスタートアップ</dd></div><div><dt>対応</dt><dd>会員向けサイト、会員管理画面、コンテンツ管理画面、継続課金を新規構築。</dd></div><div><dt>成果</dt><dd>2026年4月30日の着手から7月2日に本番公開。秒間300リクエストを30秒間送り続けた負荷試験で、平均応答時間23.5ミリ秒を記録。会員限定コンテンツの閲覧時にデータベースへ負荷をかけない構成。</dd></div></dl></article>
+        <article class="case"><p class="meta">IoT</p><h3><a href="/cases/iot-api-platform/">IoT企業</a></h3><p>バックエンド開発</p><div class="tags"><span>Python</span><span>AWS Lambda</span><span>DynamoDB</span><span>Flask</span></div><dl class="case-facts"><div><dt>対応</dt><dd>メンテナンスしづらいAWS Lambdaのバックエンドを、クリーンアーキテクチャで再設計。自動テストと自動デプロイを導入。</dd></div><div><dt>成果</dt><dd>テストが全くない状態から、ドメインレイヤのユニットテストでカバレッジ100%を達成。</dd></div></dl></article>
+        <article class="case"><p class="meta">SaaS</p><h3><a href="/cases/customer-email-follow-up/">上場企業の子会社であるSaaS企業</a></h3><p>フルスタック開発</p><div class="tags"><span>TypeScript</span><span>React</span><span>NestJS</span><span>Google Cloud</span><span>Terraform</span></div><dl class="case-facts"><div><dt>対応</dt><dd>顧客のメールに返信がないまま時間が過ぎると、担当者、その上長の順に自動で知らせる仕組みを設計・実装。本番と分離した2つの検証環境をTerraformで構築。</dd></div><div><dt>成果</dt><dd>2つのプロダクトの機能開発、インフラ、品質保証を並行して担い、105日間で約1,500件のプルリクエストをマージ。返信漏れを防ぎ、本番の利用者に影響を与えずに変更を検証できる体制を実現。</dd></div></dl></article>
+        <article class="case"><p class="meta">教育</p><h3>幼児向けプログラミング教育製品</h3><p>新規開発</p><div class="tags"><span>TypeScript</span><span>React</span><span>AWS Lambda</span><span>CDK</span><span>DynamoDB</span><span>GraphQL</span><span>その他</span></div><dl class="case-facts"><div><dt>対象</dt><dd>教育系SaaSスタートアップのアメリカ子会社</dd></div><div><dt>対応</dt><dd>厳密な定義からコードを生成し、自動生成コードにテストも含めて開発。</dd></div><div><dt>成果</dt><dd>新規開発開始から4か月でリリース。製品は日本の親会社でも販売。</dd></div></dl></article>
       </div>
     </section>
+    )}
     <section class="section services" id="services">
       <div class="section-head">
         <p class="kicker">支援内容</p>

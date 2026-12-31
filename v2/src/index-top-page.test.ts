@@ -240,7 +240,7 @@ describe("docs/index.html top page: technology list and case periods", () => {
     expect(fields[7]?.links).not.toContain("その他");
   });
 
-  it("shows the seven case cards with the same text as before the detail pages, in the same order", () => {
+  it("shows the six case cards with the same text and order as the top page of main", () => {
     const cards = Array.from(document.querySelectorAll("#cases .case")).map(
       (card) => ({
         meta: card.querySelector(".meta")?.textContent?.trim(),
@@ -253,62 +253,86 @@ describe("docs/index.html top page: technology list and case periods", () => {
     );
     expect(cards).toEqual([
       {
-        meta: "SaaS　／　2026年8月から",
+        meta: "物流",
+        title: "ロジスティクスSaaS",
+        work: "インフラ・バックエンド・フロントエンド開発",
+        tags: [
+          "TypeScript",
+          "Hono",
+          "React",
+          "AWS",
+          "GitHub Actions",
+          "Claude Code",
+          "その他",
+        ],
+      },
+      {
+        meta: "医療",
+        title: "専門家マッチングサービス",
+        work: "フルスタック・インフラ開発",
+        tags: [
+          "TypeScript",
+          "React",
+          "Python",
+          "Django",
+          "AWS",
+          "Terraform",
+          "Docker",
+          "PostgreSQL",
+        ],
+      },
+      {
+        meta: "エンターテインメント",
+        title: "会員制ウェブサイト",
+        work: "新規構築",
+        tags: [
+          "TypeScript",
+          "React",
+          "Cloudflare Workers",
+          "Cloudflare R2",
+          "Cloudflare Stream",
+          "Terraform",
+          "GMO-PG",
+        ],
+      },
+      {
+        meta: "IoT",
+        title: "IoT企業",
+        work: "バックエンド開発",
+        tags: ["Python", "AWS Lambda", "DynamoDB", "Flask"],
+      },
+      {
+        meta: "SaaS",
         title: "上場企業の子会社であるSaaS企業",
         work: "フルスタック開発",
         tags: ["TypeScript", "React", "NestJS", "Google Cloud", "Terraform"],
       },
       {
-        meta: "医療　／　2026年4月–11月",
-        title: "専門家マッチングサービス",
-        work: "フルスタック・インフラ開発",
-        tags: ["Python", "Django", "React", "AWS", "Terraform"],
-      },
-      {
-        meta: "エンターテインメント　／　2026年4月–11月",
-        title: "会員制ウェブサイト",
-        work: "新規構築",
-        tags: ["TypeScript", "React", "Cloudflare Workers", "Terraform"],
-      },
-      {
-        meta: "物流　／　2025年4月–2026年11月",
-        title: "ロジスティクスSaaS",
-        work: "インフラ・バックエンド・フロントエンド開発",
-        tags: ["TypeScript", "Hono", "React", "AWS"],
-      },
-      {
-        meta: "AI　／　2018年11月から",
-        title: "AIスタートアップ企業",
-        work: "アプリケーションインフラ環境の構築",
-        tags: ["Docker", "Ansible", "Terraform", "CircleCI"],
-      },
-      {
-        meta: "スタートアップ　／　2018年10月から",
-        title: "AI組み込み環境",
-        work: "開発",
-        tags: ["Terraform", "Python", "AWS SageMaker", "Docker"],
-      },
-      {
-        meta: "IoT　／　2018年3月から",
-        title: "IoT企業",
-        work: "バックエンド開発",
-        tags: ["Python", "AWS Lambda", "DynamoDB", "Flask"],
+        meta: "教育",
+        title: "幼児向けプログラミング教育製品",
+        work: "新規開発",
+        tags: [
+          "TypeScript",
+          "React",
+          "AWS Lambda",
+          "CDK",
+          "DynamoDB",
+          "GraphQL",
+          "その他",
+        ],
       },
     ]);
   });
 
-  it("links the cards that have a detail page to it, leaves the others unlinked, and links the case list", () => {
+  it("links the cards whose title has a detail page to it, leaves the others unlinked, and links the case list", () => {
     const hrefs = Array.from(document.querySelectorAll("#cases .case")).map(
       (card) => ({
         title: card.querySelector("h3")?.textContent?.trim(),
-        href: card.tagName === "A" ? card.getAttribute("href") : null,
+        href: card.querySelector("h3 a")?.getAttribute("href") ?? null,
       }),
     );
     expect(hrefs).toEqual([
-      {
-        title: "上場企業の子会社であるSaaS企業",
-        href: "/cases/customer-email-follow-up/",
-      },
+      { title: "ロジスティクスSaaS", href: "/cases/logistics-saas/" },
       {
         title: "専門家マッチングサービス",
         href: "/cases/medical-expert-matching-service/",
@@ -317,10 +341,12 @@ describe("docs/index.html top page: technology list and case periods", () => {
         title: "会員制ウェブサイト",
         href: "/cases/membership-website/",
       },
-      { title: "ロジスティクスSaaS", href: "/cases/logistics-saas/" },
-      { title: "AIスタートアップ企業", href: null },
-      { title: "AI組み込み環境", href: null },
       { title: "IoT企業", href: "/cases/iot-api-platform/" },
+      {
+        title: "上場企業の子会社であるSaaS企業",
+        href: "/cases/customer-email-follow-up/",
+      },
+      { title: "幼児向けプログラミング教育製品", href: null },
     ]);
     expect(
       document.querySelector("#cases .section-link a")?.getAttribute("href"),
@@ -332,7 +358,7 @@ describe("docs/index.html top page: technology list and case periods", () => {
       document.querySelectorAll("#technology span, #information span"),
     ).map((chip) => chip.textContent?.trim());
     expect(plainChips).toEqual(["AIエージェント"]);
-    expect(document.querySelectorAll("#cases .case a")).toHaveLength(0);
+    expect(document.querySelectorAll("#cases .case h3 a")).toHaveLength(5);
     const leadTags = Array.from(
       document.querySelectorAll("#information .updates article > div > p"),
     ).map((line) => line.firstElementChild?.tagName);

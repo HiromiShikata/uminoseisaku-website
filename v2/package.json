@@ -23,11 +23,11 @@
     "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@storybook/react-vite": "^11.0.7",
+    "@storybook/react-vite": "^11.1.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/http-cache-semantics": "4.2.0",
@@ -35,7 +35,7 @@
     "@types/pngjs": "6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "brace-expansion": "^5.1.6",
     "jsdom": "31.3.0",
     "jsqr": "1.4.0",
@@ -43,7 +43,7 @@
     "pngjs": "7.0.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "1.1.2",
-    "storybook": "^11.0.7",
+    "storybook": "^11.1.0",
     "typescript": "^7.1.2",
     "unpdf": "3.1.0",
     "vitest": "5.1.2"
