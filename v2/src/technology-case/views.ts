@@ -164,32 +164,33 @@ export type TopCaseCardView = {
   href: string | undefined;
 };
 
+export const caseCardDetailHref = (
+  content: TechnologyCaseContent,
+  title: string,
+): string | undefined => {
+  const slug = CASE_CARD_DETAIL_SLUGS[title];
+  if (!slug) {
+    return undefined;
+  }
+  const caseItem = content.cases.find((item) => item.slug === slug);
+  if (!caseItem) {
+    throw new Error(`top page card ${title} points to unknown case ${slug}`);
+  }
+  if (!hasDetailPage(caseItem)) {
+    throw new Error(
+      `top page card ${title} links to case ${slug} without a detail page`,
+    );
+  }
+  return `/cases/${slug}/`;
+};
+
 export const topCaseCards = (
   content: TechnologyCaseContent,
-): TopCaseCardView[] => {
-  const cases = new Map(
-    content.cases.map((caseItem) => [caseItem.slug, caseItem]),
-  );
-  return TOP_CASE_CARDS.map((card) => {
+): TopCaseCardView[] =>
+  TOP_CASE_CARDS.map((card) => {
     card.tags.forEach((tag) => resolveTechnologySlug(content, tag));
-    const slug = CASE_CARD_DETAIL_SLUGS[card.title];
-    if (!slug) {
-      return { card, href: undefined };
-    }
-    const caseItem = cases.get(slug);
-    if (!caseItem) {
-      throw new Error(
-        `top page card ${card.title} points to unknown case ${slug}`,
-      );
-    }
-    if (!hasDetailPage(caseItem)) {
-      throw new Error(
-        `top page card ${card.title} links to case ${slug} without a detail page`,
-      );
-    }
-    return { card, href: `/cases/${slug}/` };
+    return { card, href: caseCardDetailHref(content, card.title) };
   });
-};
 
 export type TopTechnologyFieldView = {
   category: string;
