@@ -52,6 +52,54 @@ describe("reserveInterview states why the benefit was not applied", () => {
     });
   });
 
+  it.each([true, false])(
+    "after the benefit window, consent=%s always reports window-expired",
+    async (caseStudyConsent) => {
+      const { deps } = createTestDependencies({
+        nowEpochMilliseconds: fixedNowEpochMilliseconds + (bookingConfig.benefitWindowSeconds + 1) * 1000,
+      });
+      const ticket = await ticketIssuedSecondsAgo(0);
+      const outcome = await reserveInterview(
+        deps,
+        reservationInput(ticket, { caseStudyConsent }),
+      );
+      expect(outcome).toMatchObject({
+        kind: "reserved",
+        reservation: { benefitApplied: false },
+        benefitReason: "window-expired",
+      });
+    },
+  );
+
+  it("without consent inside the window and no seat left reports seats-full", async () => {
+    const { deps } = createTestDependencies({ config: oneBenefitSeatConfig });
+    const firstTicket = await ticketIssuedSecondsAgo(60, 1);
+    await reserveInterview(
+      deps,
+      reservationInput(firstTicket, {
+        companyName: "株式会社デルタ",
+        email: "delta@delta.example.net",
+        startsAtIso: "2027-01-13T05:00:00.000Z",
+      }),
+    );
+
+    const secondTicket = await ticketIssuedSecondsAgo(60, 2);
+    const outcome = await reserveInterview(
+      deps,
+      reservationInput(secondTicket, {
+        caseStudyConsent: false,
+        companyName: "株式会社イプシロン",
+        email: "epsilon@epsilon.example.net",
+        startsAtIso: "2027-01-13T06:00:00.000Z",
+      }),
+    );
+    expect(outcome).toMatchObject({
+      kind: "reserved",
+      reservation: { benefitApplied: false },
+      benefitReason: "seats-full",
+    });
+  });
+
   it("with consent inside the window and no seat left the benefit reason is seats-full", async () => {
     const { deps } = createTestDependencies({ config: oneBenefitSeatConfig });
     const firstTicket = await ticketIssuedSecondsAgo(60, 1);

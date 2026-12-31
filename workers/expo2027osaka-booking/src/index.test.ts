@@ -55,10 +55,13 @@ describe("worker CORS for the configured origins", () => {
     }
   ).vars.CORS_ALLOWED_ORIGINS;
 
+  it("committed configuration contains only the public website origin", () => {
+    expect(configuredOrigins).toBe("https://uminoseisaku.com");
+  });
+
   it.each([
     { origin: "https://uminoseisaku.com", allowed: true },
-    { origin: "https://fleet-live.umino-seisaku.workers.dev", allowed: true },
-    { origin: "https://evil.example.test", allowed: false },
+    { origin: "https://preview.example.com", allowed: false },
   ])("answers the GET reservation read with the CORS origin for $origin when allowed=$allowed", async ({ origin, allowed }) => {
     const response = await worker.fetch(
       new Request("https://booking.example.test/api/expo-reservations", { headers: { Origin: origin } }),
