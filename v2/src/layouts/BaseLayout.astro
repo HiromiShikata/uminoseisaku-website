@@ -69,7 +69,10 @@ const {
     ) : (
       <slot />
     )}
-    <SiteFooter footerLinks={footerLinks} />
+    <SiteFooter
+      footerLinks={footerLinks}
+      showCopyright={footerLinks === undefined || footerLinks.length > 0}
+    />
   </body>
 </html>
 

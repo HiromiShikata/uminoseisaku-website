@@ -105,6 +105,15 @@ body.guide-page {
 .guide-figure {
   margin: 0;
 }
+.contents-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.thanks-container {
+  max-width: 720px;
+}
 .guide-figure img {
   display: block;
   width: 100%;
@@ -256,6 +265,9 @@ body.guide-page {
   color: var(--blue);
 }
 @media (max-width: 700px) {
+  .contents-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .guide-container {
     padding: 18px 16px 48px;
   }

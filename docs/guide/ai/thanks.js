@@ -82,8 +82,9 @@ function appendFallback(root, message) {
   const paragraph = document.createElement("p");
   paragraph.textContent = message;
   const link = document.createElement("a");
+  link.className = "slot-button";
   link.href = BOOKING_PAGE_URL;
-  link.textContent = BOOKING_PAGE_URL;
+  link.textContent = "空き時刻を見て予約する";
   if (slots === root) {
     slots.append(paragraph, link);
     return;

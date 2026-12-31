@@ -2,6 +2,7 @@ export type SiteFooterLink = { label: string; href: string };
 
 export type SiteFooterProps = {
   footerLinks?: SiteFooterLink[];
+  showCopyright?: boolean;
 };
 
 const defaultFooterLinks: SiteFooterLink[] = [
@@ -17,6 +18,7 @@ const defaultFooterLinks: SiteFooterLink[] = [
 
 export function SiteFooter({
   footerLinks = defaultFooterLinks,
+  showCopyright = true,
 }: SiteFooterProps) {
   return (
     <footer className="site-footer">
@@ -30,7 +32,7 @@ export function SiteFooter({
           ))}
         </nav>
       )}
-      <span>© 海野制作株式会社</span>
+      {showCopyright && <span>© 海野制作株式会社</span>}
     </footer>
   );
 }
