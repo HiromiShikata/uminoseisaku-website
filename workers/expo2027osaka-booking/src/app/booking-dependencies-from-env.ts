@@ -1,0 +1,66 @@
+import type { InterviewBookingConfig } from "../domain/interview-slot.ts";
+import { createGoogleCalendarInterviewAdapter } from "../adapter/google-calendar/google-calendar-interview-adapter.ts";
+import {
+  createRefreshTokenAccessTokenProvider,
+  type AccessTokenProvider,
+} from "../adapter/google-calendar/access-token-provider.ts";
+import type { BookingEnv } from "../config/booking-env.ts";
+import { requiredInterviewEnvironment } from "../config/booking-env.ts";
+import { applicantRoles } from "../config/applicants.ts";
+import type { BookingDependencies } from "../usecase/booking-dependencies.ts";
+import type { ExpoReservationStore } from "../usecase/ports.ts";
+
+export const bookingConfig: InterviewBookingConfig = {
+  interviewMinutes: 30,
+  dailyLimit: 3,
+  leadTimeMinutes: 4 * 60,
+  openingHourJst: 10,
+  closingHourJst: 19,
+  benefitLimit: 10,
+  benefitWindowSeconds: 10 * 60,
+  firstBookableDayJst: "2027-01-22",
+  lastBookableDayJst: "2027-02-19",
+  excludedDaysJst: ["2027-02-11"],
+  pendingReservationTimeoutSeconds: 120,
+};
+
+const accessTokenProviderFrom = (env: BookingEnv): AccessTokenProvider => {
+  if (env.GOOGLE_OAUTH_REFRESH_TOKEN !== undefined) {
+    return createRefreshTokenAccessTokenProvider({
+      clientId: env.GOOGLE_OAUTH_CLIENT_ID ?? "",
+      clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
+      refreshToken: env.GOOGLE_OAUTH_REFRESH_TOKEN,
+      tokenEndpoint: env.GOOGLE_OAUTH_TOKEN_ENDPOINT ?? "https://oauth2.googleapis.com/token",
+      fetchFn: (input, init) => fetch(input, init),
+      nowEpochMilliseconds: () => Date.now(),
+    });
+  }
+  throw new Error("GOOGLE_OAUTH_REFRESH_TOKEN is required");
+};
+
+export const bookingDependenciesFromEnv = (input: {
+  env: BookingEnv;
+  store: ExpoReservationStore;
+}): BookingDependencies => {
+  const { env, store } = input;
+  const interview = requiredInterviewEnvironment(env);
+  if (!interview.ok) throw new Error(`interview environment is missing ${interview.missing.join(", ")}`);
+  return {
+    ticketSigningKey: env.TICKET_SIGNING_KEY,
+    clock: { nowEpochMilliseconds: () => Date.now() },
+    store,
+    calendar: createGoogleCalendarInterviewAdapter({
+      config: {
+        apiBaseUrl: env.GOOGLE_CALENDAR_API_BASE ?? "https://www.googleapis.com/calendar/v3",
+        hostCalendarIds: interview.hostCalendarIds,
+        eventCalendarId: interview.eventCalendarId,
+        timeZone: "Asia/Tokyo",
+      },
+      tokens: accessTokenProviderFrom(env),
+      fetchFn: (input, init) => fetch(input, init),
+    }),
+    config: bookingConfig,
+    applicants: applicantRoles,
+    hostEmails: interview.hostEmails,
+  };
+};

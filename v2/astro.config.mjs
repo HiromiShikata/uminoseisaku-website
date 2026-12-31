@@ -3,6 +3,7 @@ import react from "@astrojs/react";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
+import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -14,6 +15,14 @@ const buildCacheDirectory = requestedOutputDirectory
 const preserveIndexRoutes = {
   name: "preserve-index-html-routes",
   hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (expo2027BookingEnabled()) {
+        injectRoute({
+          pattern: "/expo2027osaka/book",
+          entrypoint: resolve("./src/features/expo2027-booking/index.astro"),
+        });
+      }
+    },
     "astro:build:done": async ({ dir }) => {
       const routes = [
         "data-analysis",
@@ -39,6 +48,7 @@ const preserveIndexRoutes = {
         "expo2026",
         "expo2026/it-support",
         "expo2026/letter",
+        ...(expo2027BookingEnabled() ? ["expo2027osaka/book"] : []),
         "guide/ai",
         "lp-preview/generative-ai",
         "lp-preview/system-development",

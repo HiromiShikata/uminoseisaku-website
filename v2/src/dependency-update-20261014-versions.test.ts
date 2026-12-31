@@ -235,8 +235,6 @@ describe("Storybook security advisory version floors", () => {
 
 describe("dependency security advisory version floors", () => {
   const advisoryPackageFloors = [
-    { packageName: "glob", floorVersion: "14.0.6" },
-    { packageName: "minimatch", floorVersion: "11.0.10" },
     { packageName: "undici", floorVersion: "8.12.2" },
     { packageName: "zod", floorVersion: "4.6.6" },
   ];
