@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: Dec. 29, 2026
+Last updated: Jan. 1, 2027
 
 UMINO Seisaku operates https://uminoseisaku.com (the "Site"). This page informs you of our policies regarding the collection, use and disclosure of Personal Information we receive from users of the Site.
 
@@ -36,7 +36,7 @@ The security of your Personal Information is important to us, but remember that 
 
 ## Changes To This Privacy Policy
 
-This Privacy Policy is effective as of Dec. 29, 2026 and will remain in effect except with respect to any changes in its provisions in the future, which will be in effect immediately after being posted on this page.
+This Privacy Policy is effective as of Jan. 1, 2027 and will remain in effect except with respect to any changes in its provisions in the future, which will be in effect immediately after being posted on this page.
 
 We reserve the right to update or change our Privacy Policy at any time and you should check this Privacy Policy periodically. Your continued use of the Service after we post any modifications to the Privacy Policy on this page will constitute your acknowledgment of the modifications and your consent to abide and be bound by the modified Privacy Policy.
 

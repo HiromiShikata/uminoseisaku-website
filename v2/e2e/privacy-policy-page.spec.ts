@@ -69,8 +69,8 @@ test.describe("privacy pages show the approved text", () => {
       "/privacypolicy.html",
       "privacypolicy.md",
     );
-    expect(rendered).toContain("改定日: 2026年12月29日");
-    expect(rendered).toContain("施行日: 2026年12月29日");
+    expect(rendered).toContain("改定日: 2027年1月1日");
+    expect(rendered).toContain("施行日: 2027年1月1日");
   });
 
   test("renders the approved English policy dates", async ({ page }) => {
@@ -79,9 +79,9 @@ test.describe("privacy pages show the approved text", () => {
       "/privacypolicy-en.html",
       "privacypolicy-en.md",
     );
-    expect(rendered).toContain("Last updated: Dec. 29, 2026");
+    expect(rendered).toContain("Last updated: Jan. 1, 2027");
     expect(rendered).toContain(
-      "This Privacy Policy is effective as of Dec. 29, 2026",
+      "This Privacy Policy is effective as of Jan. 1, 2027",
     );
   });
 
