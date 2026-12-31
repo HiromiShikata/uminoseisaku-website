@@ -44,6 +44,8 @@ Each `secret put` prompts for the value on standard input. Do not pass the value
 
 Run the workflow manually from the Actions tab (`expo2027-booking-worker-deploy`, Run workflow). Or deploy from a machine that holds the Cloudflare credentials:
 
+Extra allowed origins are passed with `wrangler deploy --var CORS_ALLOWED_ORIGINS:...`.
+
 ```sh
 cd workers/expo2027osaka-booking
 npx wrangler deploy

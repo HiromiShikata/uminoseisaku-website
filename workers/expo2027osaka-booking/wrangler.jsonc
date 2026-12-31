@@ -7,6 +7,6 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExpoReservationObject"] }],
   "vars": {
-    "CORS_ALLOWED_ORIGINS": "https://uminoseisaku.com,https://fleet-live.umino-seisaku.workers.dev"
+    "CORS_ALLOWED_ORIGINS": "https://uminoseisaku.com"
   }
 }

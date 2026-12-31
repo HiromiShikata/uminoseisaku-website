@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BookingApp from "./components/BookingApp";
+import type { Applicant } from "./types";
 import applicants from "./applicants.json";
 import accounting from "./photos/accounting.webp";
 import dataAnalysis from "./photos/data-analysis.webp";
@@ -17,6 +18,16 @@ import {
   resolveBookingApiBase,
 } from "../../lib/expo2027-booking-api-base";
 import "../../styles/expo2027-booking.css";
+
+const publicApplicants: Applicant[] = applicants.map(
+  ({ slug, role, name, catch: catchPhrase, monthlyFeeYen }) => ({
+    slug,
+    role,
+    name,
+    catch: catchPhrase,
+    monthlyFeeYen,
+  }),
+);
 
 const bookingApiBase = resolveBookingApiBase(
   import.meta.env.PUBLIC_BOOKING_API_BASE,
@@ -45,7 +56,7 @@ const photos = {
 >
   <BookingApp
     client:load
-    applicants={applicants}
+    applicants={publicApplicants}
     photos={photos}
     apiBase={bookingApiBase}
     fallbackUrl={fallbackBookingUrl}

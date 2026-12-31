@@ -88,8 +88,13 @@ export const reserveInterview = async (
   const benefitRequested =
     input.caseStudyConsent && ageSeconds <= deps.config.benefitWindowSeconds;
   let benefitReason: BenefitNotAppliedReason | null = null;
-  if (!input.caseStudyConsent) benefitReason = "no-consent";
-  else if (!benefitRequested) benefitReason = "window-expired";
+  if (ageSeconds > deps.config.benefitWindowSeconds) benefitReason = "window-expired";
+  else if (!input.caseStudyConsent) {
+    benefitReason =
+      deps.store.countBenefitSeatsTaken() >= deps.config.benefitLimit
+        ? "seats-full"
+        : "no-consent";
+  }
   const benefitKeyHashes = benefitRequested
     ? await benefitDuplicateKeyHashes(
         { companyName: input.companyName, email: input.email },
