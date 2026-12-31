@@ -35,8 +35,26 @@ export const BookingAppStory: StoryObj = {
     <BookingApp
       applicants={placeholderApplicants}
       photos={placeholderPhotos}
-      apiBase=""
       fallbackUrl="#"
+      view="flow"
+      selectedSlug={null}
+      selectedStartsAt={null}
+      benefitStatus="open"
+      benefitRemainingSeconds={600}
+      slotStartsIso={[]}
+      selectedDay={0}
+      showAllDays={false}
+      consent={false}
+      error=""
+      notice=""
+      submitting={false}
+      reservation={null}
+      onApplicantSelect={noop}
+      onDaySelect={noop}
+      onTimeSelect={noop}
+      onShowAllDays={noop}
+      onConsentChange={noop}
+      onSubmit={noop}
     />
   ),
 };

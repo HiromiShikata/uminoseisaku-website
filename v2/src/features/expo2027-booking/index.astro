@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import BookingApp from "./components/BookingApp";
+import BookingPage from "./BookingPage";
 import type { Applicant } from "./types";
 import applicants from "./applicants.json";
 import accounting from "./photos/accounting.webp";
@@ -54,7 +54,7 @@ const photos = {
   ga4={true}
   bodyClass="expo2027-book-page"
 >
-  <BookingApp
+  <BookingPage
     client:load
     applicants={publicApplicants}
     photos={photos}
