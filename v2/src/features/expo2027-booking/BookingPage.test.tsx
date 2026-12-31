@@ -216,4 +216,99 @@ describe("BookingPage current booking flow", () => {
       "予約できませんでした。少し後に、もう一度お試しください。",
     );
   });
+
+  it("keeps the entered values and allows retry after a connection failure", async () => {
+    window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    loadFlow(fetchMock);
+    fetchMock
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          startsAt: slotOne,
+          applicantSlug: "accounting",
+          meetUrl: "https://meet.example.test/room",
+          benefitApplied: true,
+          invitedEmail: "taro@example.com",
+        }),
+      );
+
+    renderPage();
+    await screen.findByText("どの応募者と面接しますか。");
+    fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "予約できませんでした。少し後に、もう一度お試しください。",
+    );
+    expect(screen.getByLabelText("会社名")).toHaveValue("株式会社テスト");
+    expect(screen.getByLabelText("氏名")).toHaveValue("テスト 太郎");
+    expect(screen.getByLabelText("メールアドレス")).toHaveValue(
+      "taro@example.com",
+    );
+    const submitButton = screen.getByRole("button", { name: "面接を予約する" });
+    expect(submitButton).toBeEnabled();
+
+    fireEvent.submit(submitButton);
+
+    expect(await screen.findByText("あかりとの面接を予約しました")).toBeVisible();
+  });
+
+  it("shows a generic error after a non-JSON 500 booking failure", async () => {
+    window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    loadFlow(fetchMock);
+    fetchMock.mockResolvedValueOnce(
+      new Response("Internal Server Error", { status: 500 }),
+    );
+
+    renderPage();
+    await screen.findByText("どの応募者と面接しますか。");
+    fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "予約できませんでした。少し後に、もう一度お試しください。",
+    );
+  });
+
+  it.each([
+    [
+      "slot-unavailable",
+      "その時間は埋まりました。別の日時を選んでください。",
+    ],
+    [
+      "daily-limit-reached",
+      "その日の予約は上限に達しました。別の日を選んでください。",
+    ],
+  ])(
+    "keeps the original 409 message when reloading slots fails (%s)",
+    async (error, message) => {
+      window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+      const fetchMock = vi.spyOn(globalThis, "fetch");
+      loadFlow(fetchMock);
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ error }, 409))
+        .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+      renderPage();
+      await screen.findByText("どの応募者と面接しますか。");
+      fillAndSubmit();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    },
+  );
+
+  it("shows a validation error when no applicant or time is selected", async () => {
+    window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    loadFlow(fetchMock);
+
+    renderPage();
+    await screen.findByText("どの応募者と面接しますか。");
+    fireEvent.submit(screen.getByRole("button", { name: "面接を予約する" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "応募者と日時を選んでください。",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
