@@ -1,0 +1,158 @@
+import type { InterviewReservation } from "../../domain/interview-reservation.ts";
+import type {
+  ExpoReservationStore,
+  InsertReservationOutcome,
+} from "../../usecase/ports.ts";
+
+type ReservationRow = {
+  ticket_code: string;
+  applicant_slug: string;
+  starts_at_iso: string;
+  jst_date: string;
+  reserved_at_iso: string;
+  case_study_consent: number;
+  benefit_applied: number;
+  status: "pending" | "confirmed";
+  calendar_event_id: string | null;
+  meet_url: string | null;
+};
+
+export const createExpoReservationTables = (sql: SqlStorage): void => {
+  sql.exec(`CREATE TABLE IF NOT EXISTS interview_reservations (
+    ticket_code TEXT PRIMARY KEY,
+    applicant_slug TEXT NOT NULL,
+    starts_at_iso TEXT NOT NULL UNIQUE,
+    jst_date TEXT NOT NULL,
+    reserved_at_iso TEXT NOT NULL,
+    case_study_consent INTEGER NOT NULL,
+    benefit_applied INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    calendar_event_id TEXT,
+    meet_url TEXT
+  )`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS benefit_duplicate_keys (
+    key_hash TEXT PRIMARY KEY,
+    ticket_code TEXT NOT NULL
+  )`);
+};
+
+const toReservation = (row: ReservationRow): InterviewReservation => ({
+  ticketCode: row.ticket_code,
+  applicantSlug: row.applicant_slug,
+  startsAtIso: row.starts_at_iso,
+  jstDate: row.jst_date,
+  reservedAtIso: row.reserved_at_iso,
+  caseStudyConsent: row.case_study_consent === 1,
+  benefitApplied: row.benefit_applied === 1,
+  status: row.status,
+  calendarEventId: row.calendar_event_id,
+  meetUrl: row.meet_url,
+});
+
+export const createDurableObjectExpoReservationStore = (input: {
+  sql: SqlStorage;
+  runAtomically: <Result>(work: () => Result) => Result;
+}): ExpoReservationStore => {
+  const { sql, runAtomically } = input;
+  const rows = (query: string, ...bindings: (string | number)[]): ReservationRow[] =>
+    sql.exec<ReservationRow>(query, ...bindings).toArray();
+
+  const benefitSeatsTaken = (): number =>
+    rows("SELECT * FROM interview_reservations WHERE benefit_applied = 1").length;
+
+  return {
+    findReservation: (ticketCode) => {
+      const found = rows("SELECT * FROM interview_reservations WHERE ticket_code = ?", ticketCode);
+      return found.length === 0 ? null : toReservation(found[0]);
+    },
+    listActiveReservations: () =>
+      rows("SELECT * FROM interview_reservations").map(toReservation),
+    listBenefitApplicantSlugs: () =>
+      rows(
+        "SELECT * FROM interview_reservations WHERE benefit_applied = 1 AND status = 'confirmed'",
+      ).map((row) => row.applicant_slug),
+    countBenefitSeatsTaken: benefitSeatsTaken,
+    insertPendingReservation: ({ reservation, benefitKeyHashes, limits }): InsertReservationOutcome =>
+      runAtomically(() => {
+        if (
+          rows("SELECT * FROM interview_reservations WHERE ticket_code = ?", reservation.ticketCode)
+            .length > 0
+        ) {
+          return { kind: "ticket-already-reserved" };
+        }
+        if (
+          rows("SELECT * FROM interview_reservations WHERE starts_at_iso = ?", reservation.startsAtIso)
+            .length > 0
+        ) {
+          return { kind: "slot-taken" };
+        }
+        const sameDay = rows(
+          "SELECT * FROM interview_reservations WHERE jst_date = ?",
+          reservation.jstDate,
+        ).length;
+        if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
+        if (reservation.benefitApplied) {
+          if (benefitSeatsTaken() >= limits.benefitLimit) return { kind: "benefit-seats-full" };
+          for (const keyHash of benefitKeyHashes) {
+            const used = sql
+              .exec("SELECT key_hash FROM benefit_duplicate_keys WHERE key_hash = ?", keyHash)
+              .toArray();
+            if (used.length > 0) return { kind: "benefit-already-used" };
+          }
+        }
+        sql.exec(
+          `INSERT INTO interview_reservations (ticket_code, applicant_slug, starts_at_iso, jst_date,
+            reserved_at_iso, case_study_consent, benefit_applied, status, calendar_event_id, meet_url)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', NULL, NULL)`,
+          reservation.ticketCode,
+          reservation.applicantSlug,
+          reservation.startsAtIso,
+          reservation.jstDate,
+          reservation.reservedAtIso,
+          reservation.caseStudyConsent ? 1 : 0,
+          reservation.benefitApplied ? 1 : 0,
+        );
+        if (reservation.benefitApplied) {
+          for (const keyHash of benefitKeyHashes) {
+            sql.exec(
+              "INSERT INTO benefit_duplicate_keys (key_hash, ticket_code) VALUES (?, ?)",
+              keyHash,
+              reservation.ticketCode,
+            );
+          }
+        }
+        return { kind: "inserted" };
+      }),
+    confirmReservation: ({ ticketCode, calendarEventId, meetUrl }) => {
+      sql.exec(
+        "UPDATE interview_reservations SET status = 'confirmed', calendar_event_id = ?, meet_url = ? WHERE ticket_code = ?",
+        calendarEventId,
+        meetUrl,
+        ticketCode,
+      );
+    },
+    releaseStalePendingReservations: (cutoffIso) => {
+      runAtomically(() => {
+        sql.exec(
+          "DELETE FROM benefit_duplicate_keys WHERE ticket_code IN (SELECT ticket_code FROM interview_reservations WHERE status = 'pending' AND reserved_at_iso <= ?)",
+          cutoffIso,
+        );
+        sql.exec(
+          "DELETE FROM interview_reservations WHERE status = 'pending' AND reserved_at_iso <= ?",
+          cutoffIso,
+        );
+      });
+    },
+    releasePendingReservation: (ticketCode) => {
+      runAtomically(() => {
+        const pending = rows(
+          "SELECT * FROM interview_reservations WHERE ticket_code = ? AND status = 'pending'",
+          ticketCode,
+        );
+        if (pending.length === 0) return;
+        sql.exec("DELETE FROM benefit_duplicate_keys WHERE ticket_code = ?", ticketCode);
+        sql.exec("DELETE FROM interview_reservations WHERE ticket_code = ?", ticketCode);
+      });
+    },
+  };
+};

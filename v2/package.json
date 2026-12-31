@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "build:pages": "astro build && storybook build -o ../_site/storybook",
+    "build:pages": "astro build && STORYBOOK_PAGES_BUILD=1 storybook build -o ../_site/storybook",
     "preview": "astro preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
