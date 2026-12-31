@@ -193,9 +193,16 @@ export const useInterviewBooking = ({
             ? "その日の予約は上限に達しました。別の日を選んでください。"
             : "その時間は埋まりました。別の日時を選んでください。",
         );
-        await reloadSlots();
+        try {
+          await reloadSlots();
+        } catch (error) {
+          console.error(error);
+        }
         return;
       }
+      setError("予約できませんでした。少し後に、もう一度お試しください。");
+    } catch (error) {
+      console.error(error);
       setError("予約できませんでした。少し後に、もう一度お試しください。");
     } finally {
       setSubmitting(false);
