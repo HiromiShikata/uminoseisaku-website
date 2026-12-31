@@ -235,6 +235,8 @@ describe("AI guide thank-you fallbacks and recording", () => {
     expect(root.querySelector("a")?.getAttribute("href")).toBe(
       "https://calendar.app.google/ToZgJyJXy7GNN57M6",
     );
+    expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+    expect(root.querySelector("a")?.className).toBe("slot-button");
     expect(root.querySelectorAll("button.slot-button")).toHaveLength(0);
   });
 
@@ -261,6 +263,8 @@ describe("AI guide thank-you fallbacks and recording", () => {
           "https://calendar.app.google/ToZgJyJXy7GNN57M6",
         ),
       );
+      expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+      expect(root.querySelector("a")?.className).toBe("slot-button");
       const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
         (entry) => Array.from(entry),
       );
@@ -291,6 +295,8 @@ describe("AI guide thank-you fallbacks and recording", () => {
       expect(root.querySelector("a")?.getAttribute("href")).toBe(
         "https://calendar.app.google/ToZgJyJXy7GNN57M6",
       );
+      expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+      expect(root.querySelector("a")?.className).toBe("slot-button");
       const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
         (entry) => Array.from(entry),
       );
@@ -342,6 +348,60 @@ describe("AI guide thank-you fallbacks and recording", () => {
 });
 
 describe("AI guide thank-you page", () => {
+  it("keeps only the company logo and name in the thank-you footer and no visible intermediate links", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/thanks.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    expect(parsed.querySelector("header, nav")).toBeNull();
+    expect(parsed.querySelector("main a:not([hidden])")).toBeNull();
+    expect(parsed.querySelector("[href*='Subscribe']")).toBeNull();
+    expect(parsed.body.textContent).not.toContain("Subscribe to Our Newsletter");
+    expect(parsed.body.textContent).not.toContain("相談する");
+    const footer = parsed.querySelector("footer");
+    expect(footer?.querySelector("img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
+    expect(footer?.textContent?.trim()).toBe("海野制作株式会社");
+  });
+
+  it("publishes the revised measured-result wording on the application page", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/index.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const measuredResults = [...parsed.querySelectorAll("section")].find(
+      (section) => section.querySelector("h2")?.textContent?.trim() === "実測した結果",
+    );
+    expect(measuredResults).toBeDefined();
+    const text = measuredResults?.textContent ?? "";
+    expect(text).not.toMatch(/[A-E]\./);
+    expect(text).not.toContain("（Aと同じ製品）");
+    expect(text).not.toContain("AIエージェントの作業の成功率");
+    expect(text).toContain("海野制作株式会社が担当した案件の数字です");
+  });
+
+  it("publishes the revised guide source, pricing, and measured-result wording", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/guide-7k2f9.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const text = parsed.body.textContent ?? "";
+    expect(text).toContain("月額15万円から。最低契約3か月");
+    expect(text).toContain("生成AIの顧問（オンライン定例、チャットでの相談）");
+    expect(text).toContain("料金は2026年12月31日に各社のページで確認");
+    expect(text).toContain("実測の結果A〜Eは、海野制作株式会社が担当した案件の数字です");
+    expect(text).toContain("当社は");
+    expect(text).toContain("AIエージェントの運用は1名で行いました");
+    expect(text).toContain("ほぼ100%（体感の値）");
+    expect(text).toContain(
+      "前の60〜70%と後のほぼ100%は、担当者の体感を含むおおよその値です。",
+    );
+  });
+
   it("keeps the approved document cover, measured results, conditions, and consultation link", () => {
     const html = readFileSync(
       resolve(__dirname, "../../_site/guide/ai/guide-7k2f9.html"),

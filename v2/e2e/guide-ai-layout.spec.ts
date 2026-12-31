@@ -156,9 +156,56 @@ test("shows the booking page link to a direct visitor without an application", a
   });
   await page.goto("/guide/ai/thanks.html");
   await expect(
-    page.locator("a[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']"),
+    page.locator(
+      "a.slot-button[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']",
+    ),
   ).toHaveCount(1);
+  await expect(page.locator("a.slot-button")).toHaveText("空き時刻を見て予約する");
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
+});
+
+test("keeps the thank-you content within 720px at desktop width", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    await route.abort();
+  });
+  await page.goto("/guide/ai/thanks.html");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const width = await page.locator(".thanks-container").evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
+  expect(width).toBeLessThanOrEqual(720);
+});
+
+test("places the application guide image left of the contents list on desktop and stacks them on phones", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    await route.abort();
+  });
+  await page.goto("/guide/ai/");
+  const section = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "資料の内容" }) });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const desktop = await Promise.all([
+    section.locator(".guide-figure").boundingBox(),
+    section.locator("ol").boundingBox(),
+  ]);
+  expect(desktop[0]).not.toBeNull();
+  expect(desktop[1]).not.toBeNull();
+  expect(desktop[0]!.x + desktop[0]!.width).toBeLessThanOrEqual(desktop[1]!.x);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await Promise.all([
+    section.locator(".guide-figure").boundingBox(),
+    section.locator("ol").boundingBox(),
+  ]);
+  expect(mobile[1]!.y).toBeGreaterThanOrEqual(mobile[0]!.y + mobile[0]!.height);
 });
 
 test("places the preparation message directly below its title", async ({
