@@ -66,6 +66,21 @@ describe("reserveInterview returns the e-mail address it invited", () => {
   });
 });
 
+describe("reserveInterview daily limit race", () => {
+  it("returns daily-limit-reached when insertion loses the daily limit race", async () => {
+    const { deps, store } = createTestDependencies();
+    deps.store = {
+      ...store,
+      insertPendingReservation: () => ({ kind: "daily-limit-reached" }),
+    };
+    const ticket = await ticketIssuedSecondsAgo(60);
+
+    const outcome = await reserveInterview(deps, reservationInput(ticket));
+
+    expect(outcome).toEqual({ kind: "daily-limit-reached" });
+  });
+});
+
 describe("reserveInterview calendar event descriptions", () => {
   it.each([
     {

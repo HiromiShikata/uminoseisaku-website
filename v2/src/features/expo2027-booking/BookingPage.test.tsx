@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BookingApp as BookingPage } from "./components/BookingApp";
+import { BookingPage } from "./BookingPage";
 
 const applicants = [
   {
@@ -145,6 +145,24 @@ describe("BookingPage current booking flow", () => {
       4,
       "https://booking.example.test/api/interview-slots",
     );
+  });
+
+  it("shows the daily-limit message and reloads slots after a daily-limit 409", async () => {
+    window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    loadFlow(fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ error: "daily-limit-reached" }, 409))
+      .mockResolvedValueOnce(jsonResponse({ interviewMinutes: 30, slotStartsIso: [slotTwo] }));
+
+    renderPage();
+    await screen.findByText("どの応募者と面接しますか。");
+    fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "その日の予約は上限に達しました。別の日を選んでください。",
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "14:00" })).toBeVisible());
   });
 
   it("shows a generic error after an unexpected booking failure", async () => {

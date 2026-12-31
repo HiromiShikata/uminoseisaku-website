@@ -125,6 +125,26 @@ describe("handleBookingRequest", () => {
     expect(response.status).toBe(409);
   });
 
+  it("PUT that loses the daily limit race returns a daily-limit error", async () => {
+    const { deps, store } = createTestDependencies();
+    deps.store = {
+      ...store,
+      insertPendingReservation: () => ({ kind: "daily-limit-reached" }),
+    };
+    const ticket = await ticketIssuedSecondsAgo(60);
+
+    const response = await handleBookingRequest(
+      new Request(`${base}/api/interviews/${ticket}`, {
+        method: "PUT",
+        body: JSON.stringify({ ...reservationInput(ticket), startsAt: reservationInput(ticket).startsAtIso }),
+      }),
+      deps,
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "daily-limit-reached" });
+  });
+
   it("the ticket status response carries no name, company or e-mail", async () => {
     const { deps } = createTestDependencies();
     const ticket = await ticketIssuedSecondsAgo(60);
