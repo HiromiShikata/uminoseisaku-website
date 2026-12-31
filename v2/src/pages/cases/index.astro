@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/technology-case.css";
+import { CONTACT_MAIL, caseIndexView } from "../../technology-case/views";
+import { technologyCaseContent } from "../../technology-case/rules";
+
+const cards = caseIndexView(technologyCaseContent);
+---
+
+<BaseLayout
+  title="事例一覧 | 海野制作株式会社"
+  description="海野制作株式会社の開発事例の一覧です。"
+  ga4={true}
+  bodyWrapperClass="page-main"
+>
+  <nav class="crumbs" aria-label="パンくず">
+    <ol>
+      <li><a href="/">トップ</a></li>
+      <li><span aria-current="page">事例一覧</span></li>
+    </ol>
+  </nav>
+  <h1>事例</h1>
+  <ul class="case-cards">
+    {
+      cards.map((card) => (
+        <li>
+          <article class="case-card">
+            <p class="meta">{card.industry}　／　{card.work}</p>
+            <h2>
+              <a href={`/cases/${card.slug}/`}>{card.title}</a>
+            </h2>
+            <p>{card.overview}</p>
+            {card.mainTechnologies.length > 0 && (
+              <ul class="tags tags-list" aria-label="主な技術">
+                {card.mainTechnologies.map((tech) => (
+                  <li>
+                    <a href={`/technologies/${tech.slug}/`}>{tech.name}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+  <section class="page-contact" aria-labelledby="page-contact-title">
+    <p class="kicker">お問い合わせ</p>
+    <h2 id="page-contact-title">お問い合わせ</h2>
+    <a class="button" href={CONTACT_MAIL}>相談する <span>↗</span></a>
+  </section>
+</BaseLayout>

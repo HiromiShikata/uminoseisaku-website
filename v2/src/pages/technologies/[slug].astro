@@ -1,0 +1,120 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/technology-case.css";
+import { CONTACT_MAIL, technologyPageView } from "../../technology-case/views";
+import {
+  technologyCaseContent,
+  type Technology,
+} from "../../technology-case/rules";
+
+export function getStaticPaths() {
+  return technologyCaseContent.technologies.map((tech) => ({
+    params: { slug: tech.slug },
+    props: { tech },
+  }));
+}
+
+type Props = { tech: Technology };
+const { tech } = Astro.props;
+const view = technologyPageView(tech, technologyCaseContent);
+---
+
+<BaseLayout
+  title={`${tech.name} | 技術 | 海野制作株式会社`}
+  description={tech.purpose}
+  ga4={true}
+  bodyWrapperClass="page-main"
+>
+  <nav class="crumbs" aria-label="パンくず">
+    <ol>
+      <li><a href="/">トップ</a></li>
+      <li><a href="/technologies/">技術一覧</a></li>
+      <li><span aria-current="page">{tech.name}</span></li>
+    </ol>
+  </nav>
+  <article class="detail">
+    <p class="kicker">{tech.category}</p>
+    <h1>{tech.name}</h1>
+    <section class="detail-section" aria-labelledby="tech-purpose">
+      <h2 id="tech-purpose">用途</h2>
+      <p>{tech.purpose}</p>
+    </section>
+    {
+      view.cases.length > 0 && (
+        <section class="detail-section" aria-labelledby="tech-cases">
+          <h2 id="tech-cases">使った事例</h2>
+          <ol class="case-list">
+            {view.cases.map((caseView) => (
+              <li class="case-item">
+                <h3>
+                  {caseView.hasDetailPage ? (
+                    <a href={`/cases/${caseView.slug}/`}>{caseView.title}</a>
+                  ) : (
+                    caseView.title
+                  )}
+                </h3>
+                <p class="meta">
+                  {caseView.industry}　／　{caseView.work}
+                </p>
+                <p>
+                  <span class="label">この事例での使い方</span>
+                  {caseView.usage}
+                </p>
+                {caseView.worksHeading === "works" ? (
+                  <>
+                    <h4>作ったもの</h4>
+                    <ul class="bullets">
+                      {caseView.works.map((work) => <li>{work}</li>)}
+                    </ul>
+                  </>
+                ) : (
+                  <p class="case-overview">{caseView.overview}</p>
+                )}
+                {caseView.results.length > 0 && (
+                  <>
+                    <h4>結果</h4>
+                    <ul class="bullets">
+                      {caseView.results.map((result) => <li>{result}</li>)}
+                    </ul>
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+    {
+      view.ownWorks.length > 0 && (
+        <section class="detail-section" aria-labelledby="tech-own">
+          <h2 id="tech-own">自社での利用</h2>
+          <ul class="own-works">
+            {view.ownWorks.map((work) => (
+              <li>
+                <h3>{work.title}</h3>
+                <p>{work.usage}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <section class="detail-section" aria-labelledby="tech-same">
+      <h2 id="tech-same">同じ分類の技術</h2>
+      <ul class="related-links">
+        {
+          view.sameCategory.map((other) => (
+            <li>
+              <a href={`/technologies/${other.slug}/`}>{other.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+  <section class="page-contact" aria-labelledby="page-contact-title">
+    <p class="kicker">お問い合わせ</p>
+    <h2 id="page-contact-title">お問い合わせ</h2>
+    <a class="button" href={CONTACT_MAIL}>相談する <span>↗</span></a>
+  </section>
+</BaseLayout>

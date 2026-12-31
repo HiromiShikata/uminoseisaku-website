@@ -249,6 +249,7 @@ test.describe("site rendering", () => {
   test("every site page loads without uncaught page errors", async ({
     page,
   }) => {
+    test.setTimeout(10 * 60 * 1000);
     const pageErrors: { page: string; message: string }[] = [];
     await page.route("**/*", async (route) => {
       const requestUrl = new URL(route.request().url());

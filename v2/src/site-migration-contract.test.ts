@@ -163,7 +163,7 @@ describe("Astro site migration contracts", () => {
         .map((url) => `${page}: ${url}`);
     });
     expect(violations).toEqual([]);
-  });
+  }, 240000);
 
   it("fills the founding years on the about page with its bundled script", () => {
     const { document } = new JSDOM(pageOutput("about.html")).window;
@@ -253,7 +253,7 @@ describe("Astro site migration contracts", () => {
       return pageViolations;
     });
     expect(violations).toEqual([]);
-  });
+  }, 240000);
 
   it("uses only executable script types on built pages", () => {
     const violations = pages.flatMap((page) => {
@@ -268,20 +268,19 @@ describe("Astro site migration contracts", () => {
         .map((script) => `${page}: ${script.getAttribute("type") ?? ""}`);
     });
     expect(violations).toEqual([]);
-  });
+  }, 240000);
 
   it("preserves original inline style selectors in token-safe CSS rules", () => {
     const violations = Object.entries(inlineStyleSelectors).flatMap(
-      ([page, selectors]) =>
-        selectors
-          .filter(
-            (selector) =>
-              !hasNonTokenViolatingRule(stylesheetContents(page), selector),
-          )
-          .map((selector) => `${page}: ${selector}`),
+      ([page, selectors]) => {
+        const styles = stylesheetContents(page);
+        return selectors
+          .filter((selector) => !hasNonTokenViolatingRule(styles, selector))
+          .map((selector) => `${page}: ${selector}`);
+      },
     );
     expect(violations).toEqual([]);
-  });
+  }, 240000);
 
   it.each([
     {

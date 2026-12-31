@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/technology-case.css";
+import { CONTACT_MAIL, caseDetailView } from "../../technology-case/views";
+import {
+  hasDetailPage,
+  technologyCaseContent,
+  type CaseItem,
+} from "../../technology-case/rules";
+
+export function getStaticPaths() {
+  return technologyCaseContent.cases.filter(hasDetailPage).map((caseItem) => ({
+    params: { slug: caseItem.slug },
+    props: { caseItem },
+  }));
+}
+
+type Props = { caseItem: CaseItem };
+const { caseItem } = Astro.props;
+const view = caseDetailView(caseItem, technologyCaseContent);
+---
+
+<BaseLayout
+  title={`${caseItem.title} | 事例 | 海野制作株式会社`}
+  description={caseItem.overview}
+  ga4={true}
+  bodyWrapperClass="page-main"
+>
+  <nav class="crumbs" aria-label="パンくず">
+    <ol>
+      <li><a href="/">トップ</a></li>
+      <li><a href="/cases/">事例一覧</a></li>
+      <li><span aria-current="page">{caseItem.title}</span></li>
+    </ol>
+  </nav>
+  <article class="detail">
+    <p class="kicker">開発事例</p>
+    <h1>{caseItem.title}</h1>
+    <dl class="facts">
+      <div><dt>業種</dt><dd>{caseItem.industry}</dd></div>
+      <div><dt>仕事の種類</dt><dd>{caseItem.work}</dd></div>
+    </dl>
+    <section class="detail-section" aria-labelledby="case-overview">
+      <h2 id="case-overview">概要</h2>
+      <p>{caseItem.overview}</p>
+    </section>
+    {
+      caseItem.results.length > 0 && (
+        <section class="detail-section" aria-labelledby="case-results">
+          <h2 id="case-results">結果</h2>
+          <ul class="bullets">
+            {caseItem.results.map((result) => <li>{result}</li>)}
+          </ul>
+        </section>
+      )
+    }
+    <section class="detail-section" aria-labelledby="case-works">
+      <h2 id="case-works">作ったもの</h2>
+      <ul class="bullets">
+        {caseItem.works.map((work) => <li>{work}</li>)}
+      </ul>
+    </section>
+    <section class="detail-section" aria-labelledby="case-techs">
+      <h2 id="case-techs">使った技術と用途</h2>
+      <ul class="case-tech-list">
+        {
+          view.usages.map((usage) => (
+            <li>
+              <h3>
+                <a href={`/technologies/${usage.slug}/`}>{usage.name}</a>
+              </h3>
+              <p>{usage.usage}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+  <section class="page-contact" aria-labelledby="page-contact-title">
+    <p class="kicker">お問い合わせ</p>
+    <h2 id="page-contact-title">お問い合わせ</h2>
+    <a class="button" href={CONTACT_MAIL}>相談する <span>↗</span></a>
+  </section>
+</BaseLayout>

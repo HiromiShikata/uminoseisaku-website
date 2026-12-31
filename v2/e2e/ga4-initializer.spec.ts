@@ -22,6 +22,7 @@ const htmlFiles = globSync("**/*.html", { cwd: siteDirectory })
 test("renders the GA4 initializer in every opted-in page head", async ({
   page,
 }) => {
+  test.setTimeout(10 * 60 * 1000);
   expect(htmlFiles).not.toHaveLength(0);
 
   for (const htmlFile of htmlFiles) {
