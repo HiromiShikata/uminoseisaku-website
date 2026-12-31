@@ -9,6 +9,7 @@
     "print-ticket": "node scripts/print-ticket.ts"
   },
   "devDependencies": {
+    "@types/node": "24.19.5",
     "@cloudflare/workers-types": "^4.20260101.0",
     "@playwright/test": "1.66.1",
     "typescript": "^5.9.3",
@@ -16,6 +17,8 @@
     "wrangler": "^4.0.0"
   },
   "overrides": {
+    "magic-string": "1.5.3",
+    "vite": "8.4.5",
     "ws": "8.23.4"
   }
 }
