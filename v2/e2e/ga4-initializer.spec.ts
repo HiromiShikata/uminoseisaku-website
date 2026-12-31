@@ -1,7 +1,7 @@
+import { globSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { globSync } from "glob";
 
 const siteDirectory = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -19,22 +19,21 @@ const htmlFiles = globSync("**/*.html", { cwd: siteDirectory })
   )
   .sort();
 
-test(
-  "renders the GA4 initializer in every opted-in page head",
-  async ({ page }) => {
-    expect(htmlFiles).not.toHaveLength(0);
+test("renders the GA4 initializer in every opted-in page head", async ({
+  page,
+}) => {
+  expect(htmlFiles).not.toHaveLength(0);
 
-    for (const htmlFile of htmlFiles) {
-      const pagePath =
-        htmlFile === "index.html"
-          ? ""
-          : htmlFile.endsWith("/index.html")
-            ? htmlFile.slice(0, -"index.html".length)
-            : htmlFile;
-      await page.goto(`/${pagePath}`);
-      await expect(
-        page.locator('head script[type="module"][src="/js/ga4-init.js"]'),
-      ).toHaveCount(1);
-    }
-  },
-);
+  for (const htmlFile of htmlFiles) {
+    const pagePath =
+      htmlFile === "index.html"
+        ? ""
+        : htmlFile.endsWith("/index.html")
+          ? htmlFile.slice(0, -"index.html".length)
+          : htmlFile;
+    await page.goto(`/${pagePath}`);
+    await expect(
+      page.locator('head script[type="module"][src="/js/ga4-init.js"]'),
+    ).toHaveCount(1);
+  }
+});
