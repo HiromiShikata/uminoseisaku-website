@@ -63,12 +63,7 @@ describe("BookingApp", () => {
       invitedEmail: "taro@example.com",
     };
 
-    render(
-      <BookingApp
-        {...props("booked")}
-        reservation={reservation}
-      />,
-    );
+    render(<BookingApp {...props("booked")} reservation={reservation} />);
 
     expect(screen.getByText("あかりとの面接を予約しました")).toBeVisible();
   });
@@ -76,7 +71,9 @@ describe("BookingApp", () => {
   it("emits the applicant selection callback from the flow view", () => {
     const onApplicantSelect = vi.fn();
 
-    render(<BookingApp {...props("flow")} onApplicantSelect={onApplicantSelect} />);
+    render(
+      <BookingApp {...props("flow")} onApplicantSelect={onApplicantSelect} />,
+    );
 
     fireEvent.click(screen.getByTestId("applicant-card"));
 

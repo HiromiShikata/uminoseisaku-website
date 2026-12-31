@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookingPage } from "./BookingPage";
 
 const applicants = [
@@ -36,15 +36,23 @@ const renderPage = () =>
 const loadFlow = (fetchMock: ReturnType<typeof vi.fn>, slots = [slotOne]) => {
   fetchMock
     .mockResolvedValueOnce(jsonResponse(ticketStatus))
-    .mockResolvedValueOnce(jsonResponse({ interviewMinutes: 30, slotStartsIso: slots }));
+    .mockResolvedValueOnce(
+      jsonResponse({ interviewMinutes: 30, slotStartsIso: slots }),
+    );
 };
 
 const fillAndSubmit = () => {
   fireEvent.click(screen.getByTestId("applicant-card"));
   fireEvent.click(screen.getByTestId("slot-button"));
-  fireEvent.change(screen.getByLabelText("会社名"), { target: { value: "株式会社テスト" } });
-  fireEvent.change(screen.getByLabelText("氏名"), { target: { value: "テスト 太郎" } });
-  fireEvent.change(screen.getByLabelText("メールアドレス"), { target: { value: "taro@example.com" } });
+  fireEvent.change(screen.getByLabelText("会社名"), {
+    target: { value: "株式会社テスト" },
+  });
+  fireEvent.change(screen.getByLabelText("氏名"), {
+    target: { value: "テスト 太郎" },
+  });
+  fireEvent.change(screen.getByLabelText("メールアドレス"), {
+    target: { value: "taro@example.com" },
+  });
   fireEvent.submit(screen.getByRole("button", { name: "面接を予約する" }));
 };
 
@@ -63,8 +71,11 @@ describe("BookingPage current booking flow", () => {
 
     renderPage();
 
-    expect(await screen.findByText("会場でお渡しした券のQRコードから開いてください。"))
-      .toBeVisible();
+    expect(
+      await screen.findByText(
+        "会場でお渡しした券のQRコードから開いてください。",
+      ),
+    ).toBeVisible();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -75,8 +86,7 @@ describe("BookingPage current booking flow", () => {
 
     renderPage();
 
-    expect(await screen.findByText("どの応募者と面接しますか。"))
-      .toBeVisible();
+    expect(await screen.findByText("どの応募者と面接しますか。")).toBeVisible();
     expect(screen.getByText("あかり")).toBeVisible();
     expect(screen.getByRole("button", { name: "14:00" })).toBeVisible();
     expect(fetchMock).toHaveBeenNthCalledWith(
@@ -103,8 +113,9 @@ describe("BookingPage current booking flow", () => {
     await screen.findByText("どの応募者と面接しますか。");
     fillAndSubmit();
 
-    expect(await screen.findByText("あかりとの面接を予約しました"))
-      .toBeVisible();
+    expect(
+      await screen.findByText("あかりとの面接を予約しました"),
+    ).toBeVisible();
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://booking.example.test/api/interviews/valid-ticket",
       expect.objectContaining({ method: "PUT" }),
@@ -115,14 +126,15 @@ describe("BookingPage current booking flow", () => {
     window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
     const fetchMock = vi.spyOn(globalThis, "fetch");
     loadFlow(fetchMock);
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: "invalid-ticket" }, 403));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ error: "invalid-ticket" }, 403),
+    );
 
     renderPage();
     await screen.findByText("どの応募者と面接しますか。");
     fillAndSubmit();
 
-    expect(await screen.findByText("この券では予約できません"))
-      .toBeVisible();
+    expect(await screen.findByText("この券では予約できません")).toBeVisible();
   });
 
   it("shows the slot-taken message and reloads slots after a 409", async () => {
@@ -131,7 +143,9 @@ describe("BookingPage current booking flow", () => {
     loadFlow(fetchMock);
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ error: "slot-unavailable" }, 409))
-      .mockResolvedValueOnce(jsonResponse({ interviewMinutes: 30, slotStartsIso: [slotTwo] }));
+      .mockResolvedValueOnce(
+        jsonResponse({ interviewMinutes: 30, slotStartsIso: [slotTwo] }),
+      );
 
     renderPage();
     await screen.findByText("どの応募者と面接しますか。");
@@ -140,7 +154,9 @@ describe("BookingPage current booking flow", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "その時間は埋まりました。別の日時を選んでください。",
     );
-    await waitFor(() => expect(screen.getByRole("button", { name: "14:00" })).toBeVisible());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "14:00" })).toBeVisible(),
+    );
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
       "https://booking.example.test/api/interview-slots",
@@ -152,8 +168,12 @@ describe("BookingPage current booking flow", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     loadFlow(fetchMock);
     fetchMock
-      .mockResolvedValueOnce(jsonResponse({ error: "daily-limit-reached" }, 409))
-      .mockResolvedValueOnce(jsonResponse({ interviewMinutes: 30, slotStartsIso: [slotTwo] }));
+      .mockResolvedValueOnce(
+        jsonResponse({ error: "daily-limit-reached" }, 409),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ interviewMinutes: 30, slotStartsIso: [slotTwo] }),
+      );
 
     renderPage();
     await screen.findByText("どの応募者と面接しますか。");
@@ -162,14 +182,18 @@ describe("BookingPage current booking flow", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "その日の予約は上限に達しました。別の日を選んでください。",
     );
-    await waitFor(() => expect(screen.getByRole("button", { name: "14:00" })).toBeVisible());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "14:00" })).toBeVisible(),
+    );
   });
 
   it("shows a generic error after an unexpected booking failure", async () => {
     window.history.replaceState({}, "", "/expo2027/book/?ticket=valid-ticket");
     const fetchMock = vi.spyOn(globalThis, "fetch");
     loadFlow(fetchMock);
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: "calendar-unavailable" }, 500));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ error: "calendar-unavailable" }, 500),
+    );
 
     renderPage();
     await screen.findByText("どの応募者と面接しますか。");
