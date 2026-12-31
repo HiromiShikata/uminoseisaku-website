@@ -3,30 +3,30 @@ export const placeholderImage =
 
 export const placeholderApplicants = [
   {
-    slug: "placeholder-a",
-    role: "Placeholder role A",
-    name: "Placeholder A",
-    catch: "Placeholder pitch A",
+    slug: "translation",
+    role: "翻訳",
+    name: "高橋 あき",
+    catch: "言葉の温度まで、正確に届けます。",
     monthlyFeeYen: 80000,
   },
   {
-    slug: "placeholder-b",
-    role: "Placeholder role B",
-    name: "Placeholder B",
-    catch: "Placeholder pitch B",
-    monthlyFeeYen: 85000,
+    slug: "customer-support",
+    role: "カスタマーサポート",
+    name: "藤井 なお",
+    catch: "複雑な流れを、分かりやすくします。",
+    monthlyFeeYen: 90000,
   },
   {
-    slug: "placeholder-c",
-    role: "Placeholder role C",
-    name: "Placeholder C",
-    catch: "Placeholder pitch C",
-    monthlyFeeYen: 90000,
+    slug: "engineering",
+    role: "プログラマーエンジニア",
+    name: "中村 りょう",
+    catch: "数字と事実を、丁寧に整えます。",
+    monthlyFeeYen: 95000,
   },
 ];
 
 export const placeholderPhotos = {
-  "placeholder-a": placeholderImage,
-  "placeholder-b": placeholderImage,
-  "placeholder-c": placeholderImage,
+  translation: placeholderImage,
+  "customer-support": placeholderImage,
+  engineering: placeholderImage,
 };

@@ -18,7 +18,7 @@ const State = ({
     {selected ? (
       <SelectedApplicantPanel
         applicant={placeholderApplicants[0]}
-        photo={placeholderPhotos["placeholder-a"]}
+        photo={placeholderPhotos.translation}
         benefitOpen
         onChange={() => undefined}
       />
@@ -47,7 +47,7 @@ export const NoTicket: Story = {
 };
 export const Opened: Story = { render: () => <State /> };
 export const SelectedConsentUnchecked: Story = {
-  render: () => <State selected message="Placeholder pitch A" />,
+  render: () => <State selected message="言葉の温度まで、正確に届けます。" />,
 };
 export const SelectedConsentChecked: Story = {
   render: () => <State selected message="最初の3か月 月額 40,000円（税抜）" />,

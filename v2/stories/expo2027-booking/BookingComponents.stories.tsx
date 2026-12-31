@@ -63,9 +63,9 @@ export const ApplicantGridStory: StoryObj = {
     <ApplicantGrid
       applicants={placeholderApplicants}
       photos={{
-        "placeholder-a": placeholderImage,
-        "placeholder-b": placeholderImage,
-        "placeholder-c": placeholderImage,
+        translation: placeholderImage,
+        "customer-support": placeholderImage,
+        engineering: placeholderImage,
       }}
       selectedSlug={null}
       benefitOpen
@@ -120,7 +120,7 @@ export const BookedViewStory: StoryObj = {
         applicantSlug: applicant.slug,
         meetUrl: null,
         benefitApplied: true,
-        invitedEmail: "placeholder@example.com",
+        invitedEmail: "attendee@example.com",
       }}
       applicant={applicant}
       photo={placeholderImage}
