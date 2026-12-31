@@ -246,36 +246,28 @@ test.describe("site rendering", () => {
     );
   });
 
-  test("every site page loads without uncaught page errors", async ({
-    page,
-  }) => {
-    test.setTimeout(10 * 60 * 1000);
-    const pageErrors: { page: string; message: string }[] = [];
-    await page.route("**/*", async (route) => {
-      const requestUrl = new URL(route.request().url());
-      if (requestUrl.hostname !== "127.0.0.1") {
-        await route.abort();
-        return;
-      }
-      await route.continue();
-    });
-    for (const sitePage of sitePages) {
+  for (const sitePage of sitePages) {
+    test(`${sitePage} loads without uncaught page errors`, async ({ page }) => {
+      await page.route("**/*", async (route) => {
+        const requestUrl = new URL(route.request().url());
+        if (requestUrl.hostname !== "127.0.0.1") {
+          await route.abort();
+          return;
+        }
+        await route.continue();
+      });
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(sitePage);
-      pageErrors.push(
-        ...errors
-          .filter(
-            (message) =>
-              !message.includes("Failed to load resource") &&
-              !message.includes("net::ERR_FAILED"),
-          )
-          .map((message) => ({ page: sitePage, message })),
-      );
-      page.removeAllListeners("pageerror");
-    }
-    expect(pageErrors).toEqual([]);
-  });
+      expect(
+        errors.filter(
+          (message) =>
+            !message.includes("Failed to load resource") &&
+            !message.includes("net::ERR_FAILED"),
+        ),
+      ).toEqual([]);
+    });
+  }
 
   for (const viewportSize of viewportSizes) {
     for (const sitePage of sitePages) {
