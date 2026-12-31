@@ -1,6 +1,12 @@
 import type { BusyInterval } from "../domain/interview-slot.ts";
 import type { InterviewReservation } from "../domain/interview-reservation.ts";
 
+export class InterviewCalendarAuthError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
 export type InsertReservationOutcome =
   | { kind: "inserted" }
   | { kind: "ticket-already-reserved" }

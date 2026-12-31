@@ -5,7 +5,7 @@ import { pendingCutoffIso } from "../domain/interview-slot.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 import { listInterviewSlots } from "./list-interview-slots.ts";
-import { isGoogleOAuthTokenError } from "../adapter/google-calendar/access-token-provider.ts";
+import { InterviewCalendarAuthError } from "./ports.ts";
 
 export type ReserveInterviewInput = {
   ticketCode: string;
@@ -165,7 +165,7 @@ export const reserveInterview = async (
     };
   } catch (error) {
     deps.store.releasePendingReservation(ticket.ticketCode);
-    if (isGoogleOAuthTokenError(error)) {
+    if (error instanceof InterviewCalendarAuthError) {
       return { kind: "calendar-auth-failed", code: error.code };
     }
     const message = error instanceof Error ? error.message : String(error);

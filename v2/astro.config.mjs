@@ -1,13 +1,6 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
-import {
-  access,
-  copyFile,
-  mkdir,
-  readFile,
-  rename,
-  writeFile,
-} from "node:fs/promises";
+import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
@@ -55,7 +48,7 @@ const preserveIndexRoutes = {
         "expo2026",
         "expo2026/it-support",
         "expo2026/letter",
-        "expo2027osaka/book",
+        ...(expo2027BookingEnabled() ? ["expo2027osaka/book"] : []),
         "guide/ai",
         "lp-preview/generative-ai",
         "lp-preview/system-development",
@@ -70,12 +63,6 @@ const preserveIndexRoutes = {
       ];
       for (const route of routes) {
         const source = join(dir.pathname, `${route}.html`);
-        if (
-          !(await access(source)
-            .then(() => true)
-            .catch(() => false))
-        )
-          continue;
         const target = join(dir.pathname, route, "index.html");
         await mkdir(join(dir.pathname, route), { recursive: true });
         await rename(source, target);

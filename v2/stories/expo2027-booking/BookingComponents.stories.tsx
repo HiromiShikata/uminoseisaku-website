@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ApplicantGrid } from "../../src/features/expo2027-booking/components/ApplicantGrid";
-import { BenefitBar } from "../../src/features/expo2027-booking/components/BookingApp";
+import {
+  BenefitBar,
+  BookingApp,
+} from "../../src/features/expo2027-booking/components/BookingApp";
 import { BookedView } from "../../src/features/expo2027-booking/components/BookedView";
 import { FallbackView } from "../../src/features/expo2027-booking/components/FallbackView";
 import { NoTicketView } from "../../src/features/expo2027-booking/components/NoTicketView";
@@ -10,6 +13,7 @@ import { SlotPicker } from "../../src/features/expo2027-booking/components/SlotP
 import {
   placeholderApplicants,
   placeholderImage,
+  placeholderPhotos,
 } from "../fixtures/expo2027-booking";
 
 const meta: Meta = {
@@ -26,6 +30,16 @@ const slots = [
     startsAtIsos: ["2027-01-01T01:00:00Z"],
   },
 ];
+export const BookingAppStory: StoryObj = {
+  render: () => (
+    <BookingApp
+      applicants={placeholderApplicants}
+      photos={placeholderPhotos}
+      apiBase=""
+      fallbackUrl="#"
+    />
+  ),
+};
 export const ApplicantGridStory: StoryObj = {
   render: () => (
     <ApplicantGrid

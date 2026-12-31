@@ -1,10 +1,13 @@
+import { InterviewCalendarAuthError } from "../../usecase/ports.ts";
+
 export type AccessTokenProvider = {
   getAccessToken(): Promise<string>;
 };
 
-export class GoogleOAuthTokenError extends Error {
+export class GoogleOAuthTokenError extends InterviewCalendarAuthError {
   constructor(readonly code: string) {
-    super(`Google OAuth token refresh failed: ${code}`);
+    super(code);
+    this.message = `Google OAuth token refresh failed: ${code}`;
   }
 }
 
