@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
 const policyPath = resolve(process.cwd(), "../docs/md/privacypolicy.md");
-
 function tableCells(line: string) {
   return line
     .split("|")
