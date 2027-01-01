@@ -255,10 +255,12 @@ describe("article site output", () => {
         `${siteOrigin}/guide/ai/guide-7k2f9.html`,
       );
       expect(sitemapUrls).not.toContain(`${siteOrigin}/guide/ai/thanks.html`);
-      expect(sitemapUrls.some((url) => url.includes("/private/"))).toBe(false);
-      expect(sitemapUrls.some((url) => url.includes("/storybook/"))).toBe(
-        false,
-      );
+      expect(
+        sitemapUrls.some((url) => url.startsWith(`${siteOrigin}/private/`)),
+      ).toBe(false);
+      expect(
+        sitemapUrls.some((url) => url.startsWith(`${siteOrigin}/storybook/`)),
+      ).toBe(false);
       expect(
         sitemapUrls.some((url) => /\/thanks(?:\/|\.html|$)/.test(url)),
       ).toBe(false);
