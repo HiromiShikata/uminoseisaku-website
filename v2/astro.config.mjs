@@ -97,6 +97,7 @@ const preserveIndexRoutes = {
         "lp-preview/thanks/consultation",
         "lp-preview/thanks/download",
         "ma",
+        "partner",
         "private/ma",
         "termux-app/open",
         "v2",

@@ -8,18 +8,21 @@
 }
 
 .guide-page > .theme-body,
-.data-analysis-page > .theme-body {
+.data-analysis-page > .theme-body,
+.partner-page > .theme-body {
   color: inherit;
   font-family: inherit;
   line-height: inherit;
 }
 
 body.guide-page,
-body.data-analysis-page {
+body.data-analysis-page,
+body.partner-page {
   padding-top: 0;
 }
 
-.theme-body .da-hero {
+.theme-body .da-hero,
+.theme-body .pr-hero {
   max-width: none;
 }
 
