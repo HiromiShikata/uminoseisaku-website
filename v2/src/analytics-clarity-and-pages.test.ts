@@ -29,7 +29,9 @@ describe("Microsoft Clarity loader", () => {
     startClarity(document, win);
     expect(typeof win.clarity).toBe("function");
     win.clarity?.("set", "probe", "1");
-    expect(win.clarity?.q).toEqual([["set", "probe", "1"]]);
+    expect(win.clarity?.q?.map((args) => Array.from(args))).toEqual([
+      ["set", "probe", "1"],
+    ]);
   });
 });
 
