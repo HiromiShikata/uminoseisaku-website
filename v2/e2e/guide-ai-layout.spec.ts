@@ -166,6 +166,82 @@ test("shows the booking page link to a direct visitor without an application", a
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
 });
 
+test("matches the fallback booking button to the available slot button at mobile and desktop widths", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (url.startsWith("http://127.0.0.1")) return route.continue();
+    if (url.includes("consultation-slots"))
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: 200,
+          slots: [slots[0]],
+        }),
+      });
+    await route.abort();
+  });
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "uminoLeadSession",
+      JSON.stringify({
+        sessionId: "s",
+        company: "c",
+        name: "n",
+        email: "a@example.com",
+      }),
+    ),
+  );
+
+  const captureButtonAppearance = async (viewport: (typeof viewports)[number]) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/guide/ai/thanks.html");
+    await expect(page.locator("button.slot-button")).toHaveCount(1);
+    return page.locator("button.slot-button").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        width: element.getBoundingClientRect().width,
+        minHeight: style.minHeight,
+        border: style.border,
+        backgroundColor: style.backgroundColor,
+        color: style.color,
+      };
+    });
+  };
+
+  for (const viewport of viewports) {
+    const slotAppearance = await captureButtonAppearance(viewport);
+    await page.unroute("**/*");
+    await page.route("**/*", async (route) => {
+      const url = route.request().url();
+      if (url.startsWith("http://127.0.0.1")) return route.continue();
+      if (url.includes("consultation-slots"))
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ status: 500 }),
+        });
+      await route.abort();
+    });
+    await page.goto("/guide/ai/thanks.html");
+    const fallback = page.locator("a.slot-button");
+    await expect(fallback).toHaveText("空き時刻を見て予約する");
+    const fallbackAppearance = await fallback.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        width: element.getBoundingClientRect().width,
+        minHeight: style.minHeight,
+        border: style.border,
+        backgroundColor: style.backgroundColor,
+        color: style.color,
+      };
+    });
+    expect(fallbackAppearance).toEqual(slotAppearance);
+  }
+});
+
 test("keeps the thank-you content within 720px at desktop width", async ({
   page,
 }) => {
