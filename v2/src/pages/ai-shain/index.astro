@@ -1,0 +1,212 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import applicants from "../../data/ai-shain-applicants.json";
+import type { AiShainApplicant } from "../../types/ai-shain";
+import "../../styles/ai-shain.css";
+const people = applicants as AiShainApplicant[];
+const humanMidpoint = (402011 + 462838) / 2;
+const aiMidpoint = (80000 + 95000) / 2;
+const aiBarPercent = (aiMidpoint / humanMidpoint) * 100;
+const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
+---
+
+<BaseLayout
+  title="AI社員の応募者一覧｜海野制作株式会社"
+  description="AI社員10人の履歴書と、任せられる仕事、料金をご紹介します。"
+  ga4={true}
+  bodyClass="ai-shain-page"
+>
+  <Fragment slot="head">
+    <meta property="og:title" content="AI社員の応募者一覧｜海野制作株式会社" />
+    <meta
+      property="og:description"
+      content="AI社員10人の履歴書と、任せられる仕事、料金をご紹介します。"
+    />
+    <meta
+      property="og:image"
+      content="https://uminoseisaku.com/ai-shain/ogp.jpg"
+    />
+    <meta property="og:type" content="website" />
+  </Fragment>
+  <main class="ai-wrap">
+    <section class="ai-hero" aria-labelledby="ai-title">
+      <div class="hero-copy">
+        <h1 id="ai-title">
+          社長、応募が
+          <br />
+          来ています。
+        </h1>
+        <p class="hero-lead">AI社員 10人。24時間、土日も働きます。</p>
+        <p class="hero-price">
+          月8万円から<span class="hero-tax">（税抜）</span>
+        </p>
+        <a class="ai-button" href="#applicants">
+          履歴書を見る
+        </a>
+      </div>
+      <a class="paper-stack" href="#applicants" aria-label="履歴書を見る">
+        {["data-entry", "general-affairs", "accounting", "support", "it-systems"]
+          .map((slug) => people.find((person) => person.slug === slug)!)
+          .map((person, index) => (
+            <img
+              src={`/ai-shain/${person.slug}.webp`}
+              alt=""
+              style={`--stack-index:${index}`}
+            />
+          ))}
+      </a>
+    </section>
+    <p class="fiction-note">
+      AI社員は架空のキャラクターです。実際の処理は、AIと人間のハイブリッドで行います。
+    </p>
+    <section id="applicants" class="ai-section applicants-section">
+      <h2>応募者 10 人</h2>
+      <div class="applicant-grid">
+        {people.map((person) => (
+          <a class="applicant-card" href={`/ai-shain/${person.slug}/`}>
+            <img
+              class="applicant-photo"
+              src={`/ai-shain/${person.slug}.webp`}
+              alt={`${person.name}の写真`}
+            />
+            <div class="card-details">
+              <p class="role">{person.role}</p>
+              <h3>{person.name}</h3>
+              <p class="catch">{person.catch}</p>
+              <p class="fee">
+                月{(person.monthlyFeeYen / 10000).toFixed(1).replace(".0", "")}
+                万円
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="ai-section cost-section">
+      <h2>社員1人の、約5分の1</h2>
+      <div
+        class="cost-chart"
+        role="img"
+        aria-label={`社員1人の会社の負担、月40万〜46万円。AI社員、月8万〜9.5万円。棒の長さの比は${aiBarPercent.toFixed(1)}パーセント。`}
+      >
+        <div class="cost-row">
+          <span>社員1人の会社の負担</span>
+          <strong>月40万〜46万円</strong>
+          <div class="bar-track">
+            <span class="bar human-bar"></span>
+          </div>
+        </div>
+        <div class="cost-row">
+          <span>AI社員</span>
+          <strong>月8万〜9.5万円</strong>
+          <div class="bar-track">
+            <span class="bar ai-bar" style={`width:${aiBarPercent}%`}></span>
+          </div>
+        </div>
+      </div>
+      <p>席も交通費もいりません。</p>
+      <p class="source-note">
+        社員は27歳、経験5年。給与、残業代、賞与、社会保険料、福利厚生、席、道具の合計。公的な統計と求人の賃金から当社が計算。棒は費用だけの比較で、仕事の量は比べていません。
+      </p>
+    </section>
+    <section class="ai-section hours-section">
+      <h2>1件ずつ、休まず</h2>
+      <div class="hours-grid">
+        <div class="hours-example">
+          <h3>社員</h3>
+          <p>40時間</p>
+          <div class="hour-cells human-hours" aria-label="週40時間の勤務">
+            {Array.from({ length: 168 }, (_, hour) => (
+              <i
+                class:list={[
+                  "hour-cell",
+                  {
+                    working:
+                      Math.floor(hour / 24) < 5 &&
+                      hour % 24 >= 9 &&
+                      hour % 24 < 17,
+                  },
+                ]}
+              ></i>
+            ))}
+          </div>
+        </div>
+        <div class="hours-example">
+          <h3>AI社員</h3>
+          <p>168時間</p>
+          <div class="hour-cells ai-hours" aria-label="週168時間稼働">
+            {Array.from({ length: 168 }, () => (
+              <i class="hour-cell working"></i>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p>仕事を1件ずつ、順番に進めます。</p>
+      <p>判断が要るところは、人が確かめます。</p>
+    </section>
+    <section id="pricing" class="ai-section pricing-section">
+      <h2>料金</h2>
+      <p class="limit-line">
+        展示会の会場でのご予約で、最初の3か月は半額。先着10社、1社1人
+      </p>
+      <div class="pricing-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>役割</th>
+              <th>
+                月額
+                <wbr />
+                <span class="tax-label">（税抜）</span>
+              </th>
+              <th>
+                会場でご予約の
+                <wbr />
+                最初の<span class="pricing-period">3か月</span>
+                <wbr />
+                <span class="tax-label">（税抜）</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {people.map((person) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/ai-shain/${person.slug}/`}>{person.role}</a>
+                </th>
+                <td>
+                  <strong>
+                    {person.monthlyFeeYen.toLocaleString("ja-JP")}円
+                  </strong>
+                </td>
+                <td>{(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="terms-list">
+        <li>
+          半額の対象は、AI博覧会 Osaka
+          2027（2027年1月20日、21日）の当社ブースで券を受け取り、10分以内に券のQRコードから面接をご予約いただいた会社です。事例としてのご紹介が条件です。
+        </li>
+        <li>
+          事例として、会社名、任せた役割、使う前と後の変化、ご感想を紹介します。公開の前に、内容を確かめていただきます。
+        </li>
+        <li>半額は最初の3か月です。4か月目からは月額の料金です。</li>
+        <li>終了は、前の月の末日までのご連絡で翌月から。</li>
+        <li>新しく始めるサービスです。お客様の事例は、これからです。</li>
+        <li>電話や商談など、人と話すことが中心の仕事はお受けしていません。</li>
+      </ul>
+    </section>
+    <section class="ai-cta">
+      <h2>まず、1人と面接しませんか。</h2>
+      <a class="ai-button" href={reserveUrl}>
+        面接を予約する
+      </a>
+      <p>
+        30分、オンライン。当社の担当がお話しします。お話だけで終わってもかまいません。働き始める日は、そこで決めます。
+      </p>
+    </section>
+  </main>
+</BaseLayout>

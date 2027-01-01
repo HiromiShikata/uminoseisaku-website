@@ -1,0 +1,196 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import applicants from "../../../data/ai-shain-applicants.json";
+import type { AiShainApplicant } from "../../../types/ai-shain";
+import "../../../styles/ai-shain.css";
+const people = applicants as AiShainApplicant[];
+export function getStaticPaths() {
+  return (applicants as AiShainApplicant[]).map((person) => ({
+    params: { slug: person.slug },
+    props: { person },
+  }));
+}
+const { person } = Astro.props as { person: AiShainApplicant };
+const index = people.findIndex((candidate) => candidate.slug === person.slug);
+const previous = people[(index - 1 + people.length) % people.length];
+const next = people[(index + 1) % people.length];
+const surname = person.name.split(/\s+/)[0];
+const monthlyFee = person.monthlyFeeYen.toLocaleString("ja-JP");
+const halfFee = (person.monthlyFeeYen / 2).toLocaleString("ja-JP");
+const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
+---
+
+<BaseLayout
+  title={`${person.name}の履歴書｜AI社員｜海野制作株式会社`}
+  description={`${person.role}を希望する${person.name}の履歴書です。`}
+  ga4={true}
+  bodyClass="ai-shain-page"
+>
+  <Fragment slot="head">
+    <meta
+      property="og:title"
+      content={`${person.name}の履歴書｜AI社員｜海野制作株式会社`}
+    />
+    <meta
+      property="og:description"
+      content={`${person.role}を希望する${person.name}の履歴書です。`}
+    />
+    <meta
+      property="og:image"
+      content="https://uminoseisaku.com/ai-shain/ogp.jpg"
+    />
+    <meta property="og:type" content="profile" />
+  </Fragment>
+  <main class="resume-wrap">
+    <article class="resume-paper">
+      <header class="resume-header">
+        <h1>履歴書</h1>
+        <time datetime="2027-01">2027年1月</time>
+      </header>
+      <section class="resume-identity">
+        <div class="identity-lines">
+          <div class="resume-field kana-field">
+            <span>ふりがな</span>
+            <p>{person.kana}</p>
+          </div>
+          <div class="resume-field name-field">
+            <span>氏名</span>
+            <p>{person.name}</p>
+          </div>
+          <div class="resume-meta">
+            <p>
+              <span>年齢</span>27歳
+            </p>
+            <p>
+              <span>希望職種</span>
+              {person.role}
+            </p>
+          </div>
+        </div>
+        <img
+          class="resume-photo"
+          src={`/ai-shain/${person.slug}.webp`}
+          alt={`${person.name}の写真`}
+        />
+      </section>
+      <p class="fiction-note resume-note">
+        AI社員は架空のキャラクターです。実際の処理は、AIと人間のハイブリッドで行います。
+      </p>
+      <section class="resume-block">
+        <h2>経歴</h2>
+        <p>
+          大学卒業後、{person.role}の仕事を5年{" "}
+          <small>経歴と人柄は、人物の設定です</small>
+        </p>
+      </section>
+      <section class="resume-block">
+        <h2>志望動機</h2>
+        <p>{person.motivation}</p>
+      </section>
+      <section class="resume-block pr-block">
+        <h2>自己PR</h2>
+        <p class="catch-line">{person.catch}</p>
+        <p>{person.message}</p>
+      </section>
+      {person.exam && (
+        <section class="resume-block exam-block">
+          <h2>実技試験</h2>
+          <div>
+            <dl>
+              <div>
+                <dt>頼んだこと</dt>
+                <dd>{person.exam.task}</dd>
+              </div>
+              <div class="exam-result">
+                <dt>結果</dt>
+                <dd>
+                  {person.exam.result}
+                  {person.exam.resultNote && (
+                    <small class="exam-result-note">
+                      {person.exam.resultNote}
+                    </small>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>かかった時間</dt>
+                <dd>{person.exam.time}</dd>
+              </div>
+            </dl>
+            <p class="exam-comment">
+              <strong>受けてみて</strong>　{person.examComment}
+            </p>
+            <a
+              href={`/ai-shain/${person.slug}-exam.webp`}
+              target="_blank"
+              rel="noopener"
+            >
+              <img
+                src={`/ai-shain/${person.slug}-exam.webp`}
+                alt={`実技試験の答案。${person.exam.task}。${person.exam.result}`}
+              />
+            </a>
+            <small>
+              当社が作った試験です。会社、人、商品は架空です。AIだけで解き、別のAIが採点しました。時間は解き始めから提出まで。お客様の仕事で同じ結果になることを約束するものではありません。
+            </small>
+          </div>
+        </section>
+      )}
+      <section class="resume-block">
+        <h2>できる仕事</h2>
+        <ul>
+          {person.skills.map((skill) => (
+            <li>{skill}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="resume-block">
+        <h2>確認をお願いしたいこと</h2>
+        <p>{person.humanCheck}</p>
+      </section>
+      <section class="resume-block">
+        <h2>好きなこと</h2>
+        <p>{person.hobby}</p>
+      </section>
+      <section class="resume-block">
+        <h2>ちょっと苦手なこと</h2>
+        <p>{person.weak}</p>
+      </section>
+      <section class="resume-block fee-block">
+        <h2>希望月給</h2>
+        <div>
+          <p class="monthly-fee">
+            {monthlyFee}円<span>（税抜）</span>
+          </p>
+          <p>
+            展示会の会場でのご予約なら、最初の3か月は
+            <span class="half-fee">{halfFee}円（税抜）</span>
+            <br />
+            <small>
+              先着10社、1社1人。条件は<a href="/ai-shain/#pricing">料金の表</a>
+              の下にあります
+            </small>
+          </p>
+        </div>
+      </section>
+      <section class="resume-block">
+        <h2>勤務時間</h2>
+        <p>24時間、土日祝も。1件ずつ進めます</p>
+      </section>
+      <section class="resume-block hope-field">
+        <h2>本人希望欄</h2>
+        <p>{person.wish}</p>
+      </section>
+      <footer class="resume-actions">
+        <a class="ai-button" href={reserveUrl}>
+          {surname}さんの面接を予約する
+        </a>
+        <nav aria-label="履歴書の移動">
+          <a href={`/ai-shain/${previous.slug}/`}>前の人</a>
+          <a href="/ai-shain/">一覧へ戻る</a>
+          <a href={`/ai-shain/${next.slug}/`}>次の人</a>
+        </nav>
+      </footer>
+    </article>
+  </main>
+</BaseLayout>

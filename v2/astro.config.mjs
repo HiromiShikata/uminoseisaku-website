@@ -66,6 +66,17 @@ const preserveIndexRoutes = {
     },
     "astro:build:done": async ({ dir }) => {
       const routes = [
+        "ai-shain",
+        "ai-shain/data-entry",
+        "ai-shain/translation",
+        "ai-shain/general-affairs",
+        "ai-shain/sales-admin",
+        "ai-shain/ec",
+        "ai-shain/accounting",
+        "ai-shain/payroll",
+        "ai-shain/support",
+        "ai-shain/it-support",
+        "ai-shain/it-systems",
         "data-analysis",
         "expo2026/book",
         "expo2026/giveaway",

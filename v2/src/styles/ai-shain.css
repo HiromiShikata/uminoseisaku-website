@@ -1,0 +1,762 @@
+.ai-shain-page {
+  background: #f6f7f9;
+  color: #1b2a41;
+}
+.ai-wrap {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 38px 0 64px;
+}
+.ai-hero {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 48px;
+  min-height: 490px;
+  padding: 48px 64px;
+  background: #1b2a41;
+  color: #fff;
+}
+.hero-copy {
+  max-width: 560px;
+}
+.hero-kicker {
+  color: #f2c46d;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.ai-hero h1 {
+  margin: 8px 0 20px;
+  font-family: "Zen Old Mincho", serif;
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.4;
+}
+.mobile-break {
+  display: none;
+}
+.hero-lead {
+  font-size: 19px;
+  margin: 0 0 4px;
+}
+.hero-price {
+  font-family: "Zen Old Mincho", serif;
+  color: #f2c46d;
+  font-size: 32px;
+  margin: 0 0 26px;
+}
+.ai-button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  color: #1b2a41;
+  background: #f2c46d;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #f2c46d;
+}
+.ai-button:hover {
+  background: #fff;
+  border-color: #fff;
+}
+.paper-stack {
+  display: block;
+  position: relative;
+  height: 330px;
+  max-width: 430px;
+  margin: auto;
+  width: 100%;
+}
+.paper-stack img {
+  position: absolute;
+  inset: 20px auto auto 50%;
+  width: 210px;
+  height: 280px;
+  object-fit: cover;
+  background: #fff;
+  border: 8px solid white;
+  box-shadow: 0 14px 28px #0005;
+  transform: translateX(-50%) rotate(calc((var(--stack-index) - 2) * 7deg));
+}
+.fiction-note {
+  margin: 12px 0 0;
+  color: #445166;
+  font-size: 13px;
+}
+.ai-section {
+  margin-top: 68px;
+}
+.ai-section h2,
+.ai-cta h2 {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 31px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid #bdbfc3;
+  padding-bottom: 12px;
+}
+.applicant-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+.applicant-card {
+  display: block;
+  color: #1b2a41;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #bdbfc3;
+}
+.applicant-card:hover {
+  outline: 2px solid #2f5e9e;
+  outline-offset: 2px;
+}
+.applicant-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.card-details {
+  padding: 12px;
+}
+.card-details p,
+.card-details h3 {
+  margin: 0;
+}
+.card-details .role {
+  color: #445166;
+  font-size: 14px;
+}
+.card-details h3 {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 19px;
+  margin: 2px 0 6px;
+}
+.card-details .catch {
+  min-height: 3.6em;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.card-details .fee {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #d9dbde;
+  font-weight: 700;
+}
+.cost-chart {
+  display: grid;
+  gap: 22px;
+}
+.cost-row {
+  display: grid;
+  grid-template-columns: 220px 180px 1fr;
+  align-items: center;
+  gap: 18px;
+}
+.cost-row strong {
+  font-size: 17px;
+}
+.bar-track {
+  background: #d9dbde;
+  height: 26px;
+  width: 100%;
+}
+.bar {
+  display: block;
+  height: 100%;
+  background: #1b2a41;
+}
+.ai-bar {
+  background: #f2c46d;
+  min-width: 1px;
+}
+.source-note {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #445166;
+  margin: 20px 0 0;
+}
+.hours-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.hours-example {
+  border-top: 1px solid #1b2a41;
+  padding-top: 10px;
+}
+.hours-example h3,
+.hours-example p {
+  display: inline-block;
+  margin: 0 14px 12px 0;
+  font-size: 18px;
+}
+.hour-cells {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+}
+.hour-cell {
+  display: block;
+  height: 11px;
+  background: #d9dbde;
+}
+.hour-cell.working {
+  background: #1b2a41;
+}
+.ai-hours .hour-cell.working {
+  background: #f2c46d;
+}
+.hours-section > p {
+  margin: 12px 0 0;
+}
+.limit-line {
+  font-size: 18px;
+  font-weight: 700;
+  margin: -12px 0 20px;
+}
+.pricing-table-wrap {
+  overflow-x: auto;
+}
+.pricing-section table {
+  width: 100%;
+  background: #fff;
+}
+.pricing-section th,
+.pricing-section td {
+  border: 1px solid #bdbfc3;
+  padding: 10px 12px;
+}
+.pricing-section thead th {
+  background: #1b2a41;
+  color: #fff;
+}
+.pricing-section tbody th {
+  font-weight: 400;
+}
+.terms-list {
+  padding-left: 1.3em;
+  margin: 22px 0 0;
+}
+.terms-list li + li {
+  margin-top: 10px;
+}
+.ai-cta {
+  margin-top: 72px;
+  padding: 38px;
+  text-align: center;
+  background: #1b2a41;
+  color: #fff;
+}
+.ai-cta h2 {
+  border: 0;
+  margin-bottom: 14px;
+}
+.ai-cta p {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.resume-wrap {
+  width: min(980px, calc(100% - 48px));
+  margin: 42px auto 64px;
+}
+.resume-paper {
+  padding: 36px 48px;
+  background: #fff;
+  border: 1px solid #bdbfc3;
+  box-shadow: 0 10px 26px #1b2a4115;
+}
+.resume-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  border-bottom: 2px solid #1b2a41;
+  padding-bottom: 10px;
+}
+.resume-header h1 {
+  margin: 0;
+  font-family: "Zen Old Mincho", serif;
+  font-size: 38px;
+}
+.resume-header time {
+  font-size: 15px;
+}
+.resume-identity {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 22px;
+  margin: 22px 0;
+}
+.identity-lines {
+  border: 1px solid #bdbfc3;
+}
+.resume-field {
+  padding: 8px 12px;
+  min-height: 44px;
+  border-bottom: 1px solid #bdbfc3;
+}
+.resume-field span,
+.resume-meta span {
+  display: inline-block;
+  min-width: 70px;
+  color: #445166;
+  font-size: 13px;
+}
+.resume-field p {
+  display: inline;
+  margin: 0;
+}
+.name-field p {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 26px;
+}
+.resume-meta {
+  display: flex;
+}
+.resume-meta p {
+  flex: 1;
+  margin: 0;
+  padding: 7px 12px;
+}
+.resume-photo {
+  width: 180px;
+  height: 240px;
+  object-fit: cover;
+  border: 1px solid #bdbfc3;
+}
+.resume-block {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #bdbfc3;
+  align-items: start;
+}
+.resume-block h2 {
+  margin: 0;
+  font-family: "Zen Old Mincho", serif;
+  font-size: 18px;
+}
+.resume-block p {
+  margin: 0;
+}
+.resume-block small {
+  color: #445166;
+  font-size: 12px;
+}
+.monthly-fee {
+  font-size: 22px;
+  font-weight: 700;
+}
+.monthly-fee span {
+  font-size: 15px;
+  font-weight: 400;
+}
+.fee-block p + p {
+  margin-top: 5px;
+}
+.pr-block {
+  grid-template-columns: 150px 1fr;
+}
+.pr-block .catch-line {
+  font-family: "Zen Old Mincho", serif;
+  font-size: 23px;
+  grid-column: 2;
+}
+.pr-block .catch-line + p {
+  grid-column: 2;
+  margin-top: -6px;
+}
+.resume-block ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.personal-fields {
+  grid-template-columns: 150px 1fr;
+}
+.personal-fields h2:nth-of-type(2) {
+  grid-column: 1;
+}
+.personal-fields p:nth-of-type(2) {
+  grid-column: 2;
+}
+.exam-block dl {
+  margin: 0;
+}
+.exam-block dl div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  padding: 4px 0;
+}
+.exam-block dt {
+  color: #445166;
+}
+.exam-block dd {
+  margin: 0;
+}
+.exam-block img {
+  grid-column: 2;
+  width: min(100%, 360px);
+  height: auto;
+}
+.resume-actions {
+  text-align: center;
+  padding-top: 24px;
+  border-top: 1px solid #bdbfc3;
+}
+.resume-actions nav {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 16px;
+}
+.resume-note {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .ai-wrap {
+    width: calc(100% - 32px);
+    padding: 16px 0 38px;
+  }
+  .ai-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+    padding: 28px 20px;
+  }
+  .hero-kicker {
+    margin: 0;
+  }
+  .ai-hero h1 {
+    font-size: 34px;
+    margin: 8px 0 10px;
+  }
+  .mobile-break {
+    display: block;
+  }
+  .hero-lead {
+    font-size: 16px;
+  }
+  .hero-price {
+    font-size: 26px;
+    margin-bottom: 16px;
+  }
+  .paper-stack {
+    height: 190px;
+    width: 100%;
+  }
+  .paper-stack img {
+    width: 132px;
+    height: 176px;
+    border-width: 5px;
+  }
+  .fiction-note {
+    font-size: 12px;
+  }
+  .ai-section {
+    margin-top: 40px;
+  }
+  .ai-section h2,
+  .ai-cta h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+  }
+  .applicant-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card-details {
+    padding: 9px;
+  }
+  .card-details .role {
+    font-size: 14px;
+  }
+  .card-details h3 {
+    font-size: 17px;
+  }
+  .card-details .catch {
+    font-size: 14px;
+    min-height: 4.65em;
+  }
+  .card-details .fee {
+    font-size: 14px;
+  }
+  .cost-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .cost-row strong {
+    font-size: 16px;
+  }
+  .bar-track {
+    grid-column: 1 / -1;
+    height: 20px;
+  }
+  .hours-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .pricing-section h2 {
+    line-height: 1.5;
+  }
+  .pricing-section th,
+  .pricing-section td {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+  .pricing-section thead th {
+    font-size: 14px;
+  }
+  .terms-list {
+    font-size: 14px;
+  }
+  .ai-cta {
+    margin-top: 40px;
+    padding: 25px 16px;
+  }
+  .resume-wrap {
+    width: calc(100% - 20px);
+    margin: 14px auto 34px;
+  }
+  .resume-paper {
+    padding: 20px 16px;
+  }
+  .resume-header h1 {
+    font-size: 30px;
+  }
+  .resume-header time {
+    font-size: 14px;
+  }
+  .resume-identity {
+    grid-template-columns: 1fr 110px;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .resume-photo {
+    width: 110px;
+    height: 147px;
+  }
+  .resume-field {
+    padding: 6px;
+    min-height: 38px;
+  }
+  .resume-field span,
+  .resume-meta span {
+    min-width: 0;
+    display: block;
+    font-size: 14px;
+  }
+  .resume-field p {
+    font-size: 14px;
+  }
+  .name-field p {
+    font-size: 20px;
+  }
+  .resume-meta {
+    display: block;
+  }
+  .resume-meta p {
+    padding: 4px 6px;
+    font-size: 14px;
+  }
+  .resume-block {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  .resume-block h2 {
+    font-size: 16px;
+  }
+  .resume-block p,
+  .resume-block li {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .resume-block small {
+    display: block;
+    font-size: 12px;
+  }
+  .monthly-fee {
+    font-size: 20px !important;
+  }
+  .pr-block .catch-line,
+  .pr-block .catch-line + p {
+    grid-column: 1;
+  }
+  .pr-block .catch-line {
+    font-size: 19px !important;
+  }
+  .personal-fields {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+  .personal-fields h2,
+  .personal-fields p,
+  .personal-fields h2:nth-of-type(2),
+  .personal-fields p:nth-of-type(2) {
+    grid-column: auto;
+  }
+  .personal-fields p:nth-of-type(2) {
+    grid-column: 2;
+  }
+  .resume-actions nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+}
+
+.paper-stack img {
+  inset: 20px auto auto 50%;
+  width: 23%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  transform: translateX(calc(-50% + (var(--stack-index) - 2) * 86%))
+    rotate(calc((var(--stack-index) - 2) * 4deg));
+  z-index: calc(3 - max(var(--stack-index) - 2, 2 - var(--stack-index)));
+}
+.applicant-photo {
+  aspect-ratio: 3 / 4;
+  object-position: center top;
+}
+.resume-wrap {
+  margin-top: 32px;
+}
+.identity-lines {
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+.exam-block dl div {
+  grid-template-columns: 110px 1fr;
+}
+.exam-block .exam-result dd {
+  font-size: 20px;
+  font-weight: 700;
+}
+.exam-block img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+@media (max-width: 760px) {
+  .resume-wrap {
+    margin-top: 32px;
+  }
+  .paper-stack img {
+    width: 23%;
+    height: auto;
+  }
+  .exam-block dl div {
+    grid-template-columns: 1fr;
+  }
+}
+.site-header + main.resume-wrap {
+  margin-top: 32px;
+}
+@media (max-width: 760px) {
+  .identity-lines {
+    grid-template-rows: auto auto 1fr;
+  }
+  .resume-field span,
+  .resume-meta span {
+    display: inline;
+    margin-right: 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .resume-identity {
+    grid-template-columns: minmax(0, 1fr) 138px;
+  }
+  .resume-photo {
+    width: 138px;
+    height: 184px;
+  }
+  .resume-field {
+    padding: 4px 6px;
+  }
+  .resume-meta p {
+    padding: 2px 6px;
+  }
+}
+.paper-stack {
+  height: 390px;
+}
+.paper-stack img {
+  inset: 50% auto auto 50%;
+  width: 31%;
+  transform: translate(calc(-50% + (var(--stack-index) - 2) * 70%), -50%)
+    rotate(calc((var(--stack-index) - 2) * 4deg));
+}
+.resume-field {
+  display: flex;
+  align-items: center;
+}
+.resume-meta {
+  align-items: center;
+}
+.resume-block p,
+.resume-block li,
+.exam-block dd {
+  text-wrap: pretty;
+}
+.pricing-section tbody td,
+.pricing-period {
+  white-space: nowrap;
+}
+.pricing-section thead th {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@media (max-width: 760px) {
+  .paper-stack {
+    height: 190px;
+  }
+  .paper-stack img {
+    width: 23%;
+  }
+  .identity-lines {
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+  .resume-field {
+    min-height: 0;
+  }
+  .resume-meta {
+    display: block;
+  }
+}
+
+.hero-price .hero-tax {
+  font-size: 0.4em;
+}
+
+.half-fee {
+  white-space: nowrap;
+}
+
+.tax-label {
+  white-space: nowrap;
+}
+.resume-note {
+  margin-bottom: 12px;
+}
+.exam-result-note {
+  display: block;
+  font-weight: 400;
+}
+@media (max-width: 760px) {
+  .pricing-section .tax-label {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .resume-meta p:last-child span {
+    display: block;
+  }
+}

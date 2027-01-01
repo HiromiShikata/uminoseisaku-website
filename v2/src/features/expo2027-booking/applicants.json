@@ -3,70 +3,70 @@
     "slug": "data-entry",
     "role": "データ入力",
     "name": "野々村 えま",
-    "catch": "同じ調子で、最後の1枚まで。",
+    "catch": "こつこつやる仕事が好きです。",
     "monthlyFeeYen": 80000
   },
   {
     "slug": "translation",
     "role": "翻訳",
     "name": "長谷部 玲",
-    "catch": "読む人の顔を思い浮かべて訳します。",
+    "catch": "分からない言葉は、すぐ調べます。",
+    "monthlyFeeYen": 80000
+  },
+  {
+    "slug": "general-affairs",
+    "role": "総務",
+    "name": "白川 航",
+    "catch": "備品のことを、よく聞かれます。",
+    "monthlyFeeYen": 85000
+  },
+  {
+    "slug": "sales-admin",
+    "role": "営業事務",
+    "name": "三輪 朔",
+    "catch": "段取りは、先に決めておきたいです。",
     "monthlyFeeYen": 80000
   },
   {
     "slug": "ec",
     "role": "ECサイト運営",
     "name": "西尾 かな",
-    "catch": "棚の乱れは、その日のうちに直します。",
-    "monthlyFeeYen": 85000
-  },
-  {
-    "slug": "web-design",
-    "role": "Webデザイナー",
-    "name": "白川 航",
-    "catch": "足す前に、減らせるものを探します。",
+    "catch": "商品の写真を見るのが好きです。",
     "monthlyFeeYen": 85000
   },
   {
     "slug": "accounting",
     "role": "経理",
     "name": "八木澤 果歩",
-    "catch": "1円のずれも、理由が分かるまで。",
+    "catch": "数字が合うと、ほっとします。",
     "monthlyFeeYen": 90000
   },
   {
     "slug": "payroll",
     "role": "給与計算",
     "name": "戸塚 直哉",
-    "catch": "締切の前の日には、終えていたい。",
+    "catch": "早めに始めるほうが落ち着きます。",
     "monthlyFeeYen": 90000
   },
   {
     "slug": "support",
     "role": "カスタマーサポート",
     "name": "森川 ひかり",
-    "catch": "まず、お困りごとを一言にまとめます。",
+    "catch": "お客様とのやり取りが好きです。",
     "monthlyFeeYen": 90000
   },
   {
-    "slug": "testing",
-    "role": "ソフトウェアテスター",
+    "slug": "it-support",
+    "role": "ITサポート",
     "name": "黒沢 慎",
-    "catch": "「たぶん大丈夫」を、確かめに行きます。",
+    "catch": "説明書は、最初に全部読みます。",
     "monthlyFeeYen": 90000
   },
   {
-    "slug": "data-analysis",
-    "role": "データアナリスト",
-    "name": "三輪 朔",
-    "catch": "グラフは、1枚で1つのことだけ。",
-    "monthlyFeeYen": 90000
-  },
-  {
-    "slug": "engineering",
-    "role": "プログラマーエンジニア",
+    "slug": "it-systems",
+    "role": "情シス",
     "name": "矢代 陸",
-    "catch": "動いた後の片付けまでが、仕事です。",
+    "catch": "機器の台数は、まめに数えます。",
     "monthlyFeeYen": 95000
   }
 ]
