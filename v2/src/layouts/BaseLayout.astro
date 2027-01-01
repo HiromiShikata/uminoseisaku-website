@@ -14,6 +14,7 @@ type Props = {
   ga4?: boolean;
   trimSlot?: boolean;
   showHeader?: boolean;
+  logoOnlyHeader?: boolean;
   footerLinks?: Array<{ label: string; href: string }>;
   bodyClass?: string;
   bodyWrapperClass?: string;
@@ -25,6 +26,7 @@ const {
   ga4 = false,
   trimSlot = false,
   showHeader = true,
+  logoOnlyHeader = false,
   footerLinks,
   bodyClass = "",
   bodyWrapperClass = "",
@@ -60,7 +62,7 @@ const {
           </a>
         </header>
       ) : (
-        <SiteHeader />
+        <SiteHeader logoOnly={logoOnlyHeader} />
       ))}
     {bodyWrapperClass ? (
       <div class={bodyWrapperClass}>
@@ -71,7 +73,6 @@ const {
     )}
     <SiteFooter
       footerLinks={footerLinks}
-      showCopyright={footerLinks === undefined || footerLinks.length > 0}
     />
   </body>
 </html>

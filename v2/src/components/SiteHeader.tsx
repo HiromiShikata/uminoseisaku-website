@@ -2,6 +2,7 @@ export type SiteHeaderLink = { label: string; href: string };
 
 export type SiteHeaderProps = {
   navigationItems?: SiteHeaderLink[];
+  logoOnly?: boolean;
 };
 
 const defaultNavigationItems: SiteHeaderLink[] = [
@@ -14,22 +15,33 @@ const defaultNavigationItems: SiteHeaderLink[] = [
 
 export function SiteHeader({
   navigationItems = defaultNavigationItems,
+  logoOnly = false,
 }: SiteHeaderProps) {
   return (
     <header className="site-header">
-      <a className="site-brand" href="/#top">
-        <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
-      </a>
-      <nav aria-label="メインナビゲーション">
-        {navigationItems.map((item) => (
-          <a key={item.href} href={item.href}>
-            {item.label}
+      {logoOnly ? (
+        <div className="site-brand">
+          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+        </div>
+      ) : (
+        <a className="site-brand" href="/#top">
+          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+        </a>
+      )}
+      {!logoOnly && (
+        <>
+          <nav aria-label="メインナビゲーション">
+            {navigationItems.map((item) => (
+              <a key={item.href} href={item.href}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <a className="button small" href="mailto:contact@uminoseisaku.com">
+            相談する
           </a>
-        ))}
-      </nav>
-      <a className="button small" href="mailto:contact@uminoseisaku.com">
-        相談する
-      </a>
+        </>
+      )}
     </header>
   );
 }
