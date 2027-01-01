@@ -3,6 +3,7 @@ import { resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sitemapUrlsFromPages } from "../sitemap-build.mjs";
 
+const articlesOnOutputEnabled = Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT);
 const siteRoot = resolve(
   process.cwd(),
   process.env.UMINO_ARTICLES_ON_OUTPUT ?? "../_site-articles-on",
@@ -291,11 +292,15 @@ const wholeOutputPages = (): { relativePath: string; html: string }[] =>
 describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
   "indexable pages across the whole flag-on output",
   () => {
-    const pages = wholeOutputPages();
-    const indexableUrls: string[] = sitemapUrlsFromPages(pages, origin);
-    const sitemapUrls = [
-      ...readSiteFile("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g),
-    ].map(([, url]) => url);
+    const pages = articlesOnOutputEnabled ? wholeOutputPages() : [];
+    const indexableUrls: string[] = articlesOnOutputEnabled
+      ? sitemapUrlsFromPages(pages, origin)
+      : [];
+    const sitemapUrls = articlesOnOutputEnabled
+      ? [
+          ...readSiteFile("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g),
+        ].map(([, url]) => url)
+      : [];
 
     it("includes the new case and technology routes among the indexable pages", () => {
       expect(indexableUrls).toContain(`${origin}/cases/`);
