@@ -25,10 +25,37 @@ export const articleSchema = z
     title: z.string().trim().min(1),
     summary: z.string().trim().min(1),
     publishDate,
+    lang: z.enum(["ja", "en"]).optional(),
+    translationOf: z.string().trim().min(1).optional(),
   })
   .strict();
 
-export function formatArticleDate(publishDate: string): string {
+export function articleLanguage(data: { lang?: "ja" | "en" }): "ja" | "en" {
+  return data.lang ?? "ja";
+}
+
+const englishMonths = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+export function formatArticleDate(
+  publishDate: string,
+  lang: "ja" | "en" = "ja",
+): string {
   const [year, month, day] = publishDate.split("-");
+  if (lang === "en") {
+    return `${englishMonths[Number(month) - 1]} ${Number(day)}, ${year}`;
+  }
   return `${Number(year)}年${Number(month)}月${Number(day)}日`;
 }

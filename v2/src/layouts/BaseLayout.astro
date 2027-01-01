@@ -28,6 +28,7 @@ type Props = {
   bodyWrapperClass?: string;
   jsonLd?: Record<string, unknown>[];
   ogType?: "website" | "article";
+  lang?: "ja" | "en";
 };
 
 const {
@@ -38,6 +39,7 @@ const {
   bodyClass = "",
   bodyWrapperClass = "",
   ogType = "website",
+  lang = "ja",
 } = Astro.props;
 const buildTime = new Date();
 const articlesEnabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
@@ -58,16 +60,27 @@ const canonicalPath =
           ? Astro.url.pathname
           : `${Astro.url.pathname}/`;
 const pageUrl = absoluteUrl(canonicalPath);
-const metadata = socialTags({ title, description, url: pageUrl, type: ogType });
+const metadata = socialTags({
+  title,
+  description,
+  url: pageUrl,
+  type: ogType,
+  locale: lang === "en" ? "en_US" : "ja_JP",
+});
 const pageJsonLd = articlesEnabled
   ? (Astro.props.jsonLd ?? [
-      webPageJsonLd({ name: title, description, url: pageUrl }),
+      webPageJsonLd({
+        name: title,
+        description,
+        url: pageUrl,
+        inLanguage: lang,
+      }),
     ])
   : [];
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -334,9 +347,12 @@ const pageJsonLd = articlesEnabled
     background: var(--color-page-background);
   }
   body.lp-thanks-page .card {
-    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+    box-shadow: 0 10px 30px
+      color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  body.expo-page { background: var(--color-grey-50); }
+  body.expo-page {
+    background: var(--color-grey-50);
+  }
   @media (max-width: 760px) {
     body.giveaway-page main {
       padding: 34px 0 56px;
