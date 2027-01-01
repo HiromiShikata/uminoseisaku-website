@@ -112,6 +112,7 @@ body.guide-page {
   align-items: start;
 }
 .thanks-container {
+  width: 100%;
   max-width: 720px;
 }
 .guide-figure img {

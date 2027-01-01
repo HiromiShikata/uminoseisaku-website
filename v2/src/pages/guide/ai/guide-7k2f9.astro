@@ -547,7 +547,9 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
         </p>
         <div class="cond">
           <h4>この数字が出た条件</h4>
-          <p>前の60〜70%と後のほぼ100%は、担当者の体感を含むおおよその値です。</p>
+          <p>
+            前の60〜70%と後のほぼ100%は、担当者の体感を含むおおよその値です。
+          </p>
           <ul>
             <li>2024年から。モデルの月ごとの評価と切り替えを含む</li>
             <li>
@@ -972,9 +974,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
         https://www.smrj.go.jp/research_case/questionnaire/fbrion0000002pjw-att/202603_AI_point.pdf
       </p>
 
-      <h2>
-        6 自社に合う進め方を決める質問（セルフチェック10問）
-      </h2>
+      <h2>6 自社に合う進め方を決める質問（セルフチェック10問）</h2>
       <p>
         「はい」が多いほど、次の段階へ進む準備ができています。「いいえ」の項目は、業務の棚卸しから始めれば問題ありません。
       </p>
@@ -1406,17 +1406,13 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     .guide-document table {
       table-layout: fixed;
       word-break: break-word;
-    }
-    .guide-document table {
-      table-layout: auto;
-    }
-    .guide-document th,
-    .guide-document td {
-      min-width: 3.1em;
+      font-size: 8.5pt;
     }
     .guide-document .page {
       width: 100%;
       min-height: auto;
+      padding-left: 4mm;
+      padding-right: 4mm;
     }
   }
 
