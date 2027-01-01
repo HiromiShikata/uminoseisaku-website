@@ -3,6 +3,8 @@ export type SiteHeaderLink = { label: string; href: string };
 export type SiteHeaderProps = {
   navigationItems?: SiteHeaderLink[];
   logoOnly?: boolean;
+  publicWorks?: boolean;
+  publicNews?: boolean;
 };
 
 const defaultNavigationItems: SiteHeaderLink[] = [
@@ -16,7 +18,14 @@ const defaultNavigationItems: SiteHeaderLink[] = [
 export function SiteHeader({
   navigationItems = defaultNavigationItems,
   logoOnly = false,
+  publicWorks = false,
+  publicNews = false,
 }: SiteHeaderProps) {
+  const visibleNavigationItems = [
+    ...navigationItems,
+    ...(publicWorks ? [{ label: "実績", href: "/works/" }] : []),
+    ...(publicNews ? [{ label: "ニュース", href: "/news/" }] : []),
+  ];
   return (
     <header className="site-header">
       {logoOnly ? (
@@ -31,7 +40,7 @@ export function SiteHeader({
       {!logoOnly && (
         <>
           <nav aria-label="メインナビゲーション">
-            {navigationItems.map((item) => (
+            {visibleNavigationItems.map((item) => (
               <a key={item.href} href={item.href}>
                 {item.label}
               </a>

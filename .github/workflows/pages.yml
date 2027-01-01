@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: ["docs/**", "v2/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 15,18 * * *"
 
 concurrency:
   group: pages
@@ -37,6 +39,8 @@ jobs:
         run: npm ci
       - name: Build the Astro site and Storybook
         working-directory: v2
+        env:
+          UMINO_ARTICLES_ENABLED: "true"
         run: npm run build:pages
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
