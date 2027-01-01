@@ -116,6 +116,26 @@ test.describe("shared header and footer on every page", () => {
           );
           continue;
         }
+        if (path === "/guide/ai/thanks.html") {
+          await expect(page.locator("header.site-header")).toHaveCount(1);
+          await expect(
+            page.locator(
+              "header.site-header a, header.site-header button, header.site-header nav",
+            ),
+          ).toHaveCount(0);
+          await expect(page.locator("footer.site-footer")).toHaveCount(1);
+          await expect(page.locator("footer.site-footer a")).toHaveCount(0);
+          const footerBottom = await page
+            .locator(".site-footer")
+            .evaluate(
+              (element) =>
+                element.getBoundingClientRect().bottom + window.scrollY,
+            );
+          expect(footerBottom, label).toBeGreaterThanOrEqual(
+            viewportSize.height - 0.5,
+          );
+          continue;
+        }
         expect
           .soft(await measureChrome(page), label)
           .toEqual(referenceMeasurements.get(viewportSize.width));
