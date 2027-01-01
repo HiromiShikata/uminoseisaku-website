@@ -324,6 +324,80 @@ test("places the preparation message directly below its title", async ({
   }
 });
 
+test("keeps every line of the survey heading longer than one character at phone width", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/guide/ai/thanks.html");
+
+  const lines = await page
+    .getByRole("heading", { name: "いま、どのようなことでお悩みですか" })
+    .evaluate((heading) => {
+      const textNode = Array.from(heading.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE,
+      );
+      if (!textNode || !textNode.textContent) return [];
+      const lineCharacters = new Map<number, string[]>();
+      for (let index = 0; index < textNode.textContent.length; index += 1) {
+        const range = document.createRange();
+        range.setStart(textNode, index);
+        range.setEnd(textNode, index + 1);
+        const top = Math.round(range.getBoundingClientRect().top);
+        const characters = lineCharacters.get(top) ?? [];
+        characters.push(textNode.textContent[index]);
+        lineCharacters.set(top, characters);
+      }
+      return [...lineCharacters.entries()]
+        .sort(([firstTop], [secondTop]) => firstTop - secondTop)
+        .map(([, characters]) => characters.join(""));
+    });
+
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines) {
+    expect(line.length, `heading line "${line}"`).toBeGreaterThan(1);
+  }
+});
+
+test("keeps the preparation heading-to-text gap equal to the other heading-to-text gap at desktop width", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/guide/ai/thanks.html");
+
+  const headingToTextGap = async (heading: ReturnType<typeof page.locator>) => {
+    const headingBox = await heading.boundingBox();
+    const textBox = await heading
+      .locator("xpath=following-sibling::*[1]")
+      .boundingBox();
+    expect(headingBox).not.toBeNull();
+    expect(textBox).not.toBeNull();
+    if (!headingBox || !textBox) return Number.NaN;
+    return textBox.y - (headingBox.y + headingBox.height);
+  };
+
+  const preparationGap = await headingToTextGap(
+    page.getByRole("heading", { name: "資料準備中です。", exact: true }),
+  );
+  const consultationGap = await headingToTextGap(
+    page.getByRole("heading", {
+      name: "無料相談（30分・オンライン）",
+      exact: true,
+    }),
+  );
+
+  expect(Math.abs(preparationGap - consultationGap)).toBeLessThanOrEqual(1);
+});
+
 test("keeps the guide document inside the viewport at every supported width", async ({
   page,
 }) => {
