@@ -23,8 +23,6 @@ const jsonStringText = (text) =>
     .replaceAll(">", "\\u003e")
     .replaceAll("&", "\\u0026");
 
-// `describe` is called only for a page whose description is empty, so a
-// page that already carries its own text never needs an entry.
 export function fillEmptyDescriptions(html, describe) {
   if (!hasEmptyDescription(html)) {
     return html;

@@ -1,6 +1,3 @@
-// Descriptions written per served page, used for search and social previews.
-// A page whose BaseLayout description is empty takes its text from here; a page
-// that has none makes the build fail (see astro.config.mjs).
 export const PAGE_DESCRIPTIONS = {
   "/": "ソフトウェアの設計・開発・運用、セキュリティ改善、AIエージェントの導入を支援します。",
   "/about.html": "海野制作株式会社の会社概要です。",
