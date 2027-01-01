@@ -5,7 +5,7 @@ import { startWebVitalsTracking } from "./web-vitals-tracking.js";
 
 export function startAnalytics(doc, win) {
   for (const start of [
-    () => startClarity(doc),
+    () => startClarity(doc, win),
     () => startCtaTracking(doc, win),
     () => startArticleReadTracking(doc, win),
     () => startWebVitalsTracking(win),
