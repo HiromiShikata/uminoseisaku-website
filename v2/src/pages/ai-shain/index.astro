@@ -45,7 +45,13 @@ const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
         </a>
       </div>
       <a class="paper-stack" href="#applicants" aria-label="履歴書を見る">
-        {["data-entry", "general-affairs", "accounting", "support", "it-systems"]
+        {[
+          "data-entry",
+          "general-affairs",
+          "accounting",
+          "support",
+          "it-systems",
+        ]
           .map((slug) => people.find((person) => person.slug === slug)!)
           .map((person, index) => (
             <img
@@ -188,10 +194,7 @@ const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
       <ul class="terms-list">
         <li>
           半額の対象は、AI博覧会 Osaka
-          2027（2027年1月20日、21日）の当社ブースで券を受け取り、10分以内に券のQRコードから面接をご予約いただいた会社です。事例としてのご紹介が条件です。
-        </li>
-        <li>
-          事例として、会社名、任せた役割、使う前と後の変化、ご感想を紹介します。公開の前に、内容を確かめていただきます。
+          2027（2027年1月20日、21日）の当社ブースで券を受け取り、10分以内に券のQRコードから面接をご予約いただいた会社です。
         </li>
         <li>半額は最初の3か月です。4か月目からは月額の料金です。</li>
         <li>終了は、前の月の末日までのご連絡で翌月から。</li>

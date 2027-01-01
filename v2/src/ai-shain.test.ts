@@ -230,6 +230,27 @@ describe("AI社員ページ", () => {
     );
   });
 
+  it("料金表の下に事例紹介の条件文を出さず、残る料金の条件文を出す", async () => {
+    const builtListing = await readFile(
+      resolve(root, "../_site/ai-shain/index.html"),
+      "utf8",
+    );
+    const visibleText = builtListing.replace(/<[^>]*>/g, "");
+    expect(visibleText).not.toContain("事例としてのご紹介が条件です。");
+    expect(visibleText).not.toContain(
+      "事例として、会社名、任せた役割、使う前と後の変化、ご感想を紹介します。",
+    );
+    expect(visibleText).toContain(
+      "半額は最初の3か月です。4か月目からは月額の料金です。",
+    );
+    expect(visibleText).toContain(
+      "終了は、前の月の末日までのご連絡で翌月から。",
+    );
+    expect(visibleText).toContain(
+      "新しく始めるサービスです。お客様の事例は、これからです。",
+    );
+  });
+
   it("幅400pxのレイアウトに横はみ出し防止の制約がある", async () => {
     const css = await readFile(
       resolve(root, "src/styles/ai-shain.css"),
