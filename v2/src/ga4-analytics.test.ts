@@ -378,42 +378,13 @@ describe("public page GA4 wiring", () => {
     expect(() =>
       readFileSync(resolve(docsDirectory, "js/ga4-init.js"), "utf8"),
     ).not.toThrow();
-    const productionWindow = {
-      location: { hostname: "uminoseisaku.com" },
-      navigator: { webdriver: false },
-    } as unknown as Window & { dataLayer?: unknown[] };
-    vi.stubGlobal("window", productionWindow);
-    try {
-      vi.resetModules();
-      await import("../../docs/js/ga4-init.js");
-      expect(
-        (productionWindow.dataLayer ?? [])
-          .map(commandOf)
-          .some(([name, id]) => name === "config" && id === GA4_MEASUREMENT_ID),
-      ).toBe(true);
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it("configures no GA4 tag for a visitor outside the production host", async () => {
-    const localWindow = {
-      location: { hostname: "localhost" },
-      navigator: { webdriver: true },
-    } as unknown as Window & { dataLayer?: unknown[] };
-    vi.stubGlobal("window", localWindow);
-    try {
-      vi.resetModules();
-      await import("../../docs/js/ga4-init.js");
-      expect(localWindow.dataLayer).toBeUndefined();
-      expect(
-        document.querySelectorAll(
-          'script[src^="https://www.googletagmanager.com"]',
-        ),
-      ).toHaveLength(0);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    vi.resetModules();
+    await import("../../docs/js/ga4-init.js");
+    expect(
+      dataLayerOf()
+        .map(commandOf)
+        .some(([name, id]) => name === "config" && id === GA4_MEASUREMENT_ID),
+    ).toBe(true);
   });
 
   it("renders the GA4 initializer in every opted-in page head", () => {

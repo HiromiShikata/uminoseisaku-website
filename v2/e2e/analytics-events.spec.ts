@@ -1,21 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const guidePath = "/guide/ai/guide-7k2f9.html";
-const productionOrigin = "https://uminoseisaku.com";
-const analyticsHostPattern =
-  /googletagmanager\.com|google-analytics\.com|clarity\.ms/;
 
-type AnalyticsRecorder = { requests: string[] };
-
-const routeTraffic = async (
-  page: Page,
-  localOrigin: string,
-  recorder: AnalyticsRecorder,
-) => {
+const stubAnalyticsRequests = async (page: Page) => {
   await page.route("**/*", async (route) => {
     const url = route.request().url();
-    if (analyticsHostPattern.test(url)) {
-      recorder.requests.push(url);
+    if (
+      url.includes("googletagmanager.com") ||
+      url.includes("google-analytics.com") ||
+      url.includes("clarity.ms")
+    ) {
       if (url.startsWith("https://www.googletagmanager.com/gtag/js")) {
         await route.fulfill({
           status: 200,
@@ -32,30 +26,8 @@ const routeTraffic = async (
       await route.fulfill({ status: 204, body: "" });
       return;
     }
-    if (url.startsWith(productionOrigin)) {
-      const localUrl = new URL(url.slice(productionOrigin.length), localOrigin);
-      const response = await route.fetch({ url: localUrl.toString() });
-      await route.fulfill({ response });
-      return;
-    }
-    if (url.startsWith(localOrigin)) {
-      await route.continue();
-      return;
-    }
-    await route.abort();
+    await route.continue();
   });
-};
-
-const openAsProductionVisitor = async (page: Page, localOrigin: string) => {
-  const recorder: AnalyticsRecorder = { requests: [] };
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "webdriver", { get: () => false });
-  });
-  await routeTraffic(page, localOrigin, recorder);
-  await page.goto(`${productionOrigin}${guidePath}`, {
-    waitUntil: "domcontentloaded",
-  });
-  return recorder;
 };
 
 const hasEvent = async (page: Page, name: string, parameter?: string) =>
@@ -76,19 +48,11 @@ const hasEvent = async (page: Page, name: string, parameter?: string) =>
     { name, parameter },
   );
 
-test("records CTA, article completion, and web-vitals events for a production visitor", async ({
+test("records CTA, article completion, and web-vitals events through GA4 collect requests", async ({
   page,
-}, testInfo) => {
-  const localOrigin = String(testInfo.project.use.baseURL);
-  const recorder = await openAsProductionVisitor(page, localOrigin);
-  await expect
-    .poll(() => page.evaluate(() => typeof window.gtag))
-    .toBe("function");
-  expect(
-    recorder.requests.some((url) =>
-      url.startsWith("https://www.clarity.ms/tag/zzocpq5hlv"),
-    ),
-  ).toBe(true);
+}) => {
+  await stubAnalyticsRequests(page);
+  await page.goto(guidePath);
 
   await page.locator('a[href^="mailto:"]').first().click();
   await expect.poll(() => hasEvent(page, "cta_click", "cta_id")).toBe(true);
@@ -157,70 +121,4 @@ test("records CTA, article completion, and web-vitals events for a production vi
   await expect.poll(() => hasEvent(page, "LCP", "metric_rating")).toBe(true);
   await expect.poll(() => hasEvent(page, "INP", "metric_rating")).toBe(true);
   await expect.poll(() => hasEvent(page, "CLS", "metric_rating")).toBe(true);
-});
-
-const openWithoutMeasurement = async (
-  page: Page,
-  testInfo: { project: { use: { baseURL?: string } } },
-  url: string,
-) => {
-  const localOrigin = String(testInfo.project.use.baseURL);
-  const recorder: AnalyticsRecorder = { requests: [] };
-  await routeTraffic(page, localOrigin, recorder);
-  await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.locator('a[href^="mailto:"]').first().click();
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.waitForTimeout(3000);
-  return recorder;
-};
-
-test("sends no GA4 or Clarity traffic when the page is on localhost", async ({
-  page,
-}, testInfo) => {
-  const localOrigin = String(testInfo.project.use.baseURL);
-  const recorder = await openWithoutMeasurement(
-    page,
-    testInfo,
-    `${localOrigin}${guidePath}`,
-  );
-
-  expect(recorder.requests).toHaveLength(0);
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { dataLayer?: unknown[] }).dataLayer,
-    ),
-  ).toBeUndefined();
-  expect(
-    await page
-      .locator('script[src*="clarity.ms"], script[src*="googletagmanager"]')
-      .count(),
-  ).toBe(0);
-});
-
-test("sends no GA4 or Clarity traffic when the browser is automated on the production host", async ({
-  page,
-}, testInfo) => {
-  const recorder = await openWithoutMeasurement(
-    page,
-    testInfo,
-    `${productionOrigin}${guidePath}`,
-  );
-
-  expect(recorder.requests).toHaveLength(0);
-});
-
-test("sends no GA4 or Clarity traffic when a normal browser is on localhost", async ({
-  page,
-}, testInfo) => {
-  const localOrigin = String(testInfo.project.use.baseURL);
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "webdriver", { get: () => false });
-  });
-  const recorder = await openWithoutMeasurement(
-    page,
-    testInfo,
-    `${localOrigin}${guidePath}`,
-  );
-
-  expect(recorder.requests).toHaveLength(0);
 });

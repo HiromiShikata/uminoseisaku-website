@@ -4,7 +4,6 @@ export const CONTACT_EVENT_NAME = "inquiry_contact_click";
 export const BOOKING_EVENT_NAME = "consultation_booking_click";
 export const FORM_EVENT_NAME = "inquiry_form_submit";
 const clickTrackingDocuments = new WeakSet();
-const disabledWindows = new WeakSet();
 
 export function classifyLinkHref(href) {
   if (!href) return null;
@@ -30,18 +29,12 @@ function ensureGtag(win) {
 }
 
 export function trackGa4Event(win, name, params) {
-  if (disabledWindows.has(win)) return;
   ensureGtag(win);
   win.gtag("event", name, { ...params, transport_type: "beacon" });
 }
 
 export function trackFormSubmit(win, formName) {
   trackGa4Event(win, FORM_EVENT_NAME, { form_name: formName });
-}
-
-export function disableGa4(win) {
-  disabledWindows.add(win);
-  win.uminoGa4 = { trackFormSubmit: () => {} };
 }
 
 export function startGa4(doc, win) {
