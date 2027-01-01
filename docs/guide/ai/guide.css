@@ -101,6 +101,10 @@ body.guide-page {
 }
 .thanks-container .guide-hero {
   grid-template-columns: 1fr;
+  display: block;
+}
+.thanks-container .guide-hero h1 {
+  margin-bottom: 8px;
 }
 .guide-figure {
   margin: 0;
@@ -266,6 +270,9 @@ body.guide-page {
   color: var(--blue);
 }
 @media (max-width: 700px) {
+  .survey-section h2 {
+    max-width: 329px;
+  }
   .contents-layout {
     grid-template-columns: minmax(0, 1fr);
   }
