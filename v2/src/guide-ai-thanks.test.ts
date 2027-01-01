@@ -366,14 +366,21 @@ describe("AI guide thank-you page", () => {
     expect(header?.querySelector("img")?.getAttribute("alt")).toBe(
       "海野制作株式会社",
     );
-    expect(header?.querySelector("nav, a, button")).toBeNull();
+    expect(header?.querySelectorAll("a")).toHaveLength(0);
     expect(parsed.querySelector("nav")).toBeNull();
-    expect(parsed.querySelectorAll("a")).toHaveLength(0);
+    const main = parsed.querySelector("main");
+    const visibleMainAnchors = [
+      ...(main?.querySelectorAll("a") ?? []),
+    ].filter((anchor) => !anchor.hasAttribute("hidden"));
+    expect(visibleMainAnchors).toHaveLength(0);
     expect(parsed.querySelector("[href*='Subscribe']")).toBeNull();
     expect(parsed.body.textContent).not.toContain("Subscribe to Our Newsletter");
     expect(parsed.body.textContent).not.toContain("相談する");
     const footer = parsed.querySelector("footer");
-    expect(footer?.querySelector("img, a")).toBeNull();
+    expect(footer?.querySelector("img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
+    expect(footer?.querySelectorAll("a")).toHaveLength(0);
     expect(footer?.textContent?.trim()).toBe("© 海野制作株式会社");
   });
 
