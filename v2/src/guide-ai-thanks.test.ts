@@ -46,15 +46,13 @@ describe("AI guide thank-you booking", () => {
     const module = await import("../../docs/guide/ai/thanks.js");
     expect(module).toHaveProperty("postConsultationSlots");
     expect(module).toHaveProperty("postConsultationBooking");
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        response({
-          status: 200,
-          offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
-          slots,
-        }),
-      );
+    const fetchMock = vi.fn().mockResolvedValue(
+      response({
+        status: 200,
+        offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
+        slots,
+      }),
+    );
     const result = await (
       module as typeof module & { postConsultationSlots: Function }
     ).postConsultationSlots(fetchMock);
@@ -270,7 +268,9 @@ describe("AI guide thank-you fallbacks and recording", () => {
           "https://calendar.app.google/ToZgJyJXy7GNN57M6",
         ),
       );
-      expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+      expect(root.querySelector("a")?.textContent).toBe(
+        "空き時刻を見て予約する",
+      );
       expect(root.querySelector("a")?.className).toBe("slot-button");
       const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
         (entry) => Array.from(entry),
@@ -302,7 +302,9 @@ describe("AI guide thank-you fallbacks and recording", () => {
       expect(root.querySelector("a")?.getAttribute("href")).toBe(
         "https://calendar.app.google/ToZgJyJXy7GNN57M6",
       );
-      expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+      expect(root.querySelector("a")?.textContent).toBe(
+        "空き時刻を見て予約する",
+      );
       expect(root.querySelector("a")?.className).toBe("slot-button");
       const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
         (entry) => Array.from(entry),
@@ -323,15 +325,13 @@ describe("AI guide thank-you fallbacks and recording", () => {
       getItem: vi.fn().mockReturnValue(JSON.stringify(session)),
       setItem: vi.fn(),
     };
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        response({
-          status: 200,
-          offeredWeek: { from: "2099-01-05", to: "2099-01-09" },
-          slots,
-        }),
-      );
+    const fetchMock = vi.fn().mockResolvedValue(
+      response({
+        status: 200,
+        offeredWeek: { from: "2099-01-05", to: "2099-01-09" },
+        slots,
+      }),
+    );
     initThanksPage({
       document,
       storage,
@@ -369,12 +369,14 @@ describe("AI guide thank-you page", () => {
     expect(header?.querySelectorAll("a")).toHaveLength(0);
     expect(parsed.querySelector("nav")).toBeNull();
     const main = parsed.querySelector("main");
-    const visibleMainAnchors = [
-      ...(main?.querySelectorAll("a") ?? []),
-    ].filter((anchor) => !anchor.hasAttribute("hidden"));
+    const visibleMainAnchors = [...(main?.querySelectorAll("a") ?? [])].filter(
+      (anchor) => !anchor.hasAttribute("hidden"),
+    );
     expect(visibleMainAnchors).toHaveLength(0);
     expect(parsed.querySelector("[href*='Subscribe']")).toBeNull();
-    expect(parsed.body.textContent).not.toContain("Subscribe to Our Newsletter");
+    expect(parsed.body.textContent).not.toContain(
+      "Subscribe to Our Newsletter",
+    );
     expect(parsed.body.textContent).not.toContain("相談する");
     const footer = parsed.querySelector("footer");
     expect(footer?.querySelector("img")?.getAttribute("alt")).toBe(
@@ -391,7 +393,8 @@ describe("AI guide thank-you page", () => {
     );
     const parsed = new DOMParser().parseFromString(html, "text/html");
     const measuredResults = [...parsed.querySelectorAll("section")].find(
-      (section) => section.querySelector("h2")?.textContent?.trim() === "実測した結果",
+      (section) =>
+        section.querySelector("h2")?.textContent?.trim() === "実測した結果",
     );
     expect(measuredResults).toBeDefined();
     const text = measuredResults?.textContent ?? "";
@@ -411,7 +414,9 @@ describe("AI guide thank-you page", () => {
     expect(text).toContain("月額15万円から。最低契約3か月");
     expect(text).toContain("生成AIの顧問（オンライン定例、チャットでの相談）");
     expect(text).toContain("料金は2026年12月31日に各社のページで確認");
-    expect(text).toContain("実測の結果A〜Eは、海野制作株式会社が担当した案件の数字です");
+    expect(text).toContain(
+      "実測の結果A〜Eは、海野制作株式会社が担当した案件の数字です",
+    );
     expect(text).toContain("当社は");
     expect(text).toContain("AIエージェントの運用は1名で行いました");
     expect(text).toContain("ほぼ100%（体感の値）");

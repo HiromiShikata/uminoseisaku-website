@@ -160,7 +160,9 @@ test("shows the booking page link to a direct visitor without an application", a
       "a.slot-button[href='https://calendar.app.google/ToZgJyJXy7GNN57M6']",
     ),
   ).toHaveCount(1);
-  await expect(page.locator("a.slot-button")).toHaveText("空き時刻を見て予約する");
+  await expect(page.locator("a.slot-button")).toHaveText(
+    "空き時刻を見て予約する",
+  );
   await expect(page.locator("button[data-slot]")).toHaveCount(0);
 });
 
@@ -174,9 +176,9 @@ test("keeps the thank-you content within 720px at desktop width", async ({
   });
   await page.goto("/guide/ai/thanks.html");
   await page.setViewportSize({ width: 1440, height: 900 });
-  const width = await page.locator(".thanks-container").evaluate(
-    (element) => element.getBoundingClientRect().width,
-  );
+  const width = await page
+    .locator(".thanks-container")
+    .evaluate((element) => element.getBoundingClientRect().width);
   expect(width).toBeLessThanOrEqual(720);
 });
 

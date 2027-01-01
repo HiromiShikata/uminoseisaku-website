@@ -250,10 +250,7 @@
     ],
     "title": "IT何でも相談のご予約 | 海野制作株式会社",
     "metaDescription": "AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートのご予約ページです。",
-    "requiredElementIds": [
-      "ticket-closed",
-      "ticket-open"
-    ],
+    "requiredElementIds": ["ticket-closed", "ticket-open"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -360,10 +357,7 @@
     ],
     "title": "ブース備品の電源タップをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -470,10 +464,7 @@
     ],
     "title": "ブース備品のクリップボードをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -580,10 +571,7 @@
     ],
     "title": "ブース備品の収納スツールをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -690,10 +678,7 @@
     ],
     "title": "ブース備品の台車をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -800,10 +785,7 @@
     ],
     "title": "ブース備品の名刺スタンド縦型をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -910,10 +892,7 @@
     ],
     "title": "ブース備品の名刺スタンド横型をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1020,10 +999,7 @@
     ],
     "title": "ブース備品のカウンターテーブル100cmをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1130,10 +1106,7 @@
     ],
     "title": "ブース備品のカウンターテーブルセットをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1240,10 +1213,7 @@
     ],
     "title": "ブース備品のローダースタンドをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1350,10 +1320,7 @@
     ],
     "title": "ブース備品のスチールラック5段をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1460,10 +1427,7 @@
     ],
     "title": "ブース備品のはさみをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1570,10 +1534,7 @@
     ],
     "title": "ブース備品のディスプレイスタンドをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1680,10 +1641,7 @@
     ],
     "title": "ブース備品のUSB-Cケーブルをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1790,10 +1748,7 @@
     ],
     "title": "ブース備品のUSB-C分岐器3口をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -1900,10 +1855,7 @@
     ],
     "title": "ブース備品のUSB-C分岐器2口をお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -2010,10 +1962,7 @@
     ],
     "title": "ブース備品のアクリル名刺入れをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -2120,10 +2069,7 @@
     ],
     "title": "ブース備品のカフェテーブルをお譲りします",
     "metaDescription": "",
-    "requiredElementIds": [
-      "closed-message",
-      "giveaway-form"
-    ],
+    "requiredElementIds": ["closed-message", "giveaway-form"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -2331,9 +2277,7 @@
     ],
     "title": "IT何でも相談サポート 1か月無料チケットのお申し込み | 海野制作株式会社",
     "metaDescription": "AIエージェント博 2026にご来場の方限定の、IT何でも相談サポートの1か月無料チケットのお申し込みページです。",
-    "requiredElementIds": [
-      "ticket-closed"
-    ],
+    "requiredElementIds": ["ticket-closed"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -2582,19 +2526,13 @@
     ],
     "title": "中小企業が生成AIを業務に組み込む手順と費用の目安 | UMINO Seisaku Inc.",
     "metaDescription": "生成AIを業務に組み込む手順と、費用の見積もりの考え方を整理した資料をお送りします。",
-    "requiredElementIds": [
-      "lead-error",
-      "lead-form",
-      "lead-submit"
-    ],
+    "requiredElementIds": ["lead-error", "lead-form", "lead-submit"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
   "guide/ai/thanks.html": {
     "bodyText": "資料準備中です。準備完了まで少々お待ちください。無料相談（30分・オンライン）お客様の課題をお伺いし、一番大きな課題を1つ解消します。いま、どのようなことでお悩みですかどの業務から生成AIを使えばよいか分からないChatGPTなどを試したが、業務に定着しない情報漏えいなど、安全面のルールが決められない費用の目安が分からない今使っているシステムや表計算とつなげたい社内に進められる人がいない相談できる開発会社が見つからないその他ダウンロードリンク生成中Webページ版で読む©海野制作株式会社",
-    "anchors": [
-      "guide-7k2f9.html"
-    ],
+    "anchors": ["guide-7k2f9.html"],
     "forms": [
       {
         "action": "",
@@ -2665,11 +2603,7 @@
     ],
     "title": "資料準備中です。 | UMINO Seisaku Inc.",
     "metaDescription": "",
-    "requiredElementIds": [
-      "download-slot",
-      "survey-form",
-      "web-version-link"
-    ],
+    "requiredElementIds": ["download-slot", "survey-form", "web-version-link"],
     "requiredClassNames": [],
     "requiredDataAttributes": []
   },
@@ -2850,19 +2784,9 @@
     ],
     "title": "生成AIを、試作で終わらせず、業務で毎日使えるシステムに。",
     "metaDescription": "",
-    "requiredElementIds": [
-      "company",
-      "form-status",
-      "inquiry-form"
-    ],
-    "requiredClassNames": [
-      "closing",
-      "sticky"
-    ],
-    "requiredDataAttributes": [
-      "data-focus-first",
-      "data-select-kind"
-    ]
+    "requiredElementIds": ["company", "form-status", "inquiry-form"],
+    "requiredClassNames": ["closing", "sticky"],
+    "requiredDataAttributes": ["data-focus-first", "data-select-kind"]
   },
   "lp-preview/system-development/index.html": {
     "bodyText": "技術事例サービス技術情報会社概要相談する業務システムの受託開発（300万〜2,000万円規模）業務システムの開発を、要件の整理からリリースまで、担当エンジニアが直接担当します。エンジニアリングマネージャー歴19年の志方が、最初の相談から設計、開発、リリースまで担当します。2名・4か月で、45種類のデータを扱うSaaSを設計からリリースまで手がけた実績があります。無料で相談する（1時間・オンライン）実測データの資料をダウンロード受付状況（2026年11月29日時点）2027年1月残り1枠2027年2月残り3枠2027年3月残り8枠担当エンジニアが直接対応します。営業電話はしません。PDF・10ページ／4つのプロジェクトの5つの数字種類無料相談資料ダウンロード会社名必須お名前必須メールアドレス必須ご相談の内容任意送信する19年志方のソフトウェア開発とエンジニアリングマネージャーの経験約4倍AI営業支援SaaSで、AIエージェントの導入の前後に1日に反映できた機能追加・修正の件数（2025年8〜11月の平均約3件→2026年1〜3月の平均約13件）2名・4か月45種類のデータを扱う米国向けSaaSを設計からリリースまで約1/10帳票PDFの作成時間（1件20秒以上→2〜3秒）こんな状況ではありませんか✓紙やExcelで回している業務を、システムに置き換えたい✓開発会社に見積もりを依頼したが、金額と期間の根拠がわからない✓要件が固まりきっておらず、どこから依頼すればよいかわからない✓社内にエンジニアがいない、または少ない✓前の開発会社と連絡が取りにくく、改修が進まない✓使い始めてからも、業務に合わせて直し続けたい進め方の特徴01志方が最初の相談から納品まで担当します営業担当と開発担当の引き継ぎはありません。相談でお聞きしたことを、そのまま設計と開発に反映します。02最初の版を早く出し、使いながら直します担当したSaaSでは、リリースの間隔を2週間に1回から、2日に1回〜毎日に縮めました。小さく出して、利用者の反応を見ながら次に作るものを決めます。03成果物と金額を決めて、請負でお受けします作業時間に応じて費用が増える契約ではありません。作るものと受け入れの条件を文書にし、その範囲を固定の金額でお見積もりします。要件が固まっていない場合は、最初に作る範囲を決めてから、その範囲をお見積もりします。実績米国向け教育SaaS（教育系スタートアップの米国子会社）4か月でリリース結果約11万行のうち約4.5万行を自動生成し、4か月でリリースしました。日本の親会社でも販売されています。体制と期間2名、4か月したこと45種類のデータの設計と、画面とサーバーの開発まで、全工程を2名で担当しました。決まった形のコードは自作の生成ツールで生成し、担当者は生成できない業務の処理を実装しました。TypeScriptReactAWSLambdaDynamoDBGraphQLナレッジ共有・人材育成SaaS（ロジスティクス分野のスタートアップ）2日に1回〜毎日結果リリースの間隔が2週間に1回から、2日に1回〜毎日に縮まりました。1日に反映できた機能追加・修正は、以前の平均1.5件から、多い日には50件になりました。参考として、サービスは公開から1年足らずで年間経常収益（ARR）約7,500万円に成長しました（事業全体の成果です）。体制と期間エンジニア常時1.5名程度、2025年4月からしたことリリースの仕組みと自動テストを整え、AIが開発に加われる環境を作りました。TypeScriptReactAWSAmplifyE2Eテスト医療分野の専門家マッチングサービス2〜3秒結果1件20秒以上かかっていた作成時間が2〜3秒になりました。同時に作成すると30秒のタイムアウトが発生していた問題も解消しました。サービスを停止せずに変更しました。体制と期間週3日、2026年4月からしたこと帳票PDFを作る処理の作り方を見直しました。PythonDjangoAWSTerraform担当者プロフィール志方裕美しかたひろみ海野制作株式会社ソフトウェア開発19年。スタートアップから大手メーカーまで、フルスタックの開発とエンジニアリングマネージャーを担当開発組織を3名から35名に拡大し、運営費を国内採用の場合の約1/3に抑えた経験16名のフルリモートチームを、定例会議なしで運営する仕組みを構築最大20のAIエージェントが24時間並行して開発する体制を、自社で構築・運用中「ご相談では、まず作るものの優先順位を整理します。最初の版に入れないものを決めることが、費用と期間を守る一番の方法です。」進め方と期間01無料相談（1時間・オンライン）課題、時期、ご予算感をお聞きし、進め方の案と、概算の幅をその場でお話しします。02要件の整理とお見積もり作るもの、受け入れの条件、納期を文書にし、固定の金額でお見積もりします。03開発動く画面を早い段階からお見せし、確かめながら進めます。04納品と運用受け入れの確認の後に納品します。運用と改修の契約も、別にお受けします。費用の考え方300万円から2,000万円規模の開発を中心にお受けしています。費用は、作るものの範囲、つなぐ既存システムの数、求める品質の水準、納期で決まります。✓含むもの合意した範囲の設計、開発、テスト、リリースの作業。−含まないもの合意の後の追加と変更（別にお見積もりします）クラウドやAIの利用料（お客様のご契約でお支払いいただきます）納品後の保守と改修（別の契約です）作業時間や月数で費用が増える契約（準委任、SES）は、お受けしていません。無料相談の後、概算の幅をお伝えし、要件の整理の後に固定の金額でお見積もりします。よくある質問Q相談だけでも大丈夫ですか？Aはい。1時間の相談は無料です。相談の後に営業の電話はしません。Q秘密保持契約は結べますか？Aはい。相談の前に結ぶこともできます。Q打ち合わせはどのように行いますか？Aオンラインの会議とメールで行います。Q契約の形は何ですか？A成果物と金額を決める請負契約です。Q納品後の改修もお願いできますか？Aはい。別の契約でお受けします。Q要件が決まっていなくても相談できますか？Aはい。業務の流れをお聞きして、最初に作る範囲を一緒に決めます。まずは1時間、課題をお聞かせください相談の後2営業日以内に、進め方の案と概算の幅をメールでお送りします。受付状況（2026年11月29日時点）2027年1月残り1枠2027年2月残り3枠2027年3月残り8枠無料で相談する（1時間・オンライン）無料で相談するSubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
@@ -2953,19 +2877,9 @@
     ],
     "title": "業務システムの開発を、要件の整理からリリースまで、担当エンジニアが直接担当します。",
     "metaDescription": "",
-    "requiredElementIds": [
-      "company",
-      "form-status",
-      "inquiry-form"
-    ],
-    "requiredClassNames": [
-      "closing",
-      "sticky"
-    ],
-    "requiredDataAttributes": [
-      "data-focus-first",
-      "data-select-kind"
-    ]
+    "requiredElementIds": ["company", "form-status", "inquiry-form"],
+    "requiredClassNames": ["closing", "sticky"],
+    "requiredDataAttributes": ["data-focus-first", "data-select-kind"]
   },
   "lp-preview/system-renewal/index.html": {
     "bodyText": "技術事例サービス技術情報会社概要相談する既存システムの作り直し・移行の受託開発膨らみすぎたシステムを、業務を止めずに作り直す。必要な機能の8倍に膨らんだシステムを全面的に作り直した経験を持つ志方が、今のシステムを調べるところから担当します。何を残し、何を作り直すかを先に決めます。無料で相談する（1時間・オンライン）実測データの資料をダウンロード受付状況（2026年11月29日時点）2027年1月残り1枠2027年2月残り3枠2027年3月残り8枠担当エンジニアが直接対応します。営業電話はしません。PDF・10ページ／4つのプロジェクトの5つの数字種類無料相談資料ダウンロード会社名必須お名前必須メールアドレス必須ご相談の内容任意送信する19年志方のソフトウェア開発とエンジニアリングマネージャーの経験約4倍AI営業支援SaaSで、AIエージェントの導入の前後に1日に反映できた機能追加・修正の件数（2025年8〜11月の平均約3件→2026年1〜3月の平均約13件）2名・4か月45種類のデータを扱う米国向けSaaSを設計からリリースまで約1/10帳票PDFの作成時間（1件20秒以上→2〜3秒）こんな状況ではありませんか✓小さな改修にも時間と費用がかかるようになった✓サーバーの費用が年々増えている✓作った会社や担当者がいなくなり、中身がわからない✓複数のシステムに同じデータが散らばっている✓使っている技術が古く、引き受けてくれる会社が見つからない✓作り直したいが、業務は止められない進め方の特徴01先に今のシステムを調べますソースコード、サーバーの構成、費用、障害の記録を読み、残す部分と作り直す部分を分けます。02業務を続けながら、段階的に移します一度にすべてを切り替えず、影響の小さい部分から順に移す計画を立てます。03運用の手間と費用まで見て決めます作り直した後の保守の手間とサーバーの費用を比べて、構成を決めます。実績福利厚生サービスの全面作り直し（福利厚生プロダクト）インフラの費用と運用の負荷を低減結果インフラの費用と運用の負荷を下げ、変更しやすい構成にしました。体制と期間エンジニアリングマネージャー兼リードエンジニアしたこと以前の事業に合わせて作られ、必要な機能の8倍の大きさに膨らんでいたシステムを、事業の方向転換に合わせて全面的に作り直しました。保守の手間と費用が重かったサーバーの構成（Kubernetes）を、利用量に応じて費用が決まる構成（AWSLambda）に移しました。スマートフォンアプリの技術も、チームの技術と採用のしやすさから選び直しました。GoTypeScriptReactNativeAWSLambdaMySQL複数の基幹システムのデータ統合基盤の改善（大手家電メーカー）確認と反映の作業を自動化結果確認と反映の作業を自動化しました。体制と期間開発チーム8名、2020年2月〜12月したこと製品のセンサー、会計、在庫管理など、複数の基幹システムのデータをまとめる基盤を改善しました。AWSRedshiftAWSBatchCodePipelineDockerサーバー費用の削減（AI営業支援SaaS）約20%削減結果サーバー処理の費用を約20%削減しました。体制と期間2024年からしたことサーバーの処理を、低コストのサーバーに移し、使うメモリを見直しました。AWSLambdaAWSCDK担当者プロフィール志方裕美しかたひろみ海野制作株式会社ソフトウェア開発19年。スタートアップから大手メーカーまで、フルスタックの開発とエンジニアリングマネージャーを担当開発組織を3名から35名に拡大し、運営費を国内採用の場合の約1/3に抑えた経験16名のフルリモートチームを、定例会議なしで運営する仕組みを構築最大20のAIエージェントが24時間並行して開発する体制を、自社で構築・運用中「ご相談では、まず作るものの優先順位を整理します。最初の版に入れないものを決めることが、費用と期間を守る一番の方法です。」進め方と期間01無料相談（1時間・オンライン）課題、時期、ご予算感をお聞きし、進め方の案と、概算の幅をその場でお話しします。02要件の整理とお見積もり作るもの、受け入れの条件、納期を文書にし、固定の金額でお見積もりします。03開発動く画面を早い段階からお見せし、確かめながら進めます。04納品と運用受け入れの確認の後に納品します。運用と改修の契約も、別にお受けします。費用の考え方300万円から2,000万円規模の開発を中心にお受けしています。費用は、作るものの範囲、つなぐ既存システムの数、求める品質の水準、納期で決まります。✓含むもの合意した範囲の設計、開発、テスト、リリースの作業。−含まないもの合意の後の追加と変更（別にお見積もりします）クラウドやAIの利用料（お客様のご契約でお支払いいただきます）納品後の保守と改修（別の契約です）作業時間や月数で費用が増える契約（準委任、SES）は、お受けしていません。無料相談の後、概算の幅をお伝えし、要件の整理の後に固定の金額でお見積もりします。よくある質問Q相談だけでも大丈夫ですか？Aはい。1時間の相談は無料です。相談の後に営業の電話はしません。Q秘密保持契約は結べますか？Aはい。相談の前に結ぶこともできます。Q打ち合わせはどのように行いますか？Aオンラインの会議とメールで行います。Q契約の形は何ですか？A成果物と金額を決める請負契約です。Q納品後の改修もお願いできますか？Aはい。別の契約でお受けします。Q作った会社がいなくなったシステムでも相談できますか？Aはい。ソースコードと、サーバーの情報があれば、中身を調べるところからお受けします。まずは1時間、課題をお聞かせください相談の後2営業日以内に、進め方の案と概算の幅をメールでお送りします。受付状況（2026年11月29日時点）2027年1月残り1枠2027年2月残り3枠2027年3月残り8枠無料で相談する（1時間・オンライン）無料で相談するSubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
@@ -3056,19 +2970,9 @@
     ],
     "title": "膨らみすぎたシステムを、業務を止めずに作り直す。",
     "metaDescription": "",
-    "requiredElementIds": [
-      "company",
-      "form-status",
-      "inquiry-form"
-    ],
-    "requiredClassNames": [
-      "closing",
-      "sticky"
-    ],
-    "requiredDataAttributes": [
-      "data-focus-first",
-      "data-select-kind"
-    ]
+    "requiredElementIds": ["company", "form-status", "inquiry-form"],
+    "requiredClassNames": ["closing", "sticky"],
+    "requiredDataAttributes": ["data-focus-first", "data-select-kind"]
   },
   "lp-preview/thanks/consultation/index.html": {
     "bodyText": "技術事例サービス技術情報会社概要相談するご相談のお申し込みを受け付けました2営業日以内に、ご入力いただいたメールアドレスへご連絡します。日程をすぐに決めたい場合は、下のボタンから空いている日時をお選びください。受付状況（2026年11月29日時点）2027年1月残り1枠2027年2月残り3枠2027年3月残り8枠空いている日時から予約するSubscribetoOurNewsletterプライバシーポリシー利用規約会社案内サービス©海野制作株式会社",
@@ -3826,9 +3730,7 @@
   },
   "v2/index.html": {
     "bodyText": "トップページへ移動",
-    "anchors": [
-      "/"
-    ],
+    "anchors": ["/"],
     "forms": [],
     "images": [],
     "scripts": [
@@ -3845,9 +3747,7 @@
   },
   "v2/support/index.html": {
     "bodyText": "支援ページへ移動",
-    "anchors": [
-      "/support.html"
-    ],
+    "anchors": ["/support.html"],
     "forms": [],
     "images": [],
     "scripts": [
