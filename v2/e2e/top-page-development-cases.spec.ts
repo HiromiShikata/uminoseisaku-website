@@ -160,7 +160,9 @@ test("lays out the guide call to action responsively without horizontal overflow
     );
     if (viewport.width === 1440) {
       for (let index = 0; index < boxes.length - 1; index += 1) {
-        expect(boxes[index].right).toBeLessThanOrEqual(boxes[index + 1].x);
+        expect(boxes[index].x + boxes[index].width).toBeLessThanOrEqual(
+          boxes[index + 1].x,
+        );
       }
       const top = Math.max(...boxes.map((box) => box.y));
       const bottom = Math.min(...boxes.map((box) => box.y + box.height));
