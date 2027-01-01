@@ -739,6 +739,10 @@
   white-space: nowrap;
 }
 
+.booth-only {
+  white-space: nowrap;
+}
+
 .tax-label {
   white-space: nowrap;
 }

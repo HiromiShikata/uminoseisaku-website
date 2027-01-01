@@ -137,7 +137,7 @@ describe("AI社員ページ", () => {
       );
       const resumeVisibleText = builtResume.replace(/<[^>]*>/g, "");
       expect(resumeVisibleText).toContain(
-        `AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3ヶ月は${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円（税抜）`,
+        `AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3か月は${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円（税抜）`,
       );
       for (const oldPhrase of [
         "展示会の会場でのご予約なら",
