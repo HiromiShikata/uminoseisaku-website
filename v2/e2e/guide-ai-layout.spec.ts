@@ -264,3 +264,46 @@ test("keeps the guide document inside the viewport at every supported width", as
     ).toBe(true);
   }
 });
+
+test("keeps guide document table cells readable on a 390px viewport", async ({
+  page,
+}) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().url().startsWith("http://127.0.0.1"))
+      return route.continue();
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/guide/ai/guide-7k2f9.html", {
+    waitUntil: "commit",
+  });
+  await expect(page.locator("table").first()).toBeVisible();
+
+  const tableCells = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("table th, table td")).map((cell) => {
+      const fontSize = Number.parseFloat(getComputedStyle(cell).fontSize);
+      const text = cell.textContent?.replace(/\s+/g, "").trim() ?? "";
+      return {
+        text,
+        widthInEm: cell.clientWidth / fontSize,
+        contentOverflows: cell.scrollWidth > cell.clientWidth + 1,
+      };
+    }),
+  );
+
+  for (const cell of tableCells) {
+    if (cell.text.length >= 4)
+      expect(cell.widthInEm, `table cell: ${cell.text}`).toBeGreaterThanOrEqual(
+        3,
+      );
+    expect(cell.contentOverflows, `table cell: ${cell.text}`).toBe(false);
+  }
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth + 1 &&
+        document.body.scrollWidth <= document.documentElement.clientWidth + 1,
+    ),
+  ).toBe(true);
+});
