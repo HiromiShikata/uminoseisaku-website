@@ -48,6 +48,18 @@ describe("socialTags", () => {
     expect(tags["og:locale"]).toBe("ja_JP");
     expect(tags["twitter:card"]).toBe("summary_large_image");
   });
+
+  it("overrides the social locale for English articles", () => {
+    expect(
+      socialTags({
+        title: "Fictional English title",
+        description: "Fictional English description",
+        url: `${SITE_ORIGIN}/news/fictional-en/`,
+        type: "article",
+        locale: "en_US",
+      })["og:locale"],
+    ).toBe("en_US");
+  });
 });
 
 describe("social JSON-LD builders", () => {
@@ -90,7 +102,19 @@ describe("social JSON-LD builders", () => {
         name: "海野制作株式会社",
         logo: `${SITE_ORIGIN}${ORGANIZATION_LOGO_PATH}`,
       },
+      inLanguage: "ja",
     });
+
+    expect(
+      articleJsonLd({
+        kind: "NewsArticle",
+        headline: "Fictional English headline",
+        description: "Fictional English description",
+        url: `${SITE_ORIGIN}/news/fictional-en/`,
+        publishDate: "2027-01-02",
+        inLanguage: "en",
+      }).inLanguage,
+    ).toBe("en");
   });
 
   it("builds an ordered breadcrumb list with absolute item URLs", () => {
@@ -124,6 +148,15 @@ describe("social JSON-LD builders", () => {
       inLanguage: "ja",
       isPartOf: { "@type": "WebSite", url: SITE_ORIGIN },
     });
+
+    expect(
+      webPageJsonLd({
+        name: "Fictional English page",
+        description: "Fictional English description",
+        url: `${SITE_ORIGIN}/news/fictional-en/`,
+        inLanguage: "en",
+      }).inLanguage,
+    ).toBe("en");
   });
 
   it("escapes unsafe JSON-LD characters while preserving JSON values", () => {

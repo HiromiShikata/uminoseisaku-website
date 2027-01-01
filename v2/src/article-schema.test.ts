@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { articleSchema } from "./article-schema";
+import {
+  articleLanguage,
+  articleSchema,
+  formatArticleDate,
+} from "./article-schema";
 
 const validArticle = {
   title: "A fictional article title",
@@ -19,6 +23,37 @@ const hasPath = (
 describe("articleSchema", () => {
   it("accepts a valid article frontmatter object", () => {
     expect(articleSchema.safeParse(validArticle).success).toBe(true);
+  });
+
+  it("accepts optional language and translation metadata", () => {
+    expect(
+      articleSchema.safeParse({
+        ...validArticle,
+        lang: "en",
+        translationOf: "fictional-ja",
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    { field: "lang", value: "fr" },
+    { field: "translationOf", value: "   " },
+  ])("rejects invalid optional $field", ({ field, value }) => {
+    expect(articleSchema.safeParse({ ...validArticle, [field]: value }).success).toBe(false);
+  });
+
+  it.each([
+    { data: {}, expected: "ja" as const },
+    { data: { lang: "ja" as const }, expected: "ja" as const },
+    { data: { lang: "en" as const }, expected: "en" as const },
+  ])("resolves the article language", ({ data, expected }) => {
+    expect(articleLanguage(data)).toBe(expected);
+  });
+
+  it("formats English article dates without changing Japanese formatting", () => {
+    expect(formatArticleDate("2027-01-02")).toBe("2027年1月2日");
+    expect(formatArticleDate("2027-01-02", "ja")).toBe("2027年1月2日");
+    expect(formatArticleDate("2027-01-02", "en")).toBe("January 2, 2027");
   });
 
   it.each([

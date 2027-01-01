@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   articleRoute,
+  listedArticles,
   publicArticlesOn,
   visibleArticles,
 } from "./article-collection";
 
 type ArticleEntry = {
   id: string;
-  data: { publishDate: string };
+  data: { publishDate: string; lang?: "ja" | "en" };
 };
 
 const entries: readonly ArticleEntry[] = [
@@ -50,6 +51,23 @@ describe("visibleArticles", () => {
       expect(result.map((entry) => entry.id)).toEqual(expected);
     },
   );
+});
+
+describe("listedArticles", () => {
+  it.each([
+    { enabled: false, expected: [] },
+    { enabled: true, expected: ["new", "same-date-first", "boundary", "old"] },
+  ])("keeps only public Japanese articles when enabled is $enabled", ({ enabled, expected }) => {
+    const result = listedArticles(
+      [
+        ...entries,
+        { id: "english", data: { publishDate: "2026-03-04", lang: "en" as const } },
+      ],
+      new Date("2026-03-02T15:00:00.000Z"),
+      enabled,
+    );
+    expect(result.map((entry) => entry.id)).toEqual(expected);
+  });
 });
 
 describe("articleRoute", () => {
