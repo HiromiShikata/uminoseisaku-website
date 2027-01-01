@@ -53,6 +53,8 @@ describe("served route helpers", () => {
       "works",
       "news",
       "rss.xml",
+      "img/umino-social-card.png",
+      "img/umino-logo-ja.png",
     ]);
   });
 });

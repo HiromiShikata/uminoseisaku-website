@@ -80,6 +80,7 @@ describe("social JSON-LD builders", () => {
       "@type": "NewsArticle",
       headline: "Fictional headline",
       description: "Fictional description",
+      url: `${SITE_ORIGIN}/news/fictional/`,
       datePublished: "2026-03-02T00:00:00+09:00",
       mainEntityOfPage: `${SITE_ORIGIN}/news/fictional/`,
       image: `${SITE_ORIGIN}${DEFAULT_SOCIAL_IMAGE_PATH}`,

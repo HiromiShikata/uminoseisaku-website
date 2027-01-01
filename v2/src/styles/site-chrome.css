@@ -152,9 +152,7 @@ button,
 
 body:has(.ma-page) > .site-footer,
 body:has(#privacypolicy) > .site-footer,
-body:has(#contact) > .site-footer,
-body:has(.article-list-page) > .site-footer,
-body:has(.article-detail-page) > .site-footer {
+body:has(#contact) > .site-footer {
   margin-top: auto;
 }
 

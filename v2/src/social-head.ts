@@ -82,6 +82,7 @@ export function articleJsonLd(input: {
     "@type": input.kind,
     headline: input.headline,
     description: input.description,
+    url: input.url,
     datePublished: `${input.publishDate}T00:00:00+09:00`,
     mainEntityOfPage: input.url,
     image: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),

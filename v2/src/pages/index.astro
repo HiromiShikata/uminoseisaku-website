@@ -3,7 +3,12 @@ import "../styles/services.css";
 import "../styles/top.css";
 import "../styles/development-cases.css";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { organizationJsonLd, websiteJsonLd } from "../social-head";
+import {
+  organizationJsonLd,
+  webPageJsonLd,
+  websiteJsonLd,
+} from "../social-head";
+import { absoluteUrl } from "../site-origin";
 import { topPageDevelopmentCasesEnabled } from "../../top-page-development-cases-flag.mjs";
 import { technologyCaseContent } from "../technology-case/rules";
 import { caseCardDetailHref, topTechnologyFields } from "../technology-case/views";
@@ -22,7 +27,15 @@ const caseCardTitleHtml = (title: string): string => {
   description=""
   ga4={true}
   trimSlot={true}
-  jsonLd={[organizationJsonLd(), websiteJsonLd()]}
+  jsonLd={[
+    webPageJsonLd({
+      name: "海野制作株式会社 | ソフトウェア設計・開発",
+      description: "",
+      url: absoluteUrl("/"),
+    }),
+    organizationJsonLd(),
+    websiteJsonLd(),
+  ]}
 >
   <main id="top">
     <section class="hero">

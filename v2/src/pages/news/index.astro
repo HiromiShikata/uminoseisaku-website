@@ -3,9 +3,13 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { visibleArticles } from "../../article-collection";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
-import { breadcrumbJsonLd } from "../../social-head";
+import { breadcrumbJsonLd, webPageJsonLd } from "../../social-head";
+import { absoluteUrl } from "../../site-origin";
 import { formatArticleDate } from "../../article-schema";
 import "../../styles/articles.css";
+
+const pageTitle = "ニュース | 海野制作株式会社";
+const pageDescription = "海野制作株式会社からのお知らせです。";
 
 const articles = visibleArticles(
   await getCollection("news"),
@@ -15,21 +19,40 @@ const articles = visibleArticles(
 ---
 
 <BaseLayout
-  title="ニュース | 海野制作株式会社"
-  description="海野制作株式会社からのお知らせです。"
+  title={pageTitle}
+  description={pageDescription}
   ga4={true}
-  jsonLd={[breadcrumbJsonLd([{ name: "ホーム", url: "/" }, { name: "ニュース", url: "/news/" }])]}
+  jsonLd={[
+    webPageJsonLd({
+      name: pageTitle,
+      description: pageDescription,
+      url: absoluteUrl("/news/"),
+    }),
+    breadcrumbJsonLd([
+      { name: "ホーム", url: "/" },
+      { name: "ニュース", url: "/news/" },
+    ]),
+  ]}
 >
-  <main class="article-list-page" data-article-list-state={articles.length === 0 ? "empty" : "populated"}>
-    <header><h1>ニュース</h1></header>
+  <main
+    class="article-list-page"
+    data-article-list-state={articles.length === 0 ? "empty" : "populated"}
+  >
+    <header>
+      <h1>ニュース</h1>
+    </header>
     {articles.length === 0 ? (
       <p>現在、公開中のニュースはありません。</p>
     ) : (
       <ul class="article-list">
         {articles.map((article) => (
           <li>
-            <a href={`/news/${article.id}/`}><h2>{article.data.title}</h2></a>
-            <time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate)}</time>
+            <a href={`/news/${article.id}/`}>
+              <h2>{article.data.title}</h2>
+            </a>
+            <time datetime={article.data.publishDate}>
+              {formatArticleDate(article.data.publishDate)}
+            </time>
             <p>{article.data.summary}</p>
           </li>
         ))}

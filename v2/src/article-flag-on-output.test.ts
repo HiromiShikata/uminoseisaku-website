@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
+import { sitemapUrlsFromPages } from "../sitemap-build.mjs";
 
 const siteRoot = resolve(
   process.cwd(),
@@ -252,6 +253,152 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
         const html = readFileSync(htmlFile, "utf8");
         expect(html, htmlFile).not.toContain("/img/logo.png");
       }
+    });
+  },
+);
+
+const origin = "https://uminoseisaku.com";
+const socialImageUrl = `${origin}/img/umino-social-card.png`;
+const pageTypesWithUrl = new Set([
+  "WebPage",
+  "CollectionPage",
+  "Article",
+  "NewsArticle",
+]);
+
+const decodeAttributeText = (value: string): string =>
+  value
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+
+const metaContent = (html: string, pattern: RegExp): string | undefined => {
+  const match = html.match(pattern);
+  return match ? decodeAttributeText(match[1] ?? "") : undefined;
+};
+
+const wholeOutputPages = (): { relativePath: string; html: string }[] =>
+  htmlFilesUnder(siteRoot).map((path) => ({
+    relativePath: path
+      .slice(siteRoot.length + 1)
+      .split(sep)
+      .join("/"),
+    html: readFileSync(path, "utf8"),
+  }));
+
+describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
+  "indexable pages across the whole flag-on output",
+  () => {
+    const pages = wholeOutputPages();
+    const indexableUrls: string[] = sitemapUrlsFromPages(pages, origin);
+    const sitemapUrls = [
+      ...readSiteFile("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g),
+    ].map(([, url]) => url);
+
+    it("includes the new case and technology routes among the indexable pages", () => {
+      expect(indexableUrls).toContain(`${origin}/cases/`);
+      expect(indexableUrls).toContain(`${origin}/technologies/`);
+      expect(indexableUrls).toContain(`${origin}/works/`);
+      expect(indexableUrls).toContain(`${origin}/news/`);
+      expect(
+        indexableUrls.filter((url) => url.startsWith(`${origin}/cases/`))
+          .length,
+      ).toBeGreaterThan(1);
+    });
+
+    it("lists every indexable page in sitemap.xml and no other page", () => {
+      expect([...sitemapUrls].sort()).toEqual(indexableUrls);
+    });
+
+    it("keeps noindex pages out of sitemap.xml", () => {
+      for (const { relativePath, html } of pages) {
+        if (!/<meta\b[^>]*name=["']robots["'][^>]*noindex/i.test(html))
+          continue;
+        expect(sitemapUrls, relativePath).not.toContain(
+          `${origin}${servedUrlFor(relativePath)}`,
+        );
+      }
+    });
+
+    it("gives every indexable page a canonical, og:url, description, social image and page JSON-LD with the served URL", () => {
+      const failures: string[] = [];
+      for (const { relativePath, html } of pages) {
+        const url = `${origin}${servedUrlFor(relativePath)}`;
+        if (!indexableUrls.includes(url)) continue;
+        const description = metaContent(
+          html,
+          /<meta name="description" content="([^"]*)"/,
+        );
+        const checks: [string, unknown, unknown][] = [
+          [
+            "canonical",
+            metaContent(html, /<link rel="canonical" href="([^"]*)"/),
+            url,
+          ],
+          [
+            "og:url",
+            metaContent(html, /<meta property="og:url" content="([^"]*)"/),
+            url,
+          ],
+          [
+            "og:description",
+            metaContent(
+              html,
+              /<meta property="og:description" content="([^"]*)"/,
+            ),
+            description,
+          ],
+          [
+            "twitter:description",
+            metaContent(
+              html,
+              /<meta name="twitter:description" content="([^"]*)"/,
+            ),
+            description,
+          ],
+          [
+            "og:image",
+            metaContent(html, /<meta property="og:image" content="([^"]*)"/),
+            socialImageUrl,
+          ],
+          [
+            "twitter:image",
+            metaContent(html, /<meta name="twitter:image" content="([^"]*)"/),
+            socialImageUrl,
+          ],
+        ];
+        if (!description) {
+          failures.push(`${relativePath} has an empty meta description`);
+        }
+        for (const [name, actual, expected] of checks) {
+          if (actual !== expected) {
+            failures.push(
+              `${relativePath} ${name}: ${String(actual)} !== ${String(expected)}`,
+            );
+          }
+        }
+        const pageBlocks = jsonLdBlocks(html)
+          .map((block) => JSON.parse(block) as Record<string, unknown>)
+          .filter((block) => pageTypesWithUrl.has(String(block["@type"])));
+        if (pageBlocks.length === 0) {
+          failures.push(`${relativePath} has no page JSON-LD`);
+        }
+        for (const block of pageBlocks) {
+          if (block.url !== url) {
+            failures.push(
+              `${relativePath} JSON-LD url: ${String(block.url)} !== ${url}`,
+            );
+          }
+          if (block.description !== description) {
+            failures.push(
+              `${relativePath} JSON-LD description differs from meta`,
+            );
+          }
+        }
+      }
+      expect(failures).toEqual([]);
     });
   },
 );

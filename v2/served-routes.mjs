@@ -18,7 +18,13 @@ export function nestedArticleListPath(relativePath) {
 }
 
 export function articleOutputPathsWhenDisabled() {
-  return ["works", "news", "rss.xml"];
+  return [
+    "works",
+    "news",
+    "rss.xml",
+    "img/umino-social-card.png",
+    "img/umino-logo-ja.png",
+  ];
 }
 
 export function canonicalHrefFor(html, servedUrl) {
