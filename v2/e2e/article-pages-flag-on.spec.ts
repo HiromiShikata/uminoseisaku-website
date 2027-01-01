@@ -5,14 +5,14 @@ const articlePages = [
     detailPath: "/works/fictional-sample-work/",
     listPath: "/works/",
     listLink: "実績",
-    articleLink: "Fictional sample work",
+    articleLink: "架空の業務システム刷新の見本",
     backLink: "実績の一覧へ戻る",
   },
   {
     detailPath: "/news/fictional-sample-news/",
     listPath: "/news/",
     listLink: "ニュース",
-    articleLink: "Fictional sample news",
+    articleLink: "架空のお知らせの見本",
     backLink: "ニュースの一覧へ戻る",
   },
 ] as const;

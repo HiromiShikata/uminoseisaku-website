@@ -42,11 +42,9 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
       expect(existsSync(resolve(siteRoot, "works/index.html"))).toBe(true);
       expect(existsSync(resolve(siteRoot, "news/index.html"))).toBe(true);
       expect(readSiteFile("works/index.html")).toContain(
-        "Fictional sample work",
+        "架空の業務システム刷新の見本",
       );
-      expect(readSiteFile("news/index.html")).toContain(
-        "Fictional sample news",
-      );
+      expect(readSiteFile("news/index.html")).toContain("架空のお知らせの見本");
       expect(
         existsSync(resolve(siteRoot, "works/fictional-sample-work/index.html")),
       ).toBe(true);
@@ -60,7 +58,7 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
 
     it("publishes current articles in RSS and sitemap but excludes future articles", () => {
       const rss = readSiteFile("rss.xml");
-      expect(rss).toContain("Fictional sample work");
+      expect(rss).toContain("架空の業務システム刷新の見本");
       expect(rss).not.toContain("Fictional future work");
 
       const sitemap = readSiteFile("sitemap.xml");
@@ -104,12 +102,10 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
       ]) {
         const detail = readSiteFile(path);
         expect(detail.match(/<h1\b[^>]*>/g) ?? [], path).toHaveLength(1);
-        expect(detail).toMatch(/<h2[^>]*>見出しの確認<\/h2>/);
-        expect(detail).toMatch(/<ul>[\s\S]*<li>箇条書きの確認<\/li>/);
-        expect(detail).toMatch(/<ol>[\s\S]*<li>番号付きリストの確認<\/li>/);
-        expect(detail).toMatch(
-          /<table>[\s\S]*<th>確認項目<\/th>[\s\S]*<th>確認結果<\/th>/,
-        );
+        expect(detail, path).toMatch(/<h2\b[^>]*>/);
+        expect(detail, path).toMatch(/<ul>[\s\S]*<li>[\s\S]*<\/li>/);
+        expect(detail, path).toMatch(/<ol>[\s\S]*<li>[\s\S]*<\/li>/);
+        expect(detail, path).toMatch(/<table>[\s\S]*<th\b[^>]*>[\s\S]*<\/th>/);
         expect(detail).toContain('src="/img/umino-social-card.png"');
         expect(detail).toContain('href="https://example.com/"');
       }

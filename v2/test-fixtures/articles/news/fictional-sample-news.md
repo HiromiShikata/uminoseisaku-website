@@ -1,6 +1,6 @@
 ---
-title: Fictional sample news
-summary: This fictional sample news item exists for verification only.
+title: 架空のお知らせの見本
+summary: 架空のお知らせを例に、ニュース記事の見え方を確かめるための見本です。
 publishDate: "2026-01-05"
 ---
 

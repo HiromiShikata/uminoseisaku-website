@@ -14,7 +14,7 @@ import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs"
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "./article-flag.mjs";
 import { writeSitemapFromBuild } from "./sitemap-build.mjs";
 import { fillEmptyDescriptions } from "./meta-description-build.mjs";
-import { readFileSync } from "node:fs";
+import { pageDescriptionFor } from "./page-descriptions.mjs";
 import {
   articleOutputPathsWhenDisabled,
   canonicalHrefFor,
@@ -143,9 +143,11 @@ const preserveIndexRoutes = {
         const output = await readFile(page.absolutePath, "utf8");
         let described;
         try {
-          described = fillEmptyDescriptions(output, (source) =>
-            readFileSync(resolve("../docs", source.replace(/^\//, "")), "utf8"),
-          );
+          described = page.relativePath.startsWith("private/")
+            ? output
+            : fillEmptyDescriptions(output, () =>
+                pageDescriptionFor(servedPathFor(page.relativePath)),
+              );
         } catch (error) {
           throw new Error(`${page.relativePath}: ${error.message}`, {
             cause: error,
