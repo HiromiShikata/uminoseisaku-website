@@ -103,14 +103,20 @@ describe("AI社員ページ", () => {
       resolve(root, "../_site/ai-shain/index.html"),
       "utf8",
     );
-    expect(builtListing).toContain("会場でのご予約で、最初の3か月は半額");
-    expect(builtListing.replace(/<[^>]*>/g, "")).toContain(
-      "会場でご予約の最初の3か月（税抜）",
+    const listingVisibleText = builtListing.replace(/<[^>]*>/g, "");
+    expect(listingVisibleText).toContain(
+      "AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3か月は半額。",
     );
-    expect(builtListing).toContain(
-      "AI博覧会 Osaka 2027（2027年1月20日、21日）",
+    expect(listingVisibleText).toContain(
+      "ブースにご来場の方の最初の3か月（税抜）",
     );
-    expect(builtListing).toContain(
+    expect(listingVisibleText).not.toContain("会場でのご予約");
+    expect(listingVisibleText).not.toContain("会場でご予約の");
+    expect(listingVisibleText).not.toContain("先着10社");
+    expect(listingVisibleText).not.toContain(
+      "半額の対象は、AI博覧会 Osaka 2027（2027年1月20日、21日）",
+    );
+    expect(listingVisibleText).not.toContain(
       "半額は最初の3か月です。4か月目からは月額の料金です。",
     );
     for (const person of people) {
@@ -240,7 +246,7 @@ describe("AI社員ページ", () => {
     expect(visibleText).not.toContain(
       "事例として、会社名、任せた役割、使う前と後の変化、ご感想を紹介します。",
     );
-    expect(visibleText).toContain(
+    expect(visibleText).not.toContain(
       "半額は最初の3か月です。4か月目からは月額の料金です。",
     );
     expect(visibleText).toContain(
