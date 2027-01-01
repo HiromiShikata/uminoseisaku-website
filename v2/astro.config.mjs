@@ -98,6 +98,7 @@ const preserveIndexRoutes = {
         "lp-preview/thanks/download",
         "ma",
         "private/ma",
+        "report/ai-agent-failures-2026",
         "termux-app/open",
         "v2",
         "v2/support",
