@@ -107,7 +107,7 @@ test.describe("site body layout", () => {
         expect(approaches.background).toBe("rgba(0, 0, 0, 0)");
         expect(approaches.gap).toBe("0px");
         expect(cases.columns.split(" ").length).toBe(
-          viewport.width > 760 ? 3 : 1,
+          viewport.width > 900 ? 3 : viewport.width > 600 ? 2 : 1,
         );
         expect(cases.background).toBe("rgba(0, 0, 0, 0)");
         expect(company.left).toBe(0);
