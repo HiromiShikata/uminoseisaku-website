@@ -26,7 +26,7 @@ describe("Microsoft Clarity loader", () => {
 
   it("defines the window.clarity queue before the tag script runs", () => {
     const win = {} as { clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] } };
-    startClarity(document, win);
+    startClarity(document, win as unknown as typeof globalThis);
     expect(typeof win.clarity).toBe("function");
     win.clarity?.("set", "probe", "1");
     expect(win.clarity?.q?.map((args) => Array.from(args))).toEqual([
