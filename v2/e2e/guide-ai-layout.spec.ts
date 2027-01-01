@@ -296,6 +296,10 @@ test("keeps guide document table cells readable on a 390px viewport", async ({
       expect(cell.widthInEm, `table cell: ${cell.text}`).toBeGreaterThanOrEqual(
         3,
       );
+    if (cell.text.length >= 10)
+      expect(cell.widthInEm, `table cell: ${cell.text}`).toBeGreaterThanOrEqual(
+        7,
+      );
     expect(cell.contentOverflows, `table cell: ${cell.text}`).toBe(false);
   }
   expect(
