@@ -210,6 +210,105 @@ test.describe("AI agent failures 2026 report page", () => {
     }
   });
 
+  test("keeps the monthly summary followed directly by the next section", async ({
+    page,
+  }) => {
+    await openReport(page, 390);
+    const monthChart = page.locator("[data-month-chart]");
+    const summary = monthChart.locator("xpath=following-sibling::p[1]");
+    await expect(summary).toHaveText(expectedReport.lastQuarterSummary, {
+      exact: true,
+    });
+    await expect(
+      summary.locator("xpath=following-sibling::*[1]"),
+    ).not.toHaveText(
+      "そのうち、実際に起きた失敗か不具合を受けた修正が2,403件です。",
+      { exact: true },
+    );
+  });
+
+  test("keeps every cause count and percentage inside the body column", async ({
+    page,
+  }) => {
+    for (const width of [1440, 390]) {
+      await openReport(page, width);
+      const causeChart = page.locator('[aria-label="修正の原因別の件数"]');
+      const bodyColumn = causeChart.locator(
+        "xpath=ancestor::section[contains(@class, 'report-section')][1]",
+      );
+      const bodyRight = await bodyColumn.evaluate(
+        (element) => element.getBoundingClientRect().right,
+      );
+      const labelRights = await causeChart
+        .locator(".cause-meta > span")
+        .evaluateAll((elements) =>
+          elements.map((element) => element.getBoundingClientRect().right),
+        );
+      expect(labelRights).toHaveLength(expectedReport.causes.length * 2);
+      for (const right of labelRights) {
+        expect(right).toBeLessThanOrEqual(bodyRight);
+      }
+    }
+  });
+
+  test("keeps the contents box free of rules and uses one separator", async ({
+    page,
+  }) => {
+    await openReport(page, 390);
+    const contents = page.locator('nav[aria-label="目次"]');
+    await expect(contents.locator("hr")).toHaveCount(0);
+    const separatorCount = await page.evaluate(() => {
+      const contentsElement = document.querySelector('nav[aria-label="目次"]');
+      const figuresHeading = document.querySelector("#figures-title");
+      if (!contentsElement || !figuresHeading) return -1;
+      return [...document.querySelectorAll("hr, *")].filter((element) => {
+        const isAfterContents = Boolean(
+          contentsElement.compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        const isBeforeHeading = Boolean(
+          element.compareDocumentPosition(figuresHeading) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        if (!isAfterContents || !isBeforeHeading) return false;
+        const style = getComputedStyle(element);
+        return (
+          element.matches("hr") ||
+          style.borderTopWidth !== "0px" ||
+          style.borderBottomWidth !== "0px"
+        );
+      }).length;
+    });
+    expect(separatorCount).toBe(1);
+  });
+
+  test("aligns contents rows across both columns", async ({ page }) => {
+    await openReport(page, 1440);
+    const columns = await page
+      .locator('nav[aria-label="目次"] li')
+      .evaluateAll((elements) => {
+        const grouped = new Map<number, number[]>();
+        for (const element of elements) {
+          const bounds = element.getBoundingClientRect();
+          const column = Math.round(bounds.left);
+          const tops = grouped.get(column) ?? [];
+          tops.push(bounds.top);
+          grouped.set(column, tops);
+        }
+        return [...grouped.entries()]
+          .sort(([left], [right]) => left - right)
+          .map(([, tops]) => tops);
+      });
+    expect(columns).toHaveLength(2);
+    const rowCount = Math.min(columns[0].length, columns[1].length);
+    expect(rowCount).toBeGreaterThan(0);
+    for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+      expect(
+        Math.abs(columns[0][rowIndex] - columns[1][rowIndex]),
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+
   test("keeps the headline figures prominent and ordered above the explanatory text", async ({
     page,
   }) => {
