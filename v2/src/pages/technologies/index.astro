@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/technology-case.css";
+import { CONTACT_MAIL, technologyIndexView } from "../../technology-case/views";
+import { technologyCaseContent } from "../../technology-case/rules";
+
+const categories = technologyIndexView(technologyCaseContent);
+const technologyCount = technologyCaseContent.technologies.length;
+---
+
+<BaseLayout
+  title="技術一覧 | 海野制作株式会社"
+  description="海野制作株式会社が使う技術の一覧です。"
+  ga4={true}
+  bodyWrapperClass="page-main"
+>
+  <Fragment slot="head">
+    <script is:inline type="module" src="/js/technology-search.js"></script>
+  </Fragment>
+  <nav class="crumbs" aria-label="パンくず">
+    <ol>
+      <li><a href="/">トップ</a></li>
+      <li><span aria-current="page">技術一覧</span></li>
+    </ol>
+  </nav>
+  <h1>技術一覧</h1>
+  <form class="tech-search" role="search" action="/technologies/" method="get">
+    <label for="tech-q">技術名で絞り込む</label>
+    <input id="tech-q" name="q" type="search" autocomplete="off" value="" />
+    <p id="tech-count" aria-live="polite">{technologyCount}件</p>
+  </form>
+  <div class="tech-categories">
+    {
+      categories.map((group) => (
+        <section
+          class="tech-category"
+          data-category={group.category}
+          aria-labelledby={`cat-${group.category}`}
+        >
+          <h2 id={`cat-${group.category}`}>{group.category}</h2>
+          <ul class="tech-index">
+            {group.technologies.map((tech) => (
+              <li data-name={tech.name.toLowerCase()}>
+                <a href={`/technologies/${tech.slug}/`}>{tech.name}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <section class="page-contact" aria-labelledby="page-contact-title">
+    <p class="kicker">お問い合わせ</p>
+    <h2 id="page-contact-title">お問い合わせ</h2>
+    <a class="button" href={CONTACT_MAIL}>相談する <span>↗</span></a>
+  </section>
+</BaseLayout>

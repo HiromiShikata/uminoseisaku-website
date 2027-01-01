@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4173;
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
 
 export default defineConfig({
+  fullyParallel: true,
   testDir: "./e2e",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
