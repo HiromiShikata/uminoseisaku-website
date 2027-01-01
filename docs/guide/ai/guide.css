@@ -214,6 +214,7 @@ body.guide-page {
 .results strong {
   display: block;
   font-size: 20px;
+  word-break: keep-all;
 }
 .conditions {
   font-size: 13px;
