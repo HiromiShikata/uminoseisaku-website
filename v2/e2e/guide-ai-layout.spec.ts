@@ -203,7 +203,9 @@ test("matches the fallback booking button to the available slot button at mobile
     ),
   );
 
-  const captureButtonAppearance = async (viewport: (typeof viewports)[number]) => {
+  const captureButtonAppearance = async (
+    viewport: (typeof viewports)[number],
+  ) => {
     slotsFail = false;
     await page.setViewportSize(viewport);
     await page.goto("/guide/ai/thanks.html");
