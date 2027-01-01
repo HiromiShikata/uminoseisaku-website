@@ -23,6 +23,14 @@ describe("Microsoft Clarity loader", () => {
     );
     expect(scripts[0]).toHaveAttribute("async");
   });
+
+  it("defines the window.clarity queue before the tag script runs", () => {
+    const win = {} as { clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] } };
+    startClarity(document, win);
+    expect(typeof win.clarity).toBe("function");
+    win.clarity?.("set", "probe", "1");
+    expect(win.clarity?.q).toEqual([["set", "probe", "1"]]);
+  });
 });
 
 describe("existing page wiring and events", () => {
