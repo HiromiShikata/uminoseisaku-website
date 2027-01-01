@@ -13,6 +13,7 @@ import {
   postPartnerInquiry,
   readRelayOutcome,
 } from "../../docs/partner/inquiry-form.js";
+import { FORM_EVENT_NAME } from "../../docs/js/ga4.js";
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string) => { window: { document: Document } };
@@ -92,9 +93,14 @@ describe("partner inquiry entry ids", () => {
     expect(FORM_ID).toBe(
       "1FAIpQLSdsaGhC4VevUWFGaGSXkQupl7SmAwHzCWjBjldagBbPQ9aVUg",
     );
-    for (const entryId of Object.values(ENTRY_IDS)) {
-      expect(entryId).toMatch(/^entry\.\d+$/);
-    }
+    expect(ENTRY_IDS).toEqual({
+      company: "entry.1170325425",
+      name: "entry.940426816",
+      email: "entry.527380133",
+      phone: "entry.1524944636",
+      detail: "entry.2107954763",
+      consent: "entry.1351694189",
+    });
   });
 });
 
@@ -226,8 +232,11 @@ describe("createSubmitHandler", () => {
     expect(dom.errorElement.hidden).toBe(true);
     expect(collapsed(dom.statusElement.textContent)).toBe(successText);
     const dataLayer = (window as unknown as { dataLayer: unknown[] }).dataLayer;
-    expect(dataLayer.length).toBeGreaterThan(0);
-    expect(JSON.stringify(dataLayer)).toContain(FORM_NAME);
+    expect(dataLayer).toContainEqual([
+      "event",
+      FORM_EVENT_NAME,
+      { form_name: FORM_NAME, transport_type: "beacon" },
+    ]);
   });
 
   it("shows the error text with the contact address, keeps the input and re-enables the button on failure", async () => {
