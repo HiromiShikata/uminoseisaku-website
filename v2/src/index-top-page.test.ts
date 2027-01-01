@@ -57,6 +57,40 @@ describe("docs/index.html top page: GA4 wiring", () => {
 });
 
 describe("docs/index.html top page: approved mock content", () => {
+  it("keeps the hero before the technology section", () => {
+    const sections = Array.from(document.querySelectorAll("main > section"));
+    const heroIndex = sections.findIndex((section) =>
+      section.classList.contains("hero"),
+    );
+    const technologyIndex = sections.findIndex(
+      (section) => section.id === "technology",
+    );
+
+    expect(heroIndex).toBeGreaterThanOrEqual(0);
+    expect(technologyIndex).toBeGreaterThan(heroIndex);
+  });
+
+  it("places the guide call to action between the hero and technology sections", () => {
+    const hero = document.querySelector("main > section.hero");
+    const guide = document.querySelector("main > section#guide");
+    const technology = document.querySelector("main > section#technology");
+    const cover = guide?.querySelector<HTMLImageElement>("img");
+    const button = guide?.querySelector<HTMLAnchorElement>("a.button");
+
+    expect(hero?.nextElementSibling).toBe(guide);
+    expect(guide?.nextElementSibling).toBe(technology);
+    expect(cover?.getAttribute("src")).toBe("/guide/ai/guide-cover.webp");
+    expect(cover?.getAttribute("alt")).toBeTruthy();
+    expect(guide?.querySelector(".kicker")?.textContent?.trim()).toBe(
+      "無料資料",
+    );
+    expect(guide?.querySelector("h2")?.textContent?.trim()).toBe(
+      "中小企業が生成AIを業務に組み込む手順と費用の目安",
+    );
+    expect(button?.getAttribute("href")).toBe("/guide/ai/");
+    expect(button?.textContent?.trim()).toBe("無料で資料を受け取る");
+  });
+
   it("shows the company line with the founding year count", () => {
     expect(document.querySelector(".company-line")?.textContent).toContain(
       "創業16年目",

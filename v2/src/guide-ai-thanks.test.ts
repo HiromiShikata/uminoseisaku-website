@@ -219,6 +219,26 @@ describe("AI guide thank-you booking", () => {
     expect(document.querySelector("[aria-live]")).not.toBeNull();
     expect(document.body.textContent).not.toContain("Invalid Date");
   });
+
+  it("clears the offered-week message after a 201 booking confirmation", async () => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    const root = buildDom();
+    const weekMessage = document.getElementById("week-message");
+    if (!weekMessage) throw new Error("Week message is missing");
+    weekMessage.textContent =
+      "今週は受付終了です。来週の空き時刻を表示しています。";
+
+    await (
+      module as typeof module & { renderBookingResult: Function }
+    ).renderBookingResult({
+      root,
+      status: 201,
+      body: { status: 201, start: slots[0].start, end: slots[0].end },
+      session,
+    });
+
+    expect(weekMessage.textContent).toBe("");
+  });
 });
 
 describe("AI guide thank-you fallbacks and recording", () => {
@@ -355,6 +375,33 @@ describe("AI guide thank-you fallbacks and recording", () => {
 });
 
 describe("AI guide thank-you page", () => {
+  it("updates the heading and lead after the download countdown fires", () => {
+    vi.useFakeTimers();
+    try {
+      buildDom();
+      initThanksPage({
+        document,
+        storage: null,
+        fetchImpl: vi.fn(),
+        clock: () => new Date("2027-01-01T00:00:00Z"),
+        search: "",
+        pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+        cryptoImpl: { randomUUID: () => "session-1" },
+      });
+
+      vi.advanceTimersByTime(THANKS_DOWNLOAD_DELAY_MS);
+
+      expect(document.querySelector("main h1")?.textContent).toBe(
+        "資料の準備ができました。",
+      );
+      expect(document.querySelector("main h1 + p")?.textContent).toBe(
+        "下のボタンからダウンロードできます。",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps only the company logo in the header and copyright in the footer without intermediate links", () => {
     const html = readFileSync(
       resolve(__dirname, "../../_site/guide/ai/thanks.html"),
@@ -369,6 +416,9 @@ describe("AI guide thank-you page", () => {
     expect(header?.querySelectorAll("a")).toHaveLength(0);
     expect(parsed.querySelector("nav")).toBeNull();
     const main = parsed.querySelector("main");
+    const hero = parsed.querySelector(".guide-hero");
+    expect(hero?.getAttribute("aria-live")).toBe("polite");
+    expect(hero?.getAttribute("aria-atomic")).toBe("true");
     const visibleMainAnchors = [...(main?.querySelectorAll("a") ?? [])].filter(
       (anchor) => !anchor.hasAttribute("hidden"),
     );
