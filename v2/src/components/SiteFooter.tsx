@@ -24,7 +24,13 @@ export function SiteFooter({
       {footerLinks.length > 0 && (
         <nav className="footer-links" aria-label="補助リンク">
           {footerLinks.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a
+              key={item.href}
+              href={item.href}
+              data-cta-id={
+                item.href.startsWith("mailto:") ? "footer-subscribe" : undefined
+              }
+            >
               {item.label}
             </a>
           ))}
