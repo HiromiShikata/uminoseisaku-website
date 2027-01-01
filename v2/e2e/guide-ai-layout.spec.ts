@@ -170,19 +170,24 @@ test("matches the fallback booking button to the available slot button at mobile
   page,
 }) => {
   test.setTimeout(550000);
+  let slotsFail = false;
   await page.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith("http://127.0.0.1")) return route.continue();
     if (url.includes("script.google.com/macros/s/"))
       return route.fulfill({
-        status: 200,
+        status: slotsFail ? 500 : 200,
         contentType: "application/json",
         headers: { "access-control-allow-origin": "*" },
-        body: JSON.stringify({
-          status: 200,
-          offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
-          slots: [slots[0]],
-        }),
+        body: JSON.stringify(
+          slotsFail
+            ? { status: 500 }
+            : {
+                status: 200,
+                offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
+                slots: [slots[0]],
+              },
+        ),
       });
     await route.abort();
   });
@@ -199,6 +204,7 @@ test("matches the fallback booking button to the available slot button at mobile
   );
 
   const captureButtonAppearance = async (viewport: (typeof viewports)[number]) => {
+    slotsFail = false;
     await page.setViewportSize(viewport);
     await page.goto("/guide/ai/thanks.html");
     await expect(page.locator("button.slot-button")).toHaveCount(1, {
@@ -218,19 +224,7 @@ test("matches the fallback booking button to the available slot button at mobile
 
   for (const viewport of viewports) {
     const slotAppearance = await captureButtonAppearance(viewport);
-    await page.unroute("**/*");
-    await page.route("**/*", async (route) => {
-      const url = route.request().url();
-      if (url.startsWith("http://127.0.0.1")) return route.continue();
-      if (url.includes("script.google.com/macros/s/"))
-        return route.fulfill({
-          status: 500,
-          contentType: "application/json",
-          headers: { "access-control-allow-origin": "*" },
-          body: JSON.stringify({ status: 500 }),
-        });
-      await route.abort();
-    });
+    slotsFail = true;
     await page.goto("/guide/ai/thanks.html");
     const fallback = page.locator("a.slot-button");
     await expect(fallback).toHaveText("空き時刻を見て予約する", {
