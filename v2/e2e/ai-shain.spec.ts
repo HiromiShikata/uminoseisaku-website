@@ -15,14 +15,12 @@ test("静的な応募者一覧と履歴書", async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
   }
-  for (const slug of ["accounting", "it-systems", "support"]) {
-    await page.locator(`.applicant-card[href="/ai-shain/${slug}/"]`).click();
+  for (const person of applicants) {
+    await page
+      .locator(`.applicant-card[href="/ai-shain/${person.slug}/"]`)
+      .click();
     await expect(page.locator(".resume-paper h1")).toHaveText("履歴書");
     await expect(page.locator(".exam-block")).toHaveCount(1);
-    await page.getByRole("link", { name: "一覧へ戻る" }).click();
-  }
-  for (const person of applicants) {
-    await page.goto(`/ai-shain/${person.slug}/`);
     for (const value of [
       person.motivation,
       person.examComment,
@@ -48,5 +46,6 @@ test("静的な応募者一覧と履歴書", async ({ page }) => {
     await expect(page.locator(".exam-comment")).toContainText(
       person.examComment,
     );
+    await page.getByRole("link", { name: "一覧へ戻る" }).click();
   }
 });
