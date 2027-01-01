@@ -179,6 +179,10 @@ export async function renderBookingResult({ root, body, session, onSlot }) {
   const status = body.status;
   const slots = root.querySelector("#slots") || root;
   if (status === 201) {
+    const weekMessage =
+      root.querySelector("#week-message") ||
+      root.ownerDocument?.getElementById("week-message");
+    if (weekMessage) weekMessage.textContent = "";
     slots.replaceChildren();
     const paragraph = document.createElement("p");
     paragraph.setAttribute("aria-live", "polite");
@@ -312,6 +316,10 @@ export function startDownloadCountdown({
   schedule = setTimeout,
 }) {
   schedule(() => {
+    const heading = document.querySelector("main h1");
+    const lead = document.querySelector("main h1 + p");
+    if (heading) heading.textContent = "資料の準備ができました。";
+    if (lead) lead.textContent = "下のボタンからダウンロードできます。";
     const link = document.createElement("a");
     link.id = slot.id;
     link.className = "guide-button";
