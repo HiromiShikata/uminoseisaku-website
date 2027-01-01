@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { articleRoute, visibleArticles } from "../../article-collection";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
+import { absoluteUrl } from "../../site-origin";
+import { articleJsonLd, breadcrumbJsonLd } from "../../social-head";
+import { formatArticleDate } from "../../article-schema";
+import "../../styles/articles.css";
+
+export async function getStaticPaths() {
+  const articles = visibleArticles(
+    await getCollection("news"),
+    new Date(),
+    articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+  );
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const url = absoluteUrl(articleRoute("news", article.id));
+---
+
+<BaseLayout
+  title={`${article.data.title} | ニュース | 海野制作株式会社`}
+  description={article.data.summary}
+  ga4={true}
+  ogType="article"
+  jsonLd={[
+    articleJsonLd({ kind: "NewsArticle", headline: article.data.title, description: article.data.summary, url, publishDate: article.data.publishDate }),
+    breadcrumbJsonLd([{ name: "ホーム", url: "/" }, { name: "ニュース", url: "/news/" }, { name: article.data.title, url: articleRoute("news", article.id) }]),
+  ]}
+>
+  <main class="article-detail-page">
+    <article>
+      <header><h1>{article.data.title}</h1><time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate)}</time></header>
+      <div data-article-body><Content /></div>
+      <nav class="article-navigation" aria-label="記事の導線">
+        <a class="button small" href="mailto:contact@uminoseisaku.com" data-cta-id="article_consultation">相談する</a>
+        <a href="/news/">ニュースの一覧へ戻る</a>
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

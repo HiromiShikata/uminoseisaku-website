@@ -161,3 +161,43 @@ jobs:
           E2E_TOP_PAGE_CASES_FLAG_OFF: '1'
         run: npx playwright test e2e/top-page-development-cases-off.spec.ts
 
+  articles-flag-on:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Build Astro site with articles enabled
+        working-directory: v2
+        run: UMINO_ARTICLES_ENABLED=true UMINO_ARTICLE_CONTENT_ROOT=./test-fixtures/articles npx astro build --outDir ../_site-articles-on
+
+      - name: Run flag-on output tests
+        working-directory: v2
+        run: UMINO_ARTICLES_ON_OUTPUT=../_site-articles-on npx vitest run src/article-flag-on-output.test.ts
+
+      - name: Install Chromium
+        working-directory: v2
+        run: npx playwright install --with-deps chromium
+
+      - name: Run flag-on article e2e tests
+        working-directory: v2
+        env:
+          UMINO_PLAYWRIGHT_ARTICLES_ON: "1"
+          UMINO_PLAYWRIGHT_SITE_DIRECTORY: ../_site-articles-on
+        run: npx playwright test e2e/article-pages-flag-on.spec.ts

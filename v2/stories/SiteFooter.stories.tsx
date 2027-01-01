@@ -11,3 +11,7 @@ export default meta;
 type Story = StoryObj<typeof SiteFooter>;
 
 export const Default: Story = {};
+
+export const WithPublicArticles: Story = {
+  args: { publicWorks: true, publicNews: true },
+};

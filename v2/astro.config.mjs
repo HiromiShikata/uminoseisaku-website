@@ -6,10 +6,21 @@ import {
   readdir,
   readFile,
   rename,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "./article-flag.mjs";
+import { writeSitemapFromBuild } from "./sitemap-build.mjs";
+import { fillEmptyDescriptions } from "./meta-description-build.mjs";
+import { pageDescriptionFor } from "./page-descriptions.mjs";
+import {
+  articleOutputPathsWhenDisabled,
+  canonicalHrefFor,
+  nestedArticleListPath,
+  servedPathFor,
+} from "./served-routes.mjs";
 import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
@@ -112,6 +123,75 @@ const preserveIndexRoutes = {
         await writeFile(path, output.replace("</header> <", "</header><"));
       }
       await enforcePrivatePageBuildPolicy(dir);
+      const generatedHtmlPaths = async (directory, prefix = "") => {
+        const entries = await readdir(directory, { withFileTypes: true });
+        const paths = [];
+        for (const entry of entries) {
+          const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+          const absolutePath = join(directory, entry.name);
+          if (entry.isDirectory()) {
+            paths.push(
+              ...(await generatedHtmlPaths(absolutePath, relativePath)),
+            );
+          } else if (entry.isFile() && entry.name.endsWith(".html")) {
+            paths.push({ absolutePath, relativePath });
+          }
+        }
+        return paths;
+      };
+      for (const page of await generatedHtmlPaths(dir.pathname)) {
+        const nestedPath = nestedArticleListPath(page.relativePath);
+        if (nestedPath) {
+          const target = join(dir.pathname, nestedPath);
+          await mkdir(dirname(target), { recursive: true });
+          await rename(page.absolutePath, target);
+        }
+      }
+      const articlesEnabled = articlePagesEnabled(
+        process.env[ARTICLES_ENABLED_ENV],
+      );
+      if (!articlesEnabled) {
+        for (const relativePath of [
+          ...articleOutputPathsWhenDisabled(),
+          "works.html",
+          "news.html",
+        ]) {
+          await rm(join(dir.pathname, relativePath), {
+            force: true,
+            recursive: true,
+          });
+        }
+        return;
+      }
+      for (const page of await generatedHtmlPaths(dir.pathname)) {
+        const output = await readFile(page.absolutePath, "utf8");
+        let described;
+        try {
+          described = page.relativePath.startsWith("private/")
+            ? output
+            : fillEmptyDescriptions(output, () =>
+                pageDescriptionFor(servedPathFor(page.relativePath)),
+              );
+        } catch (error) {
+          throw new Error(`${page.relativePath}: ${error.message}`, {
+            cause: error,
+          });
+        }
+        await writeFile(
+          page.absolutePath,
+          canonicalHrefFor(
+            described,
+            `https://uminoseisaku.com${servedPathFor(page.relativePath)}`,
+          ),
+        );
+      }
+      const robotsPath = join(dir.pathname, "robots.txt");
+      const robots = await readFile(robotsPath, "utf8");
+      await writeFile(
+        robotsPath,
+        `${robots}Sitemap: https://uminoseisaku.com/sitemap.xml\n`,
+      );
+      await writeSitemapFromBuild(dir.pathname, "https://uminoseisaku.com");
     },
   },
 };
