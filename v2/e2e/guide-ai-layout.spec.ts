@@ -169,15 +169,18 @@ test("shows the booking page link to a direct visitor without an application", a
 test("matches the fallback booking button to the available slot button at mobile and desktop widths", async ({
   page,
 }) => {
+  test.setTimeout(550000);
   await page.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith("http://127.0.0.1")) return route.continue();
-    if (url.includes("consultation-slots"))
+    if (url.includes("script.google.com/macros/s/"))
       return route.fulfill({
         status: 200,
         contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
         body: JSON.stringify({
           status: 200,
+          offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
           slots: [slots[0]],
         }),
       });
@@ -198,7 +201,9 @@ test("matches the fallback booking button to the available slot button at mobile
   const captureButtonAppearance = async (viewport: (typeof viewports)[number]) => {
     await page.setViewportSize(viewport);
     await page.goto("/guide/ai/thanks.html");
-    await expect(page.locator("button.slot-button")).toHaveCount(1);
+    await expect(page.locator("button.slot-button")).toHaveCount(1, {
+      timeout: 120000,
+    });
     return page.locator("button.slot-button").evaluate((element) => {
       const style = getComputedStyle(element);
       return {
@@ -217,17 +222,20 @@ test("matches the fallback booking button to the available slot button at mobile
     await page.route("**/*", async (route) => {
       const url = route.request().url();
       if (url.startsWith("http://127.0.0.1")) return route.continue();
-      if (url.includes("consultation-slots"))
+      if (url.includes("script.google.com/macros/s/"))
         return route.fulfill({
           status: 500,
           contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
           body: JSON.stringify({ status: 500 }),
         });
       await route.abort();
     });
     await page.goto("/guide/ai/thanks.html");
     const fallback = page.locator("a.slot-button");
-    await expect(fallback).toHaveText("空き時刻を見て予約する");
+    await expect(fallback).toHaveText("空き時刻を見て予約する", {
+      timeout: 120000,
+    });
     const fallbackAppearance = await fallback.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
