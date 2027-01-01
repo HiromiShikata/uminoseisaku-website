@@ -135,12 +135,22 @@ describe("AI社員ページ", () => {
       expect(builtResume).toContain(
         `${person.monthlyFeeYen.toLocaleString("ja-JP")}円`,
       );
-      expect(builtResume.replace(/<[^>]*>/g, "")).toContain(
-        `展示会の会場でのご予約なら、最初の3か月は${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円`,
+      const resumeVisibleText = builtResume.replace(/<[^>]*>/g, "");
+      expect(resumeVisibleText).toContain(
+        `AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3ヶ月は${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円（税抜）`,
       );
-      expect(builtResume).toContain(
-        '先着10社、1社1人。条件は<a href="/ai-shain/#pricing">料金の表</a>の下にあります',
-      );
+      for (const oldPhrase of [
+        "展示会の会場でのご予約なら",
+        "先着10社",
+        "1社1人",
+        "条件は",
+        "料金の表",
+        "半額の対象は",
+        "4か月目からは",
+      ]) {
+        expect(resumeVisibleText).not.toContain(oldPhrase);
+      }
+      expect(builtResume).not.toContain('href="/ai-shain/#pricing"');
     }
   });
 
