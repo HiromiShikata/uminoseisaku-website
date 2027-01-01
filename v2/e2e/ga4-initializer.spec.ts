@@ -19,21 +19,23 @@ const htmlFiles = globSync("**/*.html", { cwd: siteDirectory })
   )
   .sort();
 
-test("renders the GA4 initializer in every opted-in page head", async ({
-  page,
-}) => {
+test("the built site has HTML pages to check", () => {
   expect(htmlFiles).not.toHaveLength(0);
+});
 
-  for (const htmlFile of htmlFiles) {
-    const pagePath =
-      htmlFile === "index.html"
-        ? ""
-        : htmlFile.endsWith("/index.html")
-          ? htmlFile.slice(0, -"index.html".length)
-          : htmlFile;
+for (const htmlFile of htmlFiles) {
+  const pagePath =
+    htmlFile === "index.html"
+      ? ""
+      : htmlFile.endsWith("/index.html")
+        ? htmlFile.slice(0, -"index.html".length)
+        : htmlFile;
+  test(`/${pagePath} renders the GA4 initializer in its head`, async ({
+    page,
+  }) => {
     await page.goto(`/${pagePath}`);
     await expect(
       page.locator('head script[type="module"][src="/js/ga4-init.js"]'),
     ).toHaveCount(1);
-  }
-});
+  });
+}

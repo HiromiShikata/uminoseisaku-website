@@ -3,8 +3,8 @@ import react from "@astrojs/react";
 import {
   copyFile,
   mkdir,
-  readFile,
   readdir,
+  readFile,
   rename,
   rm,
   writeFile,
@@ -29,6 +29,29 @@ const requestedOutputDirectory =
 const buildCacheDirectory = requestedOutputDirectory
   ? resolve(dirname(requestedOutputDirectory), ".uminoseisaku-astro-cache")
   : "./.astro";
+
+const moveTechnologyAndCaseRoutesToTrailingSlash = async (outputRoot) => {
+  for (const section of ["technologies", "cases"]) {
+    await rename(
+      join(outputRoot, `${section}.html`),
+      join(outputRoot, section, "index.html"),
+    ).catch(async (error) => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    const sectionDirectory = join(outputRoot, section);
+    const entries = await readdir(sectionDirectory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      if (entry.name === "index.html") continue;
+      const slug = entry.name.slice(0, -".html".length);
+      await mkdir(join(sectionDirectory, slug), { recursive: true });
+      await rename(
+        join(sectionDirectory, entry.name),
+        join(sectionDirectory, slug, "index.html"),
+      );
+    }
+  }
+};
 
 const preserveIndexRoutes = {
   name: "preserve-index-html-routes",
@@ -85,6 +108,7 @@ const preserveIndexRoutes = {
         await mkdir(join(dir.pathname, route), { recursive: true });
         await rename(source, target);
       }
+      await moveTechnologyAndCaseRoutesToTrailingSlash(dir.pathname);
       await mkdir(resolve(process.cwd(), "_site"), { recursive: true });
       await copyFile(
         join(dir.pathname, "about.html"),
