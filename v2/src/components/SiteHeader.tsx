@@ -27,7 +27,11 @@ export function SiteHeader({
           </a>
         ))}
       </nav>
-      <a className="button small" href="mailto:contact@uminoseisaku.com">
+      <a
+        className="button small"
+        href="mailto:contact@uminoseisaku.com"
+        data-cta-id="header-contact"
+      >
         相談する
       </a>
     </header>
