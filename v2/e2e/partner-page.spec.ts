@@ -212,16 +212,91 @@ test("renders item labels, fee table, roles, and FAQ spacing", async ({
         );
       }),
   ).toBe(true);
-  const roles = page.locator("div.pr-roles > div.pr-role");
-  await expect(page.locator("table.pr-roles-table")).toHaveCount(0);
-  await expect(roles).toHaveCount(2);
-  await expect(roles.nth(0).locator("h3")).toHaveText("紹介パートナー");
-  await expect(roles.nth(1).locator("h3")).toHaveText("海野制作株式会社");
-  await expect(roles.nth(0).locator("li")).toHaveCount(2);
-  await expect(roles.nth(1).locator("li")).toHaveCount(3);
-  await expect(roles.nth(0).locator("ul")).toHaveCount(1);
-  await expect(roles.nth(1).locator("ul")).toHaveCount(1);
-  await expect(page.locator(".pr-roles *:empty")).toHaveCount(0);
+  const rolesTable = page.locator("table.pr-roles-table");
+  await expect(rolesTable).toHaveCount(1);
+  await expect(rolesTable.locator("thead tr")).toHaveCount(1);
+  await expect(rolesTable.locator("thead th")).toHaveCount(2);
+  await expect(rolesTable.locator("thead th").nth(0)).toHaveText(
+    "紹介パートナー",
+  );
+  await expect(rolesTable.locator("thead th").nth(1)).toHaveText(
+    "海野制作株式会社",
+  );
+  await expect(rolesTable.locator("tbody tr")).toHaveCount(1);
+  const roleCells = rolesTable.locator("tbody tr").locator("td");
+  await expect(roleCells).toHaveCount(2);
+  await expect(roleCells.nth(0).locator("ul")).toHaveCount(1);
+  await expect(roleCells.nth(0).locator("li")).toHaveCount(2);
+  expect(await roleCells.nth(0).locator("li").allTextContents()).toEqual([
+    "お客様の同意を得る",
+    "会社名、ご担当者の連絡先、ご相談の概要をメールで知らせる",
+  ]);
+  await expect(roleCells.nth(1).locator("ul")).toHaveCount(1);
+  await expect(roleCells.nth(1).locator("li")).toHaveCount(3);
+  expect(await roleCells.nth(1).locator("li").allTextContents()).toEqual([
+    "商談とお見積もり",
+    "お客様とのご契約",
+    "開発、納品、納品後の対応",
+  ]);
+  expect(
+    await roleCells.evaluateAll((cells) =>
+      cells.every((cell) => cell.textContent?.trim() !== ""),
+    ),
+  ).toBe(true);
+  for (const viewport of [390, 1440]) {
+    await page.setViewportSize({ width: viewport, height: 900 });
+    const roleGeometry = await rolesTable.evaluate((table) => {
+      const cells = [...table.querySelectorAll("tbody td")].map((cell) => {
+        const rect = cell.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top };
+      });
+      return {
+        cells,
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        tableWidth: table.getBoundingClientRect().width,
+      };
+    });
+    expect(roleGeometry.cells).toHaveLength(2);
+    expect(roleGeometry.cells[0].top).toBe(roleGeometry.cells[1].top);
+    expect(roleGeometry.cells[0].left).not.toBe(roleGeometry.cells[1].left);
+    expect(roleGeometry.cells.every((cell) => cell.right <= viewport)).toBe(
+      true,
+    );
+    expect(roleGeometry.tableWidth).toBeLessThanOrEqual(viewport);
+    expect(roleGeometry.documentWidth).toBe(viewport);
+    const roleTextStyles = await rolesTable
+      .locator("th, td, li")
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          let parent: Element | null = element;
+          let background = "rgb(255, 255, 255)";
+          while (parent) {
+            const backgroundColor = getComputedStyle(parent).backgroundColor;
+            if (
+              backgroundColor !== "transparent" &&
+              !backgroundColor.endsWith(", 0)")
+            ) {
+              background = backgroundColor;
+              break;
+            }
+            parent = parent.parentElement;
+          }
+          const style = getComputedStyle(element);
+          return {
+            background,
+            color: style.color,
+            fontSize: Number.parseFloat(style.fontSize),
+          };
+        }),
+      );
+    for (const text of roleTextStyles) {
+      expect(text.fontSize).toBeGreaterThanOrEqual(16);
+      expect(contrastRatio(text.color, text.background)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  }
   const faq = page.locator("dl.pr-faq");
   const gaps = await faq.evaluate((element) => {
     const children = [...element.children] as HTMLElement[];
@@ -380,6 +455,16 @@ test("validates partner form and displays relay success and failure", async ({
   await guardBrowserTraffic(page, requests);
   await openPartnerPageFromFooter(page);
   await page.locator("#partner-submit").scrollIntoViewIfNeeded();
+  const optionalPhoneLabel = page.locator('label[for="phone"]');
+  await expect(optionalPhoneLabel).toHaveText("電話番号任意");
+  await expect(optionalPhoneLabel.locator("span")).toHaveCount(1);
+  await expect(optionalPhoneLabel.locator("span")).toHaveText("任意");
+  const optionalDetailLabel = page.locator('label[for="detail"]');
+  await expect(optionalDetailLabel).toHaveText(
+    "ご紹介いただけそうなお客様やご相談の内容任意",
+  );
+  await expect(optionalDetailLabel.locator("span")).toHaveCount(1);
+  await expect(optionalDetailLabel.locator("span")).toHaveText("任意");
   await page.locator("#partner-submit").click();
   await expect(page.locator("#partner-status")).toBeHidden();
   expect(requests).toHaveLength(0);
