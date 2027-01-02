@@ -20,7 +20,9 @@ export function ArticleList({ items, showKind = false }: ArticleListProps) {
               {articleKindLabels[item.kind]}
             </span>
           )}
-          <a href={item.url}>{item.title}</a>
+          <a href={item.url}>
+            <h2>{item.title}</h2>
+          </a>
           {item.authorName && (
             <span className="article-author">{item.authorName}</span>
           )}
