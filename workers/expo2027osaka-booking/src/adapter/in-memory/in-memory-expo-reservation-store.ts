@@ -1,16 +1,22 @@
 import type { InterviewReservation } from "../../domain/interview-reservation.ts";
 import type {
+  TicketHourlyEventCount,
+  TicketHourlyEventKind,
+} from "../../domain/hourly-metrics.ts";
+import type {
   ExpoReservationStore,
   InsertReservationOutcome,
 } from "../../usecase/ports.ts";
 
 type StoredBenefitKey = { keyHash: string; ticketCode: string };
+type StoredHourlyEvent = { hourIso: string; kind: TicketHourlyEventKind; ticketCode: string };
 
 export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
   listAllReservations(): InterviewReservation[];
 } => {
   const reservations = new Map<string, InterviewReservation>();
   const benefitKeys: StoredBenefitKey[] = [];
+  const hourlyEvents = new Map<string, StoredHourlyEvent>();
 
   const benefitSeatsTaken = () =>
     [...reservations.values()].filter((reservation) => reservation.benefitApplied).length;
@@ -73,6 +79,22 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
       for (let index = benefitKeys.length - 1; index >= 0; index--) {
         if (benefitKeys[index].ticketCode === ticketCode) benefitKeys.splice(index, 1);
       }
+    },
+    recordTicketHourlyEvent: ({ hourIso, kind, ticketCode }) => {
+      hourlyEvents.set(`${hourIso}|${kind}|${ticketCode}`, { hourIso, kind, ticketCode });
+    },
+    countTicketHourlyEvents: () => {
+      const counts = new Map<string, TicketHourlyEventCount>();
+      for (const event of hourlyEvents.values()) {
+        const key = `${event.hourIso}|${event.kind}`;
+        const current = counts.get(key);
+        if (current === undefined) {
+          counts.set(key, { hourIso: event.hourIso, kind: event.kind, count: 1 });
+        } else {
+          current.count += 1;
+        }
+      }
+      return [...counts.values()];
     },
   };
 };

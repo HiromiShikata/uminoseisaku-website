@@ -1,5 +1,9 @@
 import type { BusyInterval } from "../domain/interview-slot.ts";
 import type { InterviewReservation } from "../domain/interview-reservation.ts";
+import type {
+  TicketHourlyEventCount,
+  TicketHourlyEventKind,
+} from "../domain/hourly-metrics.ts";
 
 export class InterviewCalendarAuthError extends Error {
   constructor(readonly code: string) {
@@ -37,6 +41,12 @@ export type ExpoReservationStore = {
   }): void;
   releasePendingReservation(ticketCode: string): void;
   releaseStalePendingReservations(cutoffIso: string): void;
+  recordTicketHourlyEvent(input: {
+    hourIso: string;
+    kind: TicketHourlyEventKind;
+    ticketCode: string;
+  }): void;
+  countTicketHourlyEvents(): TicketHourlyEventCount[];
 };
 
 export type CreateInterviewEventInput = {

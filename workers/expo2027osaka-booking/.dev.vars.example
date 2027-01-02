@@ -7,3 +7,4 @@ GOOGLE_CALENDAR_API_BASE=http://127.0.0.1:8799/calendar/v3
 GOOGLE_OAUTH_CLIENT_ID=local-fake-client
 GOOGLE_OAUTH_CLIENT_SECRET=local-fake-client-secret
 GOOGLE_OAUTH_REFRESH_TOKEN=local-fake-refresh-token
+HOURLY_METRICS_READ_KEY=replace-with-a-local-random-value

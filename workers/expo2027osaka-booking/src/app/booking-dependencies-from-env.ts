@@ -62,5 +62,6 @@ export const bookingDependenciesFromEnv = (input: {
     config: bookingConfig,
     applicants: applicantRoles,
     hostEmails: interview.hostEmails,
+    hourlyMetricsReadKey: env.HOURLY_METRICS_READ_KEY,
   };
 };

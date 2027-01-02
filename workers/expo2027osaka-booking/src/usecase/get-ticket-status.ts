@@ -4,6 +4,7 @@ import {
 } from "../domain/benefit.ts";
 import type { InterviewReservation } from "../domain/interview-reservation.ts";
 import { pendingCutoffIso } from "../domain/interview-slot.ts";
+import { hourIsoOf } from "../domain/hourly-metrics.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 
@@ -22,6 +23,11 @@ export const getTicketStatus = async (
 ): Promise<TicketStatusResult> => {
   const ticket = await verifyTicketCode(ticketText, deps.ticketSigningKey);
   if (ticket === null) return { kind: "invalid" };
+  deps.store.recordTicketHourlyEvent({
+    hourIso: hourIsoOf(deps.clock.nowEpochMilliseconds()),
+    kind: "qr-opened",
+    ticketCode: ticket.ticketCode,
+  });
   deps.store.releaseStalePendingReservations(
     pendingCutoffIso(deps.clock.nowEpochMilliseconds(), deps.config),
   );
