@@ -47,6 +47,12 @@ describe("blog article schema", () => {
     ).toEqual(["imageAlt"]);
   });
 
+  it("rejects imageAlt without an image, as a mistyped article", () => {
+    expect(
+      issuePaths({ ...validBlog, imageAlt: "A fictional alt text" }),
+    ).toEqual(["image"]);
+  });
+
   it("rejects an image whose file does not exist", () => {
     expect(
       issuePaths({

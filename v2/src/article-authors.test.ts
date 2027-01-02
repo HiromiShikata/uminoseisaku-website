@@ -22,6 +22,12 @@ describe("article author registry", () => {
     expect(articleAuthorIds).toContain("hiromi-shikata");
   });
 
+  it("names the self-introduction article hiromi-shikata", () => {
+    expect(articleAuthorById("hiromi-shikata")?.profileSlug).toBe(
+      "hiromi-shikata",
+    );
+  });
+
   it("returns undefined for an unregistered id", () => {
     expect(articleAuthorById("unregistered-author")).toBeUndefined();
     expect(articleAuthorById(undefined)).toBeUndefined();
