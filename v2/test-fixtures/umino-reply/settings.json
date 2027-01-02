@@ -1,0 +1,12 @@
+{
+  "plan": {
+    "name": "テスト用プラン",
+    "monthlyPriceTaxIncluded": "テスト用 0円",
+    "includedCallVolume": "テスト用 0件",
+    "overageCharge": "テスト用 0円"
+  },
+  "applicationUrl": "https://example.com/umino-reply/apply",
+  "termsUrl": "https://example.com/umino-reply/terms",
+  "privacyPolicyUrl": "https://example.com/umino-reply/privacy",
+  "commercialTransactionsUrl": "https://example.com/umino-reply/tokushoho"
+}

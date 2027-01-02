@@ -201,3 +201,40 @@ jobs:
           UMINO_PLAYWRIGHT_ARTICLES_ON: "1"
           UMINO_PLAYWRIGHT_SITE_DIRECTORY: ../_site-articles-on
         run: npx playwright test e2e/article-pages-flag-on.spec.ts
+
+  umino-reply-flag-on:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: 'npm'
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Build Astro site with the umino-reply page published from test settings
+        working-directory: v2
+        run: UMINO_REPLY_PUBLISHED=1 UMINO_REPLY_SETTINGS_FIXTURE=./test-fixtures/umino-reply/settings.json UMINO_ARTICLES_ENABLED=true npx astro build --outDir ../_site-umino-reply-on
+
+      - name: Install Chromium
+        working-directory: v2
+        run: npx playwright install --with-deps chromium
+
+      - name: Run flag-on umino-reply e2e tests at 375px and 1440px
+        working-directory: v2
+        env:
+          E2E_UMINO_REPLY_FLAG_ON: "1"
+          UMINO_PLAYWRIGHT_SITE_DIRECTORY: ../_site-umino-reply-on
+        run: npx playwright test e2e/umino-reply-flag-on.spec.ts

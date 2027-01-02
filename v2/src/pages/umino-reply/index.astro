@@ -1,0 +1,270 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/browser-defaults.css";
+import "../../styles/lp-umino-reply.css";
+import { uminoReplySettings as settings } from "../../../umino-reply-flag.mjs";
+
+const pageTitle = "電話に出られないとき、AI が用件を聞いておきます";
+const pageDescription =
+  "今の電話番号のまま、電話に出られないときだけ AI が用件、会社名、お名前、折り返し先を聞き取り、メールやチャットでお知らせします。";
+const answerRules = [
+  {
+    audience: "全員",
+    example: "営業時間と所在地",
+  },
+  {
+    audience: "特定の会社",
+    example: "取引先向けの請求の案内",
+  },
+  {
+    audience: "特定の業種",
+    example: "業界向けの資料の案内",
+  },
+];
+const features = [
+  {
+    title: "用件の聞き取り",
+    text: "用件、会社名、お名前、折り返し先を聞き取ります。",
+    icon: "M4 5h16v11H9l-5 4z",
+  },
+  {
+    title: "登録した内容だけに回答",
+    text: "登録していない内容は答えず、折り返しを伝えます。",
+    icon: "M5 12l4 4 10-10",
+  },
+  {
+    title: "全通話の録音と文字起こし",
+    text: "全通話を録音し、文字起こしして管理画面で再生できます。",
+    icon: "M12 4a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4zM5 12a7 7 0 0 0 14 0",
+  },
+  {
+    title: "メール、Slack、Microsoft Teams、Google Chat へ通知",
+    text: "聞き取った内容を、使っている連絡手段にすぐ届けます。",
+    icon: "M3 6h18v12H3zM3 6l9 7 9-7",
+  },
+];
+const faqs = [
+  {
+    question: "電話番号は変わりますか",
+    answer:
+      "変わりません。今の番号から転送します。転送先の番号は、会社の連絡先として公表できません。",
+  },
+  {
+    question: "登録していないことを聞かれたら",
+    answer: "答えずに用件を聞き取り、折り返しをお伝えします。",
+  },
+  {
+    question: "録音は聞けますか",
+    answer: "管理画面で全通話を再生できます。",
+  },
+  {
+    question: "社外に答えたくない内容は",
+    answer:
+      "内容ごとに答える相手を選べます。相手の会社は、発信番号と登録番号の一致だけで決めます。番号が非通知か未登録なら、限定した内容は AI に渡しません。",
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} ga4={true}>
+  <!-- prettier-ignore -->
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="product">
+          UMINO Reply <span>AI 電話受付</span>
+        </p>
+        <h1>
+          <span class="nowrap">電話に出られないとき、</span><br />AI が用件を聞いておきます
+        </h1>
+        <p class="lead">
+          用件、会社名、お名前、折り返し先を聞き取り、メールやチャットでお知らせします。番号は今のままです。
+        </p>
+        <div class="buttons">
+          <a
+            class="btn"
+            href={settings.applicationUrl}
+            data-cta-id="umino-reply-apply"
+          >
+            申し込む
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="example" aria-labelledby="example-title">
+      <div class="wrap">
+        <h2 id="example-title">会話の例と届く通知の例</h2>
+        <div class="example-grid">
+          <div class="call-example">
+            <p class="example-note">会話の例（架空の会社と名前です）</p>
+            <ol class="call-flow">
+              <li>
+                <span class="speaker">受付</span>
+                お電話ありがとうございます。AI が受け付け、録音します。ご用件をお聞かせください。
+              </li>
+              <li>
+                <span class="speaker">発信者</span>
+                見積りの相談をしたいのですが。
+              </li>
+              <li>
+                <span class="speaker">受付</span>
+                会社名、お名前、折り返し先を確認させてください。サンプル株式会社の田中太郎様、090-0000-0000 でよろしいでしょうか。
+              </li>
+              <li>
+                <span class="speaker">発信者</span>
+                はい、それで結構です。
+              </li>
+              <li>
+                <span class="speaker">受付</span>
+                担当の者から折り返しご連絡します。
+              </li>
+            </ol>
+          </div>
+          <div class="notice-example">
+            <p class="example-note">届く通知の例（架空の内容です）</p>
+            <dl class="notice-card">
+              <div>
+                <dt>用件</dt>
+                <dd>見積りの相談</dd>
+              </div>
+              <div>
+                <dt>会社名</dt>
+                <dd>サンプル株式会社</dd>
+              </div>
+              <div>
+                <dt>お名前</dt>
+                <dd>田中 太郎</dd>
+              </div>
+              <div>
+                <dt>折り返し先</dt>
+                <dd>090-0000-0000</dd>
+              </div>
+              <div>
+                <dt>時刻</dt>
+                <dd>2027年1月4日 10:12</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">できること</h2>
+        <ul class="feature-list">
+          {
+            features.map((feature) => (
+              <li class="feature">
+                <span class="feature-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28">
+                    <path d={feature.icon} fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <h3>{feature.title}</h3>
+                <p>{feature.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="audience" aria-labelledby="audience-title">
+      <div class="wrap">
+        <h2 id="audience-title">答える相手の選び方</h2>
+        <p>内容ごとに、答える相手を全員、特定の会社、特定の業種から選べます。</p>
+        <table class="audience-table">
+          <thead>
+            <tr>
+              <th scope="col">答える相手</th>
+              <th scope="col">内容の例</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              answerRules.map((rule) => (
+                <tr>
+                  <th scope="row">{rule.audience}</th>
+                  <td>{rule.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <div class="wrap">
+        <h2 id="steps-title">始め方</h2>
+        <ol class="step-list">
+          <li><span class="step-no">1</span>申し込む</li>
+          <li><span class="step-no">2</span>今の電話番号から転送を設定する</li>
+          <li><span class="step-no">3</span>AI が電話を受ける</li>
+        </ol>
+        <p class="step-note">転送の設定方法と転送中の通話料は、ご契約中の電話会社の条件によります。</p>
+      </div>
+    </section>
+
+    <section class="pricing" aria-labelledby="pricing-title">
+      <div class="wrap">
+        <h2 id="pricing-title">料金</h2>
+        <dl class="price-table">
+          <div>
+            <dt>プラン名</dt>
+            <dd>{settings.plan.name}</dd>
+          </div>
+          <div>
+            <dt>月額（税込）</dt>
+            <dd>{settings.plan.monthlyPriceTaxIncluded}</dd>
+          </div>
+          <div>
+            <dt>含まれる通話の量</dt>
+            <dd>{settings.plan.includedCallVolume}</dd>
+          </div>
+          <div>
+            <dt>超えた分の料金</dt>
+            <dd>{settings.plan.overageCharge}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title">よくある質問</h2>
+        <dl class="faq-list">
+          {
+            faqs.map((faq) => (
+              <div class="faq-item">
+                <dt>{faq.question}</dt>
+                <dd>{faq.answer}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="apply" aria-labelledby="apply-title">
+      <div class="wrap">
+        <h2 id="apply-title">UMINO Reply を始める</h2>
+        <div class="buttons">
+          <a
+            class="btn"
+            href={settings.applicationUrl}
+            data-cta-id="umino-reply-apply-bottom"
+          >
+            申し込む
+          </a>
+        </div>
+        <nav class="legal-links" aria-label="規約と表示">
+          <a href={settings.termsUrl}>利用規約</a>
+          <a href={settings.privacyPolicyUrl}>プライバシーポリシー</a>
+          <a href={settings.commercialTransactionsUrl}>特定商取引法に基づく表示</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
