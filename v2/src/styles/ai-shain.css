@@ -8,7 +8,6 @@
   padding: 48px 0 80px;
 }
 .ai-hero {
-  border-top: 1px solid #111;
   border-bottom: 1px solid #111;
   padding: 72px 0;
 }
@@ -272,7 +271,8 @@ th[colspan] {
 }
 .resume-wrap {
   width: min(900px, calc(100% - 32px));
-  margin: 40px auto 80px;
+  margin: 0 auto 80px;
+  padding-top: 40px;
 }
 .resume-paper {
   padding: 44px 52px;
@@ -305,8 +305,7 @@ th[colspan] {
   flex-direction: column;
   border: 1px solid #111;
 }
-.identity-lines > .resume-field,
-.identity-lines > .resume-meta {
+.identity-lines > .resume-field {
   flex: 1;
 }
 .resume-field {
@@ -317,10 +316,9 @@ th[colspan] {
   padding: 8px 10px;
   border-bottom: 1px solid #111;
 }
-.resume-field span,
-.resume-meta span {
+.resume-field span {
   display: inline-block;
-  min-width: 70px;
+  width: 4.5em;
   font-size: 12px;
 }
 .resume-field p {
@@ -329,14 +327,6 @@ th[colspan] {
 }
 .name-field p {
   font-size: 23px;
-}
-.resume-meta {
-  display: flex;
-}
-.resume-meta p {
-  flex: 1;
-  margin: 0;
-  padding: 8px 10px;
 }
 .resume-photo {
   width: 150px;
@@ -385,8 +375,9 @@ th[colspan] {
 .full-block > div {
   margin-top: 12px;
 }
-.full-block table th:first-child {
-  width: 110px;
+.resume-block .history-table th:first-child {
+  width: 8.5em;
+  white-space: nowrap;
 }
 .full-block small,
 .exam-block small {
@@ -415,6 +406,15 @@ th[colspan] {
 .exam-block td small {
   margin: 0;
   font-size: 12px;
+}
+.exam-table thead th:nth-child(1) {
+  width: 32%;
+}
+.exam-table thead th:nth-child(2) {
+  width: 50%;
+}
+.exam-table thead th:nth-child(3) {
+  width: 18%;
 }
 .personal-fields > div p {
   margin: 0;
@@ -487,14 +487,21 @@ th[colspan] {
     padding: 3px 0;
     border: 0;
   }
-  .duties-section th::before {
-    content: "職種：";
+  .duties-section th {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .duties-section td::before {
+    display: block;
+    color: #595959;
+    font-size: 12px;
+    font-weight: 500;
   }
   .duties-section td:nth-child(2)::before {
-    content: "業務：";
+    content: "業務";
   }
   .duties-section td:nth-child(3)::before {
-    content: "貴社でご確認いただくこと：";
+    content: "貴社でご確認いただくこと";
   }
   .cost-row {
     grid-template-columns: 1fr auto;
@@ -510,7 +517,7 @@ th[colspan] {
   }
   .resume-wrap {
     width: calc(100% - 12px);
-    margin-top: 14px;
+    padding-top: 16px;
   }
   .resume-paper {
     padding: 22px 12px;
@@ -527,22 +534,12 @@ th[colspan] {
     height: 149px;
   }
   .resume-field {
-    padding: 6px;
-    min-height: 34px;
-  }
-  .resume-field span,
-  .resume-meta span {
-    min-width: 0;
-    margin-right: 5px;
+    padding: 4px 6px;
+    min-height: 0;
+    line-height: 1.4;
   }
   .name-field p {
     font-size: 19px;
-  }
-  .resume-meta {
-    display: block;
-  }
-  .resume-meta p {
-    padding: 5px 6px;
   }
   .resume-block {
     grid-template-columns: 1fr;
@@ -558,11 +555,14 @@ th[colspan] {
   .resume-block table {
     table-layout: fixed;
   }
+  .resume-block .history-table {
+    table-layout: auto;
+  }
   .resume-block table th {
     width: 32%;
   }
-  .full-block table th:first-child {
-    width: auto;
+  .duties-table th:first-child {
+    width: 9em;
     white-space: nowrap;
   }
   .resume-document-title h2 {

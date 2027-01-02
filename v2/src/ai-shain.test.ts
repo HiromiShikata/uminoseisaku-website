@@ -168,3 +168,56 @@ describe("AI employee service pages", () => {
     );
   });
 });
+
+describe("AI employee resume text corrections", () => {
+  it("writes each graduation row with the school and faculty", async () => {
+    for (const person of applicants) {
+      const [enrolled, graduated] = person.history;
+      expect(enrolled.text).toMatch(/ 入学$/);
+      expect(graduated.text).toBe(enrolled.text.replace(/ 入学$/, " 卒業"));
+      const text = visibleText(
+        await builtPage(`ai-shain/${person.slug}/index.html`),
+      );
+      expect(text).toContain(graduated.text);
+      expect(text).not.toContain("同 卒業");
+    }
+  });
+
+  it("ends each employment history with an undated 現在に至る row", async () => {
+    for (const person of applicants) {
+      expect(person.history.at(-1)).toEqual({ date: "", text: "現在に至る" });
+      const html = await builtPage(`ai-shain/${person.slug}/index.html`);
+      const document = new DOMParser().parseFromString(html, "text/html");
+      const rows = [...document.querySelectorAll(".history-table tbody tr")];
+      const last = rows.at(-2);
+      expect(last?.querySelector("th")?.textContent?.trim()).toBe("");
+      expect(last?.querySelector("td")?.textContent?.trim()).toBe("現在に至る");
+    }
+  });
+
+  it("lists only the 2022 job for 三輪 朔", () => {
+    const person = applicants.find(
+      (candidate) => candidate.slug === "sales-admin",
+    )!;
+    expect(person.history.slice(2)).toEqual([
+      { date: "2022年4月", text: "建材商社（従業員140名）入社 営業部に配属" },
+      { date: "", text: "現在に至る" },
+    ]);
+    expect(person.summary).toBe(
+      "建材商社の営業部で営業事務を担当しています。受注一覧の作成から始め、3年目からは見積書の作成も受け持ち、現在は複数の営業担当の納期確認も担当しています。",
+    );
+    expect(person.motivation).toContain(
+      "受注から見積書の作成、納期の回答まで、通して担当する仕事を希望しています。",
+    );
+  });
+
+  it("states the accounting result without overstating it", () => {
+    const person = applicants.find(
+      (candidate) => candidate.slug === "accounting",
+    )!;
+    expect(person.pr).toContain(
+      "調査内容は締め日の前に経理責任者へ報告しており、貴社の月次集計でも、差異の原因を確かめてから締める処理に努めます。",
+    );
+    expect(person.pr).not.toContain("差異を残さない");
+  });
+});

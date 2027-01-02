@@ -42,14 +42,13 @@ const employment = person.history.slice(2);
             <span>氏名</span>
             <p>{person.name}</p>
           </div>
-          <div class="resume-meta">
-            <p>
-              <span>年齢</span>満27歳
-            </p>
-            <p>
-              <span>希望職種</span>
-              {person.role}
-            </p>
+          <div class="resume-field">
+            <span>年齢</span>
+            <p>満27歳</p>
+          </div>
+          <div class="resume-field">
+            <span>希望職種</span>
+            <p>{person.role}</p>
           </div>
         </div>
         <img
@@ -65,7 +64,7 @@ const employment = person.history.slice(2);
       <section class="resume-block full-block history-block">
         <h2>学歴・職歴</h2>
         <div>
-          <table>
+          <table class="history-table">
             <tbody>
               <tr>
                 <th colspan="2">学歴</th>
@@ -105,7 +104,7 @@ const employment = person.history.slice(2);
       </section>
       <section class="resume-block">
         <h2>担当業務</h2>
-        <table>
+        <table class="duties-table">
           <tbody>
             {person.duties.map((duty) => (
               <tr>
@@ -135,7 +134,7 @@ const employment = person.history.slice(2);
       <section class="resume-block exam-block">
         <h2>実技試験の結果</h2>
         <div>
-          <table>
+          <table class="exam-table">
             <thead>
               <tr>
                 <th>課題</th>
