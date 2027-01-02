@@ -12,6 +12,10 @@ type Story = StoryObj<typeof SiteHeader>;
 
 export const Default: Story = {};
 
+export const LogoOnly: Story = {
+  args: { logoOnly: true },
+};
+
 export const WithPublicArticles: Story = {
   args: { publicWorks: true, publicNews: true },
 };

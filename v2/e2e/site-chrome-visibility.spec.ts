@@ -81,6 +81,12 @@ test.describe("common site chrome", () => {
       for (const viewportSize of viewportSizes) {
         await page.setViewportSize(viewportSize);
         await page.goto(path, { waitUntil: "domcontentloaded" });
+        if (path === "/guide/ai/index.html") {
+          await expect(page.locator("header.site-header")).toHaveCount(0);
+          await expect(page.locator("footer.site-footer")).toHaveCount(1);
+          await expect(page.locator("footer.site-footer a")).toHaveCount(0);
+          continue;
+        }
         await expect(
           page.locator("header.site-header").filter({ visible: true }),
         ).toHaveCount(1);

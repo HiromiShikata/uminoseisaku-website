@@ -1,475 +1,593 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ENTRY_IDS } from "../../docs/guide/ai/lead-form.js";
 import {
   SURVEY_OPTIONS,
   THANKS_DOWNLOAD_DELAY_MS,
-  buildSurveyFields,
-  createSurveyChangeHandler,
   initThanksPage,
-  readLeadSession,
-  startDownloadCountdown,
 } from "../../docs/guide/ai/thanks.js";
 
-const pageUrl = "https://uminoseisaku.com/guide/ai/thanks.html";
-const sessionId = "session-123";
-const relayUrl =
-  "https://script.google.com/macros/s/AKfycbzrl9R462XH1-QRWkArmJ8YXPCNeqscDQF9_NBdRmA7CcRJO0qdcsUZPRdi5SIgdegC/exec?path=google-forms/submissions";
-const acceptedResponse = () =>
-  new Response(JSON.stringify({ result: "ok" }), { status: 200 });
+declare module "../../docs/guide/ai/thanks.js" {
+  export function createBookingHandler(options: {
+    fetchImpl: typeof fetch;
+    session: {
+      sessionId: string;
+      company: string;
+      name: string;
+      email: string;
+      bookingToken: string;
+    };
+  }): (slot: { start: string; end: string }) => Promise<unknown>;
+}
+
 const session = {
-  sessionId,
-  company: "株式会社テスト",
-  name: "山田 太郎",
-  title: "担当者",
+  sessionId: "session-123",
+  company: "テスト株式会社",
+  name: "山田太郎",
   email: "taro@example.com",
-  utm: {
-    utm_source: "meta",
-    utm_medium: "paid",
-    utm_campaign: "ai",
-    utm_content: "video1",
-  },
+  bookingToken: "booking-token-for-test",
 };
+const slots = [
+  { start: "2027-01-05T04:00:00.000Z", end: "2027-01-05T04:30:00.000Z" },
+  { start: "2027-01-06T04:00:00.000Z", end: "2027-01-06T04:30:00.000Z" },
+  { start: "2027-01-07T04:00:00.000Z", end: "2027-01-07T04:30:00.000Z" },
+  { start: "2027-01-08T04:00:00.000Z", end: "2027-01-08T04:30:00.000Z" },
+];
 
-function fieldsFromCall(fetchMock: ReturnType<typeof vi.fn>, index = 0) {
-  return Object.fromEntries(
-    Object.entries(
-      JSON.parse(String(fetchMock.mock.calls[index][1].body)).fields,
-    ),
-  );
+function buildDom() {
+  document.body.innerHTML = `<main><h1>資料準備中です。</h1><p>準備完了まで少々お待ちください。</p><h2>無料相談（30分・オンライン）</h2><p>お客様の課題をお伺いし、一番大きな課題を1つ解消します。</p><p id="week-message"></p><div id="slots"></div><form id="survey-form">${SURVEY_OPTIONS.map((option) => `<label><input type="checkbox" name="survey-option" value="${option}">${option}</label>`).join("")}</form><button id="download-slot" disabled>ダウンロードリンク生成中</button><a id="web-version-link" hidden>Webページ版で読む</a></main>`;
+  return document.getElementById("slots")!;
 }
 
-function buildThanksDom() {
-  document.body.innerHTML = `
-    <form id="survey-form">
-      ${SURVEY_OPTIONS.map(
-        (option) =>
-          `<label><input type="checkbox" name="survey-option" value="${option}">${option}</label>`,
-      ).join("")}
-    </form>
-    <button type="button" id="download-slot" disabled>ダウンロードの準備中…</button>
-    <a id="web-version-link" href="guide-7k2f9.html" hidden>Webページ版で読む</a>
-  `;
-  return {
-    form: document.getElementById("survey-form") as HTMLFormElement,
-    slot: document.getElementById("download-slot") as HTMLButtonElement,
-    webLink: document.getElementById("web-version-link") as HTMLAnchorElement,
-  };
+function response(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
 }
 
-describe("thanks constants and countdown", () => {
-  it("exports the contract delay and survey labels in order", () => {
-    expect(THANKS_DOWNLOAD_DELAY_MS).toBe(60000);
-    expect(SURVEY_OPTIONS).toEqual([
-      "どの業務から生成AIを使えばよいか分からない",
-      "ChatGPTなどを試したが、業務に定着しない",
-      "情報漏えいなど、安全面のルールが決められない",
-      "費用の目安が分からない",
-      "今使っているシステムや表計算とつなげたい",
-      "社内に進められる人がいない",
-      "相談できる開発会社が見つからない",
-      "その他",
-    ]);
-  });
-
-  it("keeps the disabled slot until one minute, then creates the download link", () => {
-    vi.useFakeTimers();
-    try {
-      const { slot, webLink } = buildThanksDom();
-      startDownloadCountdown({ slot, webLink });
-      expect(slot.disabled).toBe(true);
-      expect(slot.textContent).toBe("ダウンロードの準備中…");
-      expect(webLink.hidden).toBe(true);
-      vi.advanceTimersByTime(59999);
-      expect(document.getElementById("download-slot")).toBe(slot);
-      expect(webLink.hidden).toBe(true);
-      vi.advanceTimersByTime(1);
-      const link = document.getElementById("download-slot");
-      expect(link?.tagName).toBe("A");
-      expect(link?.className).toBe("guide-button");
-      expect(link?.textContent).toBe("ダウンロード");
-      expect((link as HTMLAnchorElement).href).toMatch(/guide-7k2f9\.pdf$/);
-      expect((link as HTMLAnchorElement).download).toBe("");
-      expect(webLink.hidden).toBe(false);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
-
-describe("survey fields and change handler", () => {
-  it("posts one complete checked survey event", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(acceptedResponse());
-    const clock = () => new Date("2026-11-29T12:00:00.000Z");
-    const handler = createSurveyChangeHandler({
-      fetchImpl: fetchMock,
-      clock,
-      sessionId,
-      session: null,
-      pageUrl,
-      search: "",
-    });
-    await handler({
-      option: "費用の目安が分からない",
-      checked: true,
-      selectedOptions: ["費用の目安が分からない"],
-    });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe(relayUrl);
-    expect(fetchMock.mock.calls[0][1]).toMatchObject({
-      method: "POST",
-    });
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).formId).toBe(
-      "1FAIpQLSeuZ0kH7Cw_NE2MslbEee9Qb59DUYhbOQQEQYGF3BU1BOUNdQ",
+describe("AI guide thank-you booking", () => {
+  it("uses the slots relay and renders at most five Japan-time booking buttons", async () => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    expect(module).toHaveProperty("postConsultationSlots");
+    expect(module).toHaveProperty("postConsultationBooking");
+    const fetchMock = vi.fn().mockResolvedValue(
+      response({
+        status: 200,
+        offeredWeek: { from: "2027-01-04", to: "2027-01-08" },
+        slots,
+      }),
     );
-    expect(fieldsFromCall(fetchMock)).toEqual({
-      [ENTRY_IDS.record_type]: "survey_click",
-      [ENTRY_IDS.session_id]: sessionId,
-      [ENTRY_IDS.survey_option]: "費用の目安が分からない",
-      [ENTRY_IDS.survey_checked]: "checked",
-      [ENTRY_IDS.survey_selected_all]: "費用の目安が分からない",
-      [ENTRY_IDS.clicked_at]: "2026-11-29T12:00:00.000Z",
-      [ENTRY_IDS.page_url]: pageUrl,
-    });
+    const result = await (
+      module as typeof module & { postConsultationSlots: Function }
+    ).postConsultationSlots(fetchMock);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("?path=consultation-slots"),
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(result.slots).toHaveLength(4);
+    expect(
+      new Date(result.slots[0].start).toLocaleString("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    ).toBe("13:00");
   });
 
-  it("posts unchecked changes and resolves while logging a rejected request", async () => {
-    const fetchMock = vi.fn().mockRejectedValue(new Error("network down"));
+  it("books once with sessionId and the application values, then replaces the list", async () => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    expect(module).toHaveProperty("createBookingHandler");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        response({ status: 201, start: slots[0].start, end: slots[0].end }),
+      );
+    const handler = module.createBookingHandler({
+      fetchImpl: fetchMock,
+      session,
+    });
+    await handler(slots[0]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("?path=consultation-bookings"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          sessionId: session.sessionId,
+          start: slots[0].start,
+          company: session.company,
+          name: session.name,
+          email: session.email,
+          bookingToken: session.bookingToken,
+        }),
+      }),
+    );
+  });
+
+  it("sends no booking request and shows the booking link when the application has no booking token", async () => {
+    const root = buildDom();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(response({ status: 200, slots }));
+    const { bookingToken: _omitted, ...withoutToken } = session;
+    initThanksPage({
+      document,
+      storage: {
+        getItem: vi.fn().mockReturnValue(JSON.stringify(withoutToken)),
+        setItem: vi.fn(),
+      },
+      fetchImpl: fetchMock,
+      clock: () => new Date("2027-01-01T00:00:00Z"),
+      search: "",
+      pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+      schedule: () => 0,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(root.querySelector("a")?.getAttribute("href")).toBe(
+      "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+    );
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      "booked",
+      { status: 201, start: slots[0].start, end: slots[0].end },
+      "confirmed",
+    ],
+    ["slot taken", { status: 409, slots }, "replacement"],
+    ["not accepting", { status: 403 }, "booking page"],
+  ])(
+    "renders the %s booking outcome from the body status",
+    async (caseName, body, expected) => {
+      const module = await import("../../docs/guide/ai/thanks.js");
+      expect(module).toHaveProperty("createBookingHandler");
+      expect(module).toHaveProperty("renderBookingResult");
+      const fetchMock = vi.fn().mockResolvedValue(response(body));
+      const handler = module.createBookingHandler({
+        fetchImpl: fetchMock,
+        session,
+      });
+      const result = (await handler(slots[0])) as {
+        status: number;
+        body: typeof body;
+      };
+      const root = buildDom();
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        await (
+          module as typeof module & { renderBookingResult: Function }
+        ).renderBookingResult({
+          root,
+          status: result.status,
+          body: result.body,
+          session,
+        });
+        if (expected === "confirmed") {
+          const dateTime = new Date(slots[0].start).toLocaleString("ja-JP", {
+            timeZone: "Asia/Tokyo",
+            dateStyle: "long",
+            timeStyle: "short",
+          });
+          expect(document.body.textContent).toContain(
+            `${dateTime} に予約を確定しました。`,
+          );
+          expect(document.body.textContent).toContain(
+            "参加用の URL は、藤山からメールでお送りします。",
+          );
+          expect(document.body.textContent).not.toContain(
+            "予約を取得できませんでした。",
+          );
+        }
+        if (expected === "replacement") {
+          expect(document.body.textContent).toContain(
+            "その枠は予約済みです。以下の空き枠からお選びください。",
+          );
+          expect(root.querySelectorAll("button.slot-button")).toHaveLength(
+            slots.length,
+          );
+        }
+        if (expected === "booking page") {
+          const bookingLink = root.querySelector("a.slot-button");
+          expect(bookingLink?.getAttribute("href")).toBe(
+            "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+          );
+          expect(bookingLink?.textContent).toBe("空き時刻を見て予約する");
+          expect(error).toHaveBeenCalled();
+        }
+      } finally {
+        error.mockRestore();
+      }
+    },
+  );
+
+  it.each([
+    [403, { status: 403 }, "空き時刻を見て予約する"],
+    [409, { status: 409, slots }, "空き枠"],
+    [500, { status: 500 }, "予約"],
+  ])("handles booking status %s", async (status, body, expected) => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    expect(module).toHaveProperty("renderBookingResult");
+    const root = buildDom();
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      const handler = createSurveyChangeHandler({
-        fetchImpl: fetchMock,
-        clock: () => new Date("2026-11-29T12:00:00.000Z"),
-        sessionId,
-        session: null,
-        pageUrl,
-        search: "",
-      });
-      await expect(
-        handler({ option: "その他", checked: false, selectedOptions: [] }),
-      ).resolves.toBeUndefined();
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(fieldsFromCall(fetchMock)[ENTRY_IDS.survey_checked]).toBe(
-        "unchecked",
-      );
-      expect(error).toHaveBeenCalled();
+      await (
+        module as typeof module & { renderBookingResult: Function }
+      ).renderBookingResult({ root, status, body, session });
+      expect(document.body.textContent).toContain(expected);
+      if (status === 403) {
+        expect(root.querySelector("a.slot-button")?.getAttribute("href")).toBe(
+          "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+        );
+      }
+      if (status === 403 || status === 500) expect(error).toHaveBeenCalled();
     } finally {
       error.mockRestore();
     }
   });
 
-  it.each([
-    [
-      "rejected by Google Forms",
-      new Response(
-        JSON.stringify({
-          result: "ng",
-          reason: "rejected-by-google-forms",
-          upstreamStatus: 200,
-        }),
-        { status: 200 },
-      ),
-    ],
-    ["relay HTTP error", new Response("", { status: 503 })],
-    ["invalid JSON", new Response("invalid", { status: 200 })],
-    ["network failure", new TypeError("network down")],
-  ])("shows retry and mail fallback for %s", async (_name, failure) => {
+  it("shows only the contract fields of a 201 body and announces the booking", async () => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    expect(module).toHaveProperty("renderBookingResult");
+    const root = buildDom();
+    await (
+      module as typeof module & { renderBookingResult: Function }
+    ).renderBookingResult({
+      root,
+      status: 201,
+      body: {
+        status: 201,
+        start: slots[0].start,
+        end: slots[0].end,
+        message: "<img src=x onerror=alert(1)>",
+      },
+      session,
+    });
+    expect(document.querySelector("img")).toBeNull();
+    expect(document.body.textContent).not.toContain(
+      "<img src=x onerror=alert(1)>",
+    );
+    expect(document.querySelector("[aria-live]")).not.toBeNull();
+    expect(document.body.textContent).not.toContain("Invalid Date");
+  });
+
+  it("clears the offered-week message after a 201 booking confirmation", async () => {
+    const module = await import("../../docs/guide/ai/thanks.js");
+    const root = buildDom();
+    const weekMessage = document.getElementById("week-message");
+    if (!weekMessage) throw new Error("Week message is missing");
+    weekMessage.textContent =
+      "今週は受付終了です。来週の空き時刻を表示しています。";
+
+    await (
+      module as typeof module & { renderBookingResult: Function }
+    ).renderBookingResult({
+      root,
+      status: 201,
+      body: { status: 201, start: slots[0].start, end: slots[0].end },
+      session,
+    });
+
+    expect(weekMessage.textContent).toBe("");
+  });
+});
+
+describe("AI guide thank-you fallbacks and recording", () => {
+  it("shows the booking page link and no slot request for a direct visit without an application", async () => {
+    const root = buildDom();
     const fetchMock = vi
       .fn()
-      .mockImplementationOnce(() =>
-        failure instanceof Error
-          ? Promise.reject(failure)
-          : Promise.resolve(failure),
-      )
-      .mockResolvedValueOnce(acceptedResponse());
-    buildThanksDom();
-    const handler = createSurveyChangeHandler({
+      .mockResolvedValue(response({ status: 200, slots }));
+    initThanksPage({
+      document,
+      storage: { getItem: vi.fn().mockReturnValue(null), setItem: vi.fn() },
       fetchImpl: fetchMock,
-      clock: () => new Date("2026-11-29T12:00:00.000Z"),
-      sessionId,
-      session,
-      pageUrl,
+      clock: () => new Date("2027-01-01T00:00:00Z"),
       search: "",
+      pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+      schedule: () => 0,
     });
-    await handler({
-      option: "その他",
-      checked: true,
-      selectedOptions: ["その他"],
-    });
-    const failureElement = document.querySelector<HTMLElement>(
-      '[data-survey-failure][role="alert"]',
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(root.querySelector("a")?.getAttribute("href")).toBe(
+      "https://calendar.app.google/ToZgJyJXy7GNN57M6",
     );
-    expect(failureElement?.textContent).toContain("再送");
-    expect(failureElement?.querySelector('a[href^="mailto:"]')).not.toBeNull();
-    (failureElement?.querySelector("button") as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-survey-failure][role="alert"]'),
-      ).toBeNull(),
-    );
+    expect(root.querySelector("a")?.textContent).toBe("空き時刻を見て予約する");
+    expect(root.querySelector("a")?.className).toBe("slot-button");
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(0);
   });
 
-  it.each([
-    {
-      session: { ...session },
-      search: "?utm_source=ignored",
-      expected: {
-        [ENTRY_IDS.company]: session.company,
-        [ENTRY_IDS.name]: session.name,
-        [ENTRY_IDS.title]: session.title,
-        [ENTRY_IDS.email]: session.email,
-        [ENTRY_IDS.utm_source]: "meta",
-        [ENTRY_IDS.utm_medium]: "paid",
-      },
-    },
-    {
-      session: null,
-      search: "?utm_source=google&utm_campaign=search",
-      expected: {
-        [ENTRY_IDS.utm_source]: "google",
-        [ENTRY_IDS.utm_campaign]: "search",
-      },
-    },
-  ])(
-    "builds fields with or without a lead session",
-    ({ session: currentSession, search, expected }) => {
-      const fields = buildSurveyFields({
-        option: "その他",
-        checked: true,
-        selectedOptions: [],
-        clickedAt: "2026-11-29T12:00:00.000Z",
-        pageUrl,
-        search,
-        sessionId,
-        session: currentSession,
-      });
-      expect(fields).toMatchObject(expected);
-      if (currentSession === null) {
-        expect(fields).not.toHaveProperty(ENTRY_IDS.company);
-        expect(fields).not.toHaveProperty(ENTRY_IDS.name);
-        expect(fields).not.toHaveProperty(ENTRY_IDS.title);
-        expect(fields).not.toHaveProperty(ENTRY_IDS.email);
-      }
-    },
-  );
-});
-
-describe("readLeadSession", () => {
-  it("returns null when storage is unavailable", () => {
-    expect(readLeadSession(null)).toBeNull();
-  });
-
-  it.each([
-    { value: JSON.stringify(session), expected: session },
-    { value: null, expected: null },
-    { value: "not-json", expected: null },
-    { value: JSON.stringify({ company: "会社" }), expected: null },
-  ])("reads $value", ({ value, expected }) => {
-    const storage = { getItem: vi.fn().mockReturnValue(value) };
-    expect(readLeadSession(storage)).toEqual(expected);
-  });
-
-  it("returns null when storage access fails", () => {
-    const storage = {
-      getItem: vi.fn(() => {
-        throw new Error("storage unavailable");
-      }),
-    };
-    let result: ReturnType<typeof readLeadSession> | Error;
+  it("records a slot-loading failure in GA4 and shows the booking page link", async () => {
+    window.dataLayer = [];
+    const root = buildDom();
+    const fetchMock = vi.fn().mockRejectedValue(new Error("network"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      result = readLeadSession(storage);
-    } catch (error) {
-      result = error as Error;
+      initThanksPage({
+        document,
+        storage: {
+          getItem: vi.fn().mockReturnValue(JSON.stringify(session)),
+          setItem: vi.fn(),
+        },
+        fetchImpl: fetchMock,
+        clock: () => new Date("2027-01-01T00:00:00Z"),
+        search: "",
+        pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+        schedule: () => 0,
+      });
+      await vi.waitFor(() =>
+        expect(root.querySelector("a")?.getAttribute("href")).toBe(
+          "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+        ),
+      );
+      expect(root.querySelector("a")?.textContent).toBe(
+        "空き時刻を見て予約する",
+      );
+      expect(root.querySelector("a")?.className).toBe("slot-button");
+      const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
+        (entry) => Array.from(entry),
+      );
+      expect(events).toContainEqual([
+        "event",
+        "consultation_slots_unavailable",
+        expect.objectContaining({ transport_type: "beacon" }),
+      ]);
+      expect(JSON.stringify(events)).not.toContain("taro@example.com");
+    } finally {
+      error.mockRestore();
     }
-    expect(result).toBeNull();
+  });
+
+  it("records a booking failure in GA4 with its status and shows the booking page link", async () => {
+    window.dataLayer = [];
+    const root = buildDom();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await (
+        await import("../../docs/guide/ai/thanks.js")
+      ).renderBookingResult({
+        root,
+        status: 403,
+        body: { status: 403 },
+        session,
+      });
+      expect(root.querySelector("a")?.getAttribute("href")).toBe(
+        "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+      );
+      expect(root.querySelector("a")?.textContent).toBe(
+        "空き時刻を見て予約する",
+      );
+      expect(root.querySelector("a")?.className).toBe("slot-button");
+      const events = Array.from(window.dataLayer as ArrayLike<unknown[]>).map(
+        (entry) => Array.from(entry),
+      );
+      expect(events).toContainEqual([
+        "event",
+        "consultation_booking_failed",
+        expect.objectContaining({ status: "403" }),
+      ]);
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("names the next week with 今週は受付終了です. and never says the slots are full", async () => {
+    const root = buildDom();
+    const storage = {
+      getItem: vi.fn().mockReturnValue(JSON.stringify(session)),
+      setItem: vi.fn(),
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      response({
+        status: 200,
+        offeredWeek: { from: "2099-01-05", to: "2099-01-09" },
+        slots,
+      }),
+    );
+    initThanksPage({
+      document,
+      storage,
+      fetchImpl: fetchMock,
+      clock: () => new Date("2027-01-01T00:00:00Z"),
+      search: "",
+      pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+      schedule: () => 0,
+    });
+    await vi.waitFor(() =>
+      expect(document.getElementById("week-message")?.textContent).toContain(
+        "今週は受付終了です。",
+      ),
+    );
+    expect(document.body.textContent).not.toContain("満席");
+    expect(document.body.textContent).not.toContain("埋まり");
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(
+      slots.length,
+    );
   });
 });
 
-describe("initThanksPage", () => {
-  it("starts the countdown and wires survey changes without storage", async () => {
+describe("AI guide thank-you page", () => {
+  it("updates the heading and lead after the download countdown fires", () => {
     vi.useFakeTimers();
     try {
-      const { form, webLink } = buildThanksDom();
-      const fetchMock = vi.fn().mockResolvedValue(acceptedResponse());
-      expect(() =>
-        initThanksPage({
-          document,
-          storage: null,
-          fetchImpl: fetchMock,
-          clock: () => new Date("2026-11-29T12:00:00.000Z"),
-          search: "",
-          pageUrl,
-          cryptoImpl: { randomUUID: () => sessionId },
-        }),
-      ).not.toThrow();
-      const input = form.querySelector<HTMLInputElement>(
-        "input[name=survey-option]",
-      )!;
-      input.checked = true;
-      input.dispatchEvent(new Event("change"));
-      await Promise.resolve();
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(webLink.hidden).toBe(true);
-      vi.advanceTimersByTime(60000);
-      expect(document.getElementById("download-slot")?.tagName).toBe("A");
-      expect(webLink.hidden).toBe(false);
+      buildDom();
+      initThanksPage({
+        document,
+        storage: null,
+        fetchImpl: vi.fn(),
+        clock: () => new Date("2027-01-01T00:00:00Z"),
+        search: "",
+        pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+        cryptoImpl: { randomUUID: () => "session-1" },
+      });
+
+      vi.advanceTimersByTime(THANKS_DOWNLOAD_DELAY_MS);
+
+      expect(document.querySelector("main h1")?.textContent).toBe(
+        "資料の準備ができました。",
+      );
+      expect(document.querySelector("main h1 + p")?.textContent).toBe(
+        "下のボタンからダウンロードできます。",
+      );
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("sends changes in DOM order with the current selected labels", async () => {
-    const { form, slot, webLink } = buildThanksDom();
-    const storage = { getItem: vi.fn().mockReturnValue(null) };
-    const fetchMock = vi.fn().mockResolvedValue(acceptedResponse());
-    initThanksPage({
-      document,
-      storage,
-      fetchImpl: fetchMock,
-      clock: () => new Date("2026-11-29T12:00:00.000Z"),
-      search: "",
-      pageUrl,
-      cryptoImpl: { randomUUID: () => sessionId },
-      schedule: vi.fn(),
-    });
-    const inputs = [
-      ...form.querySelectorAll<HTMLInputElement>("input[name=survey-option]"),
-    ];
-    inputs[0].checked = true;
-    inputs[0].dispatchEvent(new Event("change"));
-    inputs[1].checked = true;
-    inputs[1].dispatchEvent(new Event("change"));
-    inputs[0].checked = false;
-    inputs[0].dispatchEvent(new Event("change"));
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(
-      fetchMock.mock.calls.map(
-        (_, index) =>
-          fieldsFromCall(fetchMock, index)[ENTRY_IDS.survey_checked],
-      ),
-    ).toEqual(["checked", "checked", "unchecked"]);
-    expect(
-      fetchMock.mock.calls.map(
-        (_, index) =>
-          fieldsFromCall(fetchMock, index)[ENTRY_IDS.survey_selected_all],
-      ),
-    ).toEqual([
-      SURVEY_OPTIONS[0],
-      `${SURVEY_OPTIONS[0]} / ${SURVEY_OPTIONS[1]}`,
-      SURVEY_OPTIONS[1],
-    ]);
-    expect(slot).toBeTruthy();
-    expect(webLink.hidden).toBe(true);
+  it("keeps only the company logo in the header and copyright in the footer without intermediate links", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/thanks.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const header = parsed.querySelector("header");
+    expect(header).not.toBeNull();
+    expect(header?.querySelector("img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
+    expect(header?.querySelectorAll("a")).toHaveLength(0);
+    expect(parsed.querySelector("nav")).toBeNull();
+    const main = parsed.querySelector("main");
+    const hero = parsed.querySelector(".guide-hero");
+    expect(hero?.getAttribute("aria-live")).toBe("polite");
+    expect(hero?.getAttribute("aria-atomic")).toBe("true");
+    const visibleMainAnchors = [...(main?.querySelectorAll("a") ?? [])].filter(
+      (anchor) => !anchor.hasAttribute("hidden"),
+    );
+    expect(visibleMainAnchors).toHaveLength(0);
+    expect(parsed.querySelector("[href*='Subscribe']")).toBeNull();
+    expect(parsed.body.textContent).not.toContain(
+      "Subscribe to Our Newsletter",
+    );
+    expect(parsed.body.textContent).not.toContain("相談する");
+    const footer = parsed.querySelector("footer");
+    expect(footer?.querySelector("img")?.getAttribute("alt")).toBe(
+      "海野制作株式会社",
+    );
+    expect(footer?.querySelectorAll("a")).toHaveLength(0);
+    expect(footer?.textContent?.trim()).toBe("© 海野制作株式会社");
   });
 
-  it.each([
-    { storageValue: JSON.stringify(session), hasSessionFields: true },
-    { storageValue: null, hasSessionFields: false },
-  ])(
-    "includes lead session fields when storage has one",
-    async ({ storageValue, hasSessionFields }) => {
-      const { form } = buildThanksDom();
-      const storage = { getItem: vi.fn().mockReturnValue(storageValue) };
-      const fetchMock = vi.fn().mockResolvedValue(acceptedResponse());
-      initThanksPage({
-        document,
-        storage,
-        fetchImpl: fetchMock,
-        clock: () => new Date("2026-11-29T12:00:00.000Z"),
-        search: "",
-        pageUrl,
-        cryptoImpl: { randomUUID: () => "new-session" },
-        schedule: vi.fn(),
-      });
-      const input = form.querySelector<HTMLInputElement>(
-        "input[name=survey-option]",
-      )!;
-      input.checked = true;
-      input.dispatchEvent(new Event("change"));
-      const fields = fieldsFromCall(fetchMock);
-      expect(fields[ENTRY_IDS.session_id]).toBe(
-        hasSessionFields ? sessionId : "new-session",
+  it("publishes the revised measured-result wording on the application page", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/index.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const measuredResults = [...parsed.querySelectorAll("section")].find(
+      (section) =>
+        section.querySelector("h2")?.textContent?.trim() === "実測した結果",
+    );
+    expect(measuredResults).toBeDefined();
+    const text = measuredResults?.textContent ?? "";
+    expect(text).not.toMatch(/[A-E]\./);
+    expect(text).not.toContain("（Aと同じ製品）");
+    expect(text).not.toContain("AIエージェントの作業の成功率");
+    expect(text).toContain("海野制作株式会社が担当した案件の数字です");
+  });
+
+  it("publishes the revised guide source, pricing, and measured-result wording", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/guide-7k2f9.html"),
+      "utf8",
+    );
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const text = parsed.body.textContent ?? "";
+    expect(text).toContain("月額15万円から。最低契約3か月");
+    expect(text).toContain("生成AIの顧問（オンライン定例、チャットでの相談）");
+    expect(text).toContain("料金は2026年12月31日に各社のページで確認");
+    expect(text).toContain(
+      "実測の結果A〜Eは、海野制作株式会社が担当した案件の数字です",
+    );
+    expect(text).toContain("当社は");
+    expect(text).toContain("AIエージェントの運用は1名で行いました");
+    expect(text).toContain("ほぼ100%（体感の値）");
+    expect(text).toContain(
+      "前の60〜70%と後のほぼ100%は、担当者の体感を含むおおよその値です。",
+    );
+  });
+
+  it("keeps the approved document cover, measured results, conditions, and consultation link", () => {
+    const html = readFileSync(
+      resolve(__dirname, "../../_site/guide/ai/guide-7k2f9.html"),
+      "utf8",
+    );
+    const document = new DOMParser().parseFromString(html, "text/html");
+    expect(document.querySelector(".cover")).not.toBeNull();
+    expect(document.querySelector(".cover h1")?.textContent ?? "").toContain(
+      "中小企業が",
+    );
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 A");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 B");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 C");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 D");
+    expect(document.body.textContent).toContain("この手順を支える実測の結果 E");
+    expect(document.body.textContent).toContain(
+      "2名・4か月で約11万行、45種類のデータ",
+    );
+    expect(document.body.textContent).toContain("平均約13件（最大50件）");
+    expect(document.body.textContent).toContain("2日に1回〜毎日");
+    expect(document.body.textContent).toContain("20秒以上");
+    expect(document.body.textContent).toContain("ほぼ100%");
+    expect(document.body.textContent).toContain("GPT-4が公開された時期から");
+    expect(document.body.textContent).toContain("無料相談（30分・オンライン）");
+    expect(document.body.textContent).toContain(
+      "お客様の課題をお伺いし、一番大きな課題を1つ解消します。",
+    );
+    expect(document.body.textContent).not.toContain("1時間");
+    expect(document.body.textContent).not.toContain("2,930");
+    expect(document.body.textContent).not.toContain("生成AIをどこに組み込むと");
+    expect(
+      [...document.querySelectorAll("a")].map((anchor) =>
+        anchor.getAttribute("href"),
+      ),
+    ).not.toContain("/guide/ai/");
+    expect(
+      [...document.querySelectorAll("a")].map((anchor) =>
+        anchor.getAttribute("href"),
+      ),
+    ).toContain("https://calendar.app.google/ToZgJyJXy7GNN57M6");
+  });
+
+  it("keeps noindex on the thank-you and guide document pages", () => {
+    for (const relativePath of [
+      "guide/ai/thanks.html",
+      "guide/ai/guide-7k2f9.html",
+    ]) {
+      const html = readFileSync(
+        resolve(__dirname, "../../_site", relativePath),
+        "utf8",
       );
-      const sessionFields = [
-        [ENTRY_IDS.company, session.company],
-        [ENTRY_IDS.name, session.name],
-        [ENTRY_IDS.title, session.title],
-        [ENTRY_IDS.email, session.email],
-      ] as const;
-      for (const [key, value] of sessionFields) {
-        expect(fields[key]).toBe(hasSessionFields ? value : undefined);
-      }
-      if (!hasSessionFields)
-        expect(fields).not.toHaveProperty(ENTRY_IDS.company);
-    },
-  );
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      expect(
+        parsed.querySelector('meta[name="robots"]')?.getAttribute("content"),
+        relativePath,
+      ).toContain("noindex");
+    }
+  });
 
-  it("wires survey changes and the download countdown when storage access fails", async () => {
-    const { form, slot, webLink } = buildThanksDom();
-    const storage = {
-      getItem: vi.fn(() => {
-        throw new Error("storage unavailable");
-      }),
-    };
-    const fetchMock = vi.fn().mockResolvedValue(acceptedResponse());
-    const schedule = vi.fn();
-
-    expect(() =>
+  it("keeps the eight survey options and changes the download button after one minute", () => {
+    vi.useFakeTimers();
+    try {
+      const root = buildDom();
+      const fetchMock = vi.fn().mockResolvedValue(response({ result: "ok" }));
       initThanksPage({
         document,
-        storage,
+        storage: { getItem: vi.fn().mockReturnValue(JSON.stringify(session)) },
         fetchImpl: fetchMock,
-        clock: () => new Date("2026-11-29T12:00:00.000Z"),
+        clock: () => new Date("2027-01-01T00:00:00Z"),
         search: "",
-        pageUrl,
-        cryptoImpl: { randomUUID: () => sessionId },
-        schedule,
-      }),
-    ).not.toThrow();
-
-    const input = form.querySelector<HTMLInputElement>(
-      "input[name=survey-option]",
-    )!;
-    input.checked = true;
-    input.dispatchEvent(new Event("change"));
-    await Promise.resolve();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(schedule).toHaveBeenCalledTimes(1);
-    expect(slot.disabled).toBe(true);
-    expect(webLink.hidden).toBe(true);
-  });
-});
-
-const bookingPagePath = resolve(__dirname, "../../_site/guide/ai/thanks.html");
-const thirtyMinuteBookingPage = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
-const thirtyMinuteBookingEmbed =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1MjrS0htTMEg3tTDjOVwEhwbi8yibgypfMIqDHtKuyezuLRrbMROkeRjGkYJ3tDrPypYYR3j_k?gv=true";
-const retiredBookingHosts = [
-  ["hiromi", ["app", "oint", "let"].join(""), "com"].join("."),
-  ["appt", "link"].join("."),
-  ["js", ["app", "oint", "let"].join(""), "com"].join("."),
-];
-
-describe("AI guide acknowledgement booking", () => {
-  it("uses the embeddable 30-minute schedule and its short booking page", () => {
-    const parsedDocument = new DOMParser().parseFromString(
-      readFileSync(bookingPagePath, "utf8"),
-      "text/html",
-    );
-    const iframe = parsedDocument.querySelector<HTMLIFrameElement>(
-      ".booking-section iframe",
-    );
-    const link = Array.from(parsedDocument.querySelectorAll("a")).find(
-      (candidate) =>
-        candidate.textContent?.trim() === "別のタブで予約ページを開く",
-    );
-    expect(iframe?.getAttribute("src")).toBe(thirtyMinuteBookingEmbed);
-    expect(link?.getAttribute("href")).toBe(thirtyMinuteBookingPage);
-    for (const element of parsedDocument.querySelectorAll("*"))
-      for (const attribute of Array.from(element.attributes))
-        for (const host of retiredBookingHosts)
-          expect(attribute.value).not.toContain(host);
+        pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+        cryptoImpl: { randomUUID: () => "new" },
+        schedule: setTimeout,
+      });
+      expect(
+        document.querySelectorAll('input[name="survey-option"]'),
+      ).toHaveLength(8);
+      expect(document.getElementById("download-slot")?.textContent).toBe(
+        "ダウンロードリンク生成中",
+      );
+      vi.advanceTimersByTime(THANKS_DOWNLOAD_DELAY_MS);
+      expect(document.body.textContent).toContain("ダウンロード");
+      expect(root).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

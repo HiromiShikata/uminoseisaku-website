@@ -126,3 +126,50 @@ test.describe("top page development cases section", () => {
     });
   }
 });
+
+test("lays out the guide call to action responsively without horizontal overflow", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+
+    const guide = page.locator("#guide");
+    const cover = guide.locator("img[src='/guide/ai/guide-cover.webp']");
+    const textBlock = guide.locator("h2").locator("..");
+    const button = guide.locator("a.button");
+    await expect(guide).toBeVisible();
+    await expect(cover).toHaveAttribute("alt", /.+/);
+    await expect(button).toHaveAttribute("href", "/guide/ai/");
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+    const boxes = await Promise.all(
+      [cover, textBlock, button].map(async (locator) => {
+        const box = await locator.boundingBox();
+        if (!box) throw new Error("Guide layout element is missing");
+        return box;
+      }),
+    );
+    if (viewport.width === 1440) {
+      for (let index = 0; index < boxes.length - 1; index += 1) {
+        expect(boxes[index].x + boxes[index].width).toBeLessThanOrEqual(
+          boxes[index + 1].x,
+        );
+      }
+      const top = Math.max(...boxes.map((box) => box.y));
+      const bottom = Math.min(...boxes.map((box) => box.y + box.height));
+      expect(top).toBeLessThanOrEqual(bottom);
+    } else {
+      expect(boxes[0].y).toBeLessThan(boxes[1].y);
+      expect(boxes[1].y).toBeLessThan(boxes[2].y);
+    }
+  }
+});

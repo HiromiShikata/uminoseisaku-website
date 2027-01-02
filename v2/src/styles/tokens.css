@@ -28,6 +28,17 @@
   --color-on-hero-soft: rgba(255, 255, 255, 0.13);
   --color-on-hero-muted: rgba(255, 255, 255, 0.4);
   --color-print-background: rgb(221 221 221);
+  --color-shadow-strong: rgba(27, 42, 65, 0.2);
+  --color-shadow-soft: rgba(27, 42, 65, 0.125);
+  --color-input-border: #aebccd;
+  --color-error: #b42318;
+  --color-conditions: #46566d;
+  --color-footer: #59677a;
+  --color-hover-surface: #eef4fb;
+  --color-cover-label: #c9d6ea;
+  --color-table-border: #a9b8cc;
+  --color-muted-text: #3d4a5e;
+  --color-guide-surface: #f2f6fb;
   --radius-card: 0;
   --radius-control: 2px;
   --border-width: 1px;

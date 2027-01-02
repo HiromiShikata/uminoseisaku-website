@@ -24,6 +24,9 @@ type Props = {
   description: string;
   ga4?: boolean;
   trimSlot?: boolean;
+  showHeader?: boolean;
+  logoOnlyHeader?: boolean;
+  footerLinks?: Array<{ label: string; href: string }>;
   bodyClass?: string;
   bodyWrapperClass?: string;
   jsonLd?: Record<string, unknown>[];
@@ -35,6 +38,9 @@ const {
   description,
   ga4 = false,
   trimSlot = false,
+  showHeader = true,
+  logoOnlyHeader = false,
+  footerLinks,
   bodyClass = "",
   bodyWrapperClass = "",
   ogType = "website",
@@ -89,31 +95,36 @@ const pageJsonLd = articlesEnabled
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>
   <body class={bodyClass || undefined}>
-    {trimSlot ? (
-      <header class="site-header">
-        <a class="site-brand" href="/#top">
-          <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
-        </a>
-        <nav aria-label="メインナビゲーション">
-          <a href="/#technology">技術</a>
-          <a href="/#cases">事例</a>
-          <a href="/#services">サービス</a>
-          <a href="/#information">技術情報</a>
-          <a href="/#company">会社概要</a>
-          {publicWorks && <a href="/works/">実績</a>}
-          {publicNews && <a href="/news/">ニュース</a>}
-        </nav>
-        <a
-          class="button small"
-          href="mailto:contact@uminoseisaku.com"
-          data-cta-id="header-contact"
-        >
-          相談する
-        </a>
-      </header>
-    ) : (
-      <SiteHeader publicWorks={publicWorks} publicNews={publicNews} />
-    )}
+    {showHeader &&
+      (trimSlot ? (
+        <header class="site-header">
+          <a class="site-brand" href="/#top">
+            <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+          </a>
+          <nav aria-label="メインナビゲーション">
+            <a href="/#technology">技術</a>
+            <a href="/#cases">事例</a>
+            <a href="/#services">サービス</a>
+            <a href="/#information">技術情報</a>
+            <a href="/#company">会社概要</a>
+            {publicWorks && <a href="/works/">実績</a>}
+            {publicNews && <a href="/news/">ニュース</a>}
+          </nav>
+          <a
+            class="button small"
+            href="mailto:contact@uminoseisaku.com"
+            data-cta-id="header-contact"
+          >
+            相談する
+          </a>
+        </header>
+      ) : (
+        <SiteHeader
+          logoOnly={logoOnlyHeader}
+          publicWorks={publicWorks}
+          publicNews={publicNews}
+        />
+      ))}
     {bodyWrapperClass ? (
       <div class={bodyWrapperClass}>
         <slot />
@@ -121,7 +132,11 @@ const pageJsonLd = articlesEnabled
     ) : (
       <slot />
     )}
-    <SiteFooter publicWorks={publicWorks} publicNews={publicNews} />
+    <SiteFooter
+      footerLinks={footerLinks}
+      publicWorks={publicWorks}
+      publicNews={publicNews}
+    />
   </body>
 </html>
 
@@ -334,9 +349,12 @@ const pageJsonLd = articlesEnabled
     background: var(--color-page-background);
   }
   body.lp-thanks-page .card {
-    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+    box-shadow: 0 10px 30px
+      color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  body.expo-page { background: var(--color-grey-50); }
+  body.expo-page {
+    background: var(--color-grey-50);
+  }
   @media (max-width: 760px) {
     body.giveaway-page main {
       padding: 34px 0 56px;

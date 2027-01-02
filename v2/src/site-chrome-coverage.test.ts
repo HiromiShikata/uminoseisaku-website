@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
@@ -53,12 +54,21 @@ describe("built site chrome coverage", () => {
     "has exactly one shared header and footer on %s",
     (page) => {
       const output = pageOutput(page);
-      expect(output.match(/class="site-header"/g), page).toHaveLength(1);
+      expect(output.match(/class="site-header"/g) ?? [], page).toHaveLength(
+        page === "guide/ai/index.html" ? 0 : 1,
+      );
       expect(output.match(/class="site-footer"/g), page).toHaveLength(1);
     },
   );
 
   it.each(ga4Pages)("has exactly one GA4 initializer on %s", (page) => {
     expect(pageOutput(page).match(/ga4-init/g), page).toHaveLength(1);
+  });
+
+  it("keeps the application page free of site navigation and footer links", () => {
+    const document = new JSDOM(pageOutput("guide/ai/index.html")).window
+      .document;
+    expect(document.querySelectorAll("header nav, header a")).toHaveLength(0);
+    expect(document.querySelectorAll("footer a")).toHaveLength(0);
   });
 });

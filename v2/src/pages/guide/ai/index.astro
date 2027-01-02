@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import "../../../styles/document-page.css";
 ---
 
 <BaseLayout
@@ -8,153 +7,170 @@ import "../../../styles/document-page.css";
   description="生成AIを業務に組み込む手順と、費用の見積もりの考え方を整理した資料をお送りします。"
   ga4={true}
   bodyClass="guide-page"
-  bodyWrapperClass="theme-body"
+  showHeader={false}
+  footerLinks={[]}
 >
   <Fragment slot="head">
-    <link
-      href="//fonts.googleapis.com/css?family=Hind:300,400,500,600,700"
-      rel="stylesheet"
-      type="text/css"
-    />
     <link href="guide.css" rel="stylesheet" type="text/css" />
     <link rel="shortcut icon" href="../../favicon.ico" />
   </Fragment>
   <main class="guide-container">
     <section class="guide-hero">
-      <h1>中小企業が生成AIを業務に組み込む手順と費用の目安</h1>
-      <p class="guide-lead">
-        生成AIを「試す」だけで終わらせず、自社の業務に無理なく組み込むための考え方を、手順と見積もりの整理方法に分けてまとめました。
-      </p>
-    </section>
-    <section class="guide-section">
-      <h2>この資料で分かること</h2>
-      <ul>
-        <li>生成AIを業務に組み込む前に、対象業務と目的を整理する手順</li>
-        <li>小さく試し、現場で確かめ、次の改善につなげる進め方</li>
-        <li>情報管理や運用ルールを検討するときの確認項目</li>
-        <li>
-          開発が必要な場合に、成果物・範囲・前提条件から費用の目安を考える方法
-        </li>
-        <li>自社だけで進める場合と、開発会社に相談する場合の論点</li>
-      </ul>
-    </section>
-    <section class="guide-section">
-      <h2>この資料をおすすめする方</h2>
-      <ul>
-        <li>生成AIを導入したいが、どの業務から始めるか決めきれていない方</li>
-        <li>
-          業務の手間を減らしたいが、ツール導入だけでは解決しないと感じている方
-        </li>
-        <li>生成AIを使った業務システムや社内向けツールを検討している方</li>
-        <li>開発を依頼する前に、必要な成果物と費用の考え方を整理したい方</li>
-      </ul>
-    </section>
-    <section class="guide-section" id="form-section">
-      <h2>無料で資料を受け取る</h2>
-      <p>資料の送付に必要な項目をご入力ください。</p>
-      <form class="guide-form" id="lead-form" onsubmit="return false">
-        <div class="guide-error" id="lead-error" role="alert" hidden></div>
-        <div class="field">
-          <label for="company">
-            会社名<span class="required-mark">（必須）</span>
-          </label>
-          <input
-            type="text"
-            id="company"
-            name="company"
-            autocomplete="organization"
-            required
-          />
+      <div class="hero-copy">
+        <p class="eyebrow">無料資料</p>
+        <h1>
+          中小企業が
+          <wbr />
+          生成AIを
+          <wbr />
+          業務に
+          <wbr />
+          組み込む
+          <wbr />
+          手順と
+          <wbr />
+          費用の
+          <wbr />
+          目安
+        </h1>
+        <div class="guide-cover-row">
+          <img src="guide-cover.webp" alt="資料の表紙" />
+          <ul>
+            <li>業務の棚卸しから本番化までの手順</li>
+            <li>費用の区分と公開されている料金の例</li>
+            <li>よくある失敗と避け方</li>
+          </ul>
         </div>
-        <div class="field">
-          <label for="name">
-            お名前<span class="required-mark">（必須）</span>
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            autocomplete="name"
-            required
-          />
-        </div>
-        <div class="field">
-          <label for="title">
-            役職<span class="required-mark">（必須）</span>
-          </label>
-          <select id="title" name="title" required>
-            <option value="">選択してください</option>
-            <option value="経営者・役員">経営者・役員</option>
-            <option value="部長・課長">部長・課長</option>
-            <option value="担当者">担当者</option>
-            <option value="その他">その他</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="email">
-            メールアドレス<span class="required-mark">（必須）</span>
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            autocomplete="email"
-            required
-          />
-        </div>
-        <div class="field">
-          <label for="employees">従業員数</label>
-          <select id="employees" name="employees">
-            <option value="">選択してください</option>
-            <option value="1〜9名">1〜9名</option>
-            <option value="10〜49名">10〜49名</option>
-            <option value="50〜99名">50〜99名</option>
-            <option value="100名以上">100名以上</option>
-            <option value="回答しない">回答しない</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="pain">いま一番手間のかかっている業務（任意）</label>
-          <textarea id="pain" name="pain"></textarea>
-        </div>
-        <div class="hp-field" aria-hidden="true">
-          <label for="website">Website</label>
-          <input
-            type="text"
-            id="website"
-            name="website"
-            tabindex="-1"
-            autocomplete="off"
-          />
-        </div>
-        <div class="consent field">
-          <label>
-            <input type="checkbox" id="consent" name="consent" required />
-            <span>
-              海野制作株式会社が、ご入力いただいた個人情報を、資料の送付と、関連する情報・セミナーのご案内メールの送付のために利用することに同意します。利用目的、個人情報の取扱いは
-              <a
-                href="https://uminoseisaku.com/privacypolicy.html"
-                target="_blank"
-                rel="noopener"
-              >
-                プライバシーポリシー
-              </a>
-              をご確認ください。ご案内メールは、各メールに記載する配信停止用リンクまたは配信停止方法から、いつでも配信停止できます。
-            </span>
-          </label>
-        </div>
-        <div class="guide-actions">
+      </div>
+      <div class="form-panel">
+        <h2>無料で資料を受け取る</h2>
+        <form class="guide-form" id="lead-form" method="post">
+          <div class="guide-error" id="lead-error" role="alert" hidden></div>
+          <div class="field">
+            <label for="company">
+              会社名<span class="required">（必須）</span>
+            </label>
+            <input
+              id="company"
+              name="company"
+              type="text"
+              autocomplete="organization"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="name">
+              お名前<span class="required">（必須）</span>
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="email">
+              メールアドレス<span class="required">（必須）</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+          <div class="consent field">
+            <label for="consent">
+              <input id="consent" name="consent" type="checkbox" required />
+              <span>
+                海野制作株式会社が、ご入力いただいた個人情報を、資料の送付と関連情報のご案内に利用することに同意します。
+                <a
+                  href="https://uminoseisaku.com/privacypolicy.html"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  プライバシーポリシー
+                </a>
+                をご確認ください。
+              </span>
+            </label>
+          </div>
           <button type="submit" class="guide-button" id="lead-submit">
             無料で資料を受け取る
           </button>
-        </div>
-        <p class="guide-sender">
-          送信者：海野制作株式会社 アシスタントの藤山
-          <br />
-          fujiyama.miho@uminoseisaku.com
+          <p class="supporting-line">
+            PDF・全12ページ・無料。送信後の画面からダウンロードできます。
+          </p>
+        </form>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>資料の内容</h2>
+      <div class="contents-layout">
+        <figure class="guide-figure">
+          <img src="page-2.webp" alt="資料の目次のページ" />
+        </figure>
+        <ol>
+          <li>はじめに</li>
+          <li>中小企業の生成AI活用の現状</li>
+          <li>組み込む手順</li>
+          <li>費用の目安</li>
+          <li>よくある失敗と避け方</li>
+          <li>自社に合う進め方を決める質問（セルフチェック10問）</li>
+          <li>海野制作株式会社について</li>
+        </ol>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>実測した結果</h2>
+      <div class="results">
+        <p>
+          <strong>平均約3件 → 平均約13件</strong>
+          AI営業支援SaaS：1日に反映できた機能追加・修正の件数（最大50件）
         </p>
-      </form>
+        <p>
+          <strong>2週間に1回 → 2日に1回〜毎日</strong>
+          ナレッジ共有・人材育成SaaS：リリースの間隔
+        </p>
+        <p>
+          <strong>2名・4か月で約11万行、45種類のデータ</strong>
+          米国向け教育SaaS：開発の量と期間
+        </p>
+        <p>
+          <strong>20秒以上 → 2〜3秒</strong>
+          医療分野の専門家マッチングサービス：帳票PDF 1件の作成時間
+        </p>
+      </div>
+      <p class="conditions">
+        条件：自社で担当した案件の実績を、各案件の導入前後または開発期間とともに記載しています。変更の効果を同じ条件で測定した比較ではありません。実測の結果は、海野制作株式会社が担当した案件の数字です。
+      </p>
+    </section>
+    <section class="guide-section company-info">
+      <h2>会社情報</h2>
+      <p>海野制作株式会社</p>
+      <p>東京都港区南青山二丁目2番15号 WIN青山531</p>
+      <a href="https://uminoseisaku.com/privacypolicy.html">
+        プライバシーポリシー
+      </a>
     </section>
   </main>
   <script is:inline type="module" src="lead-form.js"></script>
 </BaseLayout>
+
+<style is:global>
+  .contents-layout ol li {
+    word-break: auto-phrase;
+  }
+</style>

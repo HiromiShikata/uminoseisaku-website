@@ -12,6 +12,10 @@ type Story = StoryObj<typeof SiteFooter>;
 
 export const Default: Story = {};
 
+export const WithoutLinks: Story = {
+  args: { footerLinks: [] },
+};
+
 export const WithPublicArticles: Story = {
   args: { publicWorks: true, publicNews: true },
 };

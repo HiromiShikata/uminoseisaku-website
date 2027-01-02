@@ -218,9 +218,6 @@ const blockedScriptCases = [
         .fill("Example Company");
       await page.locator("#lead-form input[name=name]").fill("Alex Example");
       await page
-        .locator("#lead-form select[name=title]")
-        .selectOption({ index: 1 });
-      await page
         .locator("#lead-form input[name=email]")
         .fill("alex@example.test");
       await page.locator("#lead-form input[name=consent]").check();
