@@ -12,6 +12,10 @@ import { describe, expect, it } from "vitest";
 
 const packageRoot = resolve(__dirname, "..");
 const fixtureRoot = resolve(packageRoot, "test-fixtures/english-article-pairing");
+const unpairedFixtureRoot = resolve(
+  packageRoot,
+  "test-fixtures/english-article-pairing-unpaired",
+);
 
 const buildSite = (contentRoot: string) => {
   const outputRoot = mkdtempSync(join(tmpdir(), "umino-article-pairing-output-"));
@@ -81,8 +85,20 @@ describe("English article pairing build output", () => {
       expect(newsList).not.toContain("Fictional paired article A in English");
       expect(sitemap).toContain("/news/fictional-paired-en/");
       expect(sitemap).toContain("/news/fictional-paired-ja/");
+    } finally {
+      rmSync(result.outputRoot, { recursive: true, force: true });
+    }
+  }, 600000);
+
+  it("keeps a Japanese article without a translation byte-identical to the origin/main build", () => {
+    const result = buildSite(unpairedFixtureRoot);
+    try {
+      expect(result.succeeded, result.output).toBe(true);
       expect(readBuiltPage(result.outputRoot, "fictional-unpaired-ja")).toBe(
-        readFileSync(join(fixtureRoot, "expected", "fictional-unpaired-ja.html"), "utf8"),
+        readFileSync(
+          join(unpairedFixtureRoot, "expected", "fictional-unpaired-ja.html"),
+          "utf8",
+        ),
       );
     } finally {
       rmSync(result.outputRoot, { recursive: true, force: true });
