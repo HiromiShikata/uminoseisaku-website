@@ -156,6 +156,33 @@ test("renders item labels, fee table, roles, and FAQ spacing", async ({
     expect(positions.textTop).toBeGreaterThanOrEqual(positions.labelBottom);
     expect(positions.labelWeight).toBeGreaterThanOrEqual(600);
   }
+  const conditions = sectionItems("条件");
+  await expect(
+    conditions.filter({ hasText: "対象外のご紹介" }).locator(".pr-label"),
+  ).toHaveText("対象外のご紹介");
+  await expect(
+    conditions.filter({ hasText: "対象外のご紹介" }).locator(".pr-text"),
+  ).toHaveText(
+    "ご紹介の日より前に、当社とお取引、商談、お問い合わせのあるお客様と、ほかの方からご紹介いただいたお客様",
+  );
+  await expect(conditions.filter({ hasText: "その他の条件" })).toHaveCount(0);
+  await expect(
+    conditions.filter({ hasText: "お客様から代金をいただけないとき" }).locator(".pr-text"),
+  ).toHaveText(
+    "代金をいただけないことが確定した場合、その代金に対応する紹介料はお支払いの対象外とし、お支払い済みの分はご返還いただきます。",
+  );
+  const feeSection = page
+    .locator("section.pr-section")
+    .filter({ has: page.getByRole("heading", { name: "紹介料" }) });
+  expect((await feeSection.locator("p").allTextContents()).join(""))
+    .toBe(
+      "月額のご契約は、初期費用と最低契約期間分の月額の合計を成約金額として計算し、一括でお支払いします。消費税は、適格請求書発行事業者の登録をされている場合に加算します。",
+    );
+  const consultationFaq = page.locator("dl.pr-faq");
+  const consultationQuestion = consultationFaq.locator("dt", { hasText: "相談の段階のお客様も紹介できますか。" });
+  await expect(consultationQuestion.locator("+ dd")).toHaveText(
+    "ご紹介いただけます。お客様の最初のご相談は、1時間まで無料です。",
+  );
   const feeTable = page.locator("table.pr-fee-table");
   await expect(feeTable).toBeVisible();
   await expect(feeTable.locator("tbody tr")).toHaveCount(3);
