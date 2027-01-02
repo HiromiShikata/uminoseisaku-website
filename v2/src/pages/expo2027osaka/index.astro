@@ -1,0 +1,167 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="AI博覧会 Osaka 2027 海野制作株式会社のブース"
+  description="AI博覧会 Osaka 2027の海野制作株式会社ブースのご案内です。"
+  ga4={true}
+>
+  <Fragment slot="head">
+    <script is:inline>
+      (() => {
+        const url = new URL(window.location.href);
+        window.expo2027osakaSearch = url.search;
+        if (!url.searchParams.has("c")) return;
+        url.searchParams.delete("c");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          url.pathname + url.search + url.hash,
+        );
+      })();
+    </script>
+  </Fragment>
+  <main class="expo2027-page">
+    <h1>無限オフィスで、無限にAIが働いています</h1>
+    <figure>
+      <img
+        src="/expo2027osaka/main.webp"
+        width="1164"
+        height="600"
+        alt="AIが部署ごとに机を並べて働くオフィスの画面"
+      />
+      <figcaption>
+        弊社のAIが働くオフィスの今を、ブースの画面に映しています。机を運んで引っ越しをするAIも、休憩室で休むAIもいます。
+      </figcaption>
+    </figure>
+    <p>
+      ブースにお越しの方に、スペシャルティコーヒーを無料でお出しいたします。株式会社ライトアップコーヒーの方が淹れてくださる、「透明感を持ち、冷めても甘さが持続する」一杯です。
+    </p>
+    <h2>AI博覧会 Osaka 2027</h2>
+    <dl class="event">
+      <div>
+        <dt>1日目</dt>
+        <dd class="date">2027年1月20日（水）10時から18時</dd>
+      </div>
+      <div>
+        <dt>2日目</dt>
+        <dd class="date">2027年1月21日（木）10時から17時</dd>
+      </div>
+      <div>
+        <dt>会場</dt>
+        <dd>マイドームおおさか 2階、小間番号 S-5</dd>
+      </div>
+      <div>
+        <dt>行き方</dt>
+        <dd>堺筋本町駅から歩いて6分ほど</dd>
+      </div>
+    </dl>
+    <p>入場は無料です。お一人ずつ事前の登録をお願いしております。</p>
+    <p class="registration">
+      <a
+        href="https://event.aismiley.co.jp/event/17799/users/register"
+        data-register
+        rel="noopener"
+      >
+        来場登録へ進む
+      </a>
+    </p>
+  </main>
+  <script is:inline type="module">
+    import { startExpoTracking } from "/expo2027osaka/tracking.js";
+    startExpoTracking({
+      document,
+      window,
+      navigator,
+      fetch: window.fetch.bind(window),
+      search: window.expo2027osakaSearch ?? "",
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .expo2027-page {
+    margin-inline: auto;
+    max-width: 960px;
+    padding: var(--space-6) var(--space-4) var(--space-16);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: 30px;
+    line-height: 1.35;
+  }
+
+  h2 {
+    margin: var(--space-12) 0 var(--space-4);
+  }
+
+  figure {
+    margin: 0 0 var(--space-8);
+  }
+
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+  }
+
+  p {
+    margin: 0 0 var(--space-6);
+  }
+
+  .event {
+    margin: 0 0 var(--space-6);
+  }
+
+  .event div {
+    margin: 0 0 var(--space-2);
+  }
+
+  .event dt {
+    display: inline;
+    font-weight: 700;
+  }
+
+  .event dt::after {
+    content: " ";
+  }
+
+  .event dd {
+    display: inline;
+    margin: 0;
+  }
+
+  .event .date {
+    white-space: nowrap;
+  }
+
+  .registration {
+    margin-top: var(--space-8);
+  }
+
+  .registration a {
+    display: inline-block;
+    border-radius: 2px;
+    background: var(--color-ink-900);
+    color: var(--color-white);
+    padding: var(--space-3) var(--space-6);
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .expo2027-page {
+      padding: var(--space-4) var(--space-4) var(--space-12);
+    }
+
+    h1 {
+      font-size: 29px;
+    }
+  }
+</style>
