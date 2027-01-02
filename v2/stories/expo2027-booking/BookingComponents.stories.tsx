@@ -42,6 +42,10 @@ export const BookingAppStory: StoryObj = {
       benefitStatus="open"
       benefitRemainingSeconds={600}
       slotStartsIso={[]}
+      aiInterviewEnabled
+      aiSlotStartsIso={[]}
+      interviewKind="ai"
+      onInterviewKindChange={noop}
       selectedDay={0}
       showAllDays={false}
       consent={false}

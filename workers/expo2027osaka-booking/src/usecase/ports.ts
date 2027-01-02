@@ -1,5 +1,5 @@
 import type { BusyInterval } from "../domain/interview-slot.ts";
-import type { InterviewReservation } from "../domain/interview-reservation.ts";
+import type { InterviewReservation, InterviewKind } from "../domain/interview-reservation.ts";
 import type {
   TicketHourlyEventCount,
   TicketHourlyEventKind,
@@ -23,6 +23,7 @@ export type InsertReservationOutcome =
 export type ReservationLimits = {
   dailyLimit: number;
   benefitLimit: number;
+  aiConcurrentLimit?: number;
 };
 
 export type ExpoReservationStore = {
@@ -67,6 +68,8 @@ export type CreateInterviewEventInput = {
   description: string;
   attendeeEmails: string[];
   privateProperties?: InterviewEventPrivateProperties;
+  interviewKind: InterviewKind;
+  meetUrl?: string | null;
 };
 
 export type InterviewEventPrivateProperties = {

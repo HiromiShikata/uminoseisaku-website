@@ -1,4 +1,4 @@
-import type { InterviewReservation } from "../../domain/interview-reservation.ts";
+import type { InterviewReservation, InterviewKind } from "../../domain/interview-reservation.ts";
 import type {
   TicketHourlyEventCount,
   TicketHourlyEventKind,
@@ -20,6 +20,7 @@ type ReservationRow = {
   status: "pending" | "confirmed";
   calendar_event_id: string | null;
   meet_url: string | null;
+  interview_kind: InterviewKind;
 };
 type TicketPrintJobRow = { job_token: string; status: TicketPrintJobStatus; requested_at_ms: number; serial: number | null; ticket_code: string | null; issued_at_seconds: number | null; print_result_code: string | null };
 
@@ -27,15 +28,33 @@ export const createExpoReservationTables = (sql: SqlStorage): void => {
   sql.exec(`CREATE TABLE IF NOT EXISTS interview_reservations (
     ticket_code TEXT PRIMARY KEY,
     applicant_slug TEXT NOT NULL,
-    starts_at_iso TEXT NOT NULL UNIQUE,
+    starts_at_iso TEXT NOT NULL,
     jst_date TEXT NOT NULL,
     reserved_at_iso TEXT NOT NULL,
     case_study_consent INTEGER NOT NULL,
     benefit_applied INTEGER NOT NULL,
     status TEXT NOT NULL,
     calendar_event_id TEXT,
-    meet_url TEXT
+    meet_url TEXT,
+    interview_kind TEXT NOT NULL DEFAULT 'human'
   )`);
+  const columns = sql.exec<{ name: string }>("PRAGMA table_info(interview_reservations)").toArray();
+  if (!columns.some((column) => column.name === "interview_kind")) {
+    sql.exec(`CREATE TABLE interview_reservations_migrated (
+      ticket_code TEXT PRIMARY KEY, applicant_slug TEXT NOT NULL, starts_at_iso TEXT NOT NULL,
+      jst_date TEXT NOT NULL, reserved_at_iso TEXT NOT NULL, case_study_consent INTEGER NOT NULL,
+      benefit_applied INTEGER NOT NULL, status TEXT NOT NULL, calendar_event_id TEXT,
+      meet_url TEXT, interview_kind TEXT NOT NULL DEFAULT 'human'
+    )`);
+    sql.exec(`INSERT INTO interview_reservations_migrated
+      (ticket_code, applicant_slug, starts_at_iso, jst_date, reserved_at_iso,
+       case_study_consent, benefit_applied, status, calendar_event_id, meet_url)
+      SELECT ticket_code, applicant_slug, starts_at_iso, jst_date, reserved_at_iso,
+       case_study_consent, benefit_applied, status, calendar_event_id, meet_url
+      FROM interview_reservations`);
+    sql.exec("DROP TABLE interview_reservations");
+    sql.exec("ALTER TABLE interview_reservations_migrated RENAME TO interview_reservations");
+  }
   sql.exec(`CREATE TABLE IF NOT EXISTS benefit_duplicate_keys (
     key_hash TEXT PRIMARY KEY,
     ticket_code TEXT NOT NULL
@@ -64,6 +83,7 @@ const toReservation = (row: ReservationRow): InterviewReservation => ({
   status: row.status,
   calendarEventId: row.calendar_event_id,
   meetUrl: row.meet_url,
+  interviewKind: row.interview_kind,
 });
 const toTicketPrintJob = (row: TicketPrintJobRow): TicketPrintJob => ({ jobToken: row.job_token, status: row.status, requestedAtEpochMilliseconds: row.requested_at_ms, serial: row.serial, ticketCode: row.ticket_code, issuedAtEpochSeconds: row.issued_at_seconds, printResultCode: row.print_result_code });
 
@@ -98,17 +118,15 @@ export const createDurableObjectExpoReservationStore = (input: {
         ) {
           return { kind: "ticket-already-reserved" };
         }
-        if (
-          rows("SELECT * FROM interview_reservations WHERE starts_at_iso = ?", reservation.startsAtIso)
-            .length > 0
-        ) {
-          return { kind: "slot-taken" };
+        if (reservation.interviewKind === "ai") {
+          const sameStart = rows("SELECT * FROM interview_reservations WHERE starts_at_iso = ? AND interview_kind = ? AND status IN ('pending', 'confirmed')", reservation.startsAtIso, "ai").length;
+          if (sameStart >= (limits.aiConcurrentLimit ?? 3)) return { kind: "slot-taken" };
+        } else {
+          const sameStart = rows("SELECT * FROM interview_reservations WHERE starts_at_iso = ? AND interview_kind = ? AND status IN ('pending', 'confirmed')", reservation.startsAtIso, "human").length;
+          if (sameStart > 0) return { kind: "slot-taken" };
+          const sameDay = rows("SELECT * FROM interview_reservations WHERE jst_date = ? AND interview_kind = ? AND status IN ('pending', 'confirmed')", reservation.jstDate, "human").length;
+          if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
         }
-        const sameDay = rows(
-          "SELECT * FROM interview_reservations WHERE jst_date = ?",
-          reservation.jstDate,
-        ).length;
-        if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
         if (reservation.benefitApplied) {
           if (benefitSeatsTaken() >= limits.benefitLimit) return { kind: "benefit-seats-full" };
           for (const keyHash of benefitKeyHashes) {
@@ -120,8 +138,8 @@ export const createDurableObjectExpoReservationStore = (input: {
         }
         sql.exec(
           `INSERT INTO interview_reservations (ticket_code, applicant_slug, starts_at_iso, jst_date,
-            reserved_at_iso, case_study_consent, benefit_applied, status, calendar_event_id, meet_url)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', NULL, NULL)`,
+            reserved_at_iso, case_study_consent, benefit_applied, status, calendar_event_id, meet_url, interview_kind)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', NULL, NULL, ?)`,
           reservation.ticketCode,
           reservation.applicantSlug,
           reservation.startsAtIso,
@@ -129,6 +147,7 @@ export const createDurableObjectExpoReservationStore = (input: {
           reservation.reservedAtIso,
           reservation.caseStudyConsent ? 1 : 0,
           reservation.benefitApplied ? 1 : 0,
+          reservation.interviewKind,
         );
         if (reservation.benefitApplied) {
           for (const keyHash of benefitKeyHashes) {

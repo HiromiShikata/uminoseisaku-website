@@ -27,6 +27,10 @@ export type BookingAppProps = {
   benefitStatus: BenefitStatus;
   benefitRemainingSeconds: number;
   slotStartsIso: string[];
+  aiInterviewEnabled?: boolean;
+  aiSlotStartsIso?: string[];
+  interviewKind?: "ai" | "human";
+  onInterviewKindChange?: (kind: "ai" | "human") => void;
   selectedDay: number;
   showAllDays: boolean;
   consent: boolean;
@@ -89,6 +93,10 @@ export const BookingApp = ({
   benefitStatus,
   benefitRemainingSeconds,
   slotStartsIso,
+  aiInterviewEnabled = false,
+  aiSlotStartsIso = [],
+  interviewKind = aiInterviewEnabled ? "ai" : "human",
+  onInterviewKindChange = () => undefined,
   selectedDay,
   showAllDays,
   consent,
@@ -105,8 +113,9 @@ export const BookingApp = ({
 }: BookingAppProps) => {
   const selectedApplicant =
     applicants.find((applicant) => applicant.slug === selectedSlug) ?? null;
+  const activeSlotStartsIso = aiInterviewEnabled && interviewKind === "ai" ? aiSlotStartsIso : slotStartsIso;
   const groups = groupSlotsByJapanDate(
-    slotStartsIso.map((startsAtIso) => ({ startsAtIso })),
+    activeSlotStartsIso.map((startsAtIso) => ({ startsAtIso })),
   );
   const benefitOpen = benefitStatus === "open" && benefitRemainingSeconds > 0;
   const priceLines = selectedApplicant
@@ -171,6 +180,12 @@ export const BookingApp = ({
                 ?.scrollIntoView({ behavior: "smooth", block: "start" })
             }
           />
+          {aiInterviewEnabled && (
+            <div role="group" aria-label="面接の種類">
+              <button type="button" aria-pressed={interviewKind === "ai"} onClick={() => onInterviewKindChange("ai")}>AI社員と話す</button>
+              <button type="button" aria-pressed={interviewKind === "human"} onClick={() => onInterviewKindChange("human")}>人と話す</button>
+            </div>
+          )}
           <SlotPicker
             groups={groups}
             selectedDay={selectedDay}

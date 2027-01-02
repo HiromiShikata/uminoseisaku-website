@@ -1,6 +1,7 @@
 import {
   bookableWindowEpochMilliseconds,
   candidateInterviewStartsEpochMilliseconds,
+  aiInterviewStartsEpochMilliseconds,
   overlapsBusyInterval,
   pendingCutoffIso,
 } from "../domain/interview-slot.ts";
@@ -10,26 +11,33 @@ import type { BookingDependencies } from "./booking-dependencies.ts";
 export type InterviewSlotsResult = {
   interviewMinutes: number;
   slotStartsIso: string[];
+  aiInterviewEnabled: boolean;
+  aiSlotStartsIso: string[];
 };
 
 export const listInterviewSlots = async (
   deps: BookingDependencies,
 ): Promise<InterviewSlotsResult> => {
   const nowEpochMilliseconds = deps.clock.nowEpochMilliseconds();
-  deps.store.releaseStalePendingReservations(pendingCutoffIso(nowEpochMilliseconds, deps.config));
+  if (!deps.config.aiInterviewEnabled) {
+    deps.store.releaseStalePendingReservations(pendingCutoffIso(nowEpochMilliseconds, deps.config));
+  }
   const candidates = candidateInterviewStartsEpochMilliseconds(
     nowEpochMilliseconds,
     deps.config,
   );
-  if (candidates.length === 0) {
-    return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso: [] };
-  }
-  const window = bookableWindowEpochMilliseconds(deps.config);
-  const busy = await deps.calendar.listBusyIntervals(window.fromEpochMilliseconds, window.toEpochMilliseconds);
   const active = deps.store.listActiveReservations();
-  const takenStarts = new Set(active.map((reservation) => Date.parse(reservation.startsAtIso)));
+  const humanActive = active.filter((reservation) => (reservation.interviewKind ?? "human") === "human");
+  const aiActive = active.filter((reservation) => reservation.interviewKind === "ai");
+  const aiStarts = new Set(aiActive.map((reservation) => reservation.startsAtIso));
+  const humanForDailyLimit = humanActive.filter((reservation) => !aiStarts.has(reservation.startsAtIso));
+  const window = bookableWindowEpochMilliseconds(deps.config);
+  const busy = candidates.length === 0
+    ? []
+    : await deps.calendar.listBusyIntervals(window.fromEpochMilliseconds, window.toEpochMilliseconds);
+  const takenStarts = new Set(humanActive.map((reservation) => Date.parse(reservation.startsAtIso)));
   const countByJstDate = new Map<string, number>();
-  for (const reservation of active) {
+  for (const reservation of humanForDailyLimit) {
     countByJstDate.set(
       reservation.jstDate,
       (countByJstDate.get(reservation.jstDate) ?? 0) + 1,
@@ -40,5 +48,13 @@ export const listInterviewSlots = async (
     .filter((start) => (countByJstDate.get(jstDateKey(start)) ?? 0) < deps.config.dailyLimit)
     .filter((start) => !overlapsBusyInterval(start, deps.config.interviewMinutes, busy))
     .map((start) => new Date(start).toISOString());
-  return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso };
+  const aiCounts = new Map<number, number>();
+  for (const reservation of aiActive) {
+    const start = Date.parse(reservation.startsAtIso);
+    aiCounts.set(start, (aiCounts.get(start) ?? 0) + 1);
+  }
+  const aiSlotStartsIso = aiInterviewStartsEpochMilliseconds(nowEpochMilliseconds, deps.config)
+    .filter((start) => (aiCounts.get(start) ?? 0) < deps.config.aiConcurrentLimit)
+    .map((start) => new Date(start).toISOString());
+  return { interviewMinutes: deps.config.interviewMinutes, slotStartsIso, aiInterviewEnabled: deps.config.aiInterviewEnabled, aiSlotStartsIso };
 };

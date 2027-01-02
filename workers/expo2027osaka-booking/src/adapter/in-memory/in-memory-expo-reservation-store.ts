@@ -38,14 +38,16 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
     countBenefitSeatsTaken: benefitSeatsTaken,
     insertPendingReservation: ({ reservation, benefitKeyHashes, limits }): InsertReservationOutcome => {
       if (reservations.has(reservation.ticketCode)) return { kind: "ticket-already-reserved" };
-      const sameStart = [...reservations.values()].some(
-        (stored) => stored.startsAtIso === reservation.startsAtIso,
-      );
-      if (sameStart) return { kind: "slot-taken" };
-      const sameDay = [...reservations.values()].filter(
-        (stored) => stored.jstDate === reservation.jstDate,
-      ).length;
-      if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
+      const active = [...reservations.values()].filter((stored) => stored.status === "pending" || stored.status === "confirmed");
+      if (reservation.interviewKind === "ai") {
+        const sameStart = active.filter((stored) => stored.interviewKind === "ai" && stored.startsAtIso === reservation.startsAtIso).length;
+        if (sameStart >= (limits.aiConcurrentLimit ?? 3)) return { kind: "slot-taken" };
+      } else {
+        const sameStart = active.some((stored) => (stored.interviewKind ?? "human") === "human" && stored.startsAtIso === reservation.startsAtIso);
+        if (sameStart) return { kind: "slot-taken" };
+        const sameDay = active.filter((stored) => (stored.interviewKind ?? "human") === "human" && stored.jstDate === reservation.jstDate).length;
+        if (sameDay >= limits.dailyLimit) return { kind: "daily-limit-reached" };
+      }
       if (reservation.benefitApplied) {
         if (benefitSeatsTaken() >= limits.benefitLimit) return { kind: "benefit-seats-full" };
         const used = benefitKeyHashes.some((keyHash) =>

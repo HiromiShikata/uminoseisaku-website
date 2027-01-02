@@ -13,7 +13,10 @@ export type BookingEnv = {
   HOURLY_METRICS_READ_KEY?: string;
   STAFF_ACCESS_KEY?: string;
   CLOUDPRNT_BASIC_AUTH_PASSWORD?: string;
+  AI_INTERVIEW_ENABLED?: string;
 };
+
+export const aiInterviewEnabledFrom = (env: BookingEnv): boolean => env.AI_INTERVIEW_ENABLED === "true";
 
 export const splitCommaList = (value: string | undefined): string[] =>
   (value ?? "")

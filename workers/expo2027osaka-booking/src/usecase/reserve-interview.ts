@@ -1,5 +1,5 @@
 import { benefitDuplicateKeyHashes } from "../domain/benefit.ts";
-import type { InterviewReservation } from "../domain/interview-reservation.ts";
+import type { InterviewKind, InterviewReservation } from "../domain/interview-reservation.ts";
 import { jstDateKey } from "../domain/jst-time.ts";
 import { pendingCutoffIso } from "../domain/interview-slot.ts";
 import { verifyTicketCode } from "../domain/ticket-code.ts";
@@ -15,6 +15,7 @@ export type ReserveInterviewInput = {
   personName: string;
   email: string;
   caseStudyConsent: boolean;
+  interviewKind?: InterviewKind;
 };
 
 export type BenefitNotAppliedReason = "no-consent" | "window-expired" | "seats-full" | "company-already-used";
@@ -50,6 +51,15 @@ const invitationDescription = (benefitApplied: boolean): string =>
     "",
     "海野制作株式会社",
   ].join("\n");
+const aiInvitationDescription = (benefitApplied: boolean): string => [
+  "ご予約ありがとうございます。",
+  "30分、パソコンかスマートフォンのブラウザで、選んだAI社員と声で話します。",
+  "面接のページのURLは、前日までにこの予定に書き足します。",
+  ...(benefitApplied ? ["最初の3か月は、月額が半額になります。"] : []),
+  "人と話したいときは、この招待のメールにご返信ください。",
+  "",
+  "海野制作株式会社",
+].join("\n");
 
 const validationReason = (input: ReserveInterviewInput): string | null => {
   if (!Number.isFinite(Date.parse(input.startsAtIso))) return "startsAt";
@@ -67,6 +77,10 @@ export const reserveInterview = async (
   if (ticket === null) return { kind: "invalid-ticket" };
   const reason = validationReason(input);
   if (reason !== null) return { kind: "invalid-input", reason };
+  const interviewKind = input.interviewKind ?? "human";
+  if (interviewKind === "ai" && !deps.config.aiInterviewEnabled) {
+    return { kind: "invalid-input", reason: "interviewKind" };
+  }
   deps.store.releaseStalePendingReservations(
     pendingCutoffIso(deps.clock.nowEpochMilliseconds(), deps.config),
   );
@@ -82,7 +96,8 @@ export const reserveInterview = async (
   const nowEpochMilliseconds = deps.clock.nowEpochMilliseconds();
   const startEpochMilliseconds = Date.parse(input.startsAtIso);
   const slots = await listInterviewSlots(deps);
-  if (!slots.slotStartsIso.includes(new Date(startEpochMilliseconds).toISOString())) {
+  const availableSlots = interviewKind === "ai" ? slots.aiSlotStartsIso : slots.slotStartsIso;
+  if (!availableSlots.includes(new Date(startEpochMilliseconds).toISOString())) {
     return { kind: "slot-unavailable" };
   }
 
@@ -115,13 +130,14 @@ export const reserveInterview = async (
     status: "pending",
     calendarEventId: null,
     meetUrl: null,
+    interviewKind,
   });
 
   let reservation = reservationFor(benefitRequested);
   let inserted = deps.store.insertPendingReservation({
     reservation,
     benefitKeyHashes,
-    limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
+    limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit, aiConcurrentLimit: deps.config.aiConcurrentLimit },
   });
   if (inserted.kind === "benefit-seats-full" || inserted.kind === "benefit-already-used") {
     benefitReason = inserted.kind === "benefit-seats-full" ? "seats-full" : "company-already-used";
@@ -129,7 +145,7 @@ export const reserveInterview = async (
     inserted = deps.store.insertPendingReservation({
       reservation,
       benefitKeyHashes: [],
-      limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit },
+      limits: { dailyLimit: deps.config.dailyLimit, benefitLimit: deps.config.benefitLimit, aiConcurrentLimit: deps.config.aiConcurrentLimit },
     });
   }
   if (inserted.kind === "daily-limit-reached") return { kind: "daily-limit-reached" };
@@ -147,18 +163,20 @@ export const reserveInterview = async (
       startEpochMilliseconds,
       durationMinutes: deps.config.interviewMinutes,
       summary: invitationSummary(applicantName),
-      description: invitationDescription(reservation.benefitApplied),
-      attendeeEmails: [input.email, ...deps.hostEmails],
+      description: interviewKind === "ai" ? aiInvitationDescription(reservation.benefitApplied) : invitationDescription(reservation.benefitApplied),
+      attendeeEmails: interviewKind === "ai" ? [input.email] : [input.email, ...deps.hostEmails],
       privateProperties: {
         companyName: input.companyName,
         personName: input.personName,
         ticketCode: ticket.ticketCode,
       },
+      interviewKind,
+      meetUrl: interviewKind === "ai" ? null : undefined,
     });
     deps.store.confirmReservation({
       ticketCode: ticket.ticketCode,
       calendarEventId: created.calendarEventId,
-      meetUrl: created.meetUrl,
+      meetUrl: interviewKind === "ai" ? null : created.meetUrl,
     });
     return {
       kind: "reserved",
@@ -166,7 +184,7 @@ export const reserveInterview = async (
         ...reservation,
         status: "confirmed",
         calendarEventId: created.calendarEventId,
-        meetUrl: created.meetUrl,
+        meetUrl: interviewKind === "ai" ? null : created.meetUrl,
       },
       invitedEmail: input.email,
       benefitReason: reservation.benefitApplied ? null : benefitReason,
