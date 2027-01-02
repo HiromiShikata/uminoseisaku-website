@@ -245,6 +245,81 @@ test("renders item labels, fee table, roles, and FAQ spacing", async ({
   ).toBe(true);
 });
 
+test("aligns the hero point labels with the heading at each viewport", async ({
+  page,
+}) => {
+  await guardBrowserTraffic(page, []);
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await openPartnerPageFromFooter(page);
+    const geometry = await page.locator("section.pr-hero").evaluate((hero) => {
+      const heading = hero.querySelector("h1")!;
+      const headingRange = document.createRange();
+      headingRange.selectNodeContents(heading);
+      const headingLeft = headingRange.getBoundingClientRect().left;
+      const items = [...hero.querySelectorAll(".pr-hero-points li")].map(
+        (item) => {
+          const label = item.querySelector(".pr-label")!.getBoundingClientRect();
+          const rect = item.getBoundingClientRect();
+          return { left: label.left, top: rect.top, right: rect.right };
+        },
+      );
+      return {
+        headingLeft,
+        items,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+      };
+    });
+    const firstColumnLeft = Math.min(...geometry.items.map((item) => item.left));
+    expect(Math.abs(firstColumnLeft - geometry.headingLeft)).toBeLessThanOrEqual(1);
+    expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
+    expect(geometry.items.every((item) => item.right <= geometry.viewportWidth)).toBe(true);
+    if (viewport.width === 1440) {
+      expect(new Set(geometry.items.map((item) => item.top)).size).toBe(1);
+      expect(new Set(geometry.items.map((item) => item.left)).size).toBe(4);
+    } else {
+      expect(new Set(geometry.items.map((item) => item.left)).size).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+test("keeps partner section body text readable and labels distinct", async ({
+  page,
+}) => {
+  await guardBrowserTraffic(page, []);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPartnerPageFromFooter(page);
+  const textStyles = await page.locator("section.pr-section").evaluate((sections) => {
+    const bodyColor = getComputedStyle(document.body).color;
+    const elements = [
+      ...document.querySelectorAll(
+        "section.pr-section li .pr-text, section.pr-section p, section.pr-section td, section.pr-section th, section.pr-section dt, section.pr-section dd, section.pr-section label",
+      ),
+    ];
+    return {
+      bodyColor,
+      bodyTexts: elements.map((element) => ({
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+        color: getComputedStyle(element).color,
+      })),
+      labels: [...sections.querySelectorAll(".pr-label")].map((element) =>
+        Number.parseInt(getComputedStyle(element).fontWeight, 10),
+      ),
+    };
+  });
+  expect(textStyles.bodyTexts.length).toBeGreaterThan(0);
+  for (const text of textStyles.bodyTexts) {
+    expect(text.fontSize).toBeGreaterThanOrEqual(16);
+    expect(text.color).toBe(textStyles.bodyColor);
+  }
+  expect(textStyles.labels.length).toBeGreaterThan(0);
+  for (const weight of textStyles.labels) expect(weight).toBeGreaterThanOrEqual(600);
+});
+
 test("validates partner form and displays relay success and failure", async ({
   page,
 }) => {

@@ -232,7 +232,10 @@ describe("createSubmitHandler", () => {
     expect(dom.errorElement.hidden).toBe(true);
     expect(collapsed(dom.statusElement.textContent)).toBe(successText);
     const dataLayer = (window as unknown as { dataLayer: unknown[] }).dataLayer;
-    expect(dataLayer).toContainEqual([
+    const arrayEntries = dataLayer.map((entry) =>
+      Array.from(entry as ArrayLike<unknown>),
+    );
+    expect(arrayEntries).toContainEqual([
       "event",
       FORM_EVENT_NAME,
       { form_name: FORM_NAME, transport_type: "beacon" },
