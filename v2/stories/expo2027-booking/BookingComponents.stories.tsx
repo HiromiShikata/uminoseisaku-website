@@ -62,6 +62,38 @@ export const BookingAppStory: StoryObj = {
     />
   ),
 };
+export const BookingAppAiDisabledStory: StoryObj = {
+  render: () => (
+    <BookingApp
+      applicants={placeholderApplicants}
+      photos={placeholderPhotos}
+      fallbackUrl="#"
+      view="flow"
+      selectedSlug={null}
+      selectedStartsAt={null}
+      benefitStatus="open"
+      benefitRemainingSeconds={600}
+      slotStartsIso={[]}
+      aiInterviewEnabled={false}
+      aiSlotStartsIso={[]}
+      interviewKind="human"
+      onInterviewKindChange={noop}
+      selectedDay={0}
+      showAllDays={false}
+      consent={false}
+      error=""
+      notice=""
+      submitting={false}
+      reservation={null}
+      onApplicantSelect={noop}
+      onDaySelect={noop}
+      onTimeSelect={noop}
+      onShowAllDays={noop}
+      onConsentChange={noop}
+      onSubmit={noop}
+    />
+  ),
+};
 export const ApplicantGridStory: StoryObj = {
   render: () => (
     <ApplicantGrid
