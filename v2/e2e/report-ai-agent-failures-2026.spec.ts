@@ -89,6 +89,7 @@ test.describe("AI agent failures 2026 report page", () => {
     page,
   }) => {
     const errors = expectNoConsoleErrors(page);
+    await stubAnalyticsRequests(page);
     const response = await page.goto(reportPath);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText(expectedReport.title);
