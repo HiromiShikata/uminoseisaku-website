@@ -41,7 +41,6 @@ describe("printer simulator", () => {
     const statusData = await status.json() as { recentJobs: Array<{ jobToken: string; ticketCode: string }> };
     const code = statusData.recentJobs.find((job) => job.jobToken === ready.jobToken)?.ticketCode;
     const expectedUrl = `https://uminoseisaku.com/expo2027osaka/book/?ticket=${code}`;
-    console.info(decoded?.data);
     expect(decoded?.data).toBe(expectedUrl);
     const confirmed = await handleCloudPrntRequest(new Request(`${base}/cloudprnt?code=200%20OK&token=${ready.jobToken}`, { method: "DELETE", headers: { Authorization: printerAuth } }), deps, fixedNowEpochMilliseconds);
     expect(confirmed.status).toBe(200);

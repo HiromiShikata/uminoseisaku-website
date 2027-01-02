@@ -1,6 +1,6 @@
 import { issueTicketCode, maxTicketSerial } from "../domain/ticket-code.ts";
 import { recordTicketPrinted } from "./record-ticket-printed.ts";
-import { ticketValidSeconds, type TicketPrintJob } from "../domain/ticket-print-job.ts";
+import { issuedJobRetryWindowMilliseconds, ticketValidSeconds, type TicketPrintJob } from "../domain/ticket-print-job.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 
 export type TicketPrintStatusView = {
@@ -12,6 +12,16 @@ export type TicketPrintStatusView = {
   failedCount: number;
 };
 
+// An issued job is offered again only within the retry window after its code was issued.
+// After that the job is marked failed, so a late print or a lost confirmation cannot add a ticket.
+const expireStaleIssuedJob = (deps: BookingDependencies, job: TicketPrintJob, nowEpochMilliseconds: number): TicketPrintJob => {
+  if (job.status !== "issued" || job.issuedAtEpochSeconds === null) return job;
+  if (job.issuedAtEpochSeconds * 1000 + issuedJobRetryWindowMilliseconds >= nowEpochMilliseconds) return job;
+  const expired: TicketPrintJob = { ...job, status: "failed", printResultCode: "unconfirmed" };
+  deps.store.updateTicketPrintJob(expired);
+  return expired;
+};
+
 export const requestTicketPrint = async (deps: BookingDependencies): Promise<TicketPrintJob> => {
   const job: TicketPrintJob = { jobToken: deps.newPrintJobToken(), status: "queued", requestedAtEpochMilliseconds: deps.clock.nowEpochMilliseconds(), serial: null, ticketCode: null, issuedAtEpochSeconds: null, printResultCode: null };
   deps.store.insertTicketPrintJob(job);
@@ -21,13 +31,15 @@ export const requestTicketPrint = async (deps: BookingDependencies): Promise<Tic
 export const pollTicketPrinter = async (deps: BookingDependencies, input: { printerMac: string; printerStatusCode: string; nowEpochMilliseconds: number }): Promise<{ jobReady: true; jobToken: string } | { jobReady: false }> => {
   deps.store.recordPrinterPoll({ printerLastPollEpochMilliseconds: input.nowEpochMilliseconds, printerLastStatusCode: input.printerStatusCode });
   if (input.printerStatusCode.startsWith("221")) return { jobReady: false };
-  const job = deps.store.listTicketPrintJobs().find((candidate) => candidate.status === "queued" || candidate.status === "issued");
+  const jobs = deps.store.listTicketPrintJobs().map((candidate) => expireStaleIssuedJob(deps, candidate, input.nowEpochMilliseconds));
+  const job = jobs.find((candidate) => candidate.status === "queued" || candidate.status === "issued");
   return job === undefined ? { jobReady: false } : { jobReady: true, jobToken: job.jobToken };
 };
 
 export const fetchTicketPrintJob = async (deps: BookingDependencies, input: { jobToken: string; nowEpochMilliseconds: number }): Promise<{ kind: "issued"; job: TicketPrintJob; ticketCode: string; issuedAtEpochSeconds: number; serial: number } | { kind: "not-found" } | { kind: "not-printable" } | { kind: "serial-exhausted" }> => {
-  const current = deps.store.findTicketPrintJob(input.jobToken);
-  if (current === null) return { kind: "not-found" };
+  const found = deps.store.findTicketPrintJob(input.jobToken);
+  if (found === null) return { kind: "not-found" };
+  const current = expireStaleIssuedJob(deps, found, input.nowEpochMilliseconds);
   if (current.status === "printed" || current.status === "failed") return { kind: "not-printable" };
   if (current.status === "issued" && current.serial !== null && current.ticketCode !== null && current.issuedAtEpochSeconds !== null) return { kind: "issued", job: current, ticketCode: current.ticketCode, issuedAtEpochSeconds: current.issuedAtEpochSeconds, serial: current.serial };
   const serial = deps.store.allocateTicketSerial(maxTicketSerial);

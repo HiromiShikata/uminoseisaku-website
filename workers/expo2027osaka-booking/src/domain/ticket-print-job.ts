@@ -12,6 +12,7 @@ export type TicketPrintJob = {
 
 export const ticketValidSeconds = 600;
 export const printerSilenceLimitMilliseconds = 30_000;
+export const issuedJobRetryWindowMilliseconds = 60_000;
 
 export const ticketBookingUrl = (ticketCode: string): string =>
   `https://uminoseisaku.com/expo2027osaka/book/?ticket=${ticketCode}`;
