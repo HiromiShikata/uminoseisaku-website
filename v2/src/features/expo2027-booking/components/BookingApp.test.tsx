@@ -24,6 +24,8 @@ const props = (view: BookingAppProps["view"]): BookingAppProps => ({
   benefitStatus: "open",
   benefitRemainingSeconds: 600,
   slotStartsIso: ["2027-01-13T05:00:00.000Z"],
+  aiInterviewEnabled: false,
+  aiSlotStartsIso: [],
   selectedDay: 0,
   showAllDays: false,
   consent: false,
@@ -78,5 +80,26 @@ describe("BookingApp", () => {
     fireEvent.click(screen.getByTestId("applicant-card"));
 
     expect(onApplicantSelect).toHaveBeenCalledWith("accounting");
+  });
+
+  it("shows both interview kinds and selects AI interviews first when enabled", () => {
+    render(
+      <BookingApp
+        {...props("flow")}
+        aiInterviewEnabled
+        aiSlotStartsIso={["2027-01-13T05:00:00.000Z"]}
+      />,
+    );
+
+    expect(screen.getByText("AI社員と話す")).toBeVisible();
+    expect(screen.getByText("人と話す")).toBeVisible();
+    expect(screen.getByText("AI社員と話す")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("does not show an interview-kind choice when AI interviews are disabled", () => {
+    render(<BookingApp {...props("flow")} />);
+
+    expect(screen.queryByText("AI社員と話す")).not.toBeInTheDocument();
+    expect(screen.queryByText("人と話す")).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { InterviewCalendarAuthError } from "./ports.ts";
 import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
 import type { ExpoReservationStore } from "./ports.ts";
 import { GoogleOAuthTokenError } from "../adapter/google-calendar/access-token-provider.ts";
+import type { InterviewKind } from "../domain/interview-reservation.ts";
 import {
   createTestDependencies,
   fixedNowEpochMilliseconds,
@@ -33,6 +34,7 @@ const insertPendingReservation = (
       ticketCode: input.ticketCode,
       applicantSlug: testApplicantSlug,
       startsAtIso: input.startsAtIso,
+      interviewKind: "human",
       jstDate: japanDayKeyOf(Date.parse(input.startsAtIso)),
       reservedAtIso: new Date(fixedNowEpochMilliseconds - input.ageSeconds * 1000).toISOString(),
       caseStudyConsent: input.benefitApplied,
@@ -42,7 +44,7 @@ const insertPendingReservation = (
       meetUrl: null,
     },
     benefitKeyHashes: input.benefitKeyHashes,
-    limits: { dailyLimit: 3, benefitLimit: 10 },
+    limits: { dailyLimit: 3, benefitLimit: 10, aiConcurrentLimit: 3 },
   });
 
 const benefitDayStarts = [
@@ -177,7 +179,7 @@ describe("reserveInterview allows one interview per Japan day", () => {
       calendarEventId: null,
       meetUrl: null,
     });
-    const limits = { dailyLimit: 1, benefitLimit: 10 };
+    const limits = { dailyLimit: 1, benefitLimit: 10, aiConcurrentLimit: 3 };
     expect(
       store.insertPendingReservation({ reservation: pendingOn("LIMIT-TICKET-01", "2027-01-25T01:00:00.000Z"), benefitKeyHashes: [], limits }),
     ).toMatchObject({ kind: "inserted" });
@@ -275,5 +277,72 @@ describe("a pending reservation older than 120 seconds does not block its ticket
     const ticket = await ticketIssuedSecondsAgo(60, 7);
     const outcome = await reserveInterview(deps, reservationInput(ticket, { startsAtIso: "2027-01-25T01:00:00.000Z" }));
     expect(outcome).toMatchObject({ kind: "reserved" });
+  });
+});
+
+describe("reserveInterview AI interview reservations", () => {
+  const aiConfig = {
+    ...bookingConfig,
+    aiInterviewEnabled: true,
+    aiOpeningHourJst: 9,
+    aiClosingHourJst: 21,
+    aiConcurrentLimit: 3,
+  };
+
+  it("rejects an AI interview when the feature is disabled", async () => {
+    const { deps } = createTestDependencies({ config: { ...bookingConfig, aiInterviewEnabled: false } });
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const outcome = await reserveInterview(deps, reservationInput(ticket, { interviewKind: "ai" }));
+    expect(outcome).toEqual({ kind: "invalid-input", reason: "interviewKind" });
+  });
+
+  it("requires an AI start from the AI slot list", async () => {
+    const { deps } = createTestDependencies({ config: aiConfig });
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const outcome = await reserveInterview(
+      deps,
+      reservationInput(ticket, { interviewKind: "ai", startsAtIso: "2027-01-22T00:15:00.000Z" }),
+    );
+    expect(outcome).toEqual({ kind: "slot-unavailable" });
+  });
+
+  it("allows three AI reservations at one start and rejects the fourth", async () => {
+    const { deps } = createTestDependencies({ config: aiConfig });
+    const interviewKinds: InterviewKind[] = ["ai", "ai", "ai", "ai"];
+    const outcomes = [];
+    for (const [index, interviewKind] of interviewKinds.entries()) {
+      const serial = index + 1;
+      const ticket = await ticketIssuedSecondsAgo(60, serial);
+      outcomes.push(await reserveInterview(deps, reservationInput(ticket, { interviewKind })));
+    }
+    expect(outcomes.slice(0, 3).every((outcome) => outcome.kind === "reserved")).toBe(true);
+    expect(outcomes[3]).toEqual({ kind: "slot-unavailable" });
+  });
+
+  it("stores the selected AI kind and sends the AI invitation without a Meet link", async () => {
+    const { deps, calendar } = createTestDependencies({ config: aiConfig });
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const outcome = await reserveInterview(
+      deps,
+      reservationInput(ticket, { interviewKind: "ai", caseStudyConsent: true, email: "visitor@example.com" }),
+    );
+    expect(outcome).toMatchObject({
+      kind: "reserved",
+      reservation: { interviewKind: "ai", meetUrl: null },
+    });
+    expect(calendar.createdEvents[0]).toMatchObject({
+      interviewKind: "ai",
+      attendeeEmails: ["visitor@example.com"],
+      meetUrl: null,
+      description: [
+        "ご予約ありがとうございます。",
+        "30分、パソコンかスマートフォンのブラウザで、選んだAI社員と声で話します。",
+        "面接のページのURLは、前日までにこの予定に書き足します。",
+        "最初の3か月は、月額が半額になります。",
+        "人と話したいときは、この招待のメールにご返信ください。",
+        "",
+        "海野制作株式会社",
+      ].join("\n"),
+    });
   });
 });

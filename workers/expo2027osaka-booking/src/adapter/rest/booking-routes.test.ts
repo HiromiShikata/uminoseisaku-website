@@ -160,4 +160,39 @@ describe("handleBookingRequest", () => {
     expect(text).not.toContain("秘密商事");
     expect(text).not.toContain("secret@example.org");
   });
+
+  it("returns the AI slot fields from the slots endpoint", async () => {
+    const { deps } = createTestDependencies({
+      config: {
+        ...createTestDependencies().deps.config,
+        aiInterviewEnabled: true,
+        aiOpeningHourJst: 9,
+        aiClosingHourJst: 10,
+        aiConcurrentLimit: 3,
+        firstBookableDayJst: "2027-01-23",
+        lastBookableDayJst: "2027-01-23",
+      },
+      nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+    });
+    const response = await handleBookingRequest(new Request(`${base}/api/interview-slots`), deps);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      aiInterviewEnabled: true,
+      aiSlotStartsIso: ["2027-01-23T00:00:00.000Z", "2027-01-23T00:30:00.000Z"],
+    });
+  });
+
+  it("rejects a reservation body with an unknown interview kind", async () => {
+    const { deps } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60);
+    const response = await handleBookingRequest(
+      new Request(`${base}/api/interviews/${ticket}`, {
+        method: "PUT",
+        body: JSON.stringify({ ...reservationInput(ticket), startsAt: reservationInput(ticket).startsAtIso, interviewKind: "robot" }),
+      }),
+      deps,
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid-input", reason: "interviewKind" });
+  });
 });
