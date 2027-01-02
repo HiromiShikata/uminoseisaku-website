@@ -1,0 +1,191 @@
+{
+  "slug": "sales-support-ai-product",
+  "index": 12,
+  "title": "営業支援AIプロダクト",
+  "industry": "ソフトウェア",
+  "work": "プロダクト実装",
+  "overview": "研究開発の成果をもとに、営業業務を支援するAIプロダクトを実装しました。大量処理に対応する実行基盤と、開発の状況を非同期で把握できるチームの体制も整えました。",
+  "works": [
+    "研究開発の成果をビジネス要件に合わせてプロダクト化し、本格的な実装に移しました。",
+    "プログラムを安定させるため、データやプロセス管理を担うシステムと、AIが主に扱う不確定要素の多いシステムを分離しました。",
+    "数千件以上の処理を同時に行う要件に対応するため、AWS Lambdaを実行環境とするサーバーレス構成を構築しました。",
+    "SQSから実行できるLambda数の上限に達してスケールできるサイズが制限されたため、キューからの実行方法を独自に実装して回避しました。",
+    "AIの性能やコストが毎月変化し、使うLLMの選択肢が増える中で、各モデルを頻繁に評価し、成績の良いモデルへ切り替えました。",
+    "チームメンバーが16人程度に増えてマネジメントコストが増大したため、情報をできるだけ自動的かつ非同期に把握できる体制を構築しました。",
+    "ゴールの共有、優先順位の判断ルール、エンジニアの稼働とスキルの評価を行える体制を構築しました。",
+    "デイリー評価システムを導入し、従来検知できていなかった問題を把握できるようにしました。",
+    "チームの成果を定量評価する体制を構築しました。",
+    "エンジニアリングチーム自身がプロダクトを使うオペレーションを設計し、継続的にプロダクト強化を行う体制を構築しました。",
+    "会社の売上発生イベント回数をエンジニアリングチームの目標に設定しました。"
+  ],
+  "results": [
+    "16人程度のチームのマネジメントにかかる時間を、1日2.5時間程度まで下げました。"
+  ],
+  "technologies": [
+    {
+      "slug": "go",
+      "usage": "営業支援AIプロダクトのデータや処理を扱うバックエンドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "python",
+      "usage": "営業支援AIプロダクトのAI関連処理を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openai",
+      "usage": "営業支援AIプロダクトでAIモデルを利用するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "anthropic",
+      "usage": "営業支援AIプロダクトでAIモデルを利用するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gemini",
+      "usage": "営業支援AIプロダクトでAIモデルを利用するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "claude-code",
+      "usage": "営業支援AIプロダクトのコード開発を支援するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "selenium",
+      "usage": "営業支援AIプロダクトでブラウザーを操作する処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "autogen",
+      "usage": "営業支援AIプロダクトで複数のAIエージェントを実行するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-lambda",
+      "usage": "営業支援AIプロダクトのサーバーレス処理を実行する基盤に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "dynamodb",
+      "usage": "営業支援AIプロダクトのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-sqs",
+      "usage": "大量処理をキューで受け付け、Lambdaを起動する処理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "営業支援AIプロダクトのデータを保存・検索するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aurora",
+      "usage": "営業支援AIプロダクトのリレーショナルデータを保存する基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sst",
+      "usage": "営業支援AIプロダクトのクラウド構成を定義・管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "営業支援AIプロダクトのWeb画面を構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "営業支援AIプロダクトの画面や処理を型付きで記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "prisma",
+      "usage": "営業支援AIプロダクトからデータベースを扱うために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shadcn",
+      "usage": "営業支援AIプロダクトの画面部品を構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "営業支援AIプロダクトのソフトウェアを責務ごとに分ける設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "営業支援AIプロダクトの業務領域を軸にした設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "営業支援AIプロダクトのCIに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "営業支援AIプロダクトの開発課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "営業支援AIプロダクトの開発タスクを管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "営業支援AIプロダクトのコンテナ実行環境を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "営業支援AIプロダクトの自動テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openapi",
+      "usage": "営業支援AIプロダクトのAPI仕様を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "playwright",
+      "usage": "営業支援AIプロダクトの画面・機能のE2Eテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-amplify",
+      "usage": "営業支援AIプロダクトのWebアプリを配備するクラウド基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-ecs",
+      "usage": "営業支援AIプロダクトのコンテナ実行基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "rds",
+      "usage": "営業支援AIプロダクトのリレーショナルデータベース基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker-compose",
+      "usage": "営業支援AIプロダクトの複数コンテナの開発環境を定義するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "restful-api",
+      "usage": "営業支援AIプロダクトの機能をHTTP APIとして提供する設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

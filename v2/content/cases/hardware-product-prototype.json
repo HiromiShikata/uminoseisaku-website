@@ -1,0 +1,29 @@
+{
+  "slug": "hardware-product-prototype",
+  "index": 45,
+  "title": "ハードウェア製品プロトタイプ",
+  "industry": "ハードウェア",
+  "work": "プロトタイプ開発",
+  "overview": "マイコン、タッチパネル、Bluetoothを使う製品のプロトタイプを開発しました。",
+  "works": [
+    "マイコン、タッチパネル、Bluetoothを用いた製品のプロトタイプを開発しました。マイコンのプログラムと回路を設計・開発しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "製品プロトタイプの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "arduino",
+      "usage": "製品プロトタイプのマイコンの制御に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cpp",
+      "usage": "製品プロトタイプのマイコンのプログラム実装に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

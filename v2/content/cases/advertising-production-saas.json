@@ -1,0 +1,74 @@
+{
+  "slug": "advertising-production-saas",
+  "index": 33,
+  "title": "広告制作支援システム",
+  "industry": "広告",
+  "work": "機能開発・運用支援",
+  "overview": "広告制作支援システムに追加機能を実装し、開発とテストを通じて運用を支援しました。",
+  "works": [
+    "広告制作支援システムの追加機能を開発し、テストまで行って運用を支援しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "広告制作支援システムの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "広告制作支援システムの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "centos",
+      "usage": "広告制作支援システムの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "広告制作支援システムの追加機能を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "css",
+      "usage": "広告制作支援システムの画面表示を整えるために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "広告制作支援システムのサーバーサイド実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "loopback",
+      "usage": "広告制作支援システムのバックエンドAPIを実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "広告制作支援システムのフロントエンド画面を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mongodb",
+      "usage": "広告制作支援システムのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "広告制作支援システムの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "広告制作支援システムのAPI仕様を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "slug": "cloud-image-analysis-mvp",
+  "index": 23,
+  "title": "画像分析MVP",
+  "industry": "ソフトウェア",
+  "work": "新規構築",
+  "overview": "ハードウェアで取得した画像をクラウドで分析し、ブラウザから利用するMVPを開発しました。",
+  "works": [
+    "分析システムをブラウザから利用できるようにするプロジェクトで、イテレーションをできるだけ早く多く回すため、労力とコストをできるだけ抑えた体制を構築しました。",
+    "Flutterコードを出力できるノーコードツールをフロントに選び、ビジネス側メンバー、アシスタント、デザイナーが直接画面を更新できる体制を目指しました。画面変更をエンジニアリング観点なしで行えるため、CIによる自動チェックで安全性を担保する構成にしました。",
+    "フルリモートのグローバルチームに向けて、各種ルールと翻訳環境を整備しました。",
+    "ビジネス側メンバーとドメインを議論・設計し、会社の拡張方向に合わせて抽象化しました。",
+    "FlutterFlowと相性の良いFirebaseを前提に構成し、FlutterFlowのポテンシャルを活かして最速で完成させる方向を目指しました。",
+    "Firebase Functionsに依存しないようExpressを抽象レイヤーとして設計し、OpenAPIを生成できる構成にしました。"
+  ],
+  "results": [
+    "海外在住のエンジニアの採用により、スキル比で換算したランニングコストを40%程度に抑えました。"
+  ],
+  "technologies": [
+    {
+      "slug": "ubuntu",
+      "usage": "開発用のOS環境を用意するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "バックエンドの処理を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dart",
+      "usage": "Flutter画面のコードを記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "Firebase Functionsに依存しない抽象レイヤーと、OpenAPI生成の構成に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "flutterflow",
+      "usage": "ビジネス側メンバーなどが画面を更新できるノーコード開発に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "flutter",
+      "usage": "ノーコードツールから出力する画面コードに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "画像分析MVPのアプリケーション構成に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "microservice-architecture",
+      "usage": "画像分析MVPのサービス構成に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "monolithic-repository",
+      "usage": "画像分析MVPのコードを一つのリポジトリで管理する構成に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firebase",
+      "usage": "FlutterFlowと組み合わせるシステム基盤に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "firestore",
+      "usage": "MVPのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "画面変更を自動チェックするCIに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "circleci",
+      "usage": "MVPの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "MVPの課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "MVPの作業を整理・管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "MVPのソフトウェアテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "MVPの開発で、トランクを中心に変更を統合する方法に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-flow",
+      "usage": "ブランチの運用方法に採用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firebase-authentication",
+      "usage": "分析システムの利用者の認証に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cloud-functions-for-firebase",
+      "usage": "分析システムのバックエンドの処理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

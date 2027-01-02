@@ -1,0 +1,50 @@
+{
+  "slug": "retail-advertising-android-app",
+  "index": 20,
+  "title": "実店舗向け広告Androidアプリ",
+  "industry": "広告",
+  "work": "設計・実装支援",
+  "overview": "実店舗向け広告SaaSのAndroidアプリについて、設計から実装まで支援しました。",
+  "works": [
+    "実店舗向け広告SaaSのAndroidアプリについて、設計から実装まで技術支援しました。",
+    "テストがなかったAndroidアプリにMockitoを使った単体テストを整備し、GitHub Actionsを活用したCI/CD環境を構築しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "android",
+      "usage": "実店舗向け広告SaaSプロダクトのアプリケーション開発に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kotlin",
+      "usage": "実店舗向け広告SaaSプロダクトのアプリケーション開発に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "Androidアプリの単体テストを実行するCI/CD環境を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "mockito",
+      "usage": "Androidアプリの単体テストを整備するために使用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "testing-automation",
+      "usage": "Mockitoの単体テストをGitHub Actionsで自動実行しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "confluence",
+      "usage": "設計と開発の情報を共有する文書の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

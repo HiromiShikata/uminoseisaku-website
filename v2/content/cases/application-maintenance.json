@@ -1,0 +1,50 @@
+{
+  "slug": "application-maintenance",
+  "index": 49,
+  "title": "アプリ運用・画像選択ライブラリ",
+  "industry": "ソフトウェア",
+  "work": "設計・開発・単体テスト",
+  "overview": "アプリのリファクタリングに合わせ、画像選択画面を再利用できるライブラリとして開発しました。",
+  "works": [
+    "長期運用されクローズできない、歴史がありソースコードが読みにくいアプリのリファクタリングで、画像選択画面をライブラリとして開発しました。",
+    "品質を維持するため、チームのサーバーにJenkinsを構築し、静的解析とビルドを自動化しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "windows",
+      "usage": "画像選択ライブラリの開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "画像選択ライブラリのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shell",
+      "usage": "画像選択ライブラリの運用作業の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "groovy",
+      "usage": "画像選択ライブラリのJenkinsの設定・拡張に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sqlite",
+      "usage": "画像選択ライブラリのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "画像選択ライブラリのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jenkins",
+      "usage": "画像選択ライブラリの静的解析とビルドを自動化しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "slug": "electronics-production-management",
+  "index": 53,
+  "title": "生産管理システム",
+  "industry": "製造",
+  "work": "詳細設計・開発・テスト",
+  "overview": "製造業向け生産管理システムを構築しました。画面数は73、テーブル数は122です。",
+  "works": [
+    "大手家電メーカー事業部の生産管理システムを構築しました。画面処理をJavaとJSPで実装し、データベース更新をPL/SQLで行いました。",
+    "Java側の詳細設計、開発、テストを担当しました。",
+    "リリース前のプログラム修正、調査、チューニングを行いました。",
+    "設計書がないプログラムは、ソースからプログラム設計を読み解いて変更・修正しました。",
+    "Webアプリケーションの機能実現に向けて技術提案を行い、Web特有の制約事項を説明して設計に協力しました。"
+  ],
+  "results": ["生産管理システムの画面数は73、テーブル数は122でした。"],
+  "technologies": [
+    {
+      "slug": "windows",
+      "usage": "生産管理システムの開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "生産管理画面の処理を実装し、Java側の詳細設計とテストを行いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "jsp",
+      "usage": "生産管理システムの画面処理を実装しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "plsql",
+      "usage": "生産管理データベースの更新処理を実装しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "oracle",
+      "usage": "生産管理システムのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "apache",
+      "usage": "生産管理システムのWebサーバーに使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

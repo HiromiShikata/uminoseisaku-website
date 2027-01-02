@@ -1,0 +1,42 @@
+{
+  "slug": "ecommerce-site-development",
+  "index": 19,
+  "title": "ECサイト",
+  "industry": "EC",
+  "work": "新規構築",
+  "overview": "FlutterFlowとFirebaseを用いるECサイトの新規構築で、開発チームのプロジェクトマネジメントを行いました。",
+  "works": ["開発チーム5名のプロジェクトマネジメントを行いました。"],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "flutterflow",
+      "usage": "ECサイトの画面開発に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firebase",
+      "usage": "ECサイトのバックエンドに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "lark",
+      "usage": "ECサイト開発のプロジェクト連携に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "ECサイト開発のCIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "ECサイト開発のCIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

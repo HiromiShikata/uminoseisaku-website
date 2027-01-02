@@ -1,38 +1,43 @@
-import contentJson from "../../content/technology-case-content.json" with { type: "json" };
+import technologyFile from "../../content/technology-case-content.json" with { type: "json" };
+import { loadTechnologyCaseContent } from "./loader";
+import type {
+  CaseItem,
+  CaseUsage,
+  Technology,
+  TechnologyCaseContent,
+} from "./types";
 
-export type TechnologyUsage = { slug: string; usage: string };
+export type {
+  CaseItem,
+  CaseUsage,
+  OwnWork,
+  Technology,
+  TechnologyCaseContent,
+  TechnologyUsage,
+} from "./types";
 
-export type OwnWork = { title: string; usage: string };
+// One file per development case in content/cases/{slug}.json.
+// The glob is resolved at build time; the loader validates every file.
+export const technologyCaseContent: TechnologyCaseContent =
+  loadTechnologyCaseContent(
+    technologyFile as Parameters<typeof loadTechnologyCaseContent>[0],
+    import.meta.glob("../../content/cases/*.json", {
+      eager: true,
+      import: "default",
+    }) as Record<string, unknown>,
+  );
 
-export type Technology = {
-  slug: string;
-  name: string;
-  aliases?: string[];
-  category: string;
-  purpose: string;
-  ownWorks?: OwnWork[];
-};
-
-export type CaseItem = {
-  slug: string;
-  title: string;
-  industry: string;
-  work: string;
-  overview: string;
-  works: string[];
-  results: string[];
-  technologies: TechnologyUsage[];
-};
-
-export type TechnologyCaseContent = {
-  categories: string[];
-  technologies: Technology[];
-  cases: CaseItem[];
-};
-
-export type CaseUsage = { caseItem: CaseItem; usage: string };
-
-export const technologyCaseContent = contentJson as TechnologyCaseContent;
+// Cases with a publishDate and a detail page, newest first.
+// This is the one list the feed uses for dated development cases.
+export const datedCases = (
+  content: TechnologyCaseContent = technologyCaseContent,
+): CaseItem[] =>
+  content.cases
+    .filter(
+      (caseItem) =>
+        caseItem.publishDate !== undefined && hasDetailPage(caseItem),
+    )
+    .sort((a, b) => (b.publishDate ?? "").localeCompare(a.publishDate ?? ""));
 
 export const MANY_CASES_THRESHOLD = 5;
 export const CASE_TAG_PREVIEW_COUNT = 6;

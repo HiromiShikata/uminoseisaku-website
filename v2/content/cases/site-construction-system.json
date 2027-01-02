@@ -1,0 +1,69 @@
+{
+  "slug": "site-construction-system",
+  "index": 52,
+  "title": "サイト構築システム",
+  "industry": "情報通信",
+  "work": "新規構築",
+  "overview": "サイト構築システムを開発しました。画面数は83、テーブル数は39です。",
+  "works": [
+    "サイト構築システムを設計・開発・テストし、全工程を担当しました。画面数は83、テーブル数は39でした。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "サイト構築システムの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "サイト構築システムのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jsp",
+      "usage": "サイト構築システムのサーバー側で生成する画面に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "サイト構築システムのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "css",
+      "usage": "サイト構築システムのブラウザ画面の見た目に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "サイト構築システムの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shell",
+      "usage": "サイト構築システムの運用作業の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "struts",
+      "usage": "サイト構築システムのWebアプリケーションの構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "サイト構築システムのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "apache",
+      "usage": "サイト構築システムのWebサーバーに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "tomcat",
+      "usage": "サイト構築システムのWebアプリケーションの実行に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

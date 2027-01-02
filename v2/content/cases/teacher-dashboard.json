@@ -1,0 +1,131 @@
+{
+  "slug": "teacher-dashboard",
+  "index": 17,
+  "title": "中学校教師向けダッシュボード",
+  "industry": "教育",
+  "work": "新規開発",
+  "overview": "中学校教師向けダッシュボードを開発しました。",
+  "works": [
+    "膨大な機能要件を整理するため、DDDを厳密に適用してモデルを正規化し、厳密な定義からほぼ全てのコードを生成する構成にしました。自動生成コードにはテストも含めました。",
+    "GraphQL定義を手書きからモデル起点の自動生成に切り替え、生成ツールをオープンソースとして公開しました。",
+    "カリキュラム作成チームのアシスタントメンバーが進捗管理やCS部門からの不具合報告に自律的に対応できるよう、コミュニケーション体制を整備しました。",
+    "英語ネイティブメンバーとの協働で生じたコミュニケーション課題に対し、図示や事前のテキスト共有など会議の進行方法を継続的に改善しました。",
+    "少人数で機動的に開発することを目的とするチームに参画しました。",
+    "US時間帯の運用に対応するため、タイムゾーンを合わせて迅速な障害対応体制を構築しました。"
+  ],
+  "results": [
+    "チーム規模を最小限に抑えてコミュニケーションコストを削減し、コーディングに80%以上の時間を確保できました。"
+  ],
+  "technologies": [
+    {
+      "slug": "aws-lambda",
+      "usage": "ダッシュボードのサーバーレス実行環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cdk",
+      "usage": "ダッシュボードのクラウドリソース定義に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "ダッシュボードのバックエンド実行環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "ダッシュボードのユーザーインターフェースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-appsync",
+      "usage": "ダッシュボードのGraphQL APIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dynamodb",
+      "usage": "ダッシュボードのデータベースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "ダッシュボードのデータベースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "graphql",
+      "usage": "モデルを基にAPI定義を自動生成し、生成ツールも公開しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "ダッシュボード開発の実行環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "ダッシュボードのプログラミングに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "ダッシュボードのWebアプリケーションフレームワークに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "機能要件を整理するため、業務領域の概念やルールをモデル化する設計手法として適用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "ダッシュボードのソフトウェア構造に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "ダッシュボード開発のCIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "ダッシュボード開発の課題管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "ダッシュボード開発のプロジェクト管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "ダッシュボード開発のブランチ運用に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mermaid",
+      "usage": "ダッシュボード開発の図の作成に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "ダッシュボード開発のコンテナ環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "定義から生成するコードに含めるテストの作成に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jira",
+      "usage": "開発案件でJiraを使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

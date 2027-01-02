@@ -1,0 +1,78 @@
+{
+  "slug": "ai-engine-infrastructure",
+  "index": 28,
+  "title": "AIエンジン環境",
+  "industry": "AI",
+  "work": "インフラ構築",
+  "overview": "AIエンジンの組み込みと精度向上に向けたA/Bテスト環境を構築し、コードの更新を学習につなげるCI/CDを整備しました。",
+  "works": [
+    "機械学習エンジンの組み込み部分とエンジン自体の精度を上げるため、A/Bテスト環境を構築しました。",
+    "AWS SageMakerを使いたいという要望と今後の可用性を踏まえ、SageMakerで環境を構築しました。",
+    "インフラ環境全体をTerraformで構築し、Terraformが未対応のSageMaker部分はAWS clientを用いて構築しました。",
+    "AnsibleとDockerの両方で開発環境を用意できるよう、Docker imageをAnsibleで構築しました。",
+    "アプリケーションではなくインフラの構築にCI/CDを取り入れ、AIエンジンのコードがGitにpushされ次第学習が進む仕組みの構築を進めました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "AIエンジン開発環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "AIエンジン開発環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "python",
+      "usage": "AIエンジン環境のコードを記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "Gitへのコード更新後に学習を進めるCI/CDに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "AnsibleでDockerイメージを作り、開発環境に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ansible",
+      "usage": "Dockerイメージの構築と開発環境の構成に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-sagemaker",
+      "usage": "AIエンジンのA/Bテスト環境の構築に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "jupyter-notebook",
+      "usage": "AIエンジン環境の開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "terraform",
+      "usage": "SageMaker以外のインフラ全体を構築するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ci-cd",
+      "usage": "Gitへのコード更新後にAIエンジンの学習を進める自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ab-testing",
+      "usage": "機械学習エンジンを比べる環境をAWS SageMakerで構築しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

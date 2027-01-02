@@ -1,0 +1,88 @@
+{
+  "slug": "advertising-delivery-platform",
+  "index": 30,
+  "title": "広告配信サービス",
+  "industry": "広告",
+  "work": "新規構築・再設計",
+  "overview": "広告配信サービスと配信内容を管理する画面を構築し、管理画面のAPIサービスを再設計しました。",
+  "works": [
+    "Goで広告配信サービスと、配信内容を管理する管理画面を構築しました。",
+    "管理画面のAPIサービスをクリーンアーキテクチャで再設計し、テストしやすく仕様変更しやすい構成に作り直しました。",
+    "SwaggerとDockerを使った開発環境がなかったため、開発環境を構築して導入しました。",
+    "開発環境構築の資料やスクリプトがなかったため、AnsibleでUbuntuとMac用のplaybookを作成してメンバーに共有しました。",
+    "チームの設計、開発ツールの使い方、開発フローに関する知識を底上げするため、スキルアップイベントを複数回実施しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "広告配信サービスの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "広告配信サービスの開発環境を構成するOSとして使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "mysql",
+      "usage": "広告配信サービスのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aerospike",
+      "usage": "広告配信サービスのデータストアに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "redis",
+      "usage": "広告配信サービスのデータストアに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "広告配信サービスのソースコード管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "広告配信サービスの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "広告配信サービスの開発環境をコンテナ化するために導入しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ansible",
+      "usage": "UbuntuとMac向けの開発環境構築playbookを作成しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "echo",
+      "usage": "広告配信サービスのAPIサーバー実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "go",
+      "usage": "広告配信サービスのバックエンド処理を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker-compose",
+      "usage": "広告配信サービスの開発環境を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "go-swagger",
+      "usage": "Goで作るAPIの仕様の定義に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

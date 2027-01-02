@@ -1,0 +1,55 @@
+{
+  "slug": "iot-gadget-android-app",
+  "index": 43,
+  "title": "IoTガジェット連携アプリ",
+  "industry": "IoT",
+  "work": "引継ぎ・開発",
+  "overview": "IoTガジェットのデータを遠隔で取得して表示するAndroidアプリを開発しました。",
+  "works": [
+    "ガジェット周辺のデータを遠隔取得して表示するAndroidアプリを開発しました。既存のiOSアプリと同じ仕様に合わせ、新しいプロジェクトを作成して既存機能を移植しました。",
+    "Androidアプリの開発で得た情報を使い、iOSアプリで問題が生じていたガジェット連携の調査にも協力しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "IoTガジェット連携Androidアプリの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "IoTガジェット連携Androidアプリのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "IoTガジェット連携Androidアプリのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android-annotations",
+      "usage": "IoTガジェット連携Androidアプリの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "IoTガジェット連携Androidアプリのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "deploygate",
+      "usage": "IoTガジェット連携Androidアプリの開発中アプリの配布に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "IoTガジェット連携Androidアプリの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

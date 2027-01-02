@@ -1,0 +1,157 @@
+{
+  "slug": "membership-website",
+  "index": 3,
+  "title": "会員制ウェブサイト",
+  "industry": "エンターテインメント",
+  "work": "新規構築",
+  "overview": "会員向けサイト、会員管理画面、動画や写真を登録する管理画面を含む会員制ウェブサイトを構築しました。",
+  "works": [
+    "エンジニア2名とAIエージェントで、会員向けサイト、スタッフが会員を管理する画面、動画や写真などのコンテンツ登録画面を含む会員制ウェブサイトを新規構築しました。",
+    "高解像度の画像や動画が多く、イベント告知時にアクセスが集中するサイトで表示速度を保つため、Cloudflare Workers、R2、Streamでページと画像・動画をエッジ配信しました。会員限定コンテンツの閲覧可否もエッジで判定し、閲覧時にデータベースへ一切負荷をかけない構成にしました。",
+    "無料の登録会員が大量にいる前提で、会員数に応じて費用が増える外部認証サービスを使わず、自前の認証サーバーを構築しました。外部のマネージド認証サービスと同等のセキュリティ水準を保つため、認証とサービス間通信の秘密鍵を本番で毎日自動ローテーションし、新旧の鍵を並行して受け付けて無停止で切り替えられるようにしました。漏えいが疑われたときにJWT署名鍵をすぐ交換できるようにし、各サービスはJWKS公開鍵でJWTを検証して認可を判断する構成にしました。管理画面も同じ認証基盤に統合し、本番では管理画面独自のパスワードログインを無効にしました。",
+    "GMO-PGによる3Dセキュア対応のクレジットカード決済と、月額・年額会費の自動継続課金を構築しました。",
+    "単体テスト464ファイル、E2Eテスト87ファイル、Storybookのストーリー164ファイルを整備しました。プルリクエストごとにLighthouseでアクセシビリティスコアを確認し、ビジュアルリグレッションテストとセキュリティスキャンを実行する41本のGitHub Actionsワークフローを構築しました。ブランチごとにレビュー環境を自動作成し、本番会員に影響を与えず変更を確認できるようにしました。"
+  ],
+  "results": [
+    "着手から本番公開までの約2か月で、約890件のプルリクエストをマージしました。",
+    "公開前に本番環境でストレステストを行い、秒間300リクエストを30秒間送り続けた際の平均応答時間は23.5ミリ秒でした。秒間300リクエストへ瞬間的に跳ね上げても応答時間は変わりませんでした。",
+    "本番サーバー基盤の費用は税別で月額5ドルでした。"
+  ],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "会員向けサイトと管理画面の処理を記述する言語として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "会員向けサイトと管理画面の画面部品を組み立てました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cloudflare-workers",
+      "usage": "会員サイトのページ処理とエッジでの閲覧可否判定に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "cloudflare-d1",
+      "usage": "会員制ウェブサイトのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cloudflare-r2",
+      "usage": "会員サイトの画像などをエッジから配信しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "cloudflare-stream",
+      "usage": "会員サイトの動画をエッジから配信しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "better-auth",
+      "usage": "会員サイトと管理画面の認証基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "payload-cms",
+      "usage": "管理画面から動画や写真などを登録するコンテンツ管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "drizzle-orm",
+      "usage": "会員制ウェブサイトからデータベースを扱う処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "terraform",
+      "usage": "会員制ウェブサイトのインフラ設定を管理しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gmo-pg",
+      "usage": "3Dセキュア対応カード決済と会費の自動継続課金に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "k6",
+      "usage": "会員制ウェブサイトへ秒間300リクエストを30秒間送る試験に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "playwright",
+      "usage": "会員制ウェブサイトの画面操作をE2Eテストしました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "vitest",
+      "usage": "会員制ウェブサイトの単体テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "storybook",
+      "usage": "会員サイトと管理画面の部品を確認するストーリーを作りました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "lighthouse-ci",
+      "usage": "プルリクエストごとのアクセシビリティスコア確認に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "biome",
+      "usage": "会員制ウェブサイトのコード検査と整形に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "テスト、画面差分確認、セキュリティ検査のワークフローに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "gitleaks",
+      "usage": "会員制ウェブサイトのセキュリティスキャンに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "claude-code",
+      "usage": "会員サイトと管理画面を含む開発でAIエージェントとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cloudflare",
+      "usage": "ページや画像・動画のエッジ配信と会員コンテンツの判定に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jwt",
+      "usage": "各サービスがトークンを検証して閲覧や操作の可否を判断するために使い、署名鍵を交換できるようにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "jwks",
+      "usage": "各サービスが公開鍵を取得し、JWTを検証するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "3d-secure",
+      "usage": "GMO-PGのクレジットカード決済を対応させました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "unit-testing",
+      "usage": "単体テスト464ファイルを整備しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "e2e-testing",
+      "usage": "E2Eテスト87ファイルを整備しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "visual-regression-testing",
+      "usage": "プルリクエストごとに自動で実行する仕組みを構築しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "slug": "urban-development-saas",
+  "index": 24,
+  "title": "都市開発系SaaS",
+  "industry": "都市開発",
+  "work": "開発・体制整備",
+  "overview": "都市開発向けSaaSのモバイルアプリとサービスを開発し、自動テスト・デプロイ、サービス構成、タスク管理を整備しました。",
+  "works": [
+    "運用中のモバイルアプリに自動デプロイとインテグレーションテストを整備しました。品質を保つ必要がある一方、テスト可能なコードへの変更が必要だったため、単体テストは後から整備する方針にしました。",
+    "Slackに散在していたタスク情報をタスク管理ツールで整理し、優先順位を付けて作業を進め、運用ルールを維持できる体制を整えました。",
+    "Prismaを導入してモノレポ構成に移行しました。CIコストに対応するため、差分がある箇所だけジョブを実行するよう変更しました。",
+    "事業の拡張と新技術の導入を見据えてドメインを設計し、マイクロサービス構成に移行しました。新規サービス用テンプレートを用意し、自動テストと自動デプロイを整備しました。",
+    "海外のエンジニアを採用し、海外メンバーを中心としたチームを構築しました。",
+    "オンラインアシスタントサービスを採用関連の作業に活用し、開発以外の社内作業の負荷を減らす体制を整えました。",
+    "オンラインアシスタントチームがマニュアルテスト、オンボーディング、各種ツールや手続き、コミュニケーションのハブを担う体制を構築しました。",
+    "チームを少人数単位に分け、スクラム経験のあるPMを採用して運営する体制に変更しました。PMの役割を増やし、ビジネス上の曖昧さを減らして、特定の個人に依存せず運営できる体制を構築しました。",
+    "国籍や勤務場所が多岐にわたるチーム向けに、リアルタイム会議の時間やタイムゾーンのルールを整備しました。1on1とスクラムイベントも整備し、開発を進めやすい環境を構築しました。"
+  ],
+  "results": [
+    "海外のエンジニアの採用により、コストを国内で採用する場合の1/3程度に抑えて運用できていること、優秀なエンジニアの採用に1か月程度で成功するようになったこと、システムをビジネスの理念に合わせた設計にできていることを評価されました。"
+  ],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "SaaSの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "SaaSのバックエンド処理を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dart",
+      "usage": "モバイルアプリのコードを記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "SaaSのAPIサーバーを実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "flutter",
+      "usage": "運用中のモバイルアプリを開発するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firestore",
+      "usage": "SaaSのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "SaaSのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "google-cloud-sql",
+      "usage": "PostgreSQLデータベースのクラウド基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "SaaSのアプリケーション構成に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "microservice-architecture",
+      "usage": "ドメイン設計に基づくサービス分割に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "monolithic-repository",
+      "usage": "複数の関連コードを一つのリポジトリで扱う構成に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "feature-flags",
+      "usage": "機能の有効・無効を切り替える仕組みに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "SaaSのアプリケーション実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker-compose",
+      "usage": "SaaSの開発環境を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "google-app-engine",
+      "usage": "SaaSのアプリケーション実行基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "差分のある箇所のジョブ実行や自動テスト・デプロイに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "Slackに分散していた作業課題を整理する管理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "SaaS開発の作業を整理・管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "zapier",
+      "usage": "SaaS開発に関わる業務の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "タスク情報がSlack上に散在していたため、タスク管理ツールで整理する前の共有に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "jest",
+      "usage": "モバイルアプリやサービスの自動テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "SaaS開発で変更をトランクに統合する方法に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ci-cd",
+      "usage": "モバイルアプリの自動テストと自動デプロイに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-flow",
+      "usage": "ブランチの運用方法に採用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firebase-authentication",
+      "usage": "モバイルアプリの利用者の認証に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cloud-functions-for-firebase",
+      "usage": "モバイルアプリのバックエンドの処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

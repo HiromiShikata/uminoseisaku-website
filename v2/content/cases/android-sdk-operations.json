@@ -1,0 +1,71 @@
+{
+  "slug": "android-sdk-operations",
+  "index": 48,
+  "title": "Androidアプリ向けSDK",
+  "industry": "ソフトウェア",
+  "work": "運用・改善",
+  "overview": "Androidアプリの認証と課金に使う複数のSDKを運用・改善しました。",
+  "works": [
+    "社内Androidアプリの認証や課金で使う複数のSDKを担当しました。Jenkinsでリリース作業と品質向上のための静的解析を自動化し、安全な運用に取り組みました。",
+    "SDKのビルドとリリース作業をGradle化しました。実現したい機能が既存プラグインで実現できない場合や、組み込むと性能が不足する場合に、独自のJenkinsプラグインを作成して組み込みました。",
+    "SDKのAndroid側と共通する部分をCocos2dxプラグイン化しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "windows",
+      "usage": "Android向けSDKの開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "linux",
+      "usage": "Android向けSDKの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "Android向けSDKのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "SDKのビルドとリリース作業をGradle化しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "cpp",
+      "usage": "Android向けSDKのC++部分の実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cocos2dx",
+      "usage": "Android側と共通するSDK部分をCocos2dxプラグイン化しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "sqlite",
+      "usage": "Android向けSDKのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jenkins",
+      "usage": "SDKのリリースと静的解析を自動化し、独自プラグインも組み込みました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "nexus",
+      "usage": "Android向けSDKのビルド成果物の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "Android向けSDKのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "subversion",
+      "usage": "Android向けSDKのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

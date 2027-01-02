@@ -1,0 +1,85 @@
+{
+  "slug": "android-browser-business-system",
+  "index": 47,
+  "title": "Android・ブラウザ業務システム",
+  "industry": "業務システム",
+  "work": "設計・開発・テスト",
+  "overview": "Androidとブラウザで使う業務システムのプロトタイプを、サーバー側からクライアントまで開発しました。テーブル数は27です。",
+  "works": [
+    "Androidとブラウザで使用する業務システムのプロトタイプを、サーバーサイドからクライアント、Androidアプリまで一貫して開発しました。",
+    "サーバーサイドにScala、AndroidアプリにAndroidAnnotations、JavaScriptのFWにAngularJSを採用しました。仕様が固まっていない段階からユーザーとの打ち合わせと仕様検討に参加し、仕様・機能・意図を踏まえて機能を提案しました。早く利用イメージを共有できるよう、スピード感を持って設計・開発・テストを行いました。"
+  ],
+  "results": ["データベースのテーブル数は27でした。"],
+  "technologies": [
+    {
+      "slug": "scala",
+      "usage": "業務システムのサーバー側の実装に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "java",
+      "usage": "業務システムのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "業務システムのビルド処理を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "flyway",
+      "usage": "業務システムのデータベース変更の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jetty",
+      "usage": "業務システムのWebアプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "tomcat",
+      "usage": "業務システムのWebアプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "業務システムのブラウザ画面の実装に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "jquery",
+      "usage": "業務システムのブラウザ画面の処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "robolectric",
+      "usage": "業務システムのAndroidアプリのテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "業務システムのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jenkins",
+      "usage": "業務システムのビルドや静的解析の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "業務システムのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "redmine",
+      "usage": "業務システムの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "skinny-framework",
+      "usage": "ScalaのWebアプリケーションフレームワークとして、サーバー側の処理の実装に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

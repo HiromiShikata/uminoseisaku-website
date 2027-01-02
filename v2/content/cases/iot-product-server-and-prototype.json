@@ -1,0 +1,70 @@
+{
+  "slug": "iot-product-server-and-prototype",
+  "index": 40,
+  "title": "IoT製品サーバーアプリケーション",
+  "industry": "IoT",
+  "work": "調査・設計・開発・テスト",
+  "overview": "IoT製品のWebサーバーアプリケーションとハードウェア試作品を開発しました。",
+  "works": [
+    "IoTスタートアップの製品向けWebサーバーアプリケーションとハードウェア試作品を開発しました。",
+    "デモ用プロトタイプのAPI、サイトまたはアプリについて相談・設計・開発を支援しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "javascript",
+      "usage": "IoTデモ用プロトタイプの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "IoTデモ用プロトタイプのサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "IoTデモ用プロトタイプのブラウザ画面の実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sqlite",
+      "usage": "IoTデモ用プロトタイプのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "npm",
+      "usage": "IoTデモ用プロトタイプのJavaScriptパッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bower",
+      "usage": "IoTデモ用プロトタイプのブラウザ側パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "grunt",
+      "usage": "IoTデモ用プロトタイプのフロントエンドのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sequelize",
+      "usage": "IoTデモ用プロトタイプのデータベースの読み書きに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "IoTデモ用プロトタイプのサーバー構成の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "IoTデモ用プロトタイプのAPI仕様の記述と共有に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

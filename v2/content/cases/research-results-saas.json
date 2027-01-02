@@ -1,0 +1,34 @@
+{
+  "slug": "research-results-saas",
+  "index": 22,
+  "title": "研究成果のSaaS化",
+  "industry": "ソフトウェア",
+  "work": "SaaS化",
+  "overview": "研究成果をSaaS化するため、技術検証とプロジェクトマネジメントを行いました。",
+  "works": [
+    "MATLAB、Python、GitHub、CircleCIを含む技術スタックで、研究成果のSaaS化に向けた技術検証とプロジェクトマネジメントを行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "matlab",
+      "usage": "研究成果のSaaS化に関する処理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "python",
+      "usage": "研究成果のSaaS化に関する処理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "研究成果のSaaS化のCIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

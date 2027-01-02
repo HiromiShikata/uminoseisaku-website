@@ -1,0 +1,73 @@
+{
+  "slug": "customer-email-follow-up",
+  "index": 1,
+  "title": "顧客メール返信漏れ防止機能",
+  "industry": "SaaS",
+  "work": "機能開発・環境構築",
+  "overview": "顧客メールに返信がない場合に担当者と上長へ知らせる機能と、本番環境から分離した検証環境を構築しました。",
+  "works": [
+    "顧客へのメールに返信がない場合、担当者、その上長の順に自動で知らせ、1週間たっても解決しないものを改めて知らせる仕組みを設計・実装しました。返信漏れを防ぐため、同じ通知を重ねて送らない制御、通知の確実な送信、営業時間だけを数える経過時間の計算を備えました。",
+    "本番と分離した2つの検証環境をTerraformで構築し、本番の利用者に影響を与えずに変更を検証できる体制にしました。認証まわりの防御も強化しました。",
+    "2つのプロダクトで機能開発、インフラ、品質保証を並行して進めました。"
+  ],
+  "results": [
+    "2つのプロダクトの機能開発、インフラ、品質保証を並行して担い、105日間で約1,500件のプルリクエストをマージしました。1稼働日あたり約33件です。"
+  ],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "返信がないメールの通知機能の処理を記述しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "返信状況の通知機能を含むサービス画面の部品を作りました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "nestjs",
+      "usage": "返信がないメールを知らせるサーバー側の処理を実装しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "prisma",
+      "usage": "返信通知機能からデータベースを扱う処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "返信通知機能で扱うデータの保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "google-cloud",
+      "usage": "返信通知機能と検証環境を動かすクラウド基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "terraform",
+      "usage": "本番と分離した2つの検証環境を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "playwright",
+      "usage": "返信通知機能を含む画面操作のE2Eテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "storybook",
+      "usage": "返信通知機能を含む画面部品の確認に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "vitest",
+      "usage": "返信通知機能のユニットテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "返信通知機能のテストと開発作業の自動化に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

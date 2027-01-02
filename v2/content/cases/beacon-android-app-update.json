@@ -1,0 +1,59 @@
+{
+  "slug": "beacon-android-app-update",
+  "index": 36,
+  "title": "ビーコン連携Androidアプリ",
+  "industry": "IoT",
+  "work": "基盤変更対応",
+  "overview": "ビーコンデバイスの基板変更に合わせ、既存のAndroidアプリを改修しました。",
+  "works": [
+    "ビーコンデバイスの基盤変更に伴い、開発済みの既存Androidアプリを修正しました。新基板に合わせてBLEのService、Characteristicなどを変更しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "java",
+      "usage": "基板変更に合わせたBLE ServiceとCharacteristicの処理を修正しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "ビーコン連携Androidアプリのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android",
+      "usage": "ビーコン連携Androidアプリの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "ビーコン連携Androidアプリのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "pivotal-tracker",
+      "usage": "ビーコン連携Androidアプリの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bluetooth-low-energy",
+      "usage": "ビーコンデバイスの基盤変更に合わせ、AndroidアプリのBLEのServiceとCharacteristicの処理を変更しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "fabric",
+      "usage": "ビーコン連携Androidアプリの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "beacon",
+      "usage": "基盤が変わったビーコンデバイスと連携するように、Androidアプリを修正しました。",
+      "grounding": "highlight"
+    }
+  ]
+}
