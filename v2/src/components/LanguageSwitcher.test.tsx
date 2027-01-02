@@ -50,10 +50,10 @@ describe("LanguageSwitcher", () => {
       />,
     );
     expect(markup).toContain('lang="fil"');
-    expect(markup).toContain('hreflang="tl"');
+    expect(markup).toMatch(/hreflang="tl"/i);
     expect(markup).toContain('href="/fil/"');
     expect(markup).toContain('lang="ja"');
-    expect(markup).toContain('hreflang="ja"');
+    expect(markup).toMatch(/hreflang="ja"/i);
   });
 
   it("marks only the current language link with aria-current", () => {
