@@ -8,7 +8,19 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   ga4={true}
 >
   <Fragment slot="head">
-    <link rel="canonical" href="https://uminoseisaku.com/expo2027osaka/" />
+    <script is:inline>
+      (() => {
+        const url = new URL(window.location.href);
+        window.expo2027osakaSearch = url.search;
+        if (!url.searchParams.has("c")) return;
+        url.searchParams.delete("c");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          url.pathname + url.search + url.hash,
+        );
+      })();
+    </script>
   </Fragment>
   <main class="expo2027-page">
     <h1>無限オフィスで、無限にAIが働いています</h1>
@@ -27,10 +39,24 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       株式会社ライトアップコーヒーの方が、ブースでコーヒーを淹れてくださいます。「透明感を持ち、冷めても甘さが持続する」一杯です。
     </p>
     <h2>AI博覧会 Osaka 2027</h2>
-    <p>
-      2027年1月20日（水）10時から18時、21日（木）10時から17時。マイドームおおさか
-      2階、小間番号 S-5。堺筋本町駅から歩いて6分ほど。
-    </p>
+    <dl class="event">
+      <div>
+        <dt>20日</dt>
+        <dd class="date">2027年1月20日（水）10時から18時</dd>
+      </div>
+      <div>
+        <dt>21日</dt>
+        <dd class="date">2027年1月21日（木）10時から17時</dd>
+      </div>
+      <div>
+        <dt>会場</dt>
+        <dd>マイドームおおさか 2階、小間番号 S-5</dd>
+      </div>
+      <div>
+        <dt>行き方</dt>
+        <dd>堺筋本町駅から歩いて6分ほど</dd>
+      </div>
+    </dl>
     <p>入場は無料です。お一人ずつ事前の登録をお願いしております。</p>
     <p class="registration">
       <a
@@ -49,7 +75,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       window,
       navigator,
       fetch: window.fetch.bind(window),
-      search: window.location.search,
+      search: window.expo2027osakaSearch ?? "",
     });
   </script>
 </BaseLayout>
@@ -90,6 +116,32 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     margin: 0 0 var(--space-6);
   }
 
+  .event {
+    margin: 0 0 var(--space-6);
+  }
+
+  .event div {
+    margin: 0 0 var(--space-2);
+  }
+
+  .event dt {
+    display: inline;
+    font-weight: 700;
+  }
+
+  .event dt::after {
+    content: " ";
+  }
+
+  .event dd {
+    display: inline;
+    margin: 0;
+  }
+
+  .event .date {
+    white-space: nowrap;
+  }
+
   .registration {
     margin-top: var(--space-8);
   }
@@ -97,8 +149,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .registration a {
     display: inline-block;
     border-radius: 2px;
-    background: #1b2a41;
-    color: #ffffff;
+    background: var(--color-ink-900);
+    color: var(--color-white);
     padding: var(--space-3) var(--space-6);
     text-decoration: none;
   }
