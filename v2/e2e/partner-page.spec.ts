@@ -456,12 +456,12 @@ test("validates partner form and displays relay success and failure", async ({
   await openPartnerPageFromFooter(page);
   await page.locator("#partner-submit").scrollIntoViewIfNeeded();
   const optionalPhoneLabel = page.locator('label[for="phone"]');
-  await expect(optionalPhoneLabel).toHaveText("電話番号任意");
+  await expect(optionalPhoneLabel).toHaveText("電話番号 任意");
   await expect(optionalPhoneLabel.locator("span")).toHaveCount(1);
   await expect(optionalPhoneLabel.locator("span")).toHaveText("任意");
   const optionalDetailLabel = page.locator('label[for="detail"]');
   await expect(optionalDetailLabel).toHaveText(
-    "ご紹介いただけそうなお客様やご相談の内容任意",
+    "ご紹介いただけそうなお客様やご相談の内容 任意",
   );
   await expect(optionalDetailLabel.locator("span")).toHaveCount(1);
   await expect(optionalDetailLabel.locator("span")).toHaveText("任意");
