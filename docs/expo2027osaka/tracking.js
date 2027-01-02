@@ -12,6 +12,9 @@ export function buildTrackingBody(code, event) {
 
 export function startExpoTracking(environment) {
   const code = companyCodeFromSearch(environment.search);
+  const logFailure = (event, error) => {
+    console.error("expo2027osaka tracking failed", event, error);
+  };
   const send = (event) => {
     const body = buildTrackingBody(code, event);
     try {
@@ -27,8 +30,10 @@ export function startExpoTracking(environment) {
         keepalive: true,
       });
       if (request && typeof request.catch === "function")
-        request.catch(() => {});
-    } catch {}
+        request.catch((error) => logFailure(event, error));
+    } catch (error) {
+      logFailure(event, error);
+    }
   };
 
   let visibleStartedAt = null;
