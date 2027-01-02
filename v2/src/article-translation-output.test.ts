@@ -69,6 +69,10 @@ describe("English article pairing build output", () => {
       expect(english).toContain('hreflang="ja"');
       expect(english).toContain('hreflang="en"');
       expect(english).toContain('"inLanguage":"en"');
+      expect(english).toContain('"@type":"BreadcrumbList"');
+      expect(english).toContain('"name":"Home"');
+      expect(english).toContain('"name":"News"');
+      expect(english).not.toContain('"name":"ホーム"');
       expect(japanese).toContain('href="/news/fictional-paired-en/"');
       expect(japanese).toContain('hreflang="ja"');
       expect(japanese).toContain('hreflang="en"');
@@ -77,6 +81,9 @@ describe("English article pairing build output", () => {
       expect(newsList).not.toContain("Fictional paired article A in English");
       expect(sitemap).toContain("/news/fictional-paired-en/");
       expect(sitemap).toContain("/news/fictional-paired-ja/");
+      expect(readBuiltPage(result.outputRoot, "fictional-unpaired-ja")).toBe(
+        readFileSync(join(fixtureRoot, "expected", "fictional-unpaired-ja.html"), "utf8"),
+      );
     } finally {
       rmSync(result.outputRoot, { recursive: true, force: true });
     }
