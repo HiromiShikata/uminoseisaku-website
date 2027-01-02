@@ -41,6 +41,17 @@ const originalBuildExceptions: Record<
 };
 
 const liveBodyBackgrounds: Record<string, string> = {
+  "/ai-shain/accounting/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/data-entry/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/ec/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/general-affairs/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/it-support/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/it-systems/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/payroll/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/sales-admin/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/support/index.html": "rgb(246, 247, 249)",
+  "/ai-shain/translation/index.html": "rgb(246, 247, 249)",
   "/expo2026/index.html": "rgb(246, 247, 249)",
   "/expo2026/book/index.html": "rgb(246, 247, 249)",
   "/expo2026/it-support/index.html": "rgb(246, 247, 249)",
