@@ -1,0 +1,66 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ArticleList } from "../../components/ArticleList";
+import { CompanyFactsTable } from "../../components/CompanyFactsTable";
+import { PressContact } from "../../components/PressContact";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
+import { visibleArticles, articleRoute } from "../../article-collection";
+import { companyFactRows, pressContact } from "../../company-profile";
+import { breadcrumbJsonLd, webPageJsonLd } from "../../social-head";
+import { absoluteUrl } from "../../site-origin";
+import "../../styles/articles.css";
+
+const pageTitle = "プレスリリース | 海野制作株式会社";
+const pageDescription = "海野制作株式会社のプレスリリースの一覧です。";
+
+const releases = visibleArticles(
+  await getCollection("press"),
+  new Date(),
+  articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+).map((article) => ({
+  kind: "press" as const,
+  id: article.id,
+  title: article.data.title,
+  publishDate: article.data.publishDate,
+  url: articleRoute("press", article.id),
+}));
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  ga4={true}
+  jsonLd={[
+    webPageJsonLd({
+      name: pageTitle,
+      description: pageDescription,
+      url: absoluteUrl("/press/"),
+    }),
+    breadcrumbJsonLd([
+      { name: "ホーム", url: "/" },
+      { name: "プレスリリース", url: "/press/" },
+    ]),
+  ]}
+>
+  <main
+    class="article-list-page"
+    data-press-list-state={releases.length === 0 ? "empty" : "populated"}
+  >
+    <header>
+      <h1>プレスリリース</h1>
+    </header>
+    {releases.length === 0 ? (
+      <>
+        <PressContact
+          heading={pressContact.heading}
+          organization={pressContact.organization}
+          email={pressContact.email}
+        />
+        <CompanyFactsTable heading="会社概要" rows={companyFactRows()} />
+      </>
+    ) : (
+      <ArticleList items={releases} />
+    )}
+  </main>
+</BaseLayout>

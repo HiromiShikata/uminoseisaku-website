@@ -9,7 +9,9 @@ export function servedPathFor(relativePath) {
 }
 
 export function nestedArticleListPath(relativePath) {
-  const match = /^(works|news)(?:\/([^/]+))?\.html$/.exec(relativePath);
+  const match = /^(works|news|press|blog)(?:\/([^/]+))?\.html$/.exec(
+    relativePath,
+  );
   if (!match) return undefined;
   const [, kind, slug] = match;
   if (!slug) return `${kind}/index.html`;
@@ -21,6 +23,8 @@ export function articleOutputPathsWhenDisabled() {
   return [
     "works",
     "news",
+    "press",
+    "blog",
     "rss.xml",
     "img/umino-social-card.png",
     "img/umino-logo-ja.png",

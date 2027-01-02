@@ -1,29 +1,28 @@
-import { defineCollection, z } from "astro:content";
-import { glob } from "astro/loaders";
+import { defineCollection } from "astro:content";
 import { join } from "node:path";
 import { articleSchema } from "./article-schema";
 import { articleLoader } from "./article-loader";
 
+const contentRoot = process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content";
+
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
-  schema: z.object({
-    date: z.string(),
-    title: z.string(),
-  }),
+  loader: articleLoader(join(contentRoot, "blog")),
+  schema: articleSchema,
 });
 
 const works = defineCollection({
-  loader: articleLoader(
-    join(process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content", "works"),
-  ),
+  loader: articleLoader(join(contentRoot, "works")),
   schema: articleSchema,
 });
 
 const news = defineCollection({
-  loader: articleLoader(
-    join(process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content", "news"),
-  ),
+  loader: articleLoader(join(contentRoot, "news")),
   schema: articleSchema,
 });
 
-export const collections = { blog, works, news };
+const press = defineCollection({
+  loader: articleLoader(join(contentRoot, "press")),
+  schema: articleSchema,
+});
+
+export const collections = { blog, works, news, press };
