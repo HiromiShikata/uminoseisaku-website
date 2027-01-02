@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BookingApp, type BookingAppProps } from "./BookingApp";
 
@@ -82,7 +82,7 @@ describe("BookingApp", () => {
     expect(onApplicantSelect).toHaveBeenCalledWith("accounting");
   });
 
-  it("shows both interview kinds and selects AI interviews first when enabled", () => {
+  it("renders interview kinds in an accessible button group", () => {
     render(
       <BookingApp
         {...props("flow")}
@@ -91,10 +91,55 @@ describe("BookingApp", () => {
       />,
     );
 
-    expect(screen.getByText("AI社員と話す")).toBeVisible();
-    expect(screen.getByText("人と話す")).toBeVisible();
-    expect(screen.getByText("AI社員と話す")).toHaveAttribute("aria-pressed", "true");
+    const interviewKindChoice = screen.getByRole("group", {
+      name: "面接の種類",
+    });
+    const aiInterviewButton = within(interviewKindChoice).getByRole("button", {
+      name: "AI社員と話す",
+    });
+    const humanInterviewButton = within(interviewKindChoice).getByRole(
+      "button",
+      {
+        name: "人と話す",
+      },
+    );
+
+    expect(interviewKindChoice).toHaveClass("interview-kind-choice");
+    expect(aiInterviewButton).toBeVisible();
+    expect(humanInterviewButton).toBeVisible();
+    expect(aiInterviewButton).toHaveAttribute("aria-pressed", "true");
+    expect(humanInterviewButton).toHaveAttribute("aria-pressed", "false");
   });
+
+  it.each([
+    {
+      interviewKind: "ai" as const,
+      expectedText:
+        "AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。30分、パソコンかスマートフォンのブラウザで、選んだAI社員と声で話します。",
+    },
+    {
+      interviewKind: "human" as const,
+      expectedText:
+        "AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。30分、オンラインで、当社の担当がお話しします。",
+    },
+  ])(
+    "renders the exact $interviewKind interview footer text",
+    ({ interviewKind, expectedText }) => {
+      render(
+        <BookingApp
+          {...props("flow")}
+          aiInterviewEnabled
+          aiSlotStartsIso={["2027-01-13T05:00:00.000Z"]}
+          interviewKind={interviewKind}
+        />,
+      );
+
+      expect(
+        screen.getByText(expectedText, { selector: "p.small-print" })
+          .textContent,
+      ).toBe(expectedText);
+    },
+  );
 
   it("does not show an interview-kind choice when AI interviews are disabled", () => {
     render(<BookingApp {...props("flow")} />);
