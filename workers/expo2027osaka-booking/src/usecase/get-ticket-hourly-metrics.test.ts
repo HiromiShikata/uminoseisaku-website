@@ -59,15 +59,15 @@ describe("getTicketHourlyMetrics", () => {
     );
     const regularBody = (await regularResponse.json()) as { benefitApplied: boolean };
     const consentBody = (await consentResponse.json()) as { benefitApplied: boolean };
-    const expectedBenefit = Number(regularBody.benefitApplied) + Number(consentBody.benefitApplied);
-    const expectedRegular = 2 - expectedBenefit;
+    expect(regularBody.benefitApplied).toBe(false);
+    expect(consentBody.benefitApplied).toBe(true);
     expect(regularResponse.status).toBe(200);
     expect(consentResponse.status).toBe(200);
     expect(store.findReservation(regularTicket)?.status).toBe("confirmed");
     expect(store.findReservation(consentTicket)?.status).toBe("confirmed");
     const metrics = getTicketHourlyMetrics(deps);
     expect(metrics.hours).toEqual([
-      { hourIso: hourOfFixedNow, printed: 0, qrOpened: 0, reservedBenefit: expectedBenefit, reservedRegular: expectedRegular },
+      { hourIso: hourOfFixedNow, printed: 0, qrOpened: 0, reservedBenefit: 1, reservedRegular: 1 },
     ]);
   });
 });
