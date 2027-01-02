@@ -42,6 +42,20 @@
 .pr-section ol {
   margin-top: 0;
 }
+.partner-page .pr-hero ul.pr-hero-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.partner-page .pr-hero ul.pr-hero-points > li {
+  min-width: 0;
+  margin-bottom: 0;
+  color: var(--color-white);
+  overflow-wrap: anywhere;
+}
 .pr-hero-points li,
 .pr-section li {
   margin-bottom: 12px;
@@ -52,6 +66,10 @@
 }
 .pr-text {
   display: block;
+}
+.partner-page .pr-section :is(li, p, td, th, dt, dd, label, .pr-text, .pr-form-hint) {
+  color: var(--color-text);
+  font-size: 16px;
 }
 .pr-hero-points .pr-label,
 .pr-hero-points .pr-text {
@@ -200,5 +218,10 @@
   .pr-fee-table th,
   .pr-fee-table td {
     padding: 10px 8px;
+  }
+}
+@media (min-width: 900px) {
+  .partner-page .pr-hero ul.pr-hero-points {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
