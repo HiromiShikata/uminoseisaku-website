@@ -1,6 +1,8 @@
 import type { BookingDependencies } from "../../usecase/booking-dependencies.ts";
 import { isGoogleOAuthTokenError } from "../google-calendar/access-token-provider.ts";
+import { constantTimeEquals } from "../../domain/constant-time-equals.ts";
 import { getExpoReservationSummary } from "../../usecase/get-expo-reservation-summary.ts";
+import { getTicketHourlyMetrics } from "../../usecase/get-ticket-hourly-metrics.ts";
 import { getTicketStatus } from "../../usecase/get-ticket-status.ts";
 import { listInterviewSlots } from "../../usecase/list-interview-slots.ts";
 import {
@@ -122,6 +124,18 @@ const routeBookingRequest = async (
 
   if (method === "GET" && path === "/api/expo-reservations") {
     return jsonResponse(200, getExpoReservationSummary(deps));
+  }
+
+  if (method === "GET" && path === "/api/expo-reservations/hourly-metrics") {
+    const configuredKey = deps.hourlyMetricsReadKey ?? "";
+    if (configuredKey.length === 0) {
+      return jsonResponse(503, { error: "not-configured" });
+    }
+    const presentedKey = request.headers.get("X-Metrics-Key") ?? "";
+    if (!constantTimeEquals(presentedKey, configuredKey)) {
+      return jsonResponse(403, { error: "invalid-key" });
+    }
+    return jsonResponse(200, getTicketHourlyMetrics(deps));
   }
 
   return jsonResponse(404, { error: "not-found" });

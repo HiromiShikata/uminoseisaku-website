@@ -1,5 +1,9 @@
 import type { InterviewReservation } from "../../domain/interview-reservation.ts";
 import type {
+  TicketHourlyEventCount,
+  TicketHourlyEventKind,
+} from "../../domain/hourly-metrics.ts";
+import type {
   ExpoReservationStore,
   InsertReservationOutcome,
 } from "../../usecase/ports.ts";
@@ -33,6 +37,12 @@ export const createExpoReservationTables = (sql: SqlStorage): void => {
   sql.exec(`CREATE TABLE IF NOT EXISTS benefit_duplicate_keys (
     key_hash TEXT PRIMARY KEY,
     ticket_code TEXT NOT NULL
+  )`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_hourly_events (
+    hour_iso TEXT NOT NULL,
+    event_kind TEXT NOT NULL,
+    ticket_code TEXT NOT NULL,
+    PRIMARY KEY (hour_iso, event_kind, ticket_code)
   )`);
 };
 
@@ -154,5 +164,20 @@ export const createDurableObjectExpoReservationStore = (input: {
         sql.exec("DELETE FROM interview_reservations WHERE ticket_code = ?", ticketCode);
       });
     },
+    recordTicketHourlyEvent: ({ hourIso, kind, ticketCode }) => {
+      sql.exec(
+        "INSERT OR IGNORE INTO ticket_hourly_events (hour_iso, event_kind, ticket_code) VALUES (?, ?, ?)",
+        hourIso,
+        kind,
+        ticketCode,
+      );
+    },
+    countTicketHourlyEvents: (): TicketHourlyEventCount[] =>
+      sql
+        .exec<{ hour_iso: string; event_kind: TicketHourlyEventKind; event_count: number }>(
+          "SELECT hour_iso, event_kind, COUNT(*) AS event_count FROM ticket_hourly_events GROUP BY hour_iso, event_kind",
+        )
+        .toArray()
+        .map((row) => ({ hourIso: row.hour_iso, kind: row.event_kind, count: row.event_count })),
   };
 };

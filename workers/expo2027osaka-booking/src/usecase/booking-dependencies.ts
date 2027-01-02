@@ -19,4 +19,5 @@ export type BookingDependencies = {
   config: InterviewBookingConfig;
   applicants: ApplicantRole[];
   hostEmails: string[];
+  hourlyMetricsReadKey?: string;
 };

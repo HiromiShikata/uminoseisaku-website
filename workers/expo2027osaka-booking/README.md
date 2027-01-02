@@ -20,6 +20,7 @@ Set each name below on the deployed Worker. Do not put values in `wrangler.jsonc
 - `INTERVIEW_HOST_CALENDAR_IDS`: calendar IDs whose busy times are checked (comma separated).
 - `INTERVIEW_EVENT_CALENDAR_ID`: calendar that holds the created interview events.
 - `INTERVIEW_HOST_EMAILS`: host email addresses invited as guests.
+- `HOURLY_METRICS_READ_KEY`: read key for `GET /api/expo-reservations/hourly-metrics`, sent in the `X-Metrics-Key` header. While unset, that route answers `503 {"error":"not-configured"}`.
 - `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`: OAuth credentials for the Google Calendar API.
 - `EXPO2027_BOOKING_CORS_ALLOWED_ORIGINS`: GitHub Actions repository variable containing a comma-separated list of allowed origins, including `https://uminoseisaku.com` and every other origin that reads the reservation counts.
 - `GOOGLE_OAUTH_TOKEN_ENDPOINT` and `GOOGLE_CALENDAR_API_BASE` (optional): override only for tests.
