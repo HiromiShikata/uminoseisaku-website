@@ -21,6 +21,9 @@ export function ArticleList({ items, showKind = false }: ArticleListProps) {
             </span>
           )}
           <a href={item.url}>{item.title}</a>
+          {item.authorName && (
+            <span className="article-author">{item.authorName}</span>
+          )}
         </li>
       ))}
     </ul>

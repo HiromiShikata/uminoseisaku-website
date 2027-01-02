@@ -18,6 +18,7 @@ export type ListedArticle = {
   title: string;
   publishDate: string;
   url: string;
+  authorName?: string;
 };
 
 type Entry = { id: string; data: { title: string; publishDate: string } };

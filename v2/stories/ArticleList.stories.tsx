@@ -48,3 +48,18 @@ export const MixedKinds: Story = {
 export const PressOnly: Story = {
   args: { items: items.filter((item) => item.kind === "press") },
 };
+
+export const BlogWithAuthor: Story = {
+  args: {
+    items: [
+      {
+        kind: "blog",
+        id: "fictional-blog-with-author",
+        title: "架空の技術ブログ（著者つき）",
+        publishDate: "2026-01-06",
+        url: "/blog/fictional-blog-with-author/",
+        authorName: "架空の著者",
+      },
+    ],
+  },
+};

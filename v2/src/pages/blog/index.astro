@@ -6,6 +6,7 @@ import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
 import { visibleArticles, articleRoute } from "../../article-collection";
 import { breadcrumbJsonLd, webPageJsonLd } from "../../social-head";
 import { absoluteUrl } from "../../site-origin";
+import { articleAuthorById } from "../../article-authors";
 import "../../styles/articles.css";
 
 const pageTitle = "技術ブログ | 海野制作株式会社";
@@ -21,6 +22,7 @@ const posts = visibleArticles(
   title: article.data.title,
   publishDate: article.data.publishDate,
   url: articleRoute("blog", article.id),
+  authorName: articleAuthorById(article.data.author)?.name,
 }));
 ---
 

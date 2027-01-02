@@ -1,13 +1,13 @@
 import { defineCollection } from "astro:content";
 import { join } from "node:path";
-import { articleSchema } from "./article-schema";
+import { articleSchema, blogArticleSchema } from "./article-schema";
 import { articleLoader } from "./article-loader";
 
 const contentRoot = process.env.UMINO_ARTICLE_CONTENT_ROOT ?? "./src/content";
 
 const blog = defineCollection({
   loader: articleLoader(join(contentRoot, "blog")),
-  schema: articleSchema,
+  schema: blogArticleSchema,
 });
 
 const works = defineCollection({

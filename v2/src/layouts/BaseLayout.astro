@@ -28,6 +28,7 @@ type Props = {
   bodyWrapperClass?: string;
   jsonLd?: Record<string, unknown>[];
   ogType?: "website" | "article";
+  imagePath?: string;
 };
 
 const {
@@ -38,6 +39,7 @@ const {
   bodyClass = "",
   bodyWrapperClass = "",
   ogType = "website",
+  imagePath,
 } = Astro.props;
 const buildTime = new Date();
 const articlesEnabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
@@ -58,7 +60,7 @@ const canonicalPath =
           ? Astro.url.pathname
           : `${Astro.url.pathname}/`;
 const pageUrl = absoluteUrl(canonicalPath);
-const metadata = socialTags({ title, description, url: pageUrl, type: ogType });
+const metadata = socialTags({ title, description, url: pageUrl, type: ogType, imagePath });
 const pageJsonLd = articlesEnabled
   ? (Astro.props.jsonLd ?? [
       webPageJsonLd({ name: title, description, url: pageUrl }),

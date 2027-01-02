@@ -76,6 +76,8 @@ export function articleJsonLd(input: {
   description: string;
   url: string;
   publishDate: string;
+  imagePath?: string;
+  person?: { name: string; title: string; profilePath?: string };
 }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -85,8 +87,17 @@ export function articleJsonLd(input: {
     url: input.url,
     datePublished: `${input.publishDate}T00:00:00+09:00`,
     mainEntityOfPage: input.url,
-    image: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),
-    author: organization,
+    image: absoluteUrl(input.imagePath ?? DEFAULT_SOCIAL_IMAGE_PATH),
+    author: input.person
+      ? {
+          "@type": "Person",
+          name: input.person.name,
+          jobTitle: input.person.title,
+          ...(input.person.profilePath
+            ? { url: absoluteUrl(input.person.profilePath) }
+            : {}),
+        }
+      : organization,
     publisher: {
       ...organization,
       url: SITE_ORIGIN,
