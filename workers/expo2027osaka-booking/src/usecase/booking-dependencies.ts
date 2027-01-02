@@ -20,4 +20,8 @@ export type BookingDependencies = {
   applicants: ApplicantRole[];
   hostEmails: string[];
   hourlyMetricsReadKey?: string;
+  newPrintJobToken: () => string;
+  cloudPrntBasicAuthPassword: string;
+  staffAccessKey: string;
+  ticketLabelTemplatePng: Uint8Array;
 };

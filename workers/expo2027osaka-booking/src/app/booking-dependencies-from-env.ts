@@ -9,6 +9,7 @@ import { requiredInterviewEnvironment } from "../config/booking-env.ts";
 import { applicantRoles } from "../config/applicants.ts";
 import type { BookingDependencies } from "../usecase/booking-dependencies.ts";
 import type { ExpoReservationStore } from "../usecase/ports.ts";
+import ticketLabelTemplatePng from "../../assets/ticket-label-template.png";
 
 export const bookingConfig: InterviewBookingConfig = {
   interviewMinutes: 30,
@@ -45,6 +46,11 @@ export const bookingDependenciesFromEnv = (input: {
   const { env, store } = input;
   const interview = requiredInterviewEnvironment(env);
   if (!interview.ok) throw new Error(`interview environment is missing ${interview.missing.join(", ")}`);
+  const randomToken = (): string => {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
   return {
     ticketSigningKey: env.TICKET_SIGNING_KEY,
     clock: { nowEpochMilliseconds: () => Date.now() },
@@ -63,5 +69,9 @@ export const bookingDependenciesFromEnv = (input: {
     applicants: applicantRoles,
     hostEmails: interview.hostEmails,
     hourlyMetricsReadKey: env.HOURLY_METRICS_READ_KEY,
+    newPrintJobToken: randomToken,
+    cloudPrntBasicAuthPassword: env.CLOUDPRNT_BASIC_AUTH_PASSWORD ?? "",
+    staffAccessKey: env.STAFF_ACCESS_KEY ?? "",
+    ticketLabelTemplatePng,
   };
 };

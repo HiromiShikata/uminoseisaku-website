@@ -1,5 +1,11 @@
 # expo2027osaka-booking Worker
 
+## CloudPRNT and exit staff
+
+- Endpoints: `POST`, `GET`, `DELETE /cloudprnt`; `/staff/exit`; `/api/staff/exit/*`.
+- Worker secrets: `STAFF_ACCESS_KEY`, `CLOUDPRNT_BASIC_AUTH_PASSWORD`.
+- Printer setup: server URL `/cloudprnt`, Basic user `printer`, polling every 5 seconds.
+
 Reservation API for the AI博覧会 Osaka 2027 interview booking page (`/expo2027osaka/book/`).
 The page is built only when the flag `expo2027BookingCommittedValue` in `v2/expo2027-booking-flag.mjs` is on (or `EXPO2027_BOOKING_ENABLED=1` is set at build time). The flag is committed as off. Deploy the Worker before turning the flag on, because the page calls this API.
 

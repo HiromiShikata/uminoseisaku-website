@@ -9,6 +9,8 @@ import {
   reserveInterview,
   type ReserveInterviewOutcome,
 } from "../../usecase/reserve-interview.ts";
+import { handleCloudPrntRequest } from "./cloudprnt-routes.ts";
+import { handleStaffExitRequest } from "./staff-exit-routes.ts";
 
 const jsonResponse = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), {
@@ -81,6 +83,8 @@ const routeBookingRequest = async (
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  if (path === "/cloudprnt") return handleCloudPrntRequest(request, deps, deps.clock.nowEpochMilliseconds());
+  if (path === "/staff/exit" || path.startsWith("/api/staff/exit/")) return handleStaffExitRequest(request, deps, deps.clock.nowEpochMilliseconds());
 
   const ticketMatch = /^\/api\/tickets\/([^/]+)$/.exec(path);
   if (method === "GET" && ticketMatch) {

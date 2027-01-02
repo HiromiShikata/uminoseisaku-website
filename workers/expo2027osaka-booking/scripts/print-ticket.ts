@@ -1,6 +1,5 @@
 import { issueTicketCode, maxTicketSerial } from "../src/domain/ticket-code.ts";
-
-const bookingPageUrl = "https://uminoseisaku.com/expo2027osaka/book/";
+import { ticketBookingUrl } from "../src/domain/ticket-print-job.ts";
 
 const main = async (): Promise<void> => {
   const signingKey = process.env.TICKET_SIGNING_KEY ?? "";
@@ -17,7 +16,7 @@ const main = async (): Promise<void> => {
   }
   const issuedAtEpochSeconds = Math.floor(Date.now() / 1000);
   const ticketCode = await issueTicketCode({ issuedAtEpochSeconds, serial, signingKey });
-  process.stdout.write(`${bookingPageUrl}?ticket=${ticketCode}\n`);
+  process.stdout.write(`${ticketBookingUrl(ticketCode)}\n`);
 };
 
 main().catch((error: unknown) => {

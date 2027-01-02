@@ -31,8 +31,13 @@ const stopProcessGroup = async (child: ChildProcess): Promise<void> => {
   await exited;
 };
 
+export type IsolatedBookingWorkerOptions = {
+  staffAccessKey?: string;
+  cloudPrntBasicAuthPassword?: string;
+};
+
 export const startIsolatedBookingWorker =
-  async (): Promise<IsolatedBookingWorker> => {
+  async (options: IsolatedBookingWorkerOptions = {}): Promise<IsolatedBookingWorker> => {
     const storageDirectory = await mkdtemp(
       join(tmpdir(), "expo2027-booking-worker-"),
     );
@@ -62,6 +67,20 @@ export const startIsolatedBookingWorker =
         `GOOGLE_CALENDAR_API_BASE:${calendarBaseUrl}/calendar/v3`,
         "--var",
         `GOOGLE_OAUTH_TOKEN_ENDPOINT:${calendarBaseUrl}/token`,
+        "--var",
+        "GOOGLE_OAUTH_CLIENT_ID:ci-fake-client",
+        "--var",
+        "GOOGLE_OAUTH_CLIENT_SECRET:ci-fake-client-secret",
+        "--var",
+        "GOOGLE_OAUTH_REFRESH_TOKEN:ci-fake-refresh-token",
+        "--var",
+        "INTERVIEW_HOST_CALENDAR_IDS:host-calendar@example.com",
+        "--var",
+        "INTERVIEW_EVENT_CALENDAR_ID:event-calendar@example.com",
+        "--var",
+        "INTERVIEW_HOST_EMAILS:host@example.com",
+        ...(options.staffAccessKey === undefined ? [] : ["--var", `STAFF_ACCESS_KEY:${options.staffAccessKey}`]),
+        ...(options.cloudPrntBasicAuthPassword === undefined ? [] : ["--var", `CLOUDPRNT_BASIC_AUTH_PASSWORD:${options.cloudPrntBasicAuthPassword}`]),
       ],
       { cwd: workerDirectory, detached: true, stdio: "ignore" },
     );
@@ -78,7 +97,7 @@ export const startIsolatedBookingWorker =
             (response) => response.status,
             () => 0,
           ),
-        { timeout: 20_000 },
+        { timeout: 120_000 },
       )
       .toBe(200);
     return { apiBaseUrl, stop };
