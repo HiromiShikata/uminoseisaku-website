@@ -167,19 +167,22 @@ test("renders item labels, fee table, roles, and FAQ spacing", async ({
   );
   await expect(conditions.filter({ hasText: "その他の条件" })).toHaveCount(0);
   await expect(
-    conditions.filter({ hasText: "お客様から代金をいただけないとき" }).locator(".pr-text"),
+    conditions
+      .filter({ hasText: "お客様から代金をいただけないとき" })
+      .locator(".pr-text"),
   ).toHaveText(
     "代金をいただけないことが確定した場合、その代金に対応する紹介料はお支払いの対象外とし、お支払い済みの分はご返還いただきます。",
   );
   const feeSection = page
     .locator("section.pr-section")
     .filter({ has: page.getByRole("heading", { name: "紹介料" }) });
-  expect((await feeSection.locator("p").allTextContents()).join(""))
-    .toBe(
-      "月額のご契約は、初期費用と最低契約期間分の月額の合計を成約金額として計算し、一括でお支払いします。消費税は、適格請求書発行事業者の登録をされている場合に加算します。",
-    );
+  expect((await feeSection.locator("p").allTextContents()).join("")).toBe(
+    "月額のご契約は、初期費用と最低契約期間分の月額の合計を成約金額として計算し、一括でお支払いします。消費税は、適格請求書発行事業者の登録をされている場合に加算します。",
+  );
   const consultationFaq = page.locator("dl.pr-faq");
-  const consultationQuestion = consultationFaq.locator("dt", { hasText: "相談の段階のお客様も紹介できますか。" });
+  const consultationQuestion = consultationFaq.locator("dt", {
+    hasText: "相談の段階のお客様も紹介できますか。",
+  });
   await expect(consultationQuestion.locator("+ dd")).toHaveText(
     "ご紹介いただけます。お客様の最初のご相談は、1時間まで無料です。",
   );
@@ -262,7 +265,9 @@ test("aligns the hero point labels with the heading at each viewport", async ({
       const headingLeft = headingRange.getBoundingClientRect().left;
       const items = [...hero.querySelectorAll(".pr-hero-points li")].map(
         (item) => {
-          const label = item.querySelector(".pr-label")!.getBoundingClientRect();
+          const label = item
+            .querySelector(".pr-label")!
+            .getBoundingClientRect();
           const rect = item.getBoundingClientRect();
           return { left: label.left, top: rect.top, right: rect.right };
         },
@@ -274,15 +279,23 @@ test("aligns the hero point labels with the heading at each viewport", async ({
         viewportWidth: window.innerWidth,
       };
     });
-    const firstColumnLeft = Math.min(...geometry.items.map((item) => item.left));
-    expect(Math.abs(firstColumnLeft - geometry.headingLeft)).toBeLessThanOrEqual(1);
+    const firstColumnLeft = Math.min(
+      ...geometry.items.map((item) => item.left),
+    );
+    expect(
+      Math.abs(firstColumnLeft - geometry.headingLeft),
+    ).toBeLessThanOrEqual(1);
     expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
-    expect(geometry.items.every((item) => item.right <= geometry.viewportWidth)).toBe(true);
+    expect(
+      geometry.items.every((item) => item.right <= geometry.viewportWidth),
+    ).toBe(true);
     if (viewport.width === 1440) {
       expect(new Set(geometry.items.map((item) => item.top)).size).toBe(1);
       expect(new Set(geometry.items.map((item) => item.left)).size).toBe(4);
     } else {
-      expect(new Set(geometry.items.map((item) => item.left)).size).toBeLessThanOrEqual(2);
+      expect(
+        new Set(geometry.items.map((item) => item.left)).size,
+      ).toBeLessThanOrEqual(2);
     }
   }
 });
@@ -293,31 +306,71 @@ test("keeps partner section body text readable and labels distinct", async ({
   await guardBrowserTraffic(page, []);
   await page.setViewportSize({ width: 390, height: 844 });
   await openPartnerPageFromFooter(page);
-  const textStyles = await page.locator("section.pr-section").evaluate((sections) => {
-    const bodyColor = getComputedStyle(document.body).color;
-    const elements = [
-      ...document.querySelectorAll(
-        "section.pr-section li .pr-text, section.pr-section p, section.pr-section td, section.pr-section th, section.pr-section dt, section.pr-section dd, section.pr-section label",
-      ),
-    ];
-    return {
-      bodyColor,
-      bodyTexts: elements.map((element) => ({
-        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
-        color: getComputedStyle(element).color,
-      })),
-      labels: [...sections.querySelectorAll(".pr-label")].map((element) =>
-        Number.parseInt(getComputedStyle(element).fontWeight, 10),
-      ),
-    };
-  });
+  const textStyles = await page
+    .locator("section.pr-section")
+    .evaluateAll((sections) => {
+      const bodyColor = getComputedStyle(document.body).color;
+      const elements = [
+        ...document.querySelectorAll(
+          "section.pr-section li .pr-text, section.pr-section p, section.pr-section td, section.pr-section th, section.pr-section dt, section.pr-section dd, section.pr-section label",
+        ),
+      ];
+      return {
+        bodyColor,
+        bodyTexts: elements.map((element) => ({
+          fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+          color: getComputedStyle(element).color,
+        })),
+        labels: sections.flatMap((section) =>
+          [...section.querySelectorAll(".pr-label")].map((element) => {
+            const style = getComputedStyle(element);
+            return {
+              fontSize: Number.parseFloat(style.fontSize),
+              fontWeight: Number.parseInt(style.fontWeight, 10),
+              color: style.color,
+            };
+          }),
+        ),
+      };
+    });
   expect(textStyles.bodyTexts.length).toBeGreaterThan(0);
   for (const text of textStyles.bodyTexts) {
     expect(text.fontSize).toBeGreaterThanOrEqual(16);
     expect(text.color).toBe(textStyles.bodyColor);
   }
   expect(textStyles.labels.length).toBeGreaterThan(0);
-  for (const weight of textStyles.labels) expect(weight).toBeGreaterThanOrEqual(600);
+  for (const label of textStyles.labels) {
+    expect(label.fontSize).toBeGreaterThanOrEqual(16);
+    expect(label.fontWeight).toBeGreaterThanOrEqual(600);
+    expect(label.color).toBe(textStyles.bodyColor);
+  }
+  const feeHeaderStyles = await page
+    .locator("table.pr-fee-table th")
+    .evaluateAll((headers) =>
+      headers.map((header) => {
+        const foreground = getComputedStyle(header).color;
+        let element: Element | null = header;
+        let background = "rgba(255, 255, 255, 1)";
+        while (element) {
+          const backgroundColor = getComputedStyle(element).backgroundColor;
+          const alpha = backgroundColor.match(
+            /rgba?\([^,]+,[^,]+,[^,]+(?:,\s*([\d.]+))?\)/,
+          )?.[1];
+          if (backgroundColor !== "transparent" && alpha !== "0") {
+            background = backgroundColor;
+            break;
+          }
+          element = element.parentElement;
+        }
+        return { foreground, background };
+      }),
+    );
+  expect(feeHeaderStyles.length).toBeGreaterThan(0);
+  for (const header of feeHeaderStyles) {
+    expect(
+      contrastRatio(header.foreground, header.background),
+    ).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("validates partner form and displays relay success and failure", async ({
