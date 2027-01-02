@@ -59,3 +59,31 @@ describe("handleStaffExitRequest", () => {
     await expect(response.json()).resolves.toEqual({ error: "not-found" });
   });
 });
+
+it("returns the exit screen in status data while preserving existing status fields", async () => {
+  const { deps, store } = createTestDependencies();
+  store.recordTicketHourlyEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "printed", ticketCode: "ticket-printed" });
+  store.recordTicketHourlyEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "qr-opened", ticketCode: "ticket-qr" });
+  const response = await call(keyed("/api/staff/exit/status"), deps);
+
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toMatchObject({
+    printerLastPollEpochMilliseconds: null,
+    printerLastStatusCode: null,
+    printerHoldsPaper: false,
+    queuedCount: 0,
+    recentJobs: [],
+    failedCount: 0,
+    exitStaffMessage: "",
+    screen: {
+      generatedAtIso: "2027-01-13T00:00:00.000Z",
+      hours: {
+        current: { hourIso: "2027-01-13T00:00:00.000Z", printed: 1, qrOpened: 1, reserved: 0 },
+        previous: { hourIso: "2027-01-12T23:00:00.000Z", printed: 0, qrOpened: 0, reserved: 0 },
+      },
+      printerResponding: false,
+      printerLastStatusCode: null,
+      exitStaffMessage: "",
+    },
+  });
+});
