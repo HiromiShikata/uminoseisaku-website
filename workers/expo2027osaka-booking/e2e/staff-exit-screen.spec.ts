@@ -20,10 +20,8 @@ const printerRequest = (apiBaseUrl: string, path: string, init: RequestInit = {}
     },
   });
 
-// Queues a print from the staff screen, then plays the printer: poll, fetch the job image, confirm with a CloudPRNT result code.
-const printOneTicket = async (apiBaseUrl: string, resultCode: string): Promise<void> => {
-  const queued = await fetch(`${apiBaseUrl}/api/staff/exit/ticket-prints?key=${staffAccessKey}`, { method: "POST" });
-  expect(queued.status).toBe(201);
+// Plays the printer: poll, fetch the job image, confirm with a CloudPRNT result code.
+const playPrinter = async (apiBaseUrl: string, resultCode: string): Promise<void> => {
   const poll = await printerRequest(apiBaseUrl, "/cloudprnt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -34,6 +32,13 @@ const printOneTicket = async (apiBaseUrl: string, resultCode: string): Promise<v
   expect(image.status).toBe(200);
   const confirm = await printerRequest(apiBaseUrl, `/cloudprnt?code=${resultCode}&token=${jobToken}`, { method: "DELETE" });
   expect(confirm.status).toBe(200);
+};
+
+// Queues a print from the staff API, then plays the printer for it.
+const printOneTicket = async (apiBaseUrl: string, resultCode: string): Promise<void> => {
+  const queued = await fetch(`${apiBaseUrl}/api/staff/exit/ticket-prints?key=${staffAccessKey}`, { method: "POST" });
+  expect(queued.status).toBe(201);
+  await playPrinter(apiBaseUrl, resultCode);
 };
 
 // Sends an idle poll so the staff screen reports a responding printer.
@@ -72,6 +77,19 @@ test("shows a failed print on the staff screen", async ({ page }) => {
   await pollIdlePrinter(apiBaseUrl);
   await expect(page.locator("#failure-banner")).toBeVisible();
   await expect(page.locator("#failure-banner")).toContainText("印刷に失敗した券が");
+});
+
+test("a double press queues one ticket and shows the printing state until it is out", async ({ page }) => {
+  const { apiBaseUrl } = isolatedWorker;
+  await page.goto(`${apiBaseUrl}/staff/exit?key=${staffAccessKey}`);
+  await page.locator("#print-button").dblclick();
+  await expect(page.locator("#print-button")).toBeDisabled();
+  await expect(page.locator("#print-status")).toBeVisible();
+  const status = (await (await fetch(`${apiBaseUrl}/api/staff/exit/status?key=${staffAccessKey}`)).json()) as { queuedCount: number };
+  expect(status.queuedCount).toBe(1);
+  await playPrinter(apiBaseUrl, "200");
+  await expect(page.locator("#print-status")).toBeHidden();
+  await expect(page.locator("#print-button")).toBeEnabled();
 });
 
 test("shows the lost connection and hides the printer status", async ({ page }) => {

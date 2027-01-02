@@ -30,4 +30,24 @@ describe("renderTicketLabelPng", () => {
     expect([...image.data].every((value, index) => index % channels === 0 ? value === 0 || value === 255 : value === 0 || value === 255)).toBe(true);
     expect(jsQR(rgba(image.data, channels), image.width, image.height)?.data).toBe(bookingUrl + code);
   });
+
+  it("draws the expiry time only in the band left of the pre-printed まで, and leaves the QR untouched", async () => {
+    const { deps } = createTestDependencies();
+    const code = await issueTicketCode({ issuedAtEpochSeconds: Math.floor(fixedNowEpochMilliseconds / 1000), serial: 1, signingKey: deps.ticketSigningKey });
+    const render = (expiresAtEpochSeconds: number) => decode(renderTicketLabelPng({ templatePng: deps.ticketLabelTemplatePng, bookingUrl: bookingUrl + code, expiresAtEpochSeconds }));
+    const twelveFiftyFour = render(Date.UTC(2027, 0, 2, 3, 54) / 1000);
+    const thirteenOhFive = render(Date.UTC(2027, 0, 2, 4, 5) / 1000);
+    const channels = twelveFiftyFour.data.length / (twelveFiftyFour.width * twelveFiftyFour.height);
+    const differingPixels = (left: number, top: number, right: number, bottom: number): number => {
+      let count = 0;
+      for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+        const offset = (y * twelveFiftyFour.width + x) * channels;
+        if (twelveFiftyFour.data[offset] !== thirteenOhFive.data[offset]) count++;
+      }
+      return count;
+    };
+    expect(differingPixels(0, 0, 384, 190)).toBe(0);
+    expect(differingPixels(60, 196, 216, 226)).toBeGreaterThan(0);
+    expect(differingPixels(222, 190, 384, 240)).toBe(0);
+  });
 });
