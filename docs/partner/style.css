@@ -1,0 +1,227 @@
+.partner-page {
+  font-family: "Hind", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: var(--color-ink-900);
+  background: var(--color-white);
+  line-height: 1.8;
+  margin: 0;
+  padding-top: 70px;
+}
+.partner-page p,
+.partner-page li,
+.partner-page label {
+  color: var(--color-ink-900);
+}
+.partner-page .header a {
+  color: var(--color-ink-900);
+}
+.partner-page a {
+  color: var(--color-blue-600);
+}
+.pr-container {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 20px 48px;
+}
+.pr-hero {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  padding: 56px max(28px, calc((100vw - 824px) / 2));
+}
+.pr-hero h1 {
+  font-size: 30px;
+  line-height: 1.4;
+  margin: 0 0 16px;
+  color: var(--color-white);
+}
+.pr-hero p {
+  margin: 0 0 16px;
+  color: var(--color-white);
+}
+.pr-hero-points,
+.pr-section ul,
+.pr-section ol {
+  margin-top: 0;
+}
+.partner-page .pr-hero ul.pr-hero-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.partner-page .pr-hero ul.pr-hero-points > li {
+  min-width: 0;
+  margin-bottom: 0;
+  color: var(--color-white);
+  overflow-wrap: anywhere;
+}
+.pr-hero-points li,
+.pr-section li {
+  margin-bottom: 12px;
+}
+.pr-label {
+  display: block;
+  font-weight: 600;
+}
+.pr-text {
+  display: block;
+}
+.partner-page .pr-section :is(li, p, td, dt, dd, label, .pr-text, .pr-form-hint) {
+  color: var(--color-text);
+  font-size: 16px;
+}
+.partner-page .pr-section .pr-label {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.pr-hero-points .pr-label,
+.pr-hero-points .pr-text {
+  color: var(--color-white);
+}
+.pr-section {
+  padding: 40px 0 0;
+}
+.pr-section h2 {
+  font-size: 22px;
+  border-left: 5px solid var(--color-blue-600);
+  padding-left: 12px;
+  margin: 0 0 20px;
+  color: var(--color-ink-900);
+}
+.pr-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.pr-table th,
+.pr-table td {
+  border: 1px solid var(--color-grey-200);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.pr-table thead th {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+}
+.pr-fee-table th,
+.pr-fee-table td {
+  text-align: right;
+}
+.pr-roles-table {
+  table-layout: fixed;
+}
+.pr-roles-table th,
+.pr-roles-table td {
+  width: 50%;
+  font-size: 16px;
+}
+.pr-roles-table ul {
+  margin: 0;
+  padding-left: 1.5em;
+}
+.pr-faq dt {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.pr-faq dt:first-child {
+  margin-top: 0;
+}
+.pr-faq dd {
+  margin: 4px 0 0;
+}
+.pr-form {
+  border: 1px solid var(--color-grey-200);
+  border-radius: 6px;
+  padding: 24px;
+}
+.pr-form label {
+  display: block;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.pr-form label span {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--color-blue-600);
+  color: var(--color-white);
+  font-size: 12px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.pr-form label span.pr-optional {
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  border: 1px solid var(--color-grey-200);
+  padding: 0 4px;
+}
+.pr-form input[type="text"],
+.pr-form input[type="email"],
+.pr-form input[type="tel"],
+.pr-form textarea {
+  width: 100%;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 16px;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+}
+.pr-form textarea {
+  min-height: 100px;
+}
+.pr-form input[name="website"] {
+  position: absolute;
+  left: -9999px;
+}
+.pr-form input[name="consent"] {
+  width: auto;
+  margin: 0 6px 0 0;
+}
+.pr-form label:has(input[name="consent"]) {
+  font-weight: 400;
+}
+.pr-form button {
+  display: block;
+  margin: 8px auto 0;
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  border: 0;
+  border-radius: 4px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pr-form button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.pr-form [role="status"] {
+  color: var(--color-ink-900);
+  font-weight: 600;
+}
+.pr-form [role="alert"] {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .pr-hero {
+    padding: 40px 20px;
+  }
+  .pr-hero h1 {
+    font-size: 24px;
+  }
+  .pr-fee-table th,
+  .pr-fee-table td {
+    padding: 10px 8px;
+  }
+}
+@media (min-width: 900px) {
+  .partner-page .pr-hero ul.pr-hero-points {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

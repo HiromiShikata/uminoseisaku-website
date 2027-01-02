@@ -73,6 +73,7 @@ const siteUrlCases: SiteUrlCase[] = [
   { sourcePath: "lp-preview/thanks/consultation/index.html" },
   { sourcePath: "lp-preview/thanks/download/index.html" },
   { sourcePath: "ma/index.html" },
+  { sourcePath: "partner/index.html" },
   { sourcePath: "private/ma/index.html" },
   {
     sourcePath: "md/ci-test.html",

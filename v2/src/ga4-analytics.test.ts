@@ -219,6 +219,7 @@ describe("layout GA4 opt-in", () => {
     "lp-preview/thanks/consultation/index.html",
     "lp-preview/thanks/download/index.html",
     "ma/index.html",
+    "partner/index.html",
     "privacypolicy-corporate-advisory.html",
     "privacypolicy-en.html",
     "privacypolicy.html",

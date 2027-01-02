@@ -14,6 +14,7 @@ const defaultFooterLinks: SiteFooterLink[] = [
   { label: "プライバシーポリシー", href: "/privacypolicy.html" },
   { label: "利用規約", href: "/termsofservice.html" },
   { label: "会社案内", href: "/about.html" },
+  { label: "紹介パートナー募集", href: "/partner/" },
   { label: "サービス", href: "/#services" },
 ];
 
