@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createSubmitHandler,
   ENTRY_IDS,
+  FORM_ID,
 } from "../../docs/guide/ai/lead-form.js";
 import {
   createSurveyChangeHandler,
@@ -244,5 +245,65 @@ describe("guide AI thanks survey failure handling", () => {
       ).toContain("再送"),
     );
     expect(ENTRY_IDS.survey_option).toBe("entry.615085078");
+  });
+});
+
+describe("survey save request", () => {
+  it("sends each check and uncheck once to the application form with the survey fields", async () => {
+    const fetchMock = vi
+      .fn<(...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>>()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ result: "ok" }), { status: 200 }),
+      );
+    const handler = createSurveyChangeHandler({
+      fetchImpl: fetchMock,
+      clock: () => new Date("2026-12-05T00:00:00.000Z"),
+      sessionId,
+      session: {
+        sessionId,
+        company: "海野制作株式会社",
+        name: "山田 太郎",
+        email: "taro@example.com",
+        utm: {
+          utm_campaign: null,
+          utm_content: null,
+          utm_medium: null,
+          utm_source: null,
+        },
+      },
+      pageUrl,
+      search: "",
+    });
+
+    await handler({
+      option: "費用の目安が分からない",
+      checked: true,
+      selectedOptions: ["費用の目安が分からない"],
+    });
+    await handler({
+      option: "費用の目安が分からない",
+      checked: false,
+      selectedOptions: [],
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const bodies = fetchMock.mock.calls.map(([, init]) =>
+      JSON.parse(String(init?.body)),
+    );
+    const expectedKeys = [
+      ENTRY_IDS.record_type,
+      ENTRY_IDS.session_id,
+      ENTRY_IDS.survey_option,
+      ENTRY_IDS.survey_checked,
+      ENTRY_IDS.survey_selected_all,
+      ENTRY_IDS.clicked_at,
+      ENTRY_IDS.page_url,
+    ].sort();
+    for (const body of bodies) {
+      expect(body.formId).toBe(FORM_ID);
+      expect(Object.keys(body.fields).sort()).toEqual(expectedKeys);
+    }
+    expect(bodies[0].fields[ENTRY_IDS.survey_checked]).toBe("checked");
+    expect(bodies[1].fields[ENTRY_IDS.survey_checked]).toBe("unchecked");
   });
 });
