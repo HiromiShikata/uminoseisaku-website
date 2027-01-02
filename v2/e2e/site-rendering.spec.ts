@@ -5,12 +5,7 @@ import { JSDOM } from "jsdom";
 
 const siteDirectory = join(import.meta.dirname, "../../_site");
 const documentsDirectory = join(import.meta.dirname, "../../docs/md");
-const foundingYearsScript = readFileSync(
-  join(import.meta.dirname, "../src/scripts/founding-years.js"),
-  "utf8",
-);
-const registeredHeadOfficeAddress =
-  "東京都港区南青山２丁目２－１５ＷＩＮ青山５３１";
+const registeredHeadOfficeAddress = "東京都港区南青山2-2-15 WIN青山531";
 const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const viewportSizes = [
   { width: 1280, height: 800 },
@@ -298,7 +293,7 @@ test.describe("site rendering", () => {
     await page.goto("/about.html");
     await expect(page).toHaveTitle("会社概要 | 海野制作株式会社");
     await expect(
-      page.locator("dd", { hasText: registeredHeadOfficeAddress }),
+      page.locator("td", { hasText: registeredHeadOfficeAddress }),
     ).toHaveCount(1);
     await expect(page.locator("footer .footer-company")).toContainText(
       registeredHeadOfficeAddress,
@@ -475,69 +470,17 @@ test.describe("site rendering", () => {
     }
   });
 
-  test("about computes founding years from the browser date", async ({
+  test("about shows the registered founding and incorporation values", async ({
     page,
   }) => {
-    await page.clock.install({ time: new Date("2027-11-15T00:00:00Z") });
     await abortExternalRequests(page);
-    const sourceResponse = await page.request.get("/about.html");
-    const sourceDocument = new JSDOM(await sourceResponse.text()).window
-      .document;
-    const staticValues = {
-      yearsSinceFounding: sourceDocument.querySelector("#years-since-founding")
-        ?.textContent,
-      currentBusinessYear: sourceDocument.querySelector(
-        "#current-business-year",
-      )?.textContent,
-      yearsInBusinessJapanese: sourceDocument.querySelector(
-        "#years-in-business-japanese",
-      )?.textContent,
-      currentBusinessYearJapanese: sourceDocument.querySelector(
-        "#current-business-year-japanese",
-      )?.textContent,
-    };
     await page.goto("/about.html");
-    const expectedValues = await page.evaluate((script) => {
-      const frame = document.createElement("iframe");
-      frame.hidden = true;
-      document.body.append(frame);
-      frame.contentDocument?.body.insertAdjacentHTML(
-        "beforeend",
-        '<span id="years-since-founding"></span><span id="current-business-year"></span><span id="years-in-business-japanese"></span><span id="current-business-year-japanese"></span>',
-      );
-      (
-        frame.contentWindow as Window & { eval: (code: string) => unknown }
-      ).eval(script);
-      const values = {
-        yearsSinceFounding: frame.contentDocument?.querySelector(
-          "#years-since-founding",
-        )?.textContent,
-        currentBusinessYear: frame.contentDocument?.querySelector(
-          "#current-business-year",
-        )?.textContent,
-        yearsInBusinessJapanese: frame.contentDocument?.querySelector(
-          "#years-in-business-japanese",
-        )?.textContent,
-        currentBusinessYearJapanese: frame.contentDocument?.querySelector(
-          "#current-business-year-japanese",
-        )?.textContent,
-      };
-      frame.remove();
-      return values;
-    }, foundingYearsScript);
-    await expect(page.locator("#years-since-founding")).toHaveText(
-      expectedValues.yearsSinceFounding ?? "",
+    await expect(
+      page.locator("td", { hasText: "2011年10月（創業16年目）" }),
+    ).toHaveCount(1);
+    await expect(page.locator("td", { hasText: "2018年2月20日" })).toHaveCount(
+      1,
     );
-    await expect(page.locator("#current-business-year")).toHaveText(
-      expectedValues.currentBusinessYear ?? "",
-    );
-    await expect(page.locator("#years-in-business-japanese")).toHaveText(
-      expectedValues.yearsInBusinessJapanese ?? "",
-    );
-    await expect(page.locator("#current-business-year-japanese")).toHaveText(
-      expectedValues.currentBusinessYearJapanese ?? "",
-    );
-    expect(staticValues).not.toEqual(expectedValues);
   });
 
   test("support without an item does not request a markdown document", async ({

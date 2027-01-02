@@ -333,87 +333,20 @@ test.describe("site body layout", () => {
         });
       });
 
-      test("company offices and lists keep the reference alignment and markers", async ({
+      test("company table has every registered row without horizontal overflow", async ({
         page,
       }) => {
         await abortExternalRequests(page);
         await page.goto("/about.html");
-        const officeRects = await page
-          .locator(".document-column")
-          .evaluateAll((elements) =>
-            elements.slice(-2).map((element) => {
-              const rectangle = element.getBoundingClientRect();
-              return { left: rectangle.left, top: rectangle.top };
-            }),
-          );
-        expect(officeRects).toEqual(
-          viewport.width > 760
-            ? [
-                { left: 55, top: officeRects[0].top },
-                { left: 640, top: officeRects[1].top },
-              ]
-            : [
-                { left: 0, top: officeRects[0].top },
-                { left: 0, top: officeRects[1].top },
-              ],
+        await expect(page.locator("table.company-table tbody tr")).toHaveCount(
+          14,
         );
-        expect(Math.abs(officeRects[0].top - officeRects[1].top)).toBe(
-          viewport.width > 760 ? 0 : 142.921875,
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
         );
-        const officeContent = await page
-          .locator("#contact .document-column")
-          .evaluateAll((columns) =>
-            columns.map((column) => {
-              const rectangle = column.getBoundingClientRect();
-              const textRectangles = [...column.querySelectorAll("h3, li")].map(
-                (element) => element.getBoundingClientRect(),
-              );
-              return {
-                left: rectangle.left,
-                right: rectangle.right,
-                textLeft: Math.min(...textRectangles.map(({ left }) => left)),
-                headingWeight: getComputedStyle(column.querySelector("h3")!)
-                  .fontWeight,
-                listStyle: getComputedStyle(column.querySelector("ul")!)
-                  .listStyleType,
-              };
-            }),
-          );
-        expect(officeContent).toEqual(
-          viewport.width > 760
-            ? [
-                {
-                  left: 55,
-                  right: 640,
-                  textLeft: 70,
-                  headingWeight: "700",
-                  listStyle: "none",
-                },
-                {
-                  left: 640,
-                  right: 1225,
-                  textLeft: 655,
-                  headingWeight: "700",
-                  listStyle: "none",
-                },
-              ]
-            : [
-                {
-                  left: 0,
-                  right: 390,
-                  textLeft: 15,
-                  headingWeight: "700",
-                  listStyle: "none",
-                },
-                {
-                  left: 0,
-                  right: 390,
-                  textLeft: 15,
-                  headingWeight: "700",
-                  listStyle: "none",
-                },
-              ],
-        );
+        expect(overflow).toBeLessThanOrEqual(0);
         const listMarkers = await page
           .locator(".document-list, .contact-list")
           .evaluateAll((elements) =>

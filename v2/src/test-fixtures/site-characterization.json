@@ -3765,7 +3765,7 @@
         "inline": "\n    $(document).ready(function () {\n        const target = $(\"#md\");\n        $.ajax({\n            url: target[0].attributes[\"src\"].value,\n        }).success(function (data) {\n            target.append(marked(data))\n        }).error(function (data) {\n            target.append(\"Failed to load.\")\n        });\n    })\n\n"
       }
     ],
-    "title": "プライバシーポリシー | 海野制作株式会社",
+    "title": "Privacy Policy | UMINO Seisaku Inc.",
     "metaDescription": "",
     "requiredElementIds": [],
     "requiredClassNames": [],

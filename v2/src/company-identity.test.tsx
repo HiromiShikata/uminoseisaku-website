@@ -20,7 +20,7 @@ describe("company identity on every page", () => {
       registeredHeadOfficeAddress,
     );
     expect(markup).toContain('src="/img/umino-logo-ja-reverse.svg"');
-    expect(markup).not.toMatch(/class="[^"]*site-footer/);
+    expect(markup).not.toContain("filter");
   });
 
   it("points the organization logo at the approved logo file", () => {
