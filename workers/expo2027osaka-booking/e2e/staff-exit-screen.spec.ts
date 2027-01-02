@@ -20,7 +20,6 @@ const printerRequest = (apiBaseUrl: string, path: string, init: RequestInit = {}
     },
   });
 
-// Plays the printer: poll, fetch the job image, confirm with a CloudPRNT result code.
 const playPrinter = async (apiBaseUrl: string, resultCode: string): Promise<void> => {
   const poll = await printerRequest(apiBaseUrl, "/cloudprnt", {
     method: "POST",
@@ -34,14 +33,12 @@ const playPrinter = async (apiBaseUrl: string, resultCode: string): Promise<void
   expect(confirm.status).toBe(200);
 };
 
-// Queues a print from the staff API, then plays the printer for it.
 const printOneTicket = async (apiBaseUrl: string, resultCode: string): Promise<void> => {
   const queued = await fetch(`${apiBaseUrl}/api/staff/exit/ticket-prints?key=${staffAccessKey}`, { method: "POST" });
   expect(queued.status).toBe(201);
   await playPrinter(apiBaseUrl, resultCode);
 };
 
-// Sends an idle poll so the staff screen reports a responding printer.
 const pollIdlePrinter = (apiBaseUrl: string): Promise<Response> =>
   printerRequest(apiBaseUrl, "/cloudprnt", {
     method: "POST",

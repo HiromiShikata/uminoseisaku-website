@@ -1,4 +1,3 @@
-// queued: waiting to be offered. issued: code created at the printer's first fetch. delivered: the PNG was served once.
 export type TicketPrintJobStatus = "queued" | "issued" | "delivered" | "printed" | "failed";
 
 export type TicketPrintJob = {
@@ -13,7 +12,6 @@ export type TicketPrintJob = {
 
 export const ticketValidSeconds = 600;
 export const printerSilenceLimitMilliseconds = 30_000;
-// A job whose code was issued but whose print confirmation has not arrived within this window is marked failed.
 export const issuedJobRetryWindowMilliseconds = 60_000;
 
 export const ticketBookingUrl = (ticketCode: string): string =>
