@@ -25,7 +25,6 @@ import {
   normalizeText,
 } from "./source-texts";
 
-/** Structurally matches a language of the site's language definitions. */
 export type PageLanguage = {
   readonly code: string;
   readonly htmlLang: string;
@@ -47,7 +46,6 @@ export type PageAlternate = {
 export type AlternateLinksInput = {
   readonly siteOrigin: string;
   readonly japanesePath: string;
-  /** Every language version of the page, including Japanese. */
   readonly versions: readonly PageLanguage[];
 };
 
@@ -60,7 +58,6 @@ export type TranslatePageInput = AlternateLinksInput & {
   readonly html: string;
   readonly language: PageLanguage;
   readonly dictionary: readonly TranslationEntry[];
-  /** Japanese paths that have a page in this language; links to them are rewritten. */
   readonly translatedPaths: ReadonlySet<string>;
   readonly switcherMarkup: string;
 };
@@ -166,7 +163,6 @@ function setScriptText(script: HtmlElement, text: string): void {
   script.childNodes = [node];
 }
 
-/** JSON is escaped so a translated string cannot close the script element or break out of it. */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value, null, 2).replace(
     /[<>&\u2028\u2029]/g,
@@ -223,7 +219,6 @@ function finish(document: HtmlDocument, originalHtml: string): string {
     : serialized.replace(/^<!DOCTYPE[^>]*>/i, doctype);
 }
 
-/** Adds the hreflang alternates and the language switcher to the Japanese page; its other markup is unchanged. */
 export function localizeJapanesePage(input: JapanesePageInput): string {
   const document = parse(input.html);
   applyAlternates(document, buildAlternateLinks(input));
@@ -326,11 +321,6 @@ function rewriteInternalLinks(
   });
 }
 
-/**
- * Translates one Japanese page into `input.language`. The result is complete
- * only when every Japanese source text has a translation; otherwise the
- * missing texts are returned and no HTML is produced.
- */
 export function translateJapanesePage(input: TranslatePageInput): PageResult {
   if (input.language.urlPrefix === null) {
     throw new Error("A translated page needs a URL prefix for its language.");
@@ -430,7 +420,6 @@ export function translateJapanesePage(input: TranslatePageInput): PageResult {
   return { outcome: "complete", html: finish(document, input.html) };
 }
 
-/** Source texts of one page as the translation dictionary keys: every distinct normalized text. */
 export function extractSourceTexts(html: string): string[] {
   return extractPageSourceTexts(parse(html));
 }

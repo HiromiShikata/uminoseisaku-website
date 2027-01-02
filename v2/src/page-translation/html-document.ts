@@ -123,11 +123,6 @@ export function createElement(
   );
 }
 
-/**
- * Visits every element reachable from `parent` in document order. Elements with
- * `data-translation="skip"` are not visited and their subtree is not entered.
- * Elements in SKIPPED_TAGS are visited but their children are not entered.
- */
 export function visitElements(
   parent: HtmlParentNode,
   visit: (element: HtmlElement) => void,

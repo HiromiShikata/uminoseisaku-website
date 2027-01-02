@@ -8,15 +8,6 @@ import {
 
 const TAG_MARKER = /<(\/?)(\d+)(\/?)>/g;
 
-/**
- * Rebuilds a translated text that uses the numbered markers of a source text
- * (`<1>...</1>`, `<2/>`) into child nodes. Each marker can only clone the
- * original inline element with the same number, so the translation never
- * becomes HTML: every other character stays a text node.
- *
- * Returns null unless every original inline element is used exactly once and
- * the markers are well nested.
- */
 export function buildInlineNodes(
   translation: string,
   inlineElements: readonly HtmlElement[],

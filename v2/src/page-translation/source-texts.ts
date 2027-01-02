@@ -162,7 +162,6 @@ function attributeSourceNames(element: HtmlElement): string[] {
   );
 }
 
-/** Collects body text, attribute, title and meta texts of every element outside skipped subtrees. */
 export function collectTextSources(document: HtmlDocument): TextSource[] {
   const sources: TextSource[] = [];
   visitElements(document, (element) => {
@@ -221,7 +220,6 @@ function isTranslatableJsonString(
   return key !== "@type" && !URL_VALUE.test(value) && containsJapanese(value);
 }
 
-/** Returns a copy of `value` whose translatable strings are replaced by `replace`; keys and `@type` values are never changed. */
 export function mapJsonStrings(
   value: unknown,
   replace: (text: string, key: string | undefined) => string,
@@ -261,7 +259,6 @@ export function isTranslatableJson(
   return isTranslatableJsonString(text, key);
 }
 
-/** Every source text of a page without translating it: one entry per distinct normalized text. */
 export function extractPageSourceTexts(document: HtmlDocument): string[] {
   const texts = new Set<string>();
   for (const source of collectTextSources(document)) {
