@@ -337,9 +337,7 @@ describe("Astro site migration contracts", () => {
           }))
           .filter((script) => !isExcludedContractScript(script)),
       ).toEqual(
-        expected.scripts.filter(
-          (script) => !isExcludedContractScript(script),
-        ),
+        expected.scripts.filter((script) => !isExcludedContractScript(script)),
       );
       expect(document.querySelector("title")?.textContent ?? "").toBe(
         expected.title,

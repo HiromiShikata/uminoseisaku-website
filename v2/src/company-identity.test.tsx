@@ -16,7 +16,9 @@ describe("company identity on every page", () => {
   it("shows the registered name and head-office address in the footer", () => {
     const markup = renderToStaticMarkup(<SiteFooter />);
     expect(markup).toContain(`<span>${registeredName}</span>`);
-    expect(markup).toContain(`<span>${registeredHeadOfficeAddress}</span>`);
+    expect(markup.replace(/<[^>]+>/g, "")).toContain(
+      registeredHeadOfficeAddress,
+    );
   });
 
   it("points the organization logo at the approved logo file", () => {

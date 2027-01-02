@@ -45,7 +45,8 @@ export function SiteFooter({
       </nav>
       <address className="footer-company">
         <span>海野制作株式会社</span>
-        <span>東京都港区南青山２丁目２－１５ＷＩＮ青山５３１</span>
+        <span>東京都港区南青山２丁目２－１５</span>
+        <span>ＷＩＮ青山５３１</span>
       </address>
       <span>© 海野制作株式会社</span>
     </footer>
