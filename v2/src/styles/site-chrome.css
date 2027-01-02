@@ -162,6 +162,16 @@ body:has(#contact) > .site-footer {
   width: auto;
 }
 
+.site-footer .footer-company {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.site-footer .footer-company span:last-child {
+  white-space: nowrap;
+}
+
 .site-footer .footer-links {
   display: flex;
   flex-wrap: wrap;

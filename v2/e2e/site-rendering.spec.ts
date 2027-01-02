@@ -9,6 +9,8 @@ const foundingYearsScript = readFileSync(
   join(import.meta.dirname, "../src/scripts/founding-years.js"),
   "utf8",
 );
+const registeredHeadOfficeAddress =
+  "東京都港区南青山２丁目２－１５ＷＩＮ青山５３１";
 const googleSearchConsoleVerificationFile = "google8ac6c2c5c02c79f8.html";
 const viewportSizes = [
   { width: 1280, height: 800 },
@@ -288,6 +290,20 @@ test.describe("site rendering", () => {
       });
     }
   }
+
+  test("about is titled in Japanese and shows the registered head-office address", async ({
+    page,
+  }) => {
+    await abortExternalRequests(page);
+    await page.goto("/about.html");
+    await expect(page).toHaveTitle("会社概要 | 海野制作株式会社");
+    await expect(
+      page.locator("dd", { hasText: registeredHeadOfficeAddress }),
+    ).toHaveCount(1);
+    await expect(page.locator("footer .footer-company")).toContainText(
+      registeredHeadOfficeAddress,
+    );
+  });
 
   for (const viewportSize of viewportSizes) {
     test(`about embeds the keyless office map at ${viewportSize.width}px`, async ({

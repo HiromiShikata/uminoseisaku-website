@@ -46,6 +46,6 @@ If we make any material changes to this Privacy Policy, we will notify you eithe
 
 If you have any questions about this Privacy Policy, please contact us.
 
-- 2-chome-2-15-1214 Minamiaoyama, Minato City, Tokyo-to, Japan 107-0062
+- 2-chome-2-15 Minamiaoyama, WIN Aoyama 531, Minato City, Tokyo-to, Japan 107-0062
 - UMINO Seisaku Inc.
 - contact@uminoseisaku.com
