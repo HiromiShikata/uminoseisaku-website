@@ -7,7 +7,7 @@ const title = "AIエージェント失敗事例レポート 2026年版";
 const description =
   "海野制作株式会社は、調査、連絡、開発、経理などの業務をAIエージェントに任せています。1年間に、AIエージェントの失敗や、AIエージェントを動かす仕組みの不具合を受けて行った修正は2,403件でした。何が起き、どう直したかを、原因別の件数と15の実例で公開します。";
 const lastQuarterCauseLabel =
-  "207件　許可のない操作と範囲外の操作、社外への連絡の誤り、情報の取り扱いを原因とする修正";
+  "許可のない操作と範囲外の操作、社外への連絡の誤り、情報の取り扱いを原因とする修正";
 const figures = readAiAgentFailures2026Figures();
 const causes = figures.causes.filter((cause) => cause.name !== "その他");
 const examples = [
