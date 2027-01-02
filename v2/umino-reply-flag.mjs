@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 export const uminoReplyPublishedCommittedValue = false;
 
 export const uminoReplyPublishedEnabled = (
@@ -9,7 +11,7 @@ export const uminoReplyPublishedEnabled = (
   return override === "1";
 };
 
-export const uminoReplySettings = {
+const committedUminoReplySettings = {
   plan: {
     name: "",
     monthlyPriceTaxIncluded: "",
@@ -21,6 +23,11 @@ export const uminoReplySettings = {
   privacyPolicyUrl: "",
   commercialTransactionsUrl: "",
 };
+
+// UMINO_REPLY_SETTINGS_FIXTURE points at a JSON file with the same shape. It is set only by the CI job that checks the published page, never by the production workflow.
+export const uminoReplySettings = process.env.UMINO_REPLY_SETTINGS_FIXTURE
+  ? JSON.parse(readFileSync(process.env.UMINO_REPLY_SETTINGS_FIXTURE, "utf8"))
+  : committedUminoReplySettings;
 
 export const uminoReplySettingsMissingFields = (
   settings = uminoReplySettings,
