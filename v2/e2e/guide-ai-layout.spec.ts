@@ -116,6 +116,7 @@ test("keeps the weekday booking buttons in the first viewport without horizontal
       "uminoLeadSession",
       JSON.stringify({
         sessionId: "fixture-session",
+        bookingToken: "fixture-booking-token",
         company: "テスト株式会社",
         name: "山田太郎",
         email: "taro@example.com",
@@ -196,6 +197,7 @@ test("matches the fallback booking button to the available slot button at mobile
       "uminoLeadSession",
       JSON.stringify({
         sessionId: "s",
+        bookingToken: "fixture-booking-token",
         company: "c",
         name: "n",
         email: "a@example.com",
