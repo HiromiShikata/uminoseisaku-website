@@ -1,10 +1,20 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { runInNewContext } from "node:vm";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import characterization from "./test-fixtures/site-characterization.json";
 import inlineStyleSelectors from "./test-fixtures/site-inline-style-selectors.json";
+import {
+  COMPANY_CAPITAL,
+  COMPANY_FISCAL_YEAR_END,
+  COMPANY_FOUNDED_AT,
+  COMPANY_FOUNDING_YEAR_LABEL,
+  COMPANY_HEAD_OFFICE_ADDRESS,
+  COMPANY_INCORPORATED_ON,
+  COMPANY_NAME_JA,
+  COMPANY_PHONE_DISPLAY,
+  COMPANY_REPRESENTATIVE,
+} from "./company-identity";
 
 const repositoryRoot = resolve(__dirname, "..", "..");
 const siteRoot = resolve(repositoryRoot, "_site");
@@ -165,17 +175,24 @@ describe("Astro site migration contracts", () => {
     expect(violations).toEqual([]);
   }, 240000);
 
-  it("fills the founding years on the about page with its bundled script", () => {
-    const { document } = new JSDOM(pageOutput("about.html")).window;
-    const scripts = [...document.querySelectorAll("script:not([src])")];
-    for (const script of scripts) {
-      if (script.textContent?.includes("years-in-business")) {
-        runInNewContext(script.textContent, { document });
-      }
+  it("shows the registered company values on the about page", () => {
+    const text =
+      new JSDOM(pageOutput("about.html")).window.document.body.textContent ??
+      "";
+    for (const value of [
+      COMPANY_NAME_JA,
+      COMPANY_HEAD_OFFICE_ADDRESS,
+      COMPANY_REPRESENTATIVE,
+      COMPANY_FOUNDED_AT,
+      COMPANY_FOUNDING_YEAR_LABEL,
+      COMPANY_INCORPORATED_ON,
+      COMPANY_CAPITAL,
+      COMPANY_FISCAL_YEAR_END,
+      COMPANY_PHONE_DISPLAY,
+    ]) {
+      expect(text).toContain(value);
     }
-    expect(
-      document.getElementById("years-since-founding")?.textContent,
-    ).toMatch(/^\d+$/);
+    expect(text).not.toContain("六本木");
   });
 
   it("does not link legacy theme stylesheets", () => {
