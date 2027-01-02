@@ -266,3 +266,65 @@ section p {
     gap: 4px;
   }
 }
+.product {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 16px;
+}
+.product span {
+  margin-left: 12px;
+  font-size: 14px;
+  color: #b9d1f2;
+}
+.hero h1 {
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.faq-item {
+  border: 1px solid var(--color-line);
+  padding: 17px;
+}
+.faq-item dt {
+  margin-bottom: 8px;
+}
+.apply {
+  background: var(--color-ink-900);
+  color: var(--color-white);
+  text-align: center;
+}
+.apply h2 {
+  color: var(--color-white);
+}
+.apply .btn {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  background: var(--color-white);
+  color: var(--color-ink-900);
+}
+.apply .legal-links {
+  justify-content: center;
+}
+.apply .legal-links a {
+  color: #c6dcfa;
+}
+@media (max-width: 599px) {
+  .hero h1 {
+    font-size: 26px;
+  }
+  .faq-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apply .btn {
+    width: max-content;
+  }
+}

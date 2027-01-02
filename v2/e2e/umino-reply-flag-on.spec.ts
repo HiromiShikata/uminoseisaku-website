@@ -12,7 +12,7 @@ const sectionHeadings = [
   "始め方",
   "料金",
   "よくある質問",
-  "申し込む",
+  "UMINO Reply を始める",
 ];
 
 for (const width of [375, 1440]) {
@@ -39,6 +39,28 @@ for (const width of [375, 1440]) {
         page.locator('a[data-cta-id="umino-reply-apply"]'),
       ).toHaveAttribute("href", /.+/);
       await expect(page.locator(".legal-links a")).toHaveCount(3);
+      await expect(page.locator(".product")).toContainText("UMINO Reply");
+      await expect(page.locator(".product")).toContainText("AI 電話受付");
+      await expect(page.locator("section.apply h2")).toHaveText(
+        "UMINO Reply を始める",
+      );
+      await expect(page.locator(".faq-list")).toContainText(
+        "発信番号と登録番号の一致だけで決めます。番号が非通知か未登録なら、限定した内容は AI に渡しません。",
+      );
+    });
+
+    test("breaks the hero title only after the first clause", async ({
+      page,
+    }) => {
+      await page.goto("/umino-reply/");
+      const lines = await page.locator(".hero h1").evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return Array.from(range.getClientRects()).length;
+      });
+      expect(lines).toBeGreaterThanOrEqual(2);
+      const box = await page.locator(".hero h1 .nowrap").boundingBox();
+      expect(box?.width ?? 0).toBeLessThanOrEqual(width);
     });
 
     test("sends a cta_click GA4 event when the apply button is clicked", async ({

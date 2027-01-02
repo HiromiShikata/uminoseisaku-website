@@ -60,7 +60,7 @@ const faqs = [
   {
     question: "社外に答えたくない内容は",
     answer:
-      "内容ごとに答える相手を選べます。番号が非通知か未登録の相手には、限定した内容を答えません。",
+      "内容ごとに答える相手を選べます。相手の会社は、発信番号と登録番号の一致だけで決めます。番号が非通知か未登録なら、限定した内容は AI に渡しません。",
   },
 ];
 ---
@@ -70,7 +70,12 @@ const faqs = [
   <main>
     <section class="hero">
       <div class="wrap">
-        <h1>電話に出られないとき、AI が用件を聞いておきます</h1>
+        <p class="product">
+          UMINO Reply <span>AI 電話受付</span>
+        </p>
+        <h1>
+          <span class="nowrap">電話に出られないとき、</span><br />AI が用件を聞いておきます
+        </h1>
         <p class="lead">
           用件、会社名、お名前、折り返し先を聞き取り、メールやチャットでお知らせします。番号は今のままです。
         </p>
@@ -244,7 +249,7 @@ const faqs = [
 
     <section class="apply" aria-labelledby="apply-title">
       <div class="wrap">
-        <h2 id="apply-title">申し込む</h2>
+        <h2 id="apply-title">UMINO Reply を始める</h2>
         <div class="buttons">
           <a
             class="btn"
