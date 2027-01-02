@@ -263,6 +263,59 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
     expect(calendar.busyQueries).toHaveLength(1);
   });
 
+  it.each([
+    {
+      name: "an AI reservation alone does not reduce human slots",
+      reservations: [{ interviewKind: "ai" as const }],
+      expectedHumanDayHasSlots: true,
+    },
+    {
+      name: "a human reservation sharing an AI start counts toward the daily limit",
+      reservations: [
+        { interviewKind: "human" as const },
+        { interviewKind: "ai" as const },
+      ],
+      expectedHumanDayHasSlots: false,
+    },
+  ])(
+    "$name",
+    async ({ reservations, expectedHumanDayHasSlots }) => {
+      const { deps, store } = createTestDependencies({
+        config: {
+          ...bookingConfig,
+          aiInterviewEnabled: true,
+          dailyLimit: 1,
+        },
+        nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+      });
+      for (const [index, { interviewKind }] of reservations.entries()) {
+        store.insertPendingReservation({
+          reservation: {
+            ticketCode: `${interviewKind}-DAILY-LIMIT-${index}`,
+            applicantSlug: testApplicantSlug,
+            startsAtIso: "2027-01-25T01:00:00.000Z",
+            jstDate: "2027-01-25",
+            reservedAtIso: new Date(fixedNowEpochMilliseconds).toISOString(),
+            caseStudyConsent: false,
+            benefitApplied: false,
+            status: "pending",
+            calendarEventId: null,
+            meetUrl: null,
+            interviewKind,
+          },
+          benefitKeyHashes: [],
+          limits: { dailyLimit: 1, benefitLimit: 10, aiConcurrentLimit: 3 },
+        });
+      }
+
+      const { slotStartsIso } = await listInterviewSlots(deps);
+      const humanDaySlots = slotStartsIso.filter(
+        (startIso) => japanDayKeyOf(Date.parse(startIso)) === "2027-01-25",
+      );
+      expect(humanDaySlots.length > 0).toBe(expectedHumanDayHasSlots);
+    },
+  );
+
   it("removes an AI start after three active AI reservations but leaves human reservations unrelated", async () => {
     const { deps, store } = createTestDependencies({
       config: {

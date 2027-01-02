@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookingPage } from "./BookingPage";
+import { useInterviewBooking } from "./adapter/repository/useInterviewBooking";
 
 const applicants = [
   {
@@ -56,6 +57,34 @@ const fillAndSubmit = () => {
   fireEvent.submit(screen.getByRole("button", { name: "面接を予約する" }));
 };
 
+const InterviewBookingHookHarness = ({
+  nextInterviewKind,
+}: {
+  nextInterviewKind: "ai" | "human";
+}) => {
+  const state = useInterviewBooking({ applicants, apiBase: "" });
+  return (
+    <>
+      <output data-testid="selected-starts-at">
+        {state.selectedStartsAt ?? ""}
+      </output>
+      <output data-testid="interview-kind">{state.interviewKind}</output>
+      <button
+        type="button"
+        onClick={() => state.onTimeSelect("2027-01-13T05:00:00.000Z")}
+      >
+        select time
+      </button>
+      <button
+        type="button"
+        onClick={() => state.onInterviewKindChange(nextInterviewKind)}
+      >
+        change kind
+      </button>
+    </>
+  );
+};
+
 beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
@@ -66,6 +95,29 @@ afterEach(() => {
 });
 
 describe("BookingPage current booking flow", () => {
+  it.each([
+    { initialInterviewKind: "human" as const, changedInterviewKind: "ai" as const },
+  ])(
+    "clears the selected start when changing interview kind from $initialInterviewKind to $changedInterviewKind",
+    ({ changedInterviewKind }) => {
+      render(
+        <InterviewBookingHookHarness nextInterviewKind={changedInterviewKind} />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "select time" }));
+      expect(screen.getByTestId("selected-starts-at")).toHaveTextContent(
+        "2027-01-13T05:00:00.000Z",
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "change kind" }));
+
+      expect(screen.getByTestId("selected-starts-at")).toBeEmptyDOMElement();
+      expect(screen.getByTestId("interview-kind")).toHaveTextContent(
+        changedInterviewKind,
+      );
+    },
+  );
+
   it("shows the no-ticket view without requesting the API", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
 
