@@ -448,6 +448,64 @@ test("keeps partner section body text readable and labels distinct", async ({
   }
 });
 
+test("styles optional form markers consistently with required markers", async ({
+  page,
+}) => {
+  await guardBrowserTraffic(page, []);
+  await openPartnerPageFromFooter(page);
+  const markerStyles = await page.locator("#partner-form label span").evaluateAll(
+    (markers) =>
+      markers.map((marker) => {
+        const style = getComputedStyle(marker);
+        const rect = marker.getBoundingClientRect();
+        return {
+          text: marker.textContent?.trim(),
+          backgroundColor: style.backgroundColor,
+          color: style.color,
+          borderColor: style.borderColor,
+          borderStyle: style.borderStyle,
+          borderTopWidth: style.borderTopWidth,
+          borderRightWidth: style.borderRightWidth,
+          borderBottomWidth: style.borderBottomWidth,
+          borderLeftWidth: style.borderLeftWidth,
+          fontSize: style.fontSize,
+          paddingBoxHeight:
+            rect.height -
+            Number.parseFloat(style.borderTopWidth) -
+            Number.parseFloat(style.borderBottomWidth),
+          verticalAlign: style.verticalAlign,
+        };
+      }),
+  );
+  const optionalMarkers = markerStyles.filter(({ text }) => text === "任意");
+  const requiredMarkers = markerStyles.filter(({ text }) => text === "必須");
+  expect(optionalMarkers).toHaveLength(2);
+  expect(requiredMarkers.length).toBeGreaterThan(0);
+  for (const marker of optionalMarkers) {
+    expect(marker.backgroundColor).toBe("rgb(255, 255, 255)");
+    expect(
+      contrastRatio(marker.color, marker.backgroundColor),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(marker.borderStyle).toBe("solid");
+    expect(marker.borderColor).not.toBe("rgba(0, 0, 0, 0)");
+    expect(marker.borderColor).not.toBe("rgb(255, 255, 255)");
+    expect(marker.borderTopWidth).toBe("1px");
+    expect(marker.borderRightWidth).toBe("1px");
+    expect(marker.borderBottomWidth).toBe("1px");
+    expect(marker.borderLeftWidth).toBe("1px");
+    for (const requiredMarker of requiredMarkers) {
+      expect(marker.fontSize).toBe(requiredMarker.fontSize);
+      expect(
+        Math.abs(marker.paddingBoxHeight - requiredMarker.paddingBoxHeight),
+      ).toBeLessThanOrEqual(1);
+      expect(marker.verticalAlign).toBe(requiredMarker.verticalAlign);
+    }
+  }
+  for (const marker of requiredMarkers) {
+    expect(marker.backgroundColor).not.toBe("rgb(255, 255, 255)");
+  }
+});
+
 test("validates partner form and displays relay success and failure", async ({
   page,
 }) => {
