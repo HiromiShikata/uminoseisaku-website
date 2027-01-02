@@ -1,6 +1,10 @@
+import { decode } from "fast-png";
+import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import { handleStaffExitRequest } from "./staff-exit-routes.ts";
 import { createTestDependencies, fixedNowEpochMilliseconds } from "../../test-support/booking-fixture.ts";
+import { verifyTicketCode } from "../../domain/ticket-code.ts";
+import { ticketBookingUrl, ticketValidSeconds } from "../../domain/ticket-print-job.ts";
 
 const base = "https://example.test";
 const key = "test-staff-key";
@@ -85,5 +89,42 @@ it("returns the exit screen in status data while preserving existing status fiel
       printerLastStatusCode: null,
       exitStaffMessage: "",
     },
+  });
+});
+
+describe("POST /api/staff/exit/screen-tickets", () => {
+  const screenTicketPath = "/api/staff/exit/screen-tickets";
+
+  it("returns a QR image whose text is the booking URL of a newly issued ticket, with its expiry, while no printer is polling", async () => {
+    const { deps } = createTestDependencies();
+    const response = await call(keyed(screenTicketPath), deps, { method: "POST" });
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { qrPngDataUrl: string; expiresAtEpochSeconds: number };
+    const issuedAtEpochSeconds = Math.floor(fixedNowEpochMilliseconds / 1000);
+    expect(body.expiresAtEpochSeconds).toBe(issuedAtEpochSeconds + ticketValidSeconds);
+    const prefix = "data:image/png;base64,";
+    expect(body.qrPngDataUrl.startsWith(prefix)).toBe(true);
+    const image = decode(Uint8Array.from(Buffer.from(body.qrPngDataUrl.slice(prefix.length), "base64")));
+    const decoded = jsQR(new Uint8ClampedArray(image.data), image.width, image.height)?.data ?? "";
+    const bookingUrlPrefix = ticketBookingUrl("");
+    expect(decoded.startsWith(bookingUrlPrefix)).toBe(true);
+    await expect(verifyTicketCode(decoded.slice(bookingUrlPrefix.length), deps.ticketSigningKey)).resolves.toMatchObject({ issuedAtEpochSeconds });
+  });
+
+  it("refuses a request without the staff key", async () => {
+    const { deps } = createTestDependencies();
+    const response = await call(screenTicketPath, deps, { method: "POST" });
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toEqual({ error: "forbidden" });
+  });
+
+  it("returns serial exhaustion without QR data", async () => {
+    const { deps } = createTestDependencies();
+    deps.store = { ...deps.store, allocateTicketSerial: () => null };
+    const response = await call(keyed(screenTicketPath), deps, { method: "POST" });
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body).toEqual({ error: "serial-exhausted" });
+    expect(body).not.toHaveProperty("qrPngDataUrl");
   });
 });
