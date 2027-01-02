@@ -22,6 +22,10 @@ import {
   servedPathFor,
 } from "./served-routes.mjs";
 import { expo2027BookingEnabled } from "./expo2027-booking-flag.mjs";
+import {
+  assertUminoReplySettingsComplete,
+  uminoReplyPublishedEnabled,
+} from "./umino-reply-flag.mjs";
 
 const outputArgumentIndex = process.argv.indexOf("--outDir");
 const requestedOutputDirectory =
@@ -65,6 +69,8 @@ const preserveIndexRoutes = {
       }
     },
     "astro:build:done": async ({ dir }) => {
+      const uminoReplyPublished = uminoReplyPublishedEnabled();
+      if (uminoReplyPublished) assertUminoReplySettingsComplete();
       const routes = [
         "data-analysis",
         "expo2026/book",
@@ -99,6 +105,7 @@ const preserveIndexRoutes = {
         "ma",
         "private/ma",
         "termux-app/open",
+        "umino-reply",
         "v2",
         "v2/support",
       ];
@@ -109,6 +116,12 @@ const preserveIndexRoutes = {
         await rename(source, target);
       }
       await moveTechnologyAndCaseRoutesToTrailingSlash(dir.pathname);
+      if (!uminoReplyPublished) {
+        await rm(join(dir.pathname, "umino-reply"), {
+          force: true,
+          recursive: true,
+        });
+      }
       await mkdir(resolve(process.cwd(), "_site"), { recursive: true });
       await copyFile(
         join(dir.pathname, "about.html"),
