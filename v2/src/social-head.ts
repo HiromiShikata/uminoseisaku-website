@@ -1,8 +1,15 @@
 import { absoluteUrl, SITE_ORIGIN } from "./site-origin";
+import {
+  COMPANY_HEAD_OFFICE_ADDRESS,
+  COMPANY_NAME_JA,
+  COMPANY_PHONE_INTERNATIONAL,
+  COMPANY_POSTAL_CODE,
+} from "./company-identity";
+
+const organization = { "@type": "Organization", name: COMPANY_NAME_JA };
 
 export const DEFAULT_SOCIAL_IMAGE_PATH = "/img/umino-social-card.png";
 export const ORGANIZATION_LOGO_PATH = "/img/umino-logo-ja.png";
-const organization = { "@type": "Organization", name: "海野制作株式会社" };
 
 export function socialTags(input: {
   title: string;
@@ -18,7 +25,7 @@ export function socialTags(input: {
     "og:url": input.url,
     "og:type": input.type,
     "og:image": image,
-    "og:site_name": "海野制作株式会社",
+    "og:site_name": COMPANY_NAME_JA,
     "og:locale": "ja_JP",
     "twitter:card": "summary_large_image",
     "twitter:title": input.title,
@@ -31,9 +38,16 @@ export function organizationJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "海野制作株式会社",
+    name: COMPANY_NAME_JA,
     url: SITE_ORIGIN,
     logo: absoluteUrl(ORGANIZATION_LOGO_PATH),
+    telephone: COMPANY_PHONE_INTERNATIONAL,
+    address: {
+      "@type": "PostalAddress",
+      postalCode: COMPANY_POSTAL_CODE.replace("〒", ""),
+      streetAddress: COMPANY_HEAD_OFFICE_ADDRESS,
+      addressCountry: "JP",
+    },
   };
 }
 
@@ -41,7 +55,7 @@ export function websiteJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "海野制作株式会社",
+    name: COMPANY_NAME_JA,
     url: SITE_ORIGIN,
     inLanguage: "ja",
   };

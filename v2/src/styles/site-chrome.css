@@ -157,9 +157,14 @@ body:has(#contact) > .site-footer {
 }
 
 .site-footer img {
-  filter: brightness(0) invert(1);
   height: 32px;
   width: auto;
+}
+
+.site-footer .footer-company {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
 }
 
 .site-footer .footer-links {

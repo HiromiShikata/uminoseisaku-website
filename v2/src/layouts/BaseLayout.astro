@@ -85,6 +85,8 @@ const pageJsonLd = articlesEnabled
     {pageJsonLd.map((value) => (
       <script type="application/ld+json" set:html={jsonLdHtml(value)} />
     ))}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
     {ga4 && <script is:inline type="module" src="/js/ga4-init.js"></script>}
   </head>

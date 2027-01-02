@@ -1,11 +1,30 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/document-page.css";
+import {
+  COMPANY_BUSINESS_HOURS,
+  COMPANY_CAPITAL,
+  COMPANY_CORPORATE_NUMBER,
+  COMPANY_FISCAL_YEAR_END,
+  COMPANY_FOUNDED_AT,
+  COMPANY_FOUNDING_YEAR_LABEL,
+  COMPANY_HEAD_OFFICE_ADDRESS,
+  COMPANY_HQ_EMAIL,
+  COMPANY_INCORPORATED_ON,
+  COMPANY_INVOICE_REGISTRATION_NUMBER,
+  COMPANY_MAIN_BANK,
+  COMPANY_MAJOR_CLIENTS,
+  COMPANY_NAME_EN,
+  COMPANY_NAME_JA,
+  COMPANY_PHONE_DISPLAY,
+  COMPANY_POSTAL_CODE,
+  COMPANY_REPRESENTATIVE,
+} from "../company-identity";
 const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京都港区南青山二丁目2番15号")}&output=embed`;
 ---
 
 <BaseLayout
-  title="Company portrait | UMINO Seisaku Inc."
+  title="会社概要 | 海野制作株式会社"
   description=""
   ga4={true}
   bodyWrapperClass="theme-body"
@@ -29,134 +48,82 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
     <link rel="shortcut icon" href="favicon.ico" />
   </Fragment>
   <!--========== HEADER ==========--> <!--========== END HEADER ==========-->
-  <!-- Contact -->
   <div id="portrait" class="document-page">
-    <!-- Contact List -->
-    <div class="">
-      <div class="document-content content-lg container">
-        <div>
-          <div class="document-column col-lg-12 sm-margin-b-50">
-            <h2>Company portrait</h2>
-            <p></p>
-            <dl class="list-unstyled document-list">
-              <dt>Company Name</dt>
-              <dd>
-                Umino Seisaku Inc.
-                {" "}
-                <span class="japanese">海野制作株式会社</span>
-              </dd>
-              <dt>Head Quarter</dt>
-              <dd>
-                Mimaniaoyama Office: 2-chome-2-15-531 Minamiaoyama, Minato-ku,
-                Tokyo, Japan 107-0062
-              </dd>
-              <dt>Phone Number</dt>
-              <dd>+81-50-5354-8192</dd>
-              <dt>Founded in</dt>
-              <dd>
-                May 2012 (as a sole proprietorship)
-                {" "}
-                <span class="japanese">2012年5月 個人事業主として創業</span>
-              </dd>
-              <dt>Incorporated</dt>
-              <dd>
-                Feb. 20, 2018
-                {" "}
-                <span class="japanese">2018年2月20日 法人設立</span>
-              </dd>
-              <dt>Years in business</dt>
-              <dd>
-                <span id="years-since-founding">14</span> years since founding,
-                now in our <span id="current-business-year">15th</span> year,
-                including the sole-proprietorship years
-                {" "}
-                <span class="japanese">
-                  個人事業主の時代も含めて創業から
-                  <span id="years-in-business-japanese">14</span>年、今
-                  <span id="current-business-year-japanese">15</span>年目です。
-                </span>
-              </dd>
-              <dt>Fiscal year</dt>
-              <dd>
-                10th fiscal year (Nov. 1, 2026 – Oct. 31, 2027)
-                {" "}
-                <span class="japanese">
-                  第10期（2026年11月1日〜2027年10月31日）
-                </span>
-              </dd>
-              <dt>Capital</dt>
-              <dd>One million JPYen</dd>
-              <dt>President and CEO</dt>
-              <dd>
-                Hiromi Shikata<span class="japanese">志方 裕美</span>
-              </dd>
-              <dt>Office Hours</dt>
-              <dd>0:00-13:00 UTC</dd>
-              <dt>Our Bank</dt>
-              <dd>Mizuho Bank</dd>
-              <dt>Our Main Partners</dt>
-              <dd>
+    <div class="document-content content-lg container">
+      <div class="document-column col-lg-12 sm-margin-b-50">
+        <h2>会社概要</h2>
+        <table class="company-table">
+          <tbody>
+            <tr>
+              <th scope="row">会社名</th>
+              <td>
+                {COMPANY_NAME_JA}
+                <span class="english">{COMPANY_NAME_EN}</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">本店所在地</th>
+              <td>{COMPANY_POSTAL_CODE} {COMPANY_HEAD_OFFICE_ADDRESS}</td>
+            </tr>
+            <tr>
+              <th scope="row">代表者</th>
+              <td>{COMPANY_REPRESENTATIVE}</td>
+            </tr>
+            <tr>
+              <th scope="row">創業</th>
+              <td>{COMPANY_FOUNDED_AT}（{COMPANY_FOUNDING_YEAR_LABEL}）</td>
+            </tr>
+            <tr>
+              <th scope="row">設立</th>
+              <td>{COMPANY_INCORPORATED_ON}</td>
+            </tr>
+            <tr>
+              <th scope="row">資本金</th>
+              <td>{COMPANY_CAPITAL}</td>
+            </tr>
+            <tr>
+              <th scope="row">決算月</th>
+              <td>{COMPANY_FISCAL_YEAR_END}</td>
+            </tr>
+            <tr>
+              <th scope="row">法人番号</th>
+              <td>{COMPANY_CORPORATE_NUMBER}</td>
+            </tr>
+            <tr>
+              <th scope="row">適格請求書発行事業者の登録番号</th>
+              <td>{COMPANY_INVOICE_REGISTRATION_NUMBER}</td>
+            </tr>
+            <tr>
+              <th scope="row">電話番号</th>
+              <td>{COMPANY_PHONE_DISPLAY}</td>
+            </tr>
+            <tr>
+              <th scope="row">メール</th>
+              <td>{COMPANY_HQ_EMAIL}</td>
+            </tr>
+            <tr>
+              <th scope="row">営業時間</th>
+              <td>{COMPANY_BUSINESS_HOURS}</td>
+            </tr>
+            <tr>
+              <th scope="row">取引銀行</th>
+              <td>{COMPANY_MAIN_BANK}</td>
+            </tr>
+            <tr>
+              <th scope="row">主要取引先</th>
+              <td>
                 <ul class="list-unstyled document-list">
-                  <li>geechs Inc.</li>
-                  <li>aimfactory Inc.</li>
+                  {COMPANY_MAJOR_CLIENTS.map((client) => <li>{client}</li>)}
                 </ul>
-              </dd>
-              <dt></dt>
-              <dd></dd>
-              <dt></dt>
-              <dd></dd>
-            </dl>
-          </div>
-        </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
   <!-- Contact -->
   <div id="contact">
-    <!-- Contact List -->
-    <div class="document-section section-seperator bg-color-sky-light">
-      <div class="document-content content-lg container">
-        <div class="row">
-          <!-- Contact List -->
-          <div class="document-column col-sm-6 sm-margin-b-50">
-            <h3>
-              Minamiaoyama
-              <span class="office-label text-uppercase margin-l-20">Head Office</span>
-            </h3>
-            <p></p>
-            <ul class="list-unstyled contact-list">
-              <li>
-                <i class="margin-r-10 color-base icon-call-out"></i> +81 80 2392
-                4773
-              </li>
-              <li>
-                <i class="margin-r-10 color-base icon-envelope"></i>
-                hq@uminoseisaku.com
-              </li>
-            </ul>
-          </div>
-          <!-- End Contact List --> <!-- Contact List -->
-          <div class="document-column col-sm-6 sm-margin-b-50">
-            <h3>
-              Roppongi<span class="office-label text-uppercase margin-l-20">Operation</span>
-            </h3>
-            <p></p>
-            <ul class="list-unstyled contact-list">
-              <li>
-                <i class="margin-r-10 color-base icon-call-out"></i> n/a
-              </li>
-              <li>
-                <i class="margin-r-10 color-base icon-envelope"></i>
-                operation@uminoseisaku.com
-              </li>
-            </ul>
-          </div>
-          <!-- End Contact List -->
-        </div>
-        <!--// end row -->
-      </div>
-    </div>
-    <!-- End Contact List -->
     <iframe
       id="map"
       class="map height-300"
@@ -166,11 +133,35 @@ const officeMapUrl = `https://www.google.com/maps?q=${encodeURIComponent("東京
   </div>
   <!-- End Contact --> <!--========== END PAGE LAYOUT ==========-->
   <!--========== FOOTER ==========--> <!--========== END FOOTER ==========-->
-  <!-- JAVASCRIPTS(Load javascripts at bottom, this will reduce page load time) -->
-  <!-- CORE PLUGINS -->
-  <script>
-    import "../scripts/founding-years.js";
-  </script>
-
 </BaseLayout>
 
+<style>
+  .company-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  .company-table th,
+  .company-table td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 12px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .company-table th {
+    width: 14em;
+    white-space: nowrap;
+  }
+
+  .company-table .english {
+    margin-left: 0.75em;
+  }
+
+  @media (max-width: 600px) {
+    .company-table th {
+      white-space: normal;
+      width: auto;
+    }
+  }
+</style>
