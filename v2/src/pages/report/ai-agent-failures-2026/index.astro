@@ -3,7 +3,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { readAiAgentFailures2026Figures } from "../../../report-ai-agent-failures-2026-figures";
 import "../../../styles/report-ai-agent-failures-2026.css";
 
-const title = "AIエージェント失敗事例レポート 2026年版";
+const title = "AIエージェントの失敗事例と運用実績 2026年版";
 const description =
   "海野制作株式会社は、調査、連絡、開発、経理などの業務をAIエージェントに任せています。1年間に、AIエージェントの失敗や、AIエージェントを動かす仕組みの不具合を受けて行った修正は2,403件でした。何が起き、どう直したかを、原因別の件数と15の実例で公開します。";
 const lastQuarterCauseLabel =
@@ -156,7 +156,7 @@ const exampleGroups = [
         </p>
         <p>
           <strong data-headline-figure="daily-average">
-            {figures.perMonthAverage}件
+            {figures.dailyAverage}件
           </strong>
           <span>1日平均の修正</span>
         </p>
@@ -170,7 +170,7 @@ const exampleGroups = [
       <div class="report-lead">
         <p>{description}</p>
         <p>
-          当社では失敗を直しながらAIエージェントを使い続けています。開発で仕上げた変更は、AIエージェントの導入前の1日約4〜5件から、2026年10月から12月には1日約70件に増えました。
+          当社では失敗を直しながらAIエージェントを使い続けています。開発で仕上げた変更（マージしたプルリクエスト）は、AIエージェントの導入前の1日約4〜5件から、2026年10月から12月には1日約70件に増えました。
         </p>
       </div>
       <nav class="report-toc" aria-label="目次">
@@ -303,14 +303,14 @@ const exampleGroups = [
           海野制作株式会社1社の記録です。世の中の会社全体の傾向を示すものではありません。
         </li>
         <li>
-          開発で仕上げた変更の件数は、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。
+          開発で仕上げた変更の件数は、確認を終えて本体に取り込んだ変更（マージしたプルリクエスト）の数で、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。
         </li>
       </ul>
     </section>
     <section class="report-section">
       <h2>引用について</h2>
       <p>
-        出典として「海野制作株式会社『AIエージェント失敗事例レポート
+        出典として「海野制作株式会社『AIエージェントの失敗事例と運用実績
         2026年版』」とこのページのURLを書いていただければ、数字と図を引用できます。
       </p>
     </section>

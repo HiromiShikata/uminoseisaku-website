@@ -13,7 +13,7 @@ export type AiAgentFailures2026Figures = {
   causes: CauseFigure[];
   months: MonthFigure[];
   total: number;
-  perMonthAverage: number;
+  dailyAverage: number;
   lastQuarterCauseTotal: number;
   lastQuarterTotal: number;
   lastQuarterDailyAverage: number;
@@ -50,7 +50,7 @@ export function readAiAgentFailures2026Figures(): AiAgentFailures2026Figures {
       { month: "12月", count: 534 },
     ],
     total: 2403,
-    perMonthAverage: 6.6,
+    dailyAverage: 6.6,
     lastQuarterCauseTotal: 207,
     lastQuarterTotal: 1207,
     lastQuarterDailyAverage: 13.1,

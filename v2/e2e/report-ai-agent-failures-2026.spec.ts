@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 
 const reportPath = "/report/ai-agent-failures-2026/";
 const expectedReport = {
-  title: "AIエージェント失敗事例レポート 2026年版",
+  title: "AIエージェントの失敗事例と運用実績 2026年版",
   period: "対象期間：2026年1月1日から12月31日までの1年間",
   publicationDate: "公開日：2027年1月12日",
   firstParagraph:
     "海野制作株式会社は、調査、連絡、開発、経理などの業務をAIエージェントに任せています。1年間に、AIエージェントの失敗や、AIエージェントを動かす仕組みの不具合を受けて行った修正は2,403件でした。何が起き、どう直したかを、原因別の件数と15の実例で公開します。",
   secondParagraph:
-    "当社では失敗を直しながらAIエージェントを使い続けています。開発で仕上げた変更は、AIエージェントの導入前の1日約4〜5件から、2026年10月から12月には1日約70件に増えました。",
+    "当社では失敗を直しながらAIエージェントを使い続けています。開発で仕上げた変更（マージしたプルリクエスト）は、AIエージェントの導入前の1日約4〜5件から、2026年10月から12月には1日約70件に増えました。",
   stalledWorkParagraph:
     "人の確認を待つ間、次の作業者に自分自身を指名した。指名のたびに自分が呼び出され、同じ完了報告を862件以上投稿した。作業は進まなかった。",
   lastQuarterSummary: "10月から12月の3か月は1,207件で、1日平均13.1件でした。",
@@ -94,6 +94,11 @@ test.describe("AI agent failures 2026 report page", () => {
       "content",
       expectedReport.firstParagraph,
     );
+    await expect(
+      page.getByText(
+        "開発で仕上げた変更の件数は、確認を終えて本体に取り込んだ変更（マージしたプルリクエスト）の数で、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。",
+      ),
+    ).toBeVisible();
     await expect(page.locator('meta[name="noindex"]')).toHaveCount(0);
     const robotsContents = await page
       .locator('meta[name="robots"]')

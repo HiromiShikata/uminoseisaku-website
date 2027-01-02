@@ -33,6 +33,7 @@ const expectedFigures = {
   total: 2403,
   lastQuarterTotal: 1207,
   dailyAverage: 6.6,
+  lastQuarterCauseTotal: 207,
   lastQuarterDailyAverage: 13.1,
 } as const;
 
@@ -76,6 +77,10 @@ describe("AI agent failures 2026 report figures", () => {
     expect(lastQuarterTotal).toBe(expectedFigures.lastQuarterTotal);
     expect(figuresWithLastQuarterTotal.lastQuarterTotal).toBe(
       expectedFigures.lastQuarterTotal,
+    );
+    expect(figures.dailyAverage).toBe(expectedFigures.dailyAverage);
+    expect(figures.lastQuarterCauseTotal).toBe(
+      expectedFigures.lastQuarterCauseTotal,
     );
     expect(Math.round((causeTotal / 365) * 10) / 10).toBe(
       expectedFigures.dailyAverage,
