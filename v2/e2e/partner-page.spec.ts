@@ -453,8 +453,9 @@ test("styles optional form markers consistently with required markers", async ({
 }) => {
   await guardBrowserTraffic(page, []);
   await openPartnerPageFromFooter(page);
-  const markerStyles = await page.locator("#partner-form label span").evaluateAll(
-    (markers) =>
+  const markerStyles = await page
+    .locator("#partner-form label span")
+    .evaluateAll((markers) =>
       markers.map((marker) => {
         const style = getComputedStyle(marker);
         const rect = marker.getBoundingClientRect();
@@ -469,14 +470,11 @@ test("styles optional form markers consistently with required markers", async ({
           borderBottomWidth: style.borderBottomWidth,
           borderLeftWidth: style.borderLeftWidth,
           fontSize: style.fontSize,
-          paddingBoxHeight:
-            rect.height -
-            Number.parseFloat(style.borderTopWidth) -
-            Number.parseFloat(style.borderBottomWidth),
+          height: rect.height,
           verticalAlign: style.verticalAlign,
         };
       }),
-  );
+    );
   const optionalMarkers = markerStyles.filter(({ text }) => text === "任意");
   const requiredMarkers = markerStyles.filter(({ text }) => text === "必須");
   expect(optionalMarkers).toHaveLength(2);
@@ -496,7 +494,7 @@ test("styles optional form markers consistently with required markers", async ({
     for (const requiredMarker of requiredMarkers) {
       expect(marker.fontSize).toBe(requiredMarker.fontSize);
       expect(
-        Math.abs(marker.paddingBoxHeight - requiredMarker.paddingBoxHeight),
+        Math.abs(marker.height - requiredMarker.height),
       ).toBeLessThanOrEqual(1);
       expect(marker.verticalAlign).toBe(requiredMarker.verticalAlign);
     }
