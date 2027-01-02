@@ -63,7 +63,7 @@ const breadcrumbItems =
       description: article.data.summary,
       url,
       publishDate: article.data.publishDate,
-      inLanguage: lang,
+      inLanguage: lang === "en" ? lang : undefined,
     }),
     breadcrumbJsonLd(breadcrumbItems),
   ]}
@@ -88,12 +88,7 @@ const breadcrumbItems =
   )}
   <main class="article-detail-page">
     <article>
-      <header>
-        <h1>{article.data.title}</h1>
-        <time datetime={article.data.publishDate}>
-          {formatArticleDate(article.data.publishDate, lang)}
-        </time>
-      </header>
+      <header><h1>{article.data.title}</h1><time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate, lang)}</time></header>
       <div data-article-body>
         <Content />
       </div>
@@ -107,7 +102,7 @@ const breadcrumbItems =
         </a>
         {partner && (
           <a href={articleRoute("news", partner.id)}>
-            {lang === "en" ? "Japanese version" : "English version"}
+            {lang === "en" ? "Japanese version" : "英語版"}
           </a>
         )}
         <a href="/news/">

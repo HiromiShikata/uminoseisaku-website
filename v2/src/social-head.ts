@@ -87,7 +87,7 @@ export function articleJsonLd(input: {
     description: input.description,
     url: input.url,
     datePublished: `${input.publishDate}T00:00:00+09:00`,
-    inLanguage: input.inLanguage ?? "ja",
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     mainEntityOfPage: input.url,
     image: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),
     author: organization,

@@ -102,7 +102,6 @@ describe("social JSON-LD builders", () => {
         name: "海野制作株式会社",
         logo: `${SITE_ORIGIN}${ORGANIZATION_LOGO_PATH}`,
       },
-      inLanguage: "ja",
     });
 
     expect(
@@ -115,6 +114,16 @@ describe("social JSON-LD builders", () => {
         inLanguage: "en",
       }).inLanguage,
     ).toBe("en");
+
+    expect(
+      articleJsonLd({
+        kind: "NewsArticle",
+        headline: "Fictional headline",
+        description: "Fictional description",
+        url: `${SITE_ORIGIN}/news/fictional/`,
+        publishDate: "2026-03-02",
+      }),
+    ).not.toHaveProperty("inLanguage");
   });
 
   it("builds an ordered breadcrumb list with absolute item URLs", () => {
