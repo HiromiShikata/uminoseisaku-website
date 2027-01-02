@@ -12,7 +12,7 @@ type TicketResponse = {
   benefitRemainingSeconds: number;
   reservation: BookingReservation | null;
 };
-type SlotsResponse = { interviewMinutes: number; slotStartsIso: string[] };
+type SlotsResponse = { interviewMinutes: number; slotStartsIso: string[]; aiInterviewEnabled: boolean; aiSlotStartsIso: string[] };
 type ErrorResponse = { error?: string };
 type BookingView = "flow" | "booked" | "fallback" | "no-ticket";
 
@@ -23,6 +23,9 @@ export type InterviewBookingState = {
   benefitStatus: BenefitStatus;
   benefitRemainingSeconds: number;
   slotStartsIso: string[];
+  aiInterviewEnabled: boolean;
+  aiSlotStartsIso: string[];
+  interviewKind: "ai" | "human";
   selectedDay: number;
   showAllDays: boolean;
   consent: boolean;
@@ -33,6 +36,7 @@ export type InterviewBookingState = {
   onApplicantSelect: (slug: string) => void;
   onDaySelect: (index: number) => void;
   onTimeSelect: (startsAtIso: string) => void;
+  onInterviewKindChange: (kind: "ai" | "human") => void;
   onShowAllDays: () => void;
   onConsentChange: (consent: boolean) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -51,6 +55,9 @@ export const useInterviewBooking = ({
   const [benefitStatus, setBenefitStatus] = useState<BenefitStatus>("invalid");
   const [benefitRemainingSeconds, setBenefitRemainingSeconds] = useState(0);
   const [slotStartsIso, setSlotStartsIso] = useState<string[]>([]);
+  const [aiSlotStartsIso, setAiSlotStartsIso] = useState<string[]>([]);
+  const [aiInterviewEnabled, setAiInterviewEnabled] = useState(false);
+  const [interviewKind, setInterviewKind] = useState<"ai" | "human">("human");
   const [selectedDay, setSelectedDay] = useState(0);
   const [showAllDays, setShowAllDays] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -87,6 +94,9 @@ export const useInterviewBooking = ({
   const reloadSlots = async () => {
     const slotResult = await requestJson<SlotsResponse>("/api/interview-slots");
     setSlotStartsIso(slotResult.body.slotStartsIso);
+    setAiSlotStartsIso(slotResult.body.aiSlotStartsIso);
+    setAiInterviewEnabled(slotResult.body.aiInterviewEnabled);
+    if (slotResult.body.aiInterviewEnabled) setInterviewKind("ai");
   };
 
   useEffect(() => {
@@ -168,6 +178,7 @@ export const useInterviewBooking = ({
               benefitStatus === "open" &&
               benefitRemainingSeconds > 0 &&
               data.get("caseStudyConsent") === "on",
+            interviewKind: aiInterviewEnabled ? interviewKind : "human",
           }),
         },
       );
@@ -216,6 +227,9 @@ export const useInterviewBooking = ({
     benefitStatus,
     benefitRemainingSeconds,
     slotStartsIso,
+    aiInterviewEnabled,
+    aiSlotStartsIso,
+    interviewKind,
     selectedDay,
     showAllDays,
     consent,
@@ -229,6 +243,10 @@ export const useInterviewBooking = ({
       setSelectedStartsAt(null);
     },
     onTimeSelect: setSelectedStartsAt,
+    onInterviewKindChange: (kind) => {
+      setInterviewKind(kind);
+      setSelectedStartsAt(null);
+    },
     onShowAllDays: () => setShowAllDays(true),
     onConsentChange: setConsent,
     onSubmit: handleSubmit,

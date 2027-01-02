@@ -114,6 +114,10 @@ const routeBookingRequest = async (
   if (method === "PUT" && interviewMatch) {
     const body = await readJsonBody(request);
     if (!isReserveBody(body)) return jsonResponse(400, { error: "invalid-json" });
+    const requestedKind = body.interviewKind;
+    if (requestedKind !== undefined && requestedKind !== "human" && requestedKind !== "ai") {
+      return jsonResponse(400, { error: "invalid-input", reason: "interviewKind" });
+    }
     const outcome = await reserveInterview(deps, {
       ticketCode: decodeURIComponent(interviewMatch[1]),
       applicantSlug: String(body.applicantSlug ?? ""),
@@ -122,6 +126,7 @@ const routeBookingRequest = async (
       personName: String(body.personName ?? ""),
       email: String(body.email ?? ""),
       caseStudyConsent: body.caseStudyConsent === true,
+      interviewKind: requestedKind,
     });
     return reserveStatus(outcome);
   }

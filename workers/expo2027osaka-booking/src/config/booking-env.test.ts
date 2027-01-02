@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { requiredInterviewEnvironment, type BookingEnv } from "./booking-env.ts";
+import { aiInterviewEnabledFrom, requiredInterviewEnvironment, type BookingEnv } from "./booking-env.ts";
+import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
 
 const interviewVariables = [
   "INTERVIEW_HOST_CALENDAR_IDS",
@@ -52,5 +53,29 @@ describe("wrangler.jsonc vars", () => {
     for (const name of interviewVariables) {
       expect(declared).not.toContain(name);
     }
+  });
+});
+
+describe("aiInterviewEnabledFrom", () => {
+  it.each([
+    { value: "true", expected: true },
+    { value: "false", expected: false },
+    { value: "TRUE", expected: false },
+    { value: "1", expected: false },
+    { value: "", expected: false },
+    { value: undefined, expected: false },
+  ])("maps AI_INTERVIEW_ENABLED=$value to $expected", ({ value, expected }) => {
+    expect(aiInterviewEnabledFrom({ ...completeEnv(), AI_INTERVIEW_ENABLED: value })).toBe(expected);
+  });
+});
+
+describe("bookingConfig AI interview defaults", () => {
+  it("uses the required Japan-time window and concurrency limit while disabled", () => {
+    expect(bookingConfig).toMatchObject({
+      aiInterviewEnabled: false,
+      aiOpeningHourJst: 0,
+      aiClosingHourJst: 24,
+      aiConcurrentLimit: 3,
+    });
   });
 });

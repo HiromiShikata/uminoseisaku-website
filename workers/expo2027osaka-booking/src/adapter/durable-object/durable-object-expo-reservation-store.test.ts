@@ -64,3 +64,42 @@ describe("durable object store counts ticket hourly events", () => {
     ]);
   });
 });
+
+describe("durable object store interview kinds and limits", () => {
+  it("creates the interview_kind column with human as the legacy default", () => {
+    const database = new DatabaseSync(":memory:");
+    const sql = createSqlStorage(database);
+    createExpoReservationTables(sql);
+    const columns = sql.exec("PRAGMA table_info(interview_reservations)").toArray() as Array<{ name: string; dflt_value: string | null }>;
+    expect(columns.find((column) => column.name === "interview_kind")).toMatchObject({ dflt_value: "'human'" });
+  });
+
+  it("allows three active AI reservations at one start, then rejects only the fourth AI reservation", () => {
+    const database = new DatabaseSync(":memory:");
+    createExpoReservationTables(createSqlStorage(database));
+    const store = createStore(database);
+    const reservationAt = (ticketCode: string, interviewKind: "ai" | "human") =>
+      store.insertPendingReservation({
+        reservation: {
+          ticketCode,
+          applicantSlug: "accounting",
+          startsAtIso: "2027-01-22T00:00:00.000Z",
+          jstDate: "2027-01-22",
+          reservedAtIso: "2027-01-21T15:00:00.000Z",
+          caseStudyConsent: false,
+          benefitApplied: false,
+          status: "pending",
+          calendarEventId: null,
+          meetUrl: null,
+          interviewKind,
+        },
+        benefitKeyHashes: [],
+        limits: { dailyLimit: 1, benefitLimit: 10, aiConcurrentLimit: 3 },
+      });
+    expect(reservationAt("AI-STORE-01", "ai")).toEqual({ kind: "inserted" });
+    expect(reservationAt("AI-STORE-02", "ai")).toEqual({ kind: "inserted" });
+    expect(reservationAt("AI-STORE-03", "ai")).toEqual({ kind: "inserted" });
+    expect(reservationAt("AI-STORE-04", "ai")).toEqual({ kind: "slot-taken" });
+    expect(reservationAt("HUMAN-STORE-01", "human")).toEqual({ kind: "inserted" });
+  });
+});

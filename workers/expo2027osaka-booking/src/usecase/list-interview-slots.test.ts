@@ -54,6 +54,7 @@ const insertPendingReservation = (
       ticketCode: input.ticketCode,
       applicantSlug: testApplicantSlug,
       startsAtIso: input.startsAtIso,
+      interviewKind: "human",
       jstDate: japanDayKeyOf(Date.parse(input.startsAtIso)),
       reservedAtIso: new Date(fixedNowEpochMilliseconds - input.ageSeconds * 1000).toISOString(),
       caseStudyConsent: input.benefitApplied,
@@ -63,7 +64,7 @@ const insertPendingReservation = (
       meetUrl: null,
     },
     benefitKeyHashes: input.benefitKeyHashes,
-    limits: { dailyLimit: 3, benefitLimit: 10 },
+    limits: { dailyLimit: 3, benefitLimit: 10, aiConcurrentLimit: 3 },
   });
 
 describe("listInterviewSlots offers only bookable days", () => {
@@ -137,17 +138,14 @@ describe("listInterviewSlots keeps the minimum notice, opening hours and half-ho
     expect(slotStartsIso.includes(startIso)).toBe(offered);
   });
 
-  it("stops offering a day once three reservations are made on it", async () => {
+  it("stops offering a day once one reservation is made on it", async () => {
     const { deps } = createTestDependencies({ config: bookingConfig });
-    const startsAtIsos = ["2027-01-25T01:00:00.000Z", "2027-01-25T01:30:00.000Z", "2027-01-25T02:00:00.000Z"];
-    for (const [index, startsAtIso] of startsAtIsos.entries()) {
-      const ticket = await ticketIssuedSecondsAgo(60, index + 1);
-      const outcome = await reserveInterview(
-        deps,
-        reservationInput(ticket, { startsAtIso, companyName: `会社${index}`, email: `p${index}@company${index}.example` }),
-      );
-      expect(outcome).toMatchObject({ kind: "reserved" });
-    }
+    const ticket = await ticketIssuedSecondsAgo(60, 1);
+    const outcome = await reserveInterview(
+      deps,
+      reservationInput(ticket, { startsAtIso: "2027-01-25T01:00:00.000Z", companyName: "会社0", email: "p0@company0.example" }),
+    );
+    expect(outcome).toMatchObject({ kind: "reserved" });
     const dayKeys = await offeredSlotDayKeys(deps);
     expect(dayKeys).not.toContain("2027-01-25");
     expect(dayKeys).toContain("2027-01-26");
@@ -218,5 +216,149 @@ describe("listInterviewSlots at the start of the booking period with an empty ca
       "2027-01-27",
       "2027-01-28",
     ]);
+  });
+});
+
+describe("listInterviewSlots lists AI interview slots separately", () => {
+  it("includes 48 half-hour starts from 00:00 through 23:30 JST on every day", async () => {
+    const { deps } = createTestDependencies({
+      config: {
+        ...bookingConfig,
+        aiInterviewEnabled: true,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
+        aiConcurrentLimit: 3,
+        firstBookableDayJst: "2027-01-23",
+        lastBookableDayJst: "2027-01-24",
+      },
+      nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+    });
+    const result = await listInterviewSlots(deps);
+    expect(result.aiInterviewEnabled).toBe(true);
+    expect(result.aiSlotStartsIso).toHaveLength(96);
+    expect(result.aiSlotStartsIso.slice(0, 2)).toEqual([
+      "2027-01-22T15:00:00.000Z",
+      "2027-01-22T15:30:00.000Z",
+    ]);
+    expect(result.aiSlotStartsIso.slice(-2)).toEqual([
+      "2027-01-24T14:00:00.000Z",
+      "2027-01-24T14:30:00.000Z",
+    ]);
+  });
+
+  it("does not ask the calendar about or remove AI slots for host busy time", async () => {
+    const { deps, calendar } = createTestDependencies({
+      config: {
+        ...bookingConfig,
+        aiInterviewEnabled: true,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
+        aiConcurrentLimit: 3,
+      },
+      nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+      busy: [{ startEpochMilliseconds: Date.parse("2027-01-22T00:00:00.000Z"), endEpochMilliseconds: Date.parse("2027-01-22T01:00:00.000Z") }],
+    });
+    const result = await listInterviewSlots(deps);
+    expect(result.aiSlotStartsIso).toContain("2027-01-22T00:00:00.000Z");
+    expect(calendar.busyQueries).toHaveLength(1);
+  });
+
+  it.each([
+    {
+      name: "an AI reservation alone does not reduce human slots",
+      reservations: [{ interviewKind: "ai" as const }],
+      expectedHumanDayHasSlots: true,
+    },
+    {
+      name: "a human reservation sharing an AI start counts toward the daily limit",
+      reservations: [
+        { interviewKind: "human" as const },
+        { interviewKind: "ai" as const },
+      ],
+      expectedHumanDayHasSlots: false,
+    },
+  ])(
+    "$name",
+    async ({ reservations, expectedHumanDayHasSlots }) => {
+      const { deps, store } = createTestDependencies({
+        config: {
+          ...bookingConfig,
+          aiInterviewEnabled: true,
+          dailyLimit: 1,
+        },
+        nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+      });
+      for (const [index, { interviewKind }] of reservations.entries()) {
+        store.insertPendingReservation({
+          reservation: {
+            ticketCode: `${interviewKind}-DAILY-LIMIT-${index}`,
+            applicantSlug: testApplicantSlug,
+            startsAtIso: "2027-01-25T01:00:00.000Z",
+            jstDate: "2027-01-25",
+            reservedAtIso: new Date(fixedNowEpochMilliseconds).toISOString(),
+            caseStudyConsent: false,
+            benefitApplied: false,
+            status: "pending",
+            calendarEventId: null,
+            meetUrl: null,
+            interviewKind,
+          },
+          benefitKeyHashes: [],
+          limits: { dailyLimit: 1, benefitLimit: 10, aiConcurrentLimit: 3 },
+        });
+      }
+
+      const { slotStartsIso } = await listInterviewSlots(deps);
+      const humanDaySlots = slotStartsIso.filter(
+        (startIso) => japanDayKeyOf(Date.parse(startIso)) === "2027-01-25",
+      );
+      expect(humanDaySlots.length > 0).toBe(expectedHumanDayHasSlots);
+    },
+  );
+
+  it("removes an AI start after three active AI reservations and counts the human reservation toward the daily limit", async () => {
+    const { deps, store } = createTestDependencies({
+      config: {
+        ...bookingConfig,
+        aiInterviewEnabled: true,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
+        aiConcurrentLimit: 3,
+      },
+      nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
+    });
+    const reservationAt = (ticketCode: string, interviewKind: "ai" | "human") =>
+      store.insertPendingReservation({
+        reservation: {
+          ticketCode,
+          applicantSlug: testApplicantSlug,
+          startsAtIso: "2027-01-22T00:00:00.000Z",
+          jstDate: "2027-01-22",
+          reservedAtIso: new Date(fixedNowEpochMilliseconds).toISOString(),
+          caseStudyConsent: false,
+          benefitApplied: false,
+          status: "pending",
+          calendarEventId: null,
+          meetUrl: null,
+          interviewKind,
+        },
+        benefitKeyHashes: [],
+        limits: { dailyLimit: 1, benefitLimit: 10, aiConcurrentLimit: 3 },
+      });
+    reservationAt("AI-SLOT-01", "ai");
+    reservationAt("AI-SLOT-02", "ai");
+    reservationAt("AI-SLOT-03", "ai");
+    reservationAt("HUMAN-SLOT-01", "human");
+    const result = await listInterviewSlots(deps);
+    expect(result.aiSlotStartsIso).not.toContain("2027-01-22T00:00:00.000Z");
+    expect(result.slotStartsIso).not.toContain("2027-01-22T01:00:00.000Z");
+  });
+
+  it("returns no AI slots and reports disabled when AI interviews are disabled", async () => {
+    const { deps } = createTestDependencies({
+      config: { ...bookingConfig, aiInterviewEnabled: false, aiConcurrentLimit: 3 },
+      nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds,
+    });
+    await expect(listInterviewSlots(deps)).resolves.toMatchObject({ aiInterviewEnabled: false, aiSlotStartsIso: [] });
   });
 });

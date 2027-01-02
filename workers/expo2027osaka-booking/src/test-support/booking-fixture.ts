@@ -17,6 +17,7 @@ export const testSigningKey = "test-signing-key-for-unit-tests";
 export const testApplicantSlug = applicantRoles[0].slug;
 const testWindowConfig: InterviewBookingConfig = {
   ...bookingConfig,
+  dailyLimit: 3,
   firstBookableDayJst: "2027-01-13",
   lastBookableDayJst: "2027-03-31",
   excludedDaysJst: [],
@@ -101,12 +102,14 @@ export const reservationInput = (ticketCode: string, overrides: Partial<{
   companyName: string;
   email: string;
   caseStudyConsent: boolean;
+  interviewKind: "human" | "ai";
 }> = {}) => ({
   ticketCode,
   applicantSlug: overrides.applicantSlug ?? testApplicantSlug,
-  startsAtIso: overrides.startsAtIso ?? "2027-01-13T05:00:00.000Z",
+  startsAtIso: overrides.startsAtIso ?? (overrides.interviewKind === "ai" ? "2027-01-22T00:00:00.000Z" : "2027-01-13T05:00:00.000Z"),
   companyName: overrides.companyName ?? "株式会社テスト商事",
   personName: "テスト 太郎",
   email: overrides.email ?? "taro@example.com",
   caseStudyConsent: overrides.caseStudyConsent ?? true,
+  interviewKind: overrides.interviewKind ?? "human",
 });

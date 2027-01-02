@@ -16,6 +16,10 @@ export type InterviewBookingConfig = {
   lastBookableDayJst: string;
   excludedDaysJst: string[];
   pendingReservationTimeoutSeconds: number;
+  aiInterviewEnabled: boolean;
+  aiOpeningHourJst: number;
+  aiClosingHourJst: number;
+  aiConcurrentLimit: number;
 };
 
 export type BusyInterval = {
@@ -62,6 +66,26 @@ export const candidateInterviewStartsEpochMilliseconds = (
       minuteOfDay + config.interviewMinutes <= config.closingHourJst * 60;
       minuteOfDay += config.interviewMinutes
     ) {
+      const start = dayStart + minuteOfDay * millisecondsPerMinute;
+      if (start >= earliestStart) starts.push(start);
+    }
+  }
+  return starts;
+};
+
+export const aiInterviewStartsEpochMilliseconds = (
+  nowEpochMilliseconds: number,
+  config: InterviewBookingConfig,
+): number[] => {
+  if (!config.aiInterviewEnabled) return [];
+  const first = japanStartOfDayEpochMilliseconds(config.firstBookableDayJst);
+  const last = japanStartOfDayEpochMilliseconds(config.lastBookableDayJst);
+  const earliestStart = nowEpochMilliseconds + config.leadTimeMinutes * millisecondsPerMinute;
+  const starts: number[] = [];
+  for (let dayStart = first; dayStart <= last; dayStart += millisecondsPerDay) {
+    for (let minuteOfDay = config.aiOpeningHourJst * 60;
+      minuteOfDay + config.interviewMinutes <= config.aiClosingHourJst * 60;
+      minuteOfDay += config.interviewMinutes) {
       const start = dayStart + minuteOfDay * millisecondsPerMinute;
       if (start >= earliestStart) starts.push(start);
     }

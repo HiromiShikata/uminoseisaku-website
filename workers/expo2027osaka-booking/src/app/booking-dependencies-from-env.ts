@@ -5,7 +5,7 @@ import {
   type AccessTokenProvider,
 } from "../adapter/google-calendar/access-token-provider.ts";
 import type { BookingEnv } from "../config/booking-env.ts";
-import { requiredInterviewEnvironment } from "../config/booking-env.ts";
+import { aiInterviewEnabledFrom, requiredInterviewEnvironment } from "../config/booking-env.ts";
 import { applicantRoles } from "../config/applicants.ts";
 import type { BookingDependencies } from "../usecase/booking-dependencies.ts";
 import type { ExpoReservationStore } from "../usecase/ports.ts";
@@ -13,7 +13,7 @@ import ticketLabelTemplatePng from "../../assets/ticket-label-template.png";
 
 export const bookingConfig: InterviewBookingConfig = {
   interviewMinutes: 30,
-  dailyLimit: 3,
+  dailyLimit: 1,
   leadTimeMinutes: 4 * 60,
   openingHourJst: 10,
   closingHourJst: 19,
@@ -23,6 +23,10 @@ export const bookingConfig: InterviewBookingConfig = {
   lastBookableDayJst: "2027-02-19",
   excludedDaysJst: ["2027-02-11"],
   pendingReservationTimeoutSeconds: 120,
+  aiOpeningHourJst: 0,
+  aiClosingHourJst: 24,
+  aiConcurrentLimit: 3,
+  aiInterviewEnabled: false,
 };
 
 const accessTokenProviderFrom = (env: BookingEnv): AccessTokenProvider => {
@@ -65,7 +69,7 @@ export const bookingDependenciesFromEnv = (input: {
       tokens: accessTokenProviderFrom(env),
       fetchFn: (input, init) => fetch(input, init),
     }),
-    config: bookingConfig,
+    config: { ...bookingConfig, aiInterviewEnabled: aiInterviewEnabledFrom(env) },
     applicants: applicantRoles,
     hostEmails: interview.hostEmails,
     hourlyMetricsReadKey: env.HOURLY_METRICS_READ_KEY,

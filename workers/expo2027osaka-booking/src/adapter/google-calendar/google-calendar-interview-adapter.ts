@@ -127,7 +127,7 @@ export const createGoogleCalendarInterviewAdapter = (input: {
       const eventId = eventIdFor(event.requestId, event.startEpochMilliseconds);
       let response: Response;
       try {
-        response = await send("POST", `${eventsUrl}?conferenceDataVersion=1&sendUpdates=all`, {
+        const body = {
           id: eventId,
           summary: event.summary,
           description: event.description,
@@ -144,13 +144,14 @@ export const createGoogleCalendarInterviewAdapter = (input: {
           attendees: event.attendeeEmails.map((email) => ({ email })),
           guestsCanSeeOtherGuests: true,
           extendedProperties: { private: event.privateProperties ?? {} },
-          conferenceData: {
+          ...(event.interviewKind === "human" ? { conferenceData: {
             createRequest: {
               requestId: event.requestId,
               conferenceSolutionKey: { type: "hangoutsMeet" },
             },
-          },
-        });
+          } } : {}),
+        };
+        response = await send("POST", `${eventsUrl}?${event.interviewKind === "human" ? "conferenceDataVersion=1&" : ""}sendUpdates=all`, body);
       } catch (error) {
         await deleteEventQuietly(eventId);
         throw error;

@@ -94,6 +94,7 @@ describe("google calendar interview adapter", () => {
       summary: "面接",
       description: "ticket:ticket-1",
       attendeeEmails: ["visitor@example.com", "host@example.com"],
+      interviewKind: "human",
     });
     expect(created).toEqual({ calendarEventId: "evt-1", meetUrl: "https://meet.example.test/abc" });
     expect(calls[0].url).toBe(
@@ -122,6 +123,7 @@ describe("google calendar interview adapter", () => {
         summary: "s",
         description: "d",
         attendeeEmails: [],
+        interviewKind: "human",
       }),
     ).rejects.toMatchObject({ status });
   });
@@ -318,6 +320,7 @@ describe("google calendar event id and lost responses", () => {
       summary: "面接",
       description: "説明",
       attendeeEmails: [visitorEmail],
+      interviewKind: "human" as const,
     });
     await calendar.createInterviewEvent(eventFor(ticketA));
     await calendar.createInterviewEvent(eventFor(ticketA));
@@ -382,6 +385,25 @@ describe("google calendar event id and lost responses", () => {
       kind: "reserved",
       reservation: { calendarEventId: insertedId, meetUrl: existingMeetUrl },
     });
+  });
+});
+
+describe("AI Google Calendar interview events", () => {
+  it("omits Meet creation and host guests for an AI interview", async () => {
+    const { fetchFn, calls } = fakeFetch(() => jsonResponse(200, { id: "ai-event" }));
+    const created = await adapterWith(fetchFn).createInterviewEvent({
+      requestId: "ai-ticket",
+      startEpochMilliseconds: Date.parse("2027-01-22T00:00:00Z"),
+      durationMinutes: 30,
+      summary: "AI面接",
+      description: "AIの案内",
+      attendeeEmails: ["visitor@example.com"],
+      interviewKind: "ai",
+    });
+    expect(created).toEqual({ calendarEventId: "ai-event", meetUrl: null });
+    const sent = JSON.parse(calls[0].body) as Record<string, unknown>;
+    expect(sent.attendees).toEqual([{ email: "visitor@example.com" }]);
+    expect(sent).not.toHaveProperty("conferenceData");
   });
 });
 

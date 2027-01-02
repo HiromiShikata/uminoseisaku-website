@@ -27,6 +27,10 @@ export type BookingAppProps = {
   benefitStatus: BenefitStatus;
   benefitRemainingSeconds: number;
   slotStartsIso: string[];
+  aiInterviewEnabled?: boolean;
+  aiSlotStartsIso?: string[];
+  interviewKind?: "ai" | "human";
+  onInterviewKindChange?: (kind: "ai" | "human") => void;
   selectedDay: number;
   showAllDays: boolean;
   consent: boolean;
@@ -89,6 +93,10 @@ export const BookingApp = ({
   benefitStatus,
   benefitRemainingSeconds,
   slotStartsIso,
+  aiInterviewEnabled = false,
+  aiSlotStartsIso = [],
+  interviewKind = aiInterviewEnabled ? "ai" : "human",
+  onInterviewKindChange = () => undefined,
   selectedDay,
   showAllDays,
   consent,
@@ -105,8 +113,12 @@ export const BookingApp = ({
 }: BookingAppProps) => {
   const selectedApplicant =
     applicants.find((applicant) => applicant.slug === selectedSlug) ?? null;
+  const activeSlotStartsIso =
+    aiInterviewEnabled && interviewKind === "ai"
+      ? aiSlotStartsIso
+      : slotStartsIso;
   const groups = groupSlotsByJapanDate(
-    slotStartsIso.map((startsAtIso) => ({ startsAtIso })),
+    activeSlotStartsIso.map((startsAtIso) => ({ startsAtIso })),
   );
   const benefitOpen = benefitStatus === "open" && benefitRemainingSeconds > 0;
   const priceLines = selectedApplicant
@@ -171,6 +183,28 @@ export const BookingApp = ({
                 ?.scrollIntoView({ behavior: "smooth", block: "start" })
             }
           />
+          {aiInterviewEnabled && (
+            <div
+              className="interview-kind-choice"
+              role="group"
+              aria-label="面接の種類"
+            >
+              <button
+                type="button"
+                aria-pressed={interviewKind === "ai"}
+                onClick={() => onInterviewKindChange("ai")}
+              >
+                AI社員と話す
+              </button>
+              <button
+                type="button"
+                aria-pressed={interviewKind === "human"}
+                onClick={() => onInterviewKindChange("human")}
+              >
+                人と話す
+              </button>
+            </div>
+          )}
           <SlotPicker
             groups={groups}
             selectedDay={selectedDay}
@@ -192,7 +226,9 @@ export const BookingApp = ({
             onSubmit={onSubmit}
           />
           <p className="small-print">
-            AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。30分、オンラインで、当社の担当がお話しします。
+            {aiInterviewEnabled && interviewKind === "ai"
+              ? "AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。30分、パソコンかスマートフォンのブラウザで、選んだAI社員と声で話します。"
+              : "AI社員は架空のキャラクターで、実際の処理はAIと人間のハイブリッドで行います。30分、オンラインで、当社の担当がお話しします。"}
           </p>
         </section>
         <BookedView

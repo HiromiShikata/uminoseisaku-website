@@ -1,4 +1,5 @@
 export type InterviewReservationStatus = "pending" | "confirmed";
+export type InterviewKind = "human" | "ai";
 
 export type InterviewReservation = {
   ticketCode: string;
@@ -11,4 +12,5 @@ export type InterviewReservation = {
   status: InterviewReservationStatus;
   calendarEventId: string | null;
   meetUrl: string | null;
+  interviewKind?: InterviewKind;
 };

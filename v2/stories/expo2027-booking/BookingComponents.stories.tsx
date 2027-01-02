@@ -42,6 +42,42 @@ export const BookingAppStory: StoryObj = {
       benefitStatus="open"
       benefitRemainingSeconds={600}
       slotStartsIso={[]}
+      aiInterviewEnabled
+      aiSlotStartsIso={["2027-01-22T03:00:00Z", "2027-01-22T12:00:00Z"]}
+      interviewKind="ai"
+      onInterviewKindChange={noop}
+      selectedDay={0}
+      showAllDays={false}
+      consent={false}
+      error=""
+      notice=""
+      submitting={false}
+      reservation={null}
+      onApplicantSelect={noop}
+      onDaySelect={noop}
+      onTimeSelect={noop}
+      onShowAllDays={noop}
+      onConsentChange={noop}
+      onSubmit={noop}
+    />
+  ),
+};
+export const BookingAppAiDisabledStory: StoryObj = {
+  render: () => (
+    <BookingApp
+      applicants={placeholderApplicants}
+      photos={placeholderPhotos}
+      fallbackUrl="#"
+      view="flow"
+      selectedSlug={null}
+      selectedStartsAt={null}
+      benefitStatus="open"
+      benefitRemainingSeconds={600}
+      slotStartsIso={["2027-01-22T01:00:00Z", "2027-01-22T08:00:00Z"]}
+      aiInterviewEnabled={false}
+      aiSlotStartsIso={[]}
+      interviewKind="human"
+      onInterviewKindChange={noop}
       selectedDay={0}
       showAllDays={false}
       consent={false}
