@@ -73,8 +73,8 @@ describe("bookingConfig AI interview defaults", () => {
   it("uses the required Japan-time window and concurrency limit while disabled", () => {
     expect(bookingConfig).toMatchObject({
       aiInterviewEnabled: false,
-      aiOpeningHourJst: 9,
-      aiClosingHourJst: 21,
+      aiOpeningHourJst: 0,
+      aiClosingHourJst: 24,
       aiConcurrentLimit: 3,
     });
   });

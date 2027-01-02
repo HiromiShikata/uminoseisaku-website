@@ -220,13 +220,13 @@ describe("listInterviewSlots at the start of the booking period with an empty ca
 });
 
 describe("listInterviewSlots lists AI interview slots separately", () => {
-  it("includes every day, including weekends and holidays, in the configured AI window", async () => {
+  it("includes 48 half-hour starts from 00:00 through 23:30 JST on every day", async () => {
     const { deps } = createTestDependencies({
       config: {
         ...bookingConfig,
         aiInterviewEnabled: true,
-        aiOpeningHourJst: 9,
-        aiClosingHourJst: 10,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
         aiConcurrentLimit: 3,
         firstBookableDayJst: "2027-01-23",
         lastBookableDayJst: "2027-01-24",
@@ -235,11 +235,14 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
     });
     const result = await listInterviewSlots(deps);
     expect(result.aiInterviewEnabled).toBe(true);
-    expect(result.aiSlotStartsIso).toEqual([
-      "2027-01-23T00:00:00.000Z",
-      "2027-01-23T00:30:00.000Z",
-      "2027-01-24T00:00:00.000Z",
-      "2027-01-24T00:30:00.000Z",
+    expect(result.aiSlotStartsIso).toHaveLength(96);
+    expect(result.aiSlotStartsIso.slice(0, 2)).toEqual([
+      "2027-01-22T15:00:00.000Z",
+      "2027-01-22T15:30:00.000Z",
+    ]);
+    expect(result.aiSlotStartsIso.slice(-2)).toEqual([
+      "2027-01-24T14:00:00.000Z",
+      "2027-01-24T14:30:00.000Z",
     ]);
   });
 
@@ -248,8 +251,8 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
       config: {
         ...bookingConfig,
         aiInterviewEnabled: true,
-        aiOpeningHourJst: 9,
-        aiClosingHourJst: 10,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
         aiConcurrentLimit: 3,
       },
       nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
@@ -265,8 +268,8 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
       config: {
         ...bookingConfig,
         aiInterviewEnabled: true,
-        aiOpeningHourJst: 9,
-        aiClosingHourJst: 10,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
         aiConcurrentLimit: 3,
       },
       nowEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),

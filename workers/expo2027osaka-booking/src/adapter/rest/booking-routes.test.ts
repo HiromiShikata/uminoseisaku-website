@@ -166,8 +166,8 @@ describe("handleBookingRequest", () => {
       config: {
         ...createTestDependencies().deps.config,
         aiInterviewEnabled: true,
-        aiOpeningHourJst: 9,
-        aiClosingHourJst: 10,
+        aiOpeningHourJst: 0,
+        aiClosingHourJst: 24,
         aiConcurrentLimit: 3,
         firstBookableDayJst: "2027-01-23",
         lastBookableDayJst: "2027-01-23",
@@ -178,7 +178,7 @@ describe("handleBookingRequest", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       aiInterviewEnabled: true,
-      aiSlotStartsIso: ["2027-01-23T00:00:00.000Z", "2027-01-23T00:30:00.000Z"],
+      aiSlotStartsIso: expect.arrayContaining(["2027-01-22T15:00:00.000Z", "2027-01-23T14:30:00.000Z"]),
     });
   });
 

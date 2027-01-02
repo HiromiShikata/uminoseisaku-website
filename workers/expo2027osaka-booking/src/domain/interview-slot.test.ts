@@ -32,39 +32,16 @@ describe("aiInterviewStartsEpochMilliseconds", () => {
     { enabled: false, expected: [] },
     {
       enabled: true,
-      expected: [
-        "2027-01-22T00:00:00.000Z",
-        "2027-01-22T00:30:00.000Z",
-        "2027-01-22T01:00:00.000Z",
-        "2027-01-22T01:30:00.000Z",
-        "2027-01-22T02:00:00.000Z",
-        "2027-01-22T02:30:00.000Z",
-        "2027-01-22T03:00:00.000Z",
-        "2027-01-22T03:30:00.000Z",
-        "2027-01-22T04:00:00.000Z",
-        "2027-01-22T04:30:00.000Z",
-        "2027-01-22T05:00:00.000Z",
-        "2027-01-22T05:30:00.000Z",
-        "2027-01-22T06:00:00.000Z",
-        "2027-01-22T06:30:00.000Z",
-        "2027-01-22T07:00:00.000Z",
-        "2027-01-22T07:30:00.000Z",
-        "2027-01-22T08:00:00.000Z",
-        "2027-01-22T08:30:00.000Z",
-        "2027-01-22T09:00:00.000Z",
-        "2027-01-22T09:30:00.000Z",
-        "2027-01-22T10:00:00.000Z",
-        "2027-01-22T10:30:00.000Z",
-        "2027-01-22T11:00:00.000Z",
-        "2027-01-22T11:30:00.000Z",
-      ],
+      expected: Array.from({ length: 48 }, (_, index) =>
+        new Date(Date.parse("2027-01-21T15:00:00.000Z") + index * 30 * 60 * 1000).toISOString(),
+      ),
     },
   ])("returns the configured AI window when enabled=$enabled", ({ enabled, expected }) => {
     const starts = aiInterviewStartsEpochMilliseconds(Date.parse("2027-01-21T15:00:00.000Z"), {
       ...bookingConfig,
       aiInterviewEnabled: enabled,
-      aiOpeningHourJst: 9,
-      aiClosingHourJst: 21,
+      aiOpeningHourJst: 0,
+      aiClosingHourJst: 24,
       aiConcurrentLimit: 3,
       firstBookableDayJst: "2027-01-22",
       lastBookableDayJst: "2027-01-22",
@@ -72,6 +49,11 @@ describe("aiInterviewStartsEpochMilliseconds", () => {
       leadTimeMinutes: 0,
     });
     expect(starts.map((start) => new Date(start).toISOString())).toEqual(expected);
+    if (enabled) {
+      expect(starts).toHaveLength(48);
+      expect(new Date(starts[0]).toISOString()).toBe("2027-01-21T15:00:00.000Z");
+      expect(new Date(starts[47]).toISOString()).toBe("2027-01-22T14:30:00.000Z");
+    }
   });
 
   it("includes weekends and holidays and removes starts before the lead time", () => {

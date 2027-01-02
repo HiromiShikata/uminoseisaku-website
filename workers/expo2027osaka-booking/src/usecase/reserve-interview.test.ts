@@ -284,8 +284,8 @@ describe("reserveInterview AI interview reservations", () => {
   const aiConfig = {
     ...bookingConfig,
     aiInterviewEnabled: true,
-    aiOpeningHourJst: 9,
-    aiClosingHourJst: 21,
+    aiOpeningHourJst: 0,
+    aiClosingHourJst: 24,
     aiConcurrentLimit: 3,
   };
 
