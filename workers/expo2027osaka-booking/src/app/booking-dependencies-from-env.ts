@@ -13,7 +13,7 @@ import ticketLabelTemplatePng from "../../assets/ticket-label-template.png";
 
 export const bookingConfig: InterviewBookingConfig = {
   interviewMinutes: 30,
-  dailyLimit: 3,
+  dailyLimit: 1,
   leadTimeMinutes: 4 * 60,
   openingHourJst: 10,
   closingHourJst: 19,

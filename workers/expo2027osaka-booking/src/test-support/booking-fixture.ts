@@ -17,6 +17,7 @@ export const testSigningKey = "test-signing-key-for-unit-tests";
 export const testApplicantSlug = applicantRoles[0].slug;
 const testWindowConfig: InterviewBookingConfig = {
   ...bookingConfig,
+  dailyLimit: 3,
   firstBookableDayJst: "2027-01-13",
   lastBookableDayJst: "2027-03-31",
   excludedDaysJst: [],

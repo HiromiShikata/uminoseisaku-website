@@ -137,17 +137,14 @@ describe("listInterviewSlots keeps the minimum notice, opening hours and half-ho
     expect(slotStartsIso.includes(startIso)).toBe(offered);
   });
 
-  it("stops offering a day once three reservations are made on it", async () => {
+  it("stops offering a day once one reservation is made on it", async () => {
     const { deps } = createTestDependencies({ config: bookingConfig });
-    const startsAtIsos = ["2027-01-25T01:00:00.000Z", "2027-01-25T01:30:00.000Z", "2027-01-25T02:00:00.000Z"];
-    for (const [index, startsAtIso] of startsAtIsos.entries()) {
-      const ticket = await ticketIssuedSecondsAgo(60, index + 1);
-      const outcome = await reserveInterview(
-        deps,
-        reservationInput(ticket, { startsAtIso, companyName: `会社${index}`, email: `p${index}@company${index}.example` }),
-      );
-      expect(outcome).toMatchObject({ kind: "reserved" });
-    }
+    const ticket = await ticketIssuedSecondsAgo(60, 1);
+    const outcome = await reserveInterview(
+      deps,
+      reservationInput(ticket, { startsAtIso: "2027-01-25T01:00:00.000Z", companyName: "会社0", email: "p0@company0.example" }),
+    );
+    expect(outcome).toMatchObject({ kind: "reserved" });
     const dayKeys = await offeredSlotDayKeys(deps);
     expect(dayKeys).not.toContain("2027-01-25");
     expect(dayKeys).toContain("2027-01-26");

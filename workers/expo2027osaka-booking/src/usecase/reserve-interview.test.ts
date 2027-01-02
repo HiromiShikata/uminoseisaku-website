@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { reserveInterview } from "./reserve-interview.ts";
 import { getTicketStatus } from "./get-ticket-status.ts";
 import { InterviewCalendarAuthError } from "./ports.ts";
+import { bookingConfig } from "../app/booking-dependencies-from-env.ts";
 import type { ExpoReservationStore } from "./ports.ts";
 import { GoogleOAuthTokenError } from "../adapter/google-calendar/access-token-provider.ts";
 import {
@@ -143,6 +144,46 @@ describe("reserveInterview calendar authentication failures", () => {
     expect(outcome).toEqual({ kind: "calendar-auth-failed", code: "calendar_auth" });
     expect(store.listAllReservations()).toHaveLength(0);
     expect(store.countBenefitSeatsTaken()).toBe(0);
+  });
+});
+
+describe("reserveInterview allows one interview per Japan day", () => {
+  it("refuses a second slot on the same day and still reserves a slot on the next day", async () => {
+    const { deps } = createTestDependencies({ config: bookingConfig });
+    const firstTicket = await ticketIssuedSecondsAgo(60, 1);
+    const first = await reserveInterview(deps, reservationInput(firstTicket, { startsAtIso: "2027-01-25T01:00:00.000Z" }));
+    expect(first).toMatchObject({ kind: "reserved" });
+
+    const secondTicket = await ticketIssuedSecondsAgo(60, 2);
+    const second = await reserveInterview(deps, reservationInput(secondTicket, { startsAtIso: "2027-01-25T03:00:00.000Z" }));
+    expect(second).toEqual({ kind: "slot-unavailable" });
+
+    const nextDayTicket = await ticketIssuedSecondsAgo(60, 3);
+    const nextDay = await reserveInterview(deps, reservationInput(nextDayTicket, { startsAtIso: "2027-01-26T01:00:00.000Z" }));
+    expect(nextDay).toMatchObject({ kind: "reserved" });
+  });
+
+  it("the store refuses a second pending reservation on the same day when the daily limit is one", () => {
+    const { store } = createTestDependencies();
+    const pendingOn = (ticketCode: string, startsAtIso: string) => ({
+      ticketCode,
+      applicantSlug: testApplicantSlug,
+      startsAtIso,
+      jstDate: "2027-01-25",
+      reservedAtIso: new Date(fixedNowEpochMilliseconds).toISOString(),
+      caseStudyConsent: false,
+      benefitApplied: false,
+      status: "pending" as const,
+      calendarEventId: null,
+      meetUrl: null,
+    });
+    const limits = { dailyLimit: 1, benefitLimit: 10 };
+    expect(
+      store.insertPendingReservation({ reservation: pendingOn("LIMIT-TICKET-01", "2027-01-25T01:00:00.000Z"), benefitKeyHashes: [], limits }),
+    ).toMatchObject({ kind: "inserted" });
+    expect(
+      store.insertPendingReservation({ reservation: pendingOn("LIMIT-TICKET-02", "2027-01-25T03:00:00.000Z"), benefitKeyHashes: [], limits }),
+    ).toEqual({ kind: "daily-limit-reached" });
   });
 });
 
