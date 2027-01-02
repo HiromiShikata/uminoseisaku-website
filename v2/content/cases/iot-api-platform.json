@@ -1,0 +1,99 @@
+{
+  "slug": "iot-api-platform",
+  "index": 29,
+  "title": "IoT APIサーバー",
+  "industry": "IoT",
+  "work": "再設計・CI/CD導入",
+  "overview": "AWS Lambdaを使った既存APIサーバーを再設計し、自動テストと自動デプロイ、APIドキュメントを整備しました。",
+  "works": [
+    "Pythonで構築されたAWS LambdaとAPI GatewayのAPIサーバーは、外部サービスへの依存が大きくテストがなく、メンテナンスしづらい状態でした。Serverless Frameworkを導入し、Clean Architectureで再設計して、自動テストと自動デプロイを含むCI/CDを導入しました。",
+    "FrameworkとSwaggerを連携してCI上にホストし、APIドキュメントを整備しました。シーケンス図などMarkdownで表現しづらい資料は、保守しやすく誰でも閲覧・変更できるようHTMLとJavaScriptでレンダリングできる形にしました。",
+    "Python 2からPython 3へ移行し、型ヒントを導入してmypyで解析することで不具合を防ぐよう取り組みました。",
+    "AnsibleでUbuntuとMacのローカル開発環境構築を自動化しました。"
+  ],
+  "results": [
+    "ドメインレイヤーのユニットテストでカバレッジ100%を達成しました。"
+  ],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "APIサーバーの開発・運用環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "Ansibleによるローカル開発環境の自動構築対象にしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "python",
+      "usage": "APIサーバーをPython 2からPython 3へ移行して開発しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "flask",
+      "usage": "APIサーバーの実装にフレームワークとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "flasgger",
+      "usage": "FlaskとSwaggerを連携しAPIドキュメントを整備するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dynamodb",
+      "usage": "APIサーバーのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "自動テストと自動デプロイを含むCI/CDに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "slack",
+      "usage": "APIサーバー開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "APIサーバーの開発・実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "UbuntuとMacのローカル開発環境構築を自動化しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "swagger",
+      "usage": "API仕様をCI上にホストするドキュメントとして整備しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ci-cd",
+      "usage": "APIサーバーの自動テストと自動デプロイに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "serverless-framework",
+      "usage": "AWS Lambdaを使ったAPIサーバーの再構築で、Serverless Frameworkを導入しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "amazon-api-gateway",
+      "usage": "AWS Lambdaで動くAPIの入口に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "mypy",
+      "usage": "型ヒントを導入し、解析で不具合を防ぐために使いました。",
+      "grounding": "highlight"
+    }
+  ]
+}

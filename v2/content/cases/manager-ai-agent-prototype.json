@@ -1,0 +1,94 @@
+{
+  "slug": "manager-ai-agent-prototype",
+  "index": 10,
+  "title": "マネージャー向けAIエージェント",
+  "industry": "ソフトウェア",
+  "work": "プロトタイプ開発",
+  "overview": "企業のマネージャー向けAIエージェントの試作で、業務シナリオの検討、機能実装、テスト自動化を行いました。",
+  "works": [
+    "LLMが不確定に振る舞う箇所とLLMから使用されるTool群でテスト方針を分け、Tool群には単体テストと統合テストを自動で実施できるようにしました。",
+    "GitHub ActionsでCI環境を構築し、単体テスト、APIの起動、フロントのビルドなどの基本的な問題を自動で検知できるようにしました。",
+    "AIエージェントで何を実現するかを明確にするため、具体的なユースケースやシナリオを設定し、ワークフローへの貢献を検討しました。",
+    "最終報告のデモに向けて、AIエージェント使用初期の振る舞いと、様々なユーザーの期待を理解した上での振る舞いの両方を実装しました。",
+    "最終報告時のデモシナリオと今後の発展可能性を、クライアントに起きうる変化をもとに検討し、資料案を提出しました。",
+    "小規模なプロジェクトに合わせ、最低限の管理と自動化のみ実施しました。プロジェクト継続決定後に必要な作業はタスクとして残し、意図的に後回しにすることを明確にしました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "python",
+      "usage": "マネージャー向けAIエージェントの処理を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "autogen",
+      "usage": "マネージャー向けAIエージェントのプロトタイプを構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openai",
+      "usage": "マネージャー向けAIエージェントのLLM機能を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gpt-4o",
+      "usage": "マネージャー向けAIエージェントのLLM機能を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gemini",
+      "usage": "マネージャー向けAIエージェントのLLM機能を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "マネージャー向けAIエージェントのフロントエンドを実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gatsby",
+      "usage": "マネージャー向けAIエージェントのWebフロントエンド構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "pytest",
+      "usage": "LLMから呼び出されるツール群の単体・統合テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "単体テスト、API起動、フロントエンドビルドを自動確認するCIに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "マネージャー向けAIエージェントの開発タスク管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "マネージャー向けAIエージェントの開発課題管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "マネージャー向けAIエージェントの開発チーム内の連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "azure",
+      "usage": "マネージャー向けAIエージェントのクラウド実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sqlite",
+      "usage": "マネージャー向けAIエージェントのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "autogen-studio",
+      "usage": "マネージャー向けAIエージェントの開発・試作に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

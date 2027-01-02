@@ -1,0 +1,56 @@
+{
+  "slug": "ai-development-team-advisory",
+  "index": 0,
+  "title": "AI開発チームの体制支援",
+  "industry": "エンターテインメント",
+  "work": "開発体制の提案",
+  "overview": "AIエージェント事業の開発チームに、AIエージェントを活用する開発体制と技術選定を支援しました。",
+  "works": [
+    "AIエージェントの活用を課題とする2名の開発チームに、GitHub Issuesでのタスク管理や多数のAIエージェントの並行稼働を含む開発体制とノウハウを共有しました。",
+    "1件のissueに人がかけていた約1時間を、動作確認、デグレ確認、コミュニケーションに分けて短縮できる箇所を洗い出し、実装計画とテストシナリオの自動化、トランクベース開発、フィーチャーフラグ、ユニットテストとE2Eテストの整備を次の打ち手として示しました。AIエージェントに任せられる範囲を広げ、少人数のチームで開発の速度を上げるために提案しました。",
+    "AIエージェントサービスの基盤をGoogle Cloudに残す案とAWSで作り直す案について、機密な会話を運営側の社員も復号できない鍵の管理と、移行工数のトレードオフを議論しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "claude-code",
+      "usage": "AIエージェントを使う開発体制の共有で、エージェントの一つとして扱いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "codex",
+      "usage": "AIエージェントを使う開発体制の共有で、エージェントの一つとして扱いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mcp",
+      "usage": "AIエージェントの連携を扱う開発体制の共有で取り上げました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "開発チームでタスクを管理する方法として共有しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "実装計画とテスト自動化とともに、開発手法として提案しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "feature-flags",
+      "usage": "実装計画とテスト自動化とともに、開発手法として提案しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "google-cloud",
+      "usage": "サービス基盤を残す案の検討で、鍵管理の課題とともに扱いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws",
+      "usage": "サービス基盤を再構築する案の検討で、移行工数とともに扱いました。",
+      "grounding": "highlight"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "slug": "early-childhood-programming-product",
+  "index": 16,
+  "title": "幼児向けプログラミング教育製品",
+  "industry": "教育",
+  "work": "新規開発",
+  "overview": "販売促進を目的とした幼児向けプログラミング教育製品を開発しました。",
+  "works": [
+    "販売促進を目的とする幼児向けプログラミング教育製品を、短期間でリリースするため2人で開発しました。製品は日本の親会社でも販売されました。",
+    "膨大な機能要件を整理するためDDDを厳密に適用してモデルを正規化し、ほぼ全てのコードを厳密な定義から生成する構成にしました。自動生成コードにはテストを含め、不具合の発生を抑えるようにしました。",
+    "GraphQL定義を手書きからモデル起点の自動生成に切り替え、生成ツールをオープンソースとして公開しました。",
+    "チーム規模を最小限に抑えてコミュニケーションコストを削減し、コーディングに80%以上の時間を確保しました。"
+  ],
+  "results": [
+    "エンティティモデル数は45個でした。ライブラリ化して公開したコードとコメント行を除き、開発開始からリリースまでの4ヶ月間に2人で対応したソースコードは11万行で、そのうち4.5万行を作成したGeneratorで自動生成しました。"
+  ],
+  "technologies": [
+    {
+      "slug": "aws-lambda",
+      "usage": "幼児向けプログラミング教育製品のサーバーレス処理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cdk",
+      "usage": "幼児向けプログラミング教育製品のクラウドインフラ構築に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "幼児向けプログラミング教育製品のサーバーサイド実行環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "幼児向けプログラミング教育製品の画面構築に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-appsync",
+      "usage": "幼児向けプログラミング教育製品のAPI連携に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dynamodb",
+      "usage": "幼児向けプログラミング教育製品のデータベースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "幼児向けプログラミング教育製品のデータベースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "graphql",
+      "usage": "モデルを基にAPI定義を自動生成し、生成ツールも公開しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "typescript",
+      "usage": "幼児向けプログラミング教育製品の実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "幼児向けプログラミング教育製品のサーバー構築に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "機能要件を整理するため、業務領域の概念やルールをモデル化する設計手法として適用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "幼児向けプログラミング教育製品のソフトウェア構造に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "幼児向けプログラミング教育製品のCIに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "幼児向けプログラミング教育製品の課題管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "幼児向けプログラミング教育製品のプロジェクト管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "幼児向けプログラミング教育製品の開発手法に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mermaid",
+      "usage": "幼児向けプログラミング教育製品の図の記述に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "幼児向けプログラミング教育製品の開発環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "定義から生成するコードに含めるテストの作成に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jira",
+      "usage": "開発案件でJiraを使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dynamodb-local",
+      "usage": "開発環境でDynamoDBを動かすために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dynamodb-admin",
+      "usage": "開発環境のデータの確認に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "appsync-simulator",
+      "usage": "開発環境でAPIの動作を確認するために使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

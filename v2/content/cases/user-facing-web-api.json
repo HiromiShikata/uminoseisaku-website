@@ -1,0 +1,91 @@
+{
+  "slug": "user-facing-web-api",
+  "index": 31,
+  "title": "新規サービス向けAPI",
+  "industry": "Webサービス",
+  "work": "開発・環境整備",
+  "overview": "新規サービスのユーザー向けWeb画面と連携するAPIサーバーを構築し、CIとデータベース設計書の整備を支援しました。",
+  "works": [
+    "KotlinでAPIサーバーを構築しました。開発途中の状態から、CIと自動デプロイの仕組みがなくAPI設計・DB設計も未確定だったため、開発を継続しながらCIを導入して環境を整備しました。",
+    "データベース設計書がなくチーム間のコミュニケーションに問題が生じ始めていたため、リバースエンジニアリングで設計書を作成し、CIで継続的に最新のドキュメントをチーム内の誰でも参照できる環境を整えました。",
+    "フロントエンドのメンバーが不足していたため、JavaScript周りを調査してエラーを解消しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "APIサーバーの開発環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "APIサーバーの開発環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "alpine",
+      "usage": "APIサーバーの開発環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kotlin",
+      "usage": "ユーザー向けWeb画面と連携するAPIサーバーを実装しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "mysql",
+      "usage": "APIサーバーのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "CIでデータベース設計書を継続的に生成するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "swagger",
+      "usage": "API仕様の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "api-blueprint",
+      "usage": "API仕様の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "APIサーバーのビルドにツールとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "APIサーバーの開発環境をコンテナ化するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws",
+      "usage": "APIサーバーのクラウド基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "exposed",
+      "usage": "KotlinのAPIサーバーからデータベースを操作するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "schemaspy",
+      "usage": "リバースエンジニアリングでデータベースの設計書を作り、CIで最新の内容を参照できるようにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "spark",
+      "usage": "KotlinでAPIサーバーを構築するフレームワークとして使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "slug": "foodtech-platform",
+  "index": 18,
+  "title": "フードテックサービス",
+  "industry": "フードテック",
+  "work": "機能開発・刷新",
+  "overview": "コンシューマー向けフードテックサービスの既存システム刷新と新機能開発を行いました。",
+  "works": [
+    "検索機能を追加するためOpenSearch環境を構築し、データ投入からクエリの最適化、チューニングまで行いました。",
+    "外部サービス連携の手動オペレーションを自動化するRPAを開発しました。",
+    "外部連携先が大量に増えることに備え、分割統治できるアーキテクチャを採用し、スケールしても開発速度を落とさないコードベースを作成しました。",
+    "Flutterのフロントエンドについてコードレビューを行いました。",
+    "完全リモートチームでの情報共有や問題の拾い上げを改善するため、会議体とコミュニケーションフローを設計・改善しました。リモートでコミュニケーション頻度が高くなくても必要事項が明確になるようにしました。",
+    "自動テストがなかったため、変更箇所からユニットテストを追加してテスト基盤を作りました。",
+    "個人に紐づいていたクレデンシャルを更新して整理し、チームの構成が変わってもシステムが止まらないようにしました。",
+    "CircleCIとGitHub Actionsを導入してCI/CDを構築し、手作業の大部分を自動化しました。",
+    "モノレポで混乱しがちなCIファイルを分割統治できるCircleCI orbを作成し、プロジェクト外でオープンソースとして公開しました。",
+    "トランクベース開発へ移行し、デイリーで数回のデプロイを継続できる体制とコードベースを構築しました。",
+    "OpenAPIやMermaidなど、テキストベースで管理できエコシステムが充実した形式を文書に採用し、文書とソースコードの乖離を防ぐ仕組みを構築しました。文書をCircleCIでホストし、生成と同時に適切なメンバーだけが閲覧できるようCircleCIの機能で権限を管理しました。",
+    "CircleCIでホストする成果物のURLが毎回変わるため、GitHub Pagesでリダイレクトを設定し、転送先を自動コミットして文書リンクを自動で最新に保つ仕組みを構築しました。",
+    "高額になり始めていたプロキシ代を節約するため、インフラを再構築しました。",
+    "メンバーの行動範囲を広げるため、異なるロールのメンバーとのやり取りが少し必要なタスクを徐々に増やしました。",
+    "リモートチームでリアルタイムのコミュニケーションを前提とせず、注力事項、タスクの優先順位、状況を低コストで共有できるよう、正規化した情報をやり取りする仕組みを作りました。仕組みを浸透させるためデイリーのルーチンを組んで実行しました。",
+    "大きなモノリスが開発の機動力を抑えていたため、分割のロードマップを作成しました。ユーザーへの価値提供を強化し、ビジネス側の新たな取り組みを実現しながらリファクタリングする手順を整えました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "scrapy",
+      "usage": "フードテックサービスのデータ取得に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "playwright",
+      "usage": "フードテックサービスのブラウザー操作・テストに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kubernetes",
+      "usage": "フードテックサービスのコンテナオーケストレーションに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-lambda",
+      "usage": "フードテックサービスのサーバーレス処理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-batch",
+      "usage": "フードテックサービスのバッチ処理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "フードテックサービスの実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dart",
+      "usage": "フードテックサービスの実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "フードテックサービスのサーバー構築に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openapi",
+      "usage": "CircleCIでホストするテキスト形式の技術文書の記述に使用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "flutter",
+      "usage": "サービスのフロントエンド開発でコードレビューを行いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "grpc",
+      "usage": "フードテックサービスのサービス間通信に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "go",
+      "usage": "フードテックサービスの実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "python",
+      "usage": "フードテックサービスの実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-redshift",
+      "usage": "フードテックサービスのデータウェアハウスに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firestore",
+      "usage": "フードテックサービスのデータベースに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "フードテックサービスのドメイン設計に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "フードテックサービスのソフトウェア構造に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "microservice-architecture",
+      "usage": "外部連携先の増加に備え、機能を分割できる構成に採用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "monolithic-repository",
+      "usage": "フードテックサービスの複数プロジェクト管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "firebase",
+      "usage": "フードテックサービスのバックエンド基盤に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "CircleCIとともにCI/CDを構築し、変更時の確認や配備を自動化しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "circleci",
+      "usage": "CI/CDとテキスト形式の技術文書のホスティングに使用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "フードテックサービスの課題管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-pages",
+      "usage": "CircleCI成果物を参照する文書リンクをリダイレクトで自動更新しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "フードテックサービスのプロジェクト管理に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "デイリーで複数回のデプロイを続けられる開発体制に移行しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "mermaid",
+      "usage": "CircleCIでホストするテキスト形式の技術文書の図の記述に使用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "opensearch",
+      "usage": "検索機能のための環境を構築し、データ投入、クエリ最適化、チューニングを行いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "docker",
+      "usage": "フードテックサービスのコンテナ環境に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "変更箇所から追加するユニットテストの基盤に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "rpa",
+      "usage": "外部サービスとの連携で、手作業の業務を自動化しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "opensearch-dashboards",
+      "usage": "OpenSearchのデータを確認する画面に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci-orb",
+      "usage": "CIの設定ファイルを分割して管理する部品を作り、オープンソースとして公開しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

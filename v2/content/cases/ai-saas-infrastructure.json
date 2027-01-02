@@ -1,0 +1,85 @@
+{
+  "slug": "ai-saas-infrastructure",
+  "index": 27,
+  "title": "AI SaaSインフラ環境",
+  "industry": "SaaS",
+  "work": "インフラ構築",
+  "overview": "AIサービスのインフラを整備し、データベースの冗長化、キャッシュサーバーの構築、アプリケーションのスケーラブルな実行環境を用意しました。",
+  "works": [
+    "急成長に伴い、アプリケーションエンジニアが単独で構築していたシステムのインフラ環境を整備しました。",
+    "データベースを冗長化するため、MongoDBをAtlasへ移行しました。",
+    "キャッシュサーバーをElastiCacheで新規構築しました。",
+    "アプリケーションサーバーをスケーラブルに設計し、AWS EC2上のアプリケーションをDocker化してAWS ECS（Fargate）へ移行しました。",
+    "新しい環境をTerraformで構築し、手作業を禁止して、いつでも削除・作成できる安全な環境を整備しました。",
+    "CircleCI上で各コンテナの自動チェックやインフラコードの自動テストを行い、手間を削減し、再現性と変更時の安全性を高めました。",
+    "コーポレート側の要望に合うSlack botが見つからなかったため、新たに開発しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "AIサービスの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "AIサービスのインフラ環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "hcl",
+      "usage": "Terraformでインフラ構成を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mongodb",
+      "usage": "データベースを冗長化するためAtlasへ移行しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "redis",
+      "usage": "ElastiCache上のキャッシュサーバーとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "コンテナの自動チェックとインフラコードの自動テストに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "docker",
+      "usage": "アプリケーションをコンテナ化し、ECS（Fargate）で動かすために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "docker-compose",
+      "usage": "AIサービスのコンテナ環境を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "AIサービスのインフラ構成管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "terraform",
+      "usage": "新しいインフラ環境をコードから構築するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ami",
+      "usage": "アプリケーション環境のサーバーの起動イメージに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mongodb-atlas",
+      "usage": "データベースを冗長化するための移行先に使いました。",
+      "grounding": "highlight"
+    }
+  ]
+}

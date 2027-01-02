@@ -1,0 +1,64 @@
+{
+  "slug": "consumer-app-advisory",
+  "index": 21,
+  "title": "コンシューマー向けアプリの技術顧問",
+  "industry": "ソフトウェア",
+  "work": "技術顧問",
+  "overview": "コンシューマー向けアプリを開発するスタートアップに、技術顧問として参画しました。",
+  "works": [
+    "Flutter、Dart、AWS、MySQL、Docker、Terraform Cloudを使うアプリの開発に、技術顧問として参画しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "flutter",
+      "usage": "コンシューマー向けアプリの画面開発に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "dart",
+      "usage": "コンシューマー向けアプリの実装に使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws",
+      "usage": "コンシューマー向けアプリを動かすクラウド基盤として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "コンシューマー向けアプリのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "コンシューマー向けアプリの開発環境の構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "開発チーム内の連絡にSlackを使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "terraform-cloud",
+      "usage": "コンシューマー向けアプリのインフラ構成の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "confluence",
+      "usage": "開発の文書の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jira",
+      "usage": "開発の課題と進み具合の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

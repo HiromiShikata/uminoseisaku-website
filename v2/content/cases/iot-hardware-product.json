@@ -1,0 +1,107 @@
+{
+  "slug": "iot-hardware-product",
+  "index": 46,
+  "title": "IoT新製品",
+  "industry": "IoT",
+  "work": "新規開発",
+  "overview": "各種センサー、音声認識、画像認識を用いるIoT製品を開発しました。サーバー側、ハードウェア回路、筐体内ソフトウェアを設計・開発しました。",
+  "works": [
+    "IoTの新製品開発で基本設計を行い、エンジニアのタスク管理とスケジュール調整に対応しました。",
+    "各種センサー、音声認識、画像認識を使う開発で、スケジュール調整、タスク割り振り、情報共有、開発体制・フローの構築と運用を行いました。",
+    "変更が多く、フルコミットでないメンバーでも開発を進められるよう、機能を分離しやすく分かりやすい設計と柔軟な開発体制を保ち、メンバーのスキル向上を意識しました。",
+    "サーバーサイドとハードウェア回路、筐体内ソフトウェアの設計・開発を行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "IoT製品のサーバー側アプリケーションの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "arduino",
+      "usage": "IoT製品のマイコンの制御に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cpp",
+      "usage": "IoT製品の筐体内ソフトウェアの処理を実装しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "IoT製品の処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "IoT製品のサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "IoT製品のブラウザ画面の実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mongodb",
+      "usage": "IoT製品のサーバー側でデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jenkins",
+      "usage": "IoT製品のビルドや静的解析の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "IoT製品のソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "IoT製品のサーバー構成の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "yeoman",
+      "usage": "IoT製品の開発プロジェクトのひな型を作成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "apache",
+      "usage": "IoT製品のWebサーバーに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "julius",
+      "usage": "IoT製品で音声を認識する処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "opencv",
+      "usage": "IoT製品で画像を処理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "IoT製品のAPI仕様の記述と共有に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "elasticsearch",
+      "usage": "IoT製品のデータを検索する仕組みに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "fluentd",
+      "usage": "IoT製品のサーバー側でログを収集するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kibana",
+      "usage": "IoT製品のログを確認・可視化するために使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

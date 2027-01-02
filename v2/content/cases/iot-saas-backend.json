@@ -1,0 +1,71 @@
+{
+  "slug": "iot-saas-backend",
+  "index": 34,
+  "title": "IoT SaaSサーバー",
+  "industry": "IoT",
+  "work": "新規構築",
+  "overview": "デモ用システムとは別に、量産を見据えたIoT SaaSのサーバーサイドシステムを構築しました。",
+  "works": [
+    "量産が見えてきたタイミングで、デモ用システムとは別に新しいサーバーサイドシステムの構築を開始しました。",
+    "今後の展開を考えて構成を機能ごとに大きく分け、最終的な目的に多くの手段を取れる、疎結合で分かりやすいシステムを構築しました。結果として、マイクロサービスアーキテクチャのような構成になりました。",
+    "要件定義、言語選定、設計、開発、テストを行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "IoT SaaSのサーバーサイド実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "scala",
+      "usage": "IoT SaaSのサーバーサイド処理を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sbt",
+      "usage": "Scalaプロジェクトのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "IoT SaaSのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "IoT SaaSの環境構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "IoT SaaS開発の継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "IoT SaaS開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "asana",
+      "usage": "IoT SaaS開発のタスク管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "IoT SaaSのAPI仕様を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "play-framework",
+      "usage": "Scalaを使ったサーバーサイドシステムの構築にPlay Frameworkを使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

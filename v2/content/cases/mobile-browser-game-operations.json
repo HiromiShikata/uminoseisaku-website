@@ -1,0 +1,74 @@
+{
+  "slug": "mobile-browser-game-operations",
+  "index": 51,
+  "title": "モバイルブラウザゲーム運用",
+  "industry": "エンターテインメント",
+  "work": "運用・追加開発",
+  "overview": "フィーチャーフォンとスマートフォン向けのブラウザゲームを運用し、機能追加と問い合わせ調査を行いました。",
+  "works": [
+    "フィーチャーフォンとスマートフォン向けブラウザゲームを運用しました。アクセス数の多いサービスに対応し、機能追加ごとにデータベース設計から単体テストまで行い、カスタマーサポート向けの調査にも対応しました。"
+  ],
+  "results": ["アクセス数が多いサービスをサーバー40台程度で運用しました。"],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "モバイルブラウザゲームの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "モバイルブラウザゲームのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "モバイルブラウザゲームのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "css",
+      "usage": "モバイルブラウザゲームのブラウザ画面の見た目に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "モバイルブラウザゲームの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shell",
+      "usage": "モバイルブラウザゲームの運用作業の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "spring",
+      "usage": "モバイルブラウザゲームのサーバー側アプリケーションの構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "機能追加ごとのデータベース設計とデータ保存に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "apache",
+      "usage": "モバイルブラウザゲームのWebサーバーに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "tomcat",
+      "usage": "モバイルブラウザゲームのWebアプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "seasar2",
+      "usage": "ゲームのサーバーアプリケーションのフレームワークに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "freemarker",
+      "usage": "ゲームの画面のHTMLを生成するために使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

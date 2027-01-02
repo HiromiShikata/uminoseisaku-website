@@ -1,0 +1,112 @@
+{
+  "slug": "global-product-development",
+  "index": 7,
+  "title": "グローバル製品の機能開発",
+  "industry": "製造",
+  "work": "機能開発・保守",
+  "overview": "グローバル向け製品の機能開発とリリース調整を行いました。",
+  "works": [
+    "スクラム体制で、リントを強化し、CIを調整し、リファクタリングとコードベースの改善を進めました。",
+    "GoとPythonで既存プロダクトの機能を開発し、Terraform Providerを保守しました。",
+    "ArtifactoryのAPIを使った自動コントロール機能を拡張しました。",
+    "外部チームと協業するリリースに向け、手順・予定を確認して残タスクを洗い出し、スケジュールを調整しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "go",
+      "usage": "Goで既存製品の機能を実装するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "python",
+      "usage": "Pythonで既存製品の機能を実装するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "terraform",
+      "usage": "既存製品向けTerraform Providerを保守しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "typescript",
+      "usage": "既存製品の機能開発で処理を記述しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "artifactory",
+      "usage": "APIを使って自動コントロール機能を拡張しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "docker",
+      "usage": "既存製品を動かすコンテナ環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cucumber",
+      "usage": "既存製品のテストを実行するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gherkin",
+      "usage": "既存製品のテストシナリオを記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gin",
+      "usage": "Goの既存製品機能を実装するWebフレームワークとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "fastapi",
+      "usage": "Pythonの既存製品機能を実装するAPIフレームワークとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws",
+      "usage": "既存製品を動かすクラウド基盤として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "google-cloud",
+      "usage": "既存製品を動かすクラウド基盤として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "azure",
+      "usage": "既存製品を動かすクラウド基盤として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "既存製品のCIを調整し、自動実行するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "既存製品開発のプロジェクト項目を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "既存製品開発の課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "外部チームとのリリース調整に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kubernetes",
+      "usage": "既存製品のコンテナ環境を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "scrum",
+      "usage": "この進め方の中で、静的解析の強化、CIの調整、リファクタリングを推進しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

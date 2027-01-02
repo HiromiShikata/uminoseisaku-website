@@ -1,0 +1,97 @@
+{
+  "slug": "electronics-data-lake-platform",
+  "index": 25,
+  "title": "データレイク基盤",
+  "industry": "製造",
+  "work": "自動化・改善",
+  "overview": "データレイクのデプロイとテストを自動化し、大規模データを使うインテグレーションテストの仕組みを整備しました。",
+  "works": [
+    "運用中のデータレイクで手動だったデプロイとテストを自動化しました。AWS環境でAtlassian製品に寄せない構成とするため、AWS CodeBuild、CodePipeline、CodeCommitを使いました。",
+    "複数の基幹システムからの大規模データを扱いました。対象には製品センサーデータや会計・在庫管理システムのデータが含まれていました。",
+    "Shell処理のテストにShellSpecを採用し、Bazelでビルド・テストを実行するサンプルを作成しました。モブプログラミングを行うチームにトランクベース開発を提案して試行しました。",
+    "既存の技術スタックとの親和性を重視し、既存技術からスムーズに移行できる選択をしました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "cloudformation",
+      "usage": "データレイク基盤のクラウド環境を構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-redshift",
+      "usage": "データレイクに集めたデータを分析する基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-batch",
+      "usage": "データレイクのバッチ処理を実行する基盤として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-codepipeline",
+      "usage": "デプロイとテストの自動化の仕組みに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-codebuild",
+      "usage": "デプロイとテストをビルド環境で自動実行するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-codecommit",
+      "usage": "デプロイ・テスト自動化のソースコード管理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "shellspec",
+      "usage": "Shell処理のテストにフレームワークを使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "bazel",
+      "usage": "Shell処理のビルドとテスト実行例を作るために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "docker",
+      "usage": "データレイク基盤の開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "データレイク基盤の開発用OS環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sql",
+      "usage": "データレイクのデータ処理を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "チームの開発方法として提案し、試行しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "bitbucket",
+      "usage": "データ基盤構築のソースコード管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bats",
+      "usage": "データ基盤構築でShell処理のテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jira",
+      "usage": "データ基盤構築の課題管理ツールとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mob-programming",
+      "usage": "この方法で開発するチームで、トランクベース開発を提案して試しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

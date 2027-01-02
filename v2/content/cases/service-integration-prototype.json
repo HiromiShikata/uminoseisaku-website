@@ -1,0 +1,89 @@
+{
+  "slug": "service-integration-prototype",
+  "index": 42,
+  "title": "サービス連携サイトの試作",
+  "industry": "ソフトウェア",
+  "work": "プロトタイプ開発",
+  "overview": "利用者が指定した条件で既存サービスを連携するプロトタイプを開発しました。本実装前に機能と画面を検討し、機能を試せる構成にしました。",
+  "works": [
+    "ユーザー指定の条件で既存サービスを連携するプロトタイプを開発しました。本実装前に機能を試す目的のため、必要な機能と画面を検討する段階から関わり、本番では採用しないものの早く構築できる方法を選びました。調査、設計、開発、テストを行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "サービス連携プロトタイプの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "サービス連携プロトタイプの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "サービス連携プロトタイプの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "サービス連携プロトタイプのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "サービス連携プロトタイプのサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "サービス連携プロトタイプのブラウザ画面の実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "サービス連携プロトタイプのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "npm",
+      "usage": "サービス連携プロトタイプのJavaScriptパッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bower",
+      "usage": "サービス連携プロトタイプのブラウザ側パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "grunt",
+      "usage": "サービス連携プロトタイプのフロントエンドのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "サービス連携プロトタイプのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "サービス連携プロトタイプの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "サービス連携プロトタイプの開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sequelize",
+      "usage": "サービス連携プロトタイプのデータベースの読み書きに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

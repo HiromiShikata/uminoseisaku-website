@@ -1,0 +1,63 @@
+{
+  "slug": "beacon-android-verification",
+  "index": 44,
+  "title": "Beacon連携Androidアプリ検証",
+  "industry": "IoT",
+  "work": "技術検証",
+  "overview": "ビーコン端末との連携を確認するAndroidアプリの技術検証を行いました。Android 4.0以上を対象とするプロトタイプを作成しました。",
+  "works": [
+    "Beaconデバイスのファームウェア確定に向けたAndroidアプリ側の技術検証を行いました。",
+    "対応するOSがAndroid 4.0以上だったため、4と5の両方で検証し、プロトタイプのアプリを作成しました。",
+    "Beacon信号の内容、読み取り、書き込み、通知について調査しました。",
+    "ガジェットの場所を特定するため常時信号を受信する必要があり、バックグラウンド動作と、OSにプロセスを停止された場合の再起動を検証しました。",
+    "Androidアプリ開発中に得られた情報を使い、ガジェット連携に問題が生じていたiOSアプリの調査にも協力しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "ビーコン連携検証アプリの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "ビーコン連携検証アプリのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "ビーコン連携検証アプリのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android-annotations",
+      "usage": "ビーコン連携検証アプリの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "ビーコン連携検証アプリのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "ビーコン連携検証アプリのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "pivotal-tracker",
+      "usage": "ビーコン連携検証アプリの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "beacon",
+      "usage": "ビーコンデバイスのファームウェアを確定するために、Androidアプリ側の技術検証を行いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "spring-for-android",
+      "usage": "ビーコン連携Androidアプリの試作で、APIの呼び出しに使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

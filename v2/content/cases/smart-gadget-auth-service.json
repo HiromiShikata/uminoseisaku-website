@@ -1,0 +1,112 @@
+{
+  "slug": "smart-gadget-auth-service",
+  "index": 39,
+  "title": "スマートガジェット認証サービス",
+  "industry": "IoT",
+  "work": "認証機能開発",
+  "overview": "スマートガジェット向け認証サービスを開発しました。ユーザー登録画面、アプリのログインAPI、ユーザー情報の更新・有効性確認機能を構築しました。",
+  "works": [
+    "複数社で 1 つのシステムを作る案件で、サービスのユーザー登録機能と画面、アプリのログイン機能用API、ユーザー情報の更新・有効性確認機能を構築しました。",
+    "連携先との認識違いを早期に把握できるよう、API仕様を先に提案し、連携先が早い段階から利用できる動作環境を用意しました。",
+    "APIを試しやすく、動かし方が明確にわかるよう、Swaggerで実行できるAPI仕様ドキュメントを提供しました。",
+    "指定されたBaaSを調査して動作を確認し、BaaSの利用に適した設計を検討したうえで機能を構築しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "ガジェット認証サービスの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "ガジェット認証サービスの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "ガジェット認証サービスの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "ガジェット認証サービスのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "ガジェット認証サービスのサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "npm",
+      "usage": "ガジェット認証サービスのJavaScriptパッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bower",
+      "usage": "ガジェット認証サービスのブラウザ側パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "grunt",
+      "usage": "ガジェット認証サービスのフロントエンドのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sendgrid",
+      "usage": "ガジェット認証サービスのメール送信に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "kiicloud",
+      "usage": "ガジェット認証サービスのクラウド上のバックエンド機能に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "google-cloud",
+      "usage": "ガジェット認証サービスのクラウド上の実行基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "ガジェット認証サービスのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sinon",
+      "usage": "ガジェット認証サービスのテスト用の代替処理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jasmine",
+      "usage": "ガジェット認証サービスのアプリケーションのテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mocha",
+      "usage": "ガジェット認証サービスのアプリケーションのテストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "ガジェット認証サービスの開発課題の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "ガジェット認証サービスの開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bootstrap",
+      "usage": "ガジェット認証サービスのブラウザ画面の部品とスタイルに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

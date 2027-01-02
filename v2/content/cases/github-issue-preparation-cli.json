@@ -1,0 +1,86 @@
+{
+  "slug": "github-issue-preparation-cli",
+  "index": 4,
+  "title": "GitHub Issue準備CLI",
+  "industry": "ソフトウェア開発",
+  "work": "機能開発・保守",
+  "overview": "GitHub Issueの準備と自動化を行うCLIツールを開発しました。",
+  "works": [
+    "GitHub Issueの準備と自動化を行うCLIツールをOSSとして開発しました。",
+    "config YAML、CLIオプション、GitHub Project READMEの3階層から設定値を解決し、柔軟に設定を管理できるようにしました。",
+    "ワークフローのブロッカー検知とWebhook通知機能、CIの未実行ジョブと失敗ジョブを区別して検知する機能を実装しました。",
+    "GraphQL APIのエラーハンドリングを修正し、組織とユーザーの両方の問い合わせに対応しました。Issueに紐づく既存のPull Requestのブランチ名をGraphQL APIで自動取得し、作業を再開するときに既存のブランチを引き継ぐようにしました。",
+    "プロジェクトの項目がIssueではなくPull RequestのURLだった場合に処理が止まる問題を修正し、Pull Requestの項目もIssueと同じように検査できるようにしました。",
+    "次に作業する日時が設定されたIssueを、確認待ちではなく作業待ちへ自動で移動するようにし、依存するIssueがある場合と動作を統一しました。",
+    "特定のラベルが付いたIssueで、Pull Requestの必須チェックを誤って要求する不具合を修正しました。",
+    "CLIの起動方法を非同期処理に対応させ、処理が確実に完了してから終了するようにしました。既定のモデルをClaude Sonnet 4.6に設定しました。",
+    "github-label-syncのエイリアス機能を使い、管理対象の全リポジトリで、廃止予定のラベルを新しいラベルへダウンタイムなしで一括移行しました。",
+    "Issueに付けたラベルで、処理に使うClaudeのモデルをClaude Opus 4.6、Claude Sonnet 4.6、Claude Haikuから指定できる仕組みを実装し、全管理対象リポジトリへ展開しました。",
+    "エージェント完了通知を受け取った際にPRへnext action dateを自動設定する機能、LLMモデル・ログパス・設定ファイルパスの一元管理、ネットワーク障害時のリトライ強化を実施しました。"
+  ],
+  "results": [
+    "クリーンアーキテクチャに基づくTypeScript開発で、機能追加を行いながら344テスト・100%カバレッジを維持しました。"
+  ],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "GitHub Issue準備CLIの処理を記述しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "GitHub Issue準備CLIのコードを整理する設計として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "GitHub Issue準備CLIのドメイン設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "GitHub Issue準備CLIのCIでテストなどを実行しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "Issueの準備、状態遷移、通知機能を扱うCLIを作りました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "GitHub Project READMEから設定を読み、項目を処理するCLIを作りました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "GitHub Issue準備CLIの344テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "GitHub Issue準備CLIを実行する環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "webhook",
+      "usage": "作業を止める問題を検知したときの通知に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "claude",
+      "usage": "CLIが呼び出す既定のモデルに設定しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "yaml",
+      "usage": "CLIの設定ファイルに採用しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

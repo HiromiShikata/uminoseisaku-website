@@ -1,0 +1,55 @@
+{
+  "slug": "social-event-android-app",
+  "index": 41,
+  "title": "ソーシャルイベントAndroidアプリ",
+  "industry": "ソーシャルイベント",
+  "work": "アプリ開発",
+  "overview": "イベントを企画し、参加メンバーを募って実行するサービスのAndroidアプリを開発しました。",
+  "works": [
+    "イベントを企画し、メンバーを募って実行する新サービスのAndroidアプリを開発しました。",
+    "CircleCIを導入してアプリをビルドし、DeployGateへ自動更新する仕組みを構築しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "java",
+      "usage": "イベントサービスのAndroidアプリの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gradle",
+      "usage": "イベントサービスのAndroidアプリのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android-annotations",
+      "usage": "イベントサービスのAndroidアプリの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "イベントサービスのAndroidアプリのビルドとテストの自動化に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "git",
+      "usage": "イベントサービスのAndroidアプリのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "deploygate",
+      "usage": "開発中のAndroidアプリを確認できるよう配布しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "chatwork",
+      "usage": "イベントサービスの開発に関する連絡をチーム内で共有しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "イベントサービスのAndroidアプリの実行環境に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

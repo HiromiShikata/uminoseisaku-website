@@ -1,0 +1,63 @@
+{
+  "slug": "github-issue-cli-tools",
+  "index": 13,
+  "title": "GitHub Issue管理CLIツール",
+  "industry": "ソフトウェア",
+  "work": "機能拡張・修正",
+  "overview": "GitHub Issueの作成準備や管理操作を自動化するCLIツールを拡張・修正しました。",
+  "works": [
+    "npm-cli-gh-issue-preparatorの機能拡張とバグ修正を行いました。CLIパラメータをYAML設定ファイル化し、Issue作成者によるフィルタリングを追加しました。",
+    "GitHub Rulesetsに対応したCI必須チェックの検出と、PRコンフリクトの安全側判定を追加しました。",
+    "ワークフローブロッカーが複数ストーリーに対応できるようにし、プロジェクトステータスの自動作成とカスタム数値フィールドの準備機能を追加しました。",
+    "npm-cli-github-issue-tower-defence-managementを改善しました。設定ファイルからのbot認証情報のパススルーを修正し、子Issueの自動作成時に親Issueへのリンクを付与しました。",
+    "GraphQL APIのレート制限を回避するため、ページネーションの間にスリープを追加しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "GitHub Issue準備CLIの設定や管理機能を実装する言語として使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "Issue準備CLIを実行するJavaScript実行環境として使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "必須CIチェックの検出対象となるGitHub Actionsの設定に対応しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "graphql",
+      "usage": "GitHub APIでIssueなどを扱うGraphQL APIへのアクセスに使用しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "Issue管理CLIの機能を整理するソフトウェア構造として使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "Issue管理CLIの機能と業務ルールを整理する設計手法として使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "Issue管理CLIの動作を確認するテストに使用しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-rulesets",
+      "usage": "必須のCIチェックをルールから検出する機能を実装しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

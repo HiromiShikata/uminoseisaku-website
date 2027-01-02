@@ -1,0 +1,362 @@
+{
+  "slug": "logistics-saas",
+  "index": 8,
+  "title": "ロジスティクスSaaS",
+  "industry": "物流",
+  "work": "機能開発・改善",
+  "overview": "ロジスティクスSaaSで、人材育成と評価に使う検索、コース、動画、通知などの機能を実装し、テストと開発基盤も整備しました。",
+  "works": [
+    "最大20のAIエージェントを24時間365日、同一コードベースで並行稼働させ、スキルベースの指示、CI/CDの強制、自己文書化するコード構造で1人のテックリードがオーケストレーションする体制を構築しました。全PRを自動CIのlint、型チェック、E2Eテストとコードレビューを経てマージし、ドキュメントではなくlintルール、CIチェック、自己文書化するディレクトリ・ファイル命名規則でアーキテクチャを強制して品質を維持しました。",
+    "ソフトウェア開発でAIエージェントが力を発揮できる環境を整え、レビュー負荷を下げる自動化の仕組みを増強しました。",
+    "Trunk-Based Developmentを導入しました。Feature Flagも導入し、大量のPRをマージする環境でコンフリクトと余分な調整コストを抑えました。",
+    "E2Eテストを導入し、TypeScript CDKのAWS Stack構成をstateの観点で3種類に整理しました。biomeを1.9から2.0.0-betaに移行し、GritQLでプロジェクト固有ルールを記述して静的解析を充実させました。",
+    "AWS Amplify Gen2で作業ブランチごとの環境を個別に作成し、20程度を維持して動作確認とE2Eテストを確実に行える環境を構築しました。AWS CDK、Route53、CloudFrontで本番PWAドメインのDNS解決とブランチ別レビュー環境のデプロイ基盤も整備しました。",
+    "AWS CDK Custom ResourceでWebプッシュ通知基盤を構築しました。ECDSA P-256キーペアを自動生成し、プライベートキーをSecrets Managerに保管、パブリックキーをLambda環境変数とフロントエンドビルドに注入して、master・ステージング・レビュー全環境でVAPIDベースの通知を動作させました。",
+    "複数の企業が1つのWebアプリを使うマルチテナント構成で、企業ごとに異なるWebアプリマニフェストを読み込む仕組みを実装しました。複数の企業がそれぞれ独立してPWAをインストールできるようにしました。",
+    "パスキーのUXを改善しました。フィーチャーフラグの取得前にパスキーの画面が表示される競合を解消し、ブラウザーとプラットフォームの情報から「Chrome on Mac」「iOS Safari」等の端末名を自動設定して、複数のパスキーを区別できるようにしました。",
+    "不安定なE2Eログインテストについて根本原因を3件特定・修正しました。Cognitoの一時的なスロットリングへのリトライ、DBとCognitoのユーザー状態のずれの再同期、CIの待ち行列による連鎖的な失敗の解消を行いました。11のテストスイートで時刻から作っていたIDを固定のIDに置き換え、IDの衝突による失敗を根絶しました。",
+    "CI/CDで滞留した実行を強制的にキャンセルする仕組みを導入し、待ち行列の管理に開始待ちの実行も含めました。未使用のワークフローを削除し、DynamoDBテーブルの不要なPoint-in-time Recoveryを無効化しました。",
+    "API Gatewayの設定からAsyncAPI 2.6.0のWebSocket仕様を自動生成し、手作業なしでAPI仕様書のカバレッジを向上させました。",
+    "AWS全リージョンでFSBP・CIS v1.4・PCI DSS v4・NIST 800-53に基づく継続的な自動監視を構築し、インフラのセキュリティ状態をリアルタイムに可視化する基盤を整備しました。脅威検知・監査ログ・アクセス権限分析のため、GuardDutyの全保護プラン、KMS暗号化・7年WORM保持のCloudTrail、IAM Access Analyzer、VPC Flow Logs、S3 Storage Lensを導入しました。CloudTrail、CloudWatch Logs、Lambda、Secrets ManagerでS3セキュリティ変更を自動検知してSlackへ通知するアラーム基盤も構築しました。",
+    "動画コンテンツの配信安定性を高めました。一部フォーマットの動画を処理できず学習動画を視聴できない問題を解消し、動画生成処理が一時的にサービス全体へ影響する問題を制御しました。再帰N+1クエリを単一CTEに置き換え、無制限データ取得APIにページネーションを追加し、動画変換処理の高エラー率の根本原因を修正しました。",
+    "依存ライブラリに潜むパストラバーサル、プロトタイプ汚染、クラウドメタデータ漏洩などの高深刻度脆弱性を修正しました。REST APIの認証バイパスとマルチテナント間のデータ分離不備も解消しました。",
+    "PostgreSQLの全文検索インデックスを基盤に、ドメインモデル・REST API・React UIの全層でコンテンツ横断検索を設計・実装し、Feature Flag付きでリリースしました。検索の対象を研修コースと理解度テストまで拡張しました。PostgreSQLのビューを再定義し、下書きの最新バージョンが公開済みバージョンを検索結果から隠す不具合を解消しました。",
+    "習熟度のレベルに沿って学ぶコース機能を、Clean Architectureに沿って、レベルごとの教材、達成条件、独自の手順、承認者、有効期限の管理から実装しました。REST API、TanStack Query、UI、Storybook、E2Eテストをレイヤーごとに段階的に構築し、並行開発を可能にしました。コースのコメント機能も、受講画面と管理画面のUIからE2Eテストまで実装し、従来の共通の実装からコース専用の実装へ移行しました。",
+    "iOSとAndroid双方でPWAのホーム画面への追加を案内するダイアログを実装し、Android専用のFeature Flagを汎用のPWA用フラグから分離しました。旧インストールページの撤去、URLのはみ出しの修正に加え、iOSのWKWebViewで動画を横向きに全画面再生するとタップできる位置がずれる問題を解消しました。",
+    "動画の翻訳の進み具合を表示する機能を本番で有効にし、E2Eテストも本番と同じ条件で実行できる体制を整えました。",
+    "Remotionへの移行後も、移行前と移行後の両方の動画を再生できるように、動画レンダリングパイプラインの互換性を回復しました。新しいHLS形式の動画の生成状況を正しく判定するように修正しました。古い動画向けに日本語MP4へ切り替える処理と、VTTのアップロード後60秒の猶予時間を追加し、「変換中...」の表示が残り続ける問題を解消しました。字幕翻訳のE2Eテストも追加し、過去にステージング環境で起きた不具合の再発を自動検知できるようにしました。",
+    "FFmpegを使う動画処理のWebSocket APIに、CognitoのID Tokenを検証するLambda Authorizerを追加しました。フロントエンドから接続時にID Tokenを渡すように改修し、未認証のWebSocket接続を遮断しました。",
+    "Cognitoのユーザープロビジョニングを、何度実行しても同じ結果になる冪等な処理にしました。既存ユーザーのパスワードの再同期、無効化されたユーザーの再有効化、画面から作成したユーザーの再同期に関する欠陥を修正しました。特権アクセスユーザーの一覧では100件のページング上限を撤廃し、管理者が全ユーザーを参照できるようにしました。",
+    "Amplifyのレビュー環境で、IAMロールの上限管理を強化しました。不要になった環境の削除を毎時から15分ごとに短縮しました。GitHub Actionsの定期実行に実測30〜93分の遅延があったため、Pull Requestを閉じた時点でも削除を実行するようにし、IAMロールが上限の1000件に達してデプロイが失敗する問題を抑制しました。",
+    "マイグレーションランナーがFeature Flag同期時にDBの手動設定値を上書きする不具合を修正し、フラグ定義カタログの差分だけを反映するロジックに改修しました。",
+    "AIエージェントによる並行開発の運用を安定化しました。コミット前の自動検査が、別の作業ディレクトリの差分を混入させる不具合を修正しました。共有のPostgreSQLを枯渇させていた全件のテスト実行を、変更したファイルに関係するテストだけに絞り、回帰テストも追加しました。",
+    "セルフホストCodeBuildランナーのDockerイメージにGoogle ChromeとPlaywrightバンドルFFMPEGを組み込み、ランタイムダウンロードのハングによる35分タイムアウトでE2Eが一斉スキップする問題を解消しました。",
+    "グローバル検索関連を中心に長く無効だったE2Eテスト群を、待機処理を刷新して順次再有効化しました。APIが3回連続で成功するまで待つ処理と、キャッシュが空のときに再取得する処理を導入しました。パスキーや字幕などの個別のテストで、React Queryの古いキャッシュやタイマーの競合などの根本原因を個別に特定し、修正しました。",
+    "マニュアル一覧の画面で、コンテンツの移動や削除の後に選択が残る問題、一部の処理が失敗したときに一覧が更新されない問題、コースの担当者が表示されない問題を修正しました。1ページに表示する件数の設定も保持するようにしました。Google Cloudの日次コストレポートも最新のデータ形式に合わせ、コストの監視を継続できるようにしました。",
+    "カスタマーサポートの担当者から運営上の課題を聞き、改善のための細かな機能を随時導入しました。プッシュ通知をクリックしたときの画面遷移の修正と、通知のチェックボックスのUI改善を行いました。Reactの再描画範囲の最適化、TanStack Routerへの画面遷移の切り替え、iOSの動画再生の代替処理により、モバイル対応とテストの安定化を進めました。",
+    "PlaywrightのE2Eテストで多発していた、通信の応答待ちの競合、プロセスの予期しない終了、CIのタイムアウトなどの不安定要因を体系的に修正しました。ユーザータグ、アセスメント、コース管理、NPSエクスポートなどの新規テストを追加し、CIの安定稼働を維持しました。",
+    "セキュリティを調査し、その結果について内部監査から「網羅的かつ詳細で指摘できることがない、非常によい品質」とフィードバックを受けました。"
+  ],
+  "results": [
+    "約7か月で、担当プロダクトを含むSaaS事業の年間定常収益は約3.9倍に伸びました。",
+    "手動で開発していた4か月間の平均約3PR/日から、AIエージェント導入後の平均約13PR/日へ、開発の速さが約4倍に向上しました。最大では1日50PRをマージしました。営業担当者から「改善が追いきれないほど早い」と評価されました。",
+    "AIエージェント中心の開発に移行した後の3か月間で、約1,250件のプルリクエストをマージしました。"
+  ],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "ロジスティクスSaaSの画面とAWS CDKのスタック構成を記述するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "react",
+      "usage": "コースや検索など、ロジスティクスSaaSの画面を実装するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "vite",
+      "usage": "ロジスティクスSaaSのフロントエンドをビルドするために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws",
+      "usage": "検証環境、通知、監視、CI環境など、ロジスティクスSaaSの基盤に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "biome",
+      "usage": "プロジェクト固有の静的解析ルールを実行するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "devin",
+      "usage": "AIエージェントを使ったロジスティクスSaaSの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-copilot",
+      "usage": "AIエージェントを使ったロジスティクスSaaSの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "claude-code",
+      "usage": "AIエージェントを使ったロジスティクスSaaSの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "短いブランチで開発し、変更の衝突や調整を抑えるブランチ運用に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "ロジスティクスSaaSのCI/CDとブランチ別レビュー環境のデプロイに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "backlog",
+      "usage": "ロジスティクスSaaSの開発タスクを管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "ロジスティクスSaaSの開発タスクを管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "ロジスティクスSaaSの開発課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "S3のセキュリティ変更を検知した際の通知先に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "cdk",
+      "usage": "ロジスティクスSaaSのAWS構成、Webプッシュ通知、レビュー環境を定義するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-amplify",
+      "usage": "作業ブランチごとの検証環境を作り、動作確認とE2Eテストに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "playwright",
+      "usage": "ロジスティクスSaaSの画面や機能をE2Eテストするために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-lambda",
+      "usage": "Webプッシュ通知の設定とS3のセキュリティ変更検知の処理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "コンテンツ横断検索の全文検索インデックスと検索ビューに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "storybook",
+      "usage": "コース機能の画面部品をストーリーとして確認するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "コース機能をユースケースとアダプターに分けて実装する設計に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "hono",
+      "usage": "ロジスティクスSaaSのAPIを構築するバックエンドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gritql",
+      "usage": "プロジェクト固有の静的解析ルールを追加するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-cognito",
+      "usage": "利用者のログインに使い、WebSocketの接続時にIDトークンを検証して未認証の接続を遮断しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "websocket",
+      "usage": "WebSocket APIの接続時にCognito ID Tokenを検証し、未認証接続を遮断するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-secrets-manager",
+      "usage": "Webプッシュ通知の秘密鍵の保管に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-api-gateway",
+      "usage": "WebSocket APIの入口に使い、設定からAPI仕様書を自動生成しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-s3",
+      "usage": "セキュリティ設定の変更を自動検知し、Slackへ通知する仕組みを構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-s3-storage-lens",
+      "usage": "AWSのセキュリティ監視体制の一部として導入しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-cloudfront",
+      "usage": "本番のPWAとブランチごとのレビュー環境の配信に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-route-53",
+      "usage": "本番のPWAのドメインの名前解決に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-cloudwatch-logs",
+      "usage": "S3のセキュリティ設定の変更を検知して通知する仕組みに使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-cloudtrail",
+      "usage": "監査ログの記録に使い、暗号化したログを7年間、書き換えられない形で保持する構成にしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "amazon-guardduty",
+      "usage": "すべての保護プランを有効にし、脅威の検知に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-kms",
+      "usage": "監査ログの暗号化に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-iam",
+      "usage": "レビュー環境が作るロールの数を管理し、上限の超過によるデプロイの失敗を抑えました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "iam-access-analyzer",
+      "usage": "アクセス権限の分析に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "vpc-flow-logs",
+      "usage": "通信の記録に使い、セキュリティ監視体制に加えました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "pwa",
+      "usage": "複数の契約企業がそれぞれのアプリとしてインストールできるようにし、iOSとAndroidのホーム画面追加の案内を実装しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "webauthn",
+      "usage": "パスキーでのログインに使い、複数の端末のパスキーを名前で区別できるようにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "web-push",
+      "usage": "本番と検証環境のすべてで動く通知の基盤を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "tanstack-router",
+      "usage": "画面遷移の処理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "tanstack-query",
+      "usage": "コースとコメントの画面でサーバーのデータを取得するために使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "remotion",
+      "usage": "動画を生成する新しい処理に使い、旧データとの互換性を回復しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "hls",
+      "usage": "生成した動画の配信に使い、変換の完了を画面が正しく検知するようにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "webvtt",
+      "usage": "動画の字幕に使い、アップロード後も「変換中」の表示が残る不具合を解消しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ffmpeg",
+      "usage": "E2Eテストを動かすCIの環境に組み込み、実行時のダウンロードの停止によるテストの中断を解消しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "asyncapi",
+      "usage": "WebSocket APIの仕様書をAPI Gatewayの設定から自動生成しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "google-chrome",
+      "usage": "E2Eテストを動かすCIの環境に組み込みました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "safari",
+      "usage": "登録したパスキーを端末名で区別する表示を、iOSのSafariに対応させました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "web-app-manifest",
+      "usage": "契約企業ごとの設定を読み込ませ、それぞれが独立したアプリとしてインストールできるようにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "vapid",
+      "usage": "本番と検証環境のWebプッシュ通知に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ecdsa",
+      "usage": "Webプッシュ通知に使う鍵の組を自動生成しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-lambda-authorizer",
+      "usage": "WebSocketの接続時にIDトークンを検証し、未認証の接続を遮断しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aws-foundational-security-best-practices",
+      "usage": "AWSの全リージョンで、この基準に照らした設定の自動監視を続ける体制を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "cis-benchmarks",
+      "usage": "AWSの全リージョンで、この基準に照らした設定の自動監視を続ける体制を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "pci-dss",
+      "usage": "AWSの全リージョンで、この基準に照らした設定の自動監視を続ける体制を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "nist-sp-800-53",
+      "usage": "AWSの全リージョンで、この基準に照らした設定の自動監視を続ける体制を構築しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "ios",
+      "usage": "ホーム画面追加の案内を実装し、動画の再生とタップ領域のずれを直しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "wkwebview",
+      "usage": "横向きの全画面再生でタップの位置がずれる不具合を解消しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "e2e-testing",
+      "usage": "E2Eテストを導入し、不安定なテストの原因を特定して修正しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "claude-code-review",
+      "usage": "プルリクエストの自動レビューに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "prisma",
+      "usage": "ロジスティクスSaaSのデータベースを型付きで扱うために使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

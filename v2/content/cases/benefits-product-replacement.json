@@ -1,0 +1,117 @@
+{
+  "slug": "benefits-product-replacement",
+  "index": 11,
+  "title": "福利厚生プロダクト",
+  "industry": "SaaS",
+  "work": "リプレース",
+  "overview": "福利厚生プロダクトの変更に対応しやすくするため、バックエンド、フロントエンド、インフラを再構築する方針を定めました。",
+  "works": [
+    "ピボットで見つけた機会に合わせた変更が難しく、身重になっていたシステムについて、バックエンド、フロントエンド、インフラを作り直すことにしました。従来のプロダクト向けに最適化され、必要機能の8倍程度のサイズに膨らんでいたためです。",
+    "Kubernetesのメンテナンス労力と金銭的負荷を踏まえ、AWS Lambdaを使う構成にしました。",
+    "既存システムで使っていたFlutterから、チームメンバーのスキルセットと採用市場の調査結果を踏まえ、ReactNativeを使うことにしました。",
+    "新メンバーが早期に戦力となれるよう、オンボーディングプロセスを自動化しました。",
+    "一部のロールが既存の方法で採用しにくく、従来の方法に滞りが見え始めたため、まずアシスタントを採用してエンジニア採用体制を増強しました。",
+    "プロダクトのスケジュールがタイトなため、実装以外の時間を極限まで減らして対応しました。"
+  ],
+  "results": [
+    "3年弱のチームで累計30人以上が参画し、自ら辞めたメンバーは2人のみでした。",
+    "エンジニア採用体制の増強に取り組み、30人以上の候補者から4人の優秀な候補者との出会いがあり、メンバーの増強に成功しました。"
+  ],
+  "technologies": [
+    {
+      "slug": "go",
+      "usage": "福利厚生プロダクトのバックエンド処理を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openapi",
+      "usage": "福利厚生プロダクトのAPI仕様を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-lambda",
+      "usage": "福利厚生プロダクトのアプリケーションを実行する基盤に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "aurora",
+      "usage": "福利厚生プロダクトのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "福利厚生プロダクトのデータを保存・検索するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sst",
+      "usage": "福利厚生プロダクトのクラウドインフラを定義・配備するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "react",
+      "usage": "福利厚生プロダクトのWeb画面を構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "福利厚生プロダクトの画面や処理を型付きで記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jest",
+      "usage": "福利厚生プロダクトの自動テストに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shadcn",
+      "usage": "福利厚生プロダクトの画面部品を構築するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "福利厚生プロダクトのアプリケーションを責務ごとに分ける設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ddd",
+      "usage": "福利厚生プロダクトの業務領域を軸にした設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "福利厚生プロダクトのコード変更時にテストなどを実行するCIに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "福利厚生プロダクトの開発課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "福利厚生プロダクトの開発タスクを管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "福利厚生プロダクトの開発・実行環境をコンテナ化するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "flutter",
+      "usage": "再構築前の福利厚生プロダクトのアプリ開発に使われていました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "react-native",
+      "usage": "福利厚生プロダクトのアプリを再構築する技術として選定しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

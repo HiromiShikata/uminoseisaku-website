@@ -1,0 +1,107 @@
+{
+  "slug": "iot-demo-server-hardware",
+  "index": 37,
+  "title": "IoTデモ用サーバー・ハードウェア",
+  "industry": "IoT",
+  "work": "設計・開発",
+  "overview": "IoT製品のデモ用Webサーバーアプリケーションとハードウェア試作品を開発しました。",
+  "works": [
+    "IoT製品のデモ用システムを設計し、データベース、APIサーバー、管理画面を開発しました。",
+    "ハードウェア試作品を3Dプリンタ、切削、金属加工で開発しました。",
+    "サービス仕様を整理し、量産に向けた技術調査と仕様の優先順位の検討を行いました。検証用ハードウェアを設計・開発しました。",
+    "プロジェクト管理や資料管理など、開発体制を構築しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "IoTデモ用サーバーと管理画面の実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "IoTデモ用サーバーと管理画面の実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "IoTデモ用サーバーと管理画面の処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "arduino",
+      "usage": "IoTデモ用サーバーと管理画面のマイコンの制御に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "IoTデモ用サーバーと管理画面のサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "angularjs",
+      "usage": "デモ用管理画面のブラウザ側機能を実装しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sqlite",
+      "usage": "IoTデモ用サーバーと管理画面のアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "IoTデモ用サーバーと管理画面のアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "npm",
+      "usage": "IoTデモ用サーバーと管理画面のJavaScriptパッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bower",
+      "usage": "IoTデモ用サーバーと管理画面のブラウザ側パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "grunt",
+      "usage": "IoTデモ用サーバーと管理画面のフロントエンドのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sequelize",
+      "usage": "IoTデモ用サーバーと管理画面のデータベースの読み書きに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "IoTデモ用サーバーと管理画面のサーバー構成の管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "IoTデモ用サーバーと管理画面の開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "asana",
+      "usage": "IoTデモ用サーバーと管理画面の開発タスクの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "デモ用サーバーAPIの仕様を記述しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "3d-cad",
+      "usage": "IoTのデモ用ハードウェアの設計に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

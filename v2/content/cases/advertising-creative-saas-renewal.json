@@ -1,0 +1,120 @@
+{
+  "slug": "advertising-creative-saas-renewal",
+  "index": 32,
+  "title": "広告クリエイティブ制作SaaS刷新",
+  "industry": "広告",
+  "work": "システム刷新",
+  "overview": "広告クリエイティブ制作を支援する既存SaaSを刷新しました。一部機能を見直した別システムと本体システムを再構築しました。",
+  "works": [
+    "既存システムの刷新で、要件定義から言語選定、設計、開発、テストまで対応しました。",
+    "既存システムの一部は機能を見直して別システムとして構築し、既存システム本体も新たに再構築しました。片方のシステムは言語選定から行い、もう 1 つのシステムの開発にも対応しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "刷新するSaaSの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "刷新するSaaSの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "centos",
+      "usage": "刷新するSaaSの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "刷新するシステムの実装言語として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "elixir",
+      "usage": "刷新するシステムの実装言語として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "TypeScriptを動かすサーバーサイド実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "express",
+      "usage": "サーバーサイドの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "phoenix",
+      "usage": "サーバーサイドの開発に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "postgresql",
+      "usage": "刷新するシステムのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "刷新するシステムの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "API仕様の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ansible",
+      "usage": "刷新するシステムの構成管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "travis-ci",
+      "usage": "刷新するシステムの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "codacy",
+      "usage": "刷新するシステムのコード品質確認に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "刷新するシステムのコンテナ環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker-compose",
+      "usage": "刷新するシステムの開発環境を構成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-ec2",
+      "usage": "刷新するシステムのクラウド実行基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "codebeat",
+      "usage": "システム刷新時のコード品質確認に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "zenhub",
+      "usage": "システム刷新の作業を整理・管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mix",
+      "usage": "Elixirで作るシステムのビルドと依存パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

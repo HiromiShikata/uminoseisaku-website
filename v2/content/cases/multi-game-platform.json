@@ -1,0 +1,98 @@
+{
+  "slug": "multi-game-platform",
+  "index": 50,
+  "title": "ゲーム共通システム",
+  "industry": "エンターテインメント",
+  "work": "開発・運用",
+  "overview": "複数のゲームで共用するシステムを開発・運用しました。各ゲームとプラットフォームのAPIに連携します。",
+  "works": [
+    "複数のゲームで共用するシステムを開発・運用しました。認証などはプラットフォーム側で運用され、各ゲーム側が用意したAPIを利用する構成でした。",
+    "多数のAPIを使う構成で、パフォーマンス問題や大型ゲームのトラフィックによる小規模なリリース直後のゲームのAPIサーバー圧迫に対し、処理頻度を緩めて各サーバーへのアクセスが短時間に集中しないようにしました。キャッシュを許容するよう数値管理チームと調整しました。",
+    "各ゲームでサーバーの構築方法やフレームワークが異なるため、調査やソースの確認を行いました。",
+    "当時、APサーバーは約15台、DBサーバーは3台（マスター1台、スレーブ2台）でした。画面数は約20、テーブル数は約50でした。",
+    "6個のブラウザゲームをAndroidのWebViewアプリにしました。今後さらに増える見通しに対応するため、計測などゲーム個々の処理以外はすべてフレームワークに実装し、各ゲーム固有の処理を数個程度の薄いクラスにまとめました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "ゲーム共通システムの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "java",
+      "usage": "ゲーム共通システムのアプリケーションの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "ゲーム共通システムのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "css",
+      "usage": "ゲーム共通システムのブラウザ画面の見た目に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "ゲーム共通システムの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "shell",
+      "usage": "ゲーム共通システムの運用作業の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "spring",
+      "usage": "ゲーム共通システムのサーバー側アプリケーションの構築に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "ゲーム共通システムのアプリケーションのデータ保存に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "git",
+      "usage": "ゲーム共通システムのソースコードの変更管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "apache",
+      "usage": "ゲーム共通システムのWebサーバーに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "tomcat",
+      "usage": "ゲーム共通システムのWebアプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "memcached",
+      "usage": "多数のAPI連携で利用するデータのキャッシュに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "jenkins",
+      "usage": "ゲーム共通システムのビルドや静的解析の自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android",
+      "usage": "6つのブラウザゲームをAndroidのWebViewアプリにしました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "freemarker",
+      "usage": "共通システムの画面のHTMLを生成するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "webview",
+      "usage": "ブラウザゲーム6個をAndroidアプリにするために使い、計測などの共通の処理をまとめて実装しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

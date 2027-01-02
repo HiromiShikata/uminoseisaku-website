@@ -1,0 +1,79 @@
+{
+  "slug": "iot-call-device-android-app",
+  "index": 35,
+  "title": "通話デバイス連携アプリ",
+  "industry": "IoT",
+  "work": "機能追加・改修",
+  "overview": "Bluetooth ClassicとBLEで通話デバイスと連携するAndroidアプリを改修しました。",
+  "works": [
+    "Bluetooth ClassicとBLEを使用して通話デバイスと連携するアプリのデザインを更新し、機能を追加して不具合を修正しました。調査、開発、テストを行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "通話デバイス連携アプリの開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "通話デバイス連携アプリの開発環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "scala",
+      "usage": "通話デバイス連携アプリのAndroid側処理を実装しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "sbt",
+      "usage": "通話デバイス連携アプリのScalaプロジェクトのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "android",
+      "usage": "通話デバイスとのBluetooth Classic・BLE連携アプリを実装しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "通話デバイス連携アプリのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "deploygate",
+      "usage": "通話デバイス連携アプリの開発中アプリの配布に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "通話デバイス連携アプリの開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "clean-architecture",
+      "usage": "通話デバイス連携アプリの構成設計に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bluetooth-low-energy",
+      "usage": "Bluetooth Low Energyを使う通話デバイスと連携するAndroidアプリの更新・機能追加・不具合修正を行いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bluetooth-classic",
+      "usage": "通話デバイスとアプリの連携に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "beacon",
+      "usage": "通話デバイスと連携するAndroidアプリの開発で扱いました。",
+      "grounding": "summary"
+    }
+  ]
+}

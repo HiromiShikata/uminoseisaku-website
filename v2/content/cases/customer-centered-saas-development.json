@@ -1,0 +1,74 @@
+{
+  "slug": "customer-centered-saas-development",
+  "index": 9,
+  "title": "顧客課題を起点とするSaaS開発",
+  "industry": "SaaS",
+  "work": "開発体制の改善",
+  "overview": "営業支援SaaSの開発チームが顧客対応も担い、顧客価値を軸に課題を捉える体制を整えました。",
+  "works": [
+    "開発チームも顧客対応を行う体制を整え、顧客価値を中心とした課題に気づけるようにしました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "typescript",
+      "usage": "営業支援SaaSの画面や処理を型付きで記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "python",
+      "usage": "営業支援SaaSの処理を記述するプログラミング言語として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "営業支援SaaSのコード変更時にテストやビルドを行うCIに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "devin",
+      "usage": "営業支援SaaSの開発を支援するAIエージェントとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "cline",
+      "usage": "営業支援SaaSの開発を支援するAIエージェントとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-copilot",
+      "usage": "営業支援SaaSの開発を支援するAIエージェントとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "営業支援SaaSの開発タスクを管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "trunk-based-development",
+      "usage": "営業支援SaaSの変更を短いブランチで統合する開発運用に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-issues",
+      "usage": "営業支援SaaSの開発課題を管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "slack",
+      "usage": "営業支援SaaSの開発チーム内で情報を共有するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "go",
+      "usage": "営業支援SaaSのバックエンド処理を記述するプログラミング言語として使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "browser-use",
+      "usage": "営業支援SaaSのブラウザー操作を扱うために使いました。",
+      "grounding": "summary"
+    }
+  ]
+}

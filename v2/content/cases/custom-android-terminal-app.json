@@ -1,0 +1,52 @@
+{
+  "slug": "custom-android-terminal-app",
+  "index": 6,
+  "title": "カスタムAndroid端末エミュレータ",
+  "industry": "ソフトウェア",
+  "work": "機能追加・改修",
+  "overview": "Androidターミナルアプリをカスタマイズし、ビルドの自動化と端末UIの機能追加を行いました。",
+  "works": [
+    "OSSのAndroid端末エミュレータTermuxをフォークしてカスタムアプリHS Termuxを開発しました。AndroidアプリIDを変更して公式アプリとの共存インストールを可能にし、アプリ名を独自名称に変更してインストール障害を修正しました。",
+    "GitHub Actionsで全ブランチへのpush時にAPKを自動ビルドしてGitHub Artifactsへ保存し、PR説明文にダウンロードリンクを自動掲載するCI/CDパイプラインを構築しました。",
+    "ターミナルのセッション一覧の追加ボタンを押すと、URLと短い名前を入力するダイアログを表示するAndroidの画面をJavaで実装しました。",
+    "Android 15（API 35）で加わった、データ同期用のフォアグラウンドサービスは1日6時間までという実行制限に対応しました。サービスの種類を特殊用途に変更し、必要な宣言を追加しました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "android",
+      "usage": "アプリID、端末UI、前景サービスの設定と変更に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "java",
+      "usage": "URLとショートネームを入力するダイアログを実装しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-actions",
+      "usage": "全ブランチへのpush時にAPKをビルドし、成果物とリンクを扱いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "termux",
+      "usage": "カスタマイズ対象となるAndroidターミナルアプリとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ci-cd",
+      "usage": "APKの自動ビルドと保存、プルリクエストへのリンク掲載を構成しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "github-artifacts",
+      "usage": "自動でビルドしたアプリの保存に使い、プルリクエストからダウンロードできるようにしました。",
+      "grounding": "highlight"
+    }
+  ]
+}

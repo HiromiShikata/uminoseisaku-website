@@ -1,0 +1,116 @@
+{
+  "slug": "new-service-backend",
+  "index": 26,
+  "title": "新規サービス",
+  "industry": "IT",
+  "work": "新規構築",
+  "overview": "新規サービスのバックエンドを、技術選定から設計、実装、テスト、DevOpsまで一貫して開発しました。",
+  "works": [
+    "言語、フレームワーク、ミドルウェア、ライブラリ、ツールを含む技術選定から対応しました。バックエンドの設計、実装、テスト、コードレビュー、DevOpsを行いました。",
+    "インターフェースをRESTfulに設計し、アプリケーション内をClean Architectureで構成しました。開発フローにGitLab flow、DDD、TDDを採用しました。",
+    "1on1、KPT、勉強会開催などを通じてチームビルドと改善を進めました。オフショアチームに日次チェックインミーティング、設計共有、タスク調整などの対応を行いました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "新規サービスの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "ubuntu",
+      "usage": "新規サービスの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "alpine",
+      "usage": "新規サービスの実行環境を構成するOSとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typescript",
+      "usage": "バックエンドの処理を実装するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "バックエンドのJavaScript実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "koa",
+      "usage": "RESTful APIを含むバックエンドの実装に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "新規サービスのデータを保存するデータベースに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "redis",
+      "usage": "新規サービスのデータストアに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "新規サービスの継続的インテグレーションに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "docker",
+      "usage": "新規サービスの実行環境をコンテナ化するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "openapi",
+      "usage": "RESTful APIの仕様を記述するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-fargate",
+      "usage": "新規サービスのコンテナ実行基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "aws-elasticache",
+      "usage": "新規サービスのキャッシュ基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "rds",
+      "usage": "新規サービスのデータベース基盤に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github-projects",
+      "usage": "新規サービスの作業を整理・管理するために使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "typeorm",
+      "usage": "バックエンドからデータベースを扱うためのORMとして使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "devops",
+      "usage": "バックエンドの開発・テストと運用環境の整備に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "tdd",
+      "usage": "テストを先に書いてからバックエンドを開発しました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "gitlab-flow",
+      "usage": "開発の進め方に採用しました。",
+      "grounding": "highlight"
+    }
+  ]
+}

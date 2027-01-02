@@ -1,0 +1,82 @@
+{
+  "slug": "sensor-data-visualization",
+  "index": 38,
+  "title": "センサーデータ可視化サービス",
+  "industry": "IoT",
+  "work": "新規開発",
+  "overview": "センサー搭載ガジェットのデータを収集・保存し、可視化するサービスを開発しました。デモで機能を確認できるよう、認証などサービス固有ではない部分を省きました。",
+  "works": [
+    "ガジェットのセンサーデータを収集・保持して可視化するサービスを開発しました。営業向けのデモで機能を確認できるよう、認証などサービス固有ではない部分を省いて急ぎで構築しました。",
+    "データベースを設計し、APIサーバーを実装しました。公開されているガジェットのSDKをカスタマイズし、センサーデータをサーバーへ送信できるようにしました。",
+    "集計データを表示するニーズに対応し、運用負荷を抑えるサマリの方法とタイミングを設計しました。",
+    "API仕様を初期段階でSwaggerで提供し、クライアントとサーバーをAPIのみで疎結合にして並行開発できる構成にしました。"
+  ],
+  "results": [],
+  "technologies": [
+    {
+      "slug": "linux",
+      "usage": "センサーデータ可視化サービスの実行環境に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "javascript",
+      "usage": "センサーデータ可視化サービスの処理の記述に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "html",
+      "usage": "センサーデータ可視化サービスのブラウザ画面の構造に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "node-js",
+      "usage": "センサーデータ可視化サービスのサーバー側アプリケーションの実行に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "npm",
+      "usage": "センサーデータ可視化サービスのJavaScriptパッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "bower",
+      "usage": "センサーデータ可視化サービスのブラウザ側パッケージの管理に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "grunt",
+      "usage": "センサーデータ可視化サービスのフロントエンドのビルドに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "mysql",
+      "usage": "センサーデータ可視化サービスのアプリケーションのデータ保存に使いました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "sequelize",
+      "usage": "センサーデータ可視化サービスのデータベースの読み書きに使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "circleci",
+      "usage": "センサーデータ可視化サービスのビルドとテストの自動化に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "swagger",
+      "usage": "センサーデータ送信・集計APIの仕様を記述して早期共有しました。",
+      "grounding": "highlight"
+    },
+    {
+      "slug": "slack",
+      "usage": "センサーデータ可視化サービスの開発チームの連絡に使いました。",
+      "grounding": "summary"
+    },
+    {
+      "slug": "github",
+      "usage": "ソースコードの管理に使いました。",
+      "grounding": "summary"
+    }
+  ]
+}
