@@ -41,6 +41,8 @@ jobs:
   vitest:
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    env:
+      UMINO_AI_AGENT_FAILURES_REPORT_ENABLED: "true"
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -109,6 +111,8 @@ jobs:
   layout-e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    env:
+      UMINO_AI_AGENT_FAILURES_REPORT_ENABLED: "true"
     strategy:
       fail-fast: false
       matrix:
@@ -160,6 +164,20 @@ jobs:
         env:
           E2E_TOP_PAGE_CASES_FLAG_OFF: '1'
         run: npx playwright test e2e/top-page-development-cases-off.spec.ts
+
+      - name: Build the site with the AI agent failures report flag OFF
+        if: matrix.shard == 1
+        working-directory: v2
+        env:
+          UMINO_AI_AGENT_FAILURES_REPORT_ENABLED: '0'
+        run: npm run build
+
+      - name: Run the flag-OFF AI agent failures report e2e test
+        if: matrix.shard == 1
+        working-directory: v2
+        env:
+          E2E_AI_AGENT_FAILURES_REPORT_FLAG_OFF: '1'
+        run: npx playwright test e2e/ai-agent-failures-report-off.spec.ts
 
   articles-flag-on:
     runs-on: ubuntu-latest
