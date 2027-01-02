@@ -1,3 +1,4 @@
+import { readPageContext } from "./page-context.js";
 export const GA4_MEASUREMENT_ID = "G-PJBZK43MYZ";
 export const GTAG_SCRIPT_URL = "https://www.googletagmanager.com/gtag/js";
 export const CONTACT_EVENT_NAME = "inquiry_contact_click";
@@ -37,10 +38,19 @@ export function trackFormSubmit(win, formName) {
   trackGa4Event(win, FORM_EVENT_NAME, { form_name: formName });
 }
 
+export function pageContextParams(doc) {
+  const context = readPageContext(doc);
+  return Object.fromEntries(
+    Object.entries(context).filter(([, value]) => value !== null),
+  );
+}
+
 export function startGa4(doc, win) {
   if (!hasGa4Config(win)) {
     ensureGtag(win);
     win.gtag("js", new Date());
+    const pageContext = pageContextParams(doc);
+    if (Object.keys(pageContext).length > 0) win.gtag("set", pageContext);
     win.gtag("config", GA4_MEASUREMENT_ID);
     if (!Array.from(doc.scripts).some((script) => script.src.startsWith(GTAG_SCRIPT_URL))) {
       const script = doc.createElement("script");

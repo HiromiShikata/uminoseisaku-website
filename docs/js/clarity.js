@@ -1,3 +1,5 @@
+import { pageContextParams } from "./ga4.js";
+
 export const CLARITY_PROJECT_ID = "zzocpq5hlv";
 
 export function startClarity(doc, win = globalThis) {
@@ -9,6 +11,10 @@ export function startClarity(doc, win = globalThis) {
     win.clarity = function clarityQueue() {
       (win.clarity.q = win.clarity.q || []).push(arguments);
     };
+  }
+
+  for (const [key, value] of Object.entries(pageContextParams(doc))) {
+    win.clarity("set", key, value);
   }
 
   const script = doc.createElement("script");
