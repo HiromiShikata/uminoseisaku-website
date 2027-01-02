@@ -48,6 +48,7 @@ export type ElementTextSource = {
   text: string;
   owner: HtmlElement;
   runNodes: HtmlChildNode[];
+  runCount: number;
   inlineElements: HtmlElement[];
 };
 
@@ -135,6 +136,7 @@ function elementTextSource(owner: HtmlElement): ElementTextSource | null {
     text: renderedRuns.join(" "),
     owner,
     runNodes: keptRuns.flat(),
+    runCount: keptRuns.length,
     inlineElements,
   };
 }

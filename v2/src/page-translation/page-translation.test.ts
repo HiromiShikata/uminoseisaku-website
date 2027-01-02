@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildAlternateLinks,
+  extractSourceTexts,
   localizeJapanesePage,
   translateJapanesePage,
   type PageLanguage,
@@ -223,7 +224,7 @@ describe("translateJapanesePage", () => {
 });
 
 describe("localizeJapanesePage", () => {
-  it("adds alternates and the switcher, and keeps the rest of the page byte-equal", () => {
+  it("adds alternates and the switcher, and keeps the rest of the page content", () => {
     const out = localizeJapanesePage({
       html: PAGE,
       siteOrigin: SITE,
@@ -279,5 +280,93 @@ describe("buildAlternateLinks", () => {
         versions: [JA],
       }),
     ).toThrow("The English version is required for x-default.");
+  });
+});
+
+describe("translateJapanesePage edge cases", () => {
+  const JA_VERSION: PageLanguage = {
+    code: "ja",
+    htmlLang: "ja",
+    hreflang: "ja",
+    urlPrefix: null,
+    ogLocale: "ja_JP",
+  };
+  const EN_VERSION: PageLanguage = {
+    code: "en",
+    htmlLang: "en",
+    hreflang: "en",
+    urlPrefix: "/en",
+    ogLocale: "en_US",
+  };
+  const input = (
+    html: string,
+    dictionary: TranslationEntry[],
+    language: PageLanguage = EN_VERSION,
+  ) => ({
+    html,
+    siteOrigin: SITE,
+    japanesePath: "/about.html",
+    language,
+    dictionary,
+    translatedPaths: TRANSLATED_PATHS,
+    versions: [JA_VERSION, EN_VERSION],
+    switcherMarkup: SWITCHER,
+  });
+
+  it("reports a source split by a block child as missing instead of moving text", () => {
+    const result = translateJapanesePage(
+      input(
+        '<html lang="ja"><head></head><body><div>前<p>中</p>後</div></body></html>',
+        [
+          { sourceText: "前 後", translation: "Before After" },
+          { sourceText: "中", translation: "Middle" },
+        ],
+      ),
+    );
+    expect(result).toEqual({
+      outcome: "incomplete",
+      missingSourceTexts: ["前 後"],
+    });
+  });
+
+  it("reports an invalid JSON-LD script with Japanese as missing when it has no translation", () => {
+    const result = translateJapanesePage(
+      input(
+        '<html lang="ja"><head><script type="application/ld+json">{"name":"会社"</script></head><body></body></html>',
+        [],
+      ),
+    );
+    expect(result).toEqual({
+      outcome: "incomplete",
+      missingSourceTexts: ['{"name":"会社"'],
+    });
+  });
+
+  it("refuses to build a translated page for a language without a URL prefix", () => {
+    expect(() =>
+      translateJapanesePage(
+        input('<html lang="ja"><head></head><body></body></html>', [], {
+          ...EN_VERSION,
+          urlPrefix: null,
+        }),
+      ),
+    ).toThrow("A translated page needs a URL prefix for its language.");
+  });
+});
+
+describe("extractSourceTexts for JSON-LD", () => {
+  it.each([
+    {
+      name: "keeps an invalid JSON-LD script that contains Japanese as one source",
+      html: '<head><script type="application/ld+json">{"name":"会社"</script></head>',
+      expected: ['{"name":"会社"'],
+    },
+    {
+      name: "drops an invalid JSON-LD script without Japanese",
+      html: '<head><script type="application/ld+json">{"name":"x"</script></head>',
+      expected: [],
+    },
+  ])("$name", ({ html, expected }) => {
+    expect(extractSourceTexts(html)).toEqual(expected);
   });
 });

@@ -349,6 +349,10 @@ export function translateJapanesePage(input: TranslatePageInput): PageResult {
       );
       continue;
     }
+    if (source.runCount > 1) {
+      missing.add(source.text);
+      continue;
+    }
     const nodes = buildInlineNodes(translation, source.inlineElements);
     if (nodes === null) {
       missing.add(source.text);
