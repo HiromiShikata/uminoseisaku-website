@@ -43,7 +43,7 @@ export const BookingAppStory: StoryObj = {
       benefitRemainingSeconds={600}
       slotStartsIso={[]}
       aiInterviewEnabled
-      aiSlotStartsIso={[]}
+      aiSlotStartsIso={["2027-01-22T03:00:00Z", "2027-01-22T12:00:00Z"]}
       interviewKind="ai"
       onInterviewKindChange={noop}
       selectedDay={0}
@@ -73,7 +73,7 @@ export const BookingAppAiDisabledStory: StoryObj = {
       selectedStartsAt={null}
       benefitStatus="open"
       benefitRemainingSeconds={600}
-      slotStartsIso={[]}
+      slotStartsIso={["2027-01-22T01:00:00Z", "2027-01-22T08:00:00Z"]}
       aiInterviewEnabled={false}
       aiSlotStartsIso={[]}
       interviewKind="human"
