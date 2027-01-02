@@ -540,7 +540,7 @@ test.describe("site rendering", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("support renders the requested markdown and preserves the payment id", async ({
+  test("support renders the requested markdown and keeps an issued payment id", async ({
     page,
   }) => {
     const markdownUrl = "https://uminoseisaku.com/md/support-test.md";
@@ -563,10 +563,28 @@ test.describe("site rendering", () => {
     page.on("request", (request) => {
       if (request.url().includes("/md/")) markdownRequests.push(request.url());
     });
-    await page.goto("/support.html?item=support-test&pbid=payment-id");
+    await page.goto("/support.html?item=support-test&pbid=LV4Z3YUQNWV6G");
     expect(markdownRequests).toEqual([markdownUrl]);
     await expect(page.locator("#md")).toContainText("Stub support heading");
-    await expect(page.locator("#pbid")).toHaveValue("payment-id");
+    await expect(page.locator("#pbid")).toHaveValue("LV4Z3YUQNWV6G");
+  });
+
+  test("support keeps the payment id of the gmail label plan from the URL", async ({
+    page,
+  }) => {
+    await page.goto("/support.html?pbid=SKQRC2KDE3VQC");
+    await expect(page.locator("#pbid")).toHaveValue("SKQRC2KDE3VQC");
+  });
+
+  test("support ignores a payment id that the company did not issue", async ({
+    page,
+  }) => {
+    await page.goto("/support.html?pbid=payment-id");
+    await expect(page.locator("#pbid")).toHaveValue("HZH5GJDQSMAD6");
+    await page.goto("/support.html");
+    await expect(page.locator("#pbid")).toHaveValue("HZH5GJDQSMAD6");
+    await page.goto("/support.html?item=support-test&pbid=attacker-button");
+    await expect(page.locator("#pbid")).toHaveValue("HZH5GJDQSMAD6");
   });
 
   test("index hero has the pre-migration consultation link", async ({
