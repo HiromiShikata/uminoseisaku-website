@@ -41,6 +41,25 @@ for (const width of [375, 1440]) {
       await expect(page.locator(".legal-links a")).toHaveCount(3);
     });
 
+    test("sends a cta_click GA4 event when the apply button is clicked", async ({
+      page,
+    }) => {
+      await page.goto("/umino-reply/");
+      await page.evaluate(() =>
+        document.addEventListener("click", (event) => event.preventDefault(), {
+          capture: true,
+        }),
+      );
+      await page.locator('a[data-cta-id="umino-reply-apply"]').click();
+      const ctaEvents = await page.evaluate(() =>
+        (window.dataLayer || [])
+          .map((entry) => Array.from(entry))
+          .filter((entry) => entry[0] === "event" && entry[1] === "cta_click")
+          .map((entry) => entry[2].cta_id),
+      );
+      expect(ctaEvents).toContain("umino-reply-apply");
+    });
+
     test("has no horizontal overflow", async ({ page }) => {
       await page.goto("/umino-reply/");
       const overflow = await page.evaluate(
