@@ -308,6 +308,9 @@ th[colspan] {
 .identity-lines > .resume-field {
   flex: 1;
 }
+.identity-lines > .resume-field:last-child {
+  border-bottom: 0;
+}
 .resume-field {
   display: flex;
   align-items: center;
@@ -319,6 +322,7 @@ th[colspan] {
 .resume-field span {
   display: inline-block;
   width: 4.5em;
+  margin-right: 16px;
   font-size: 12px;
 }
 .resume-field p {
@@ -481,6 +485,9 @@ th[colspan] {
     border-top: 1px solid #111;
     padding: 10px 0;
   }
+  .duties-section tr:first-child {
+    border-top: 0;
+  }
   .duties-section th,
   .duties-section td {
     width: auto !important;
@@ -598,5 +605,8 @@ th[colspan] {
   .resume-actions nav {
     gap: 12px;
     font-size: 13px;
+  }
+  .resume-field span {
+    margin-right: 8px;
   }
 }
