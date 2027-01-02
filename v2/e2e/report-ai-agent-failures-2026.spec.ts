@@ -61,25 +61,22 @@ const expectNoConsoleErrors = (page: Page) => {
   return errors;
 };
 const stubAnalyticsRequests = async (page: Page) => {
-  await page.route(
-    /^https:\/\/(www\.googletagmanager\.com|www\.google-analytics\.com|[^/]*clarity\.ms)\//,
-    async (route) => {
-      if (
-        route
-          .request()
-          .url()
-          .startsWith("https://www.googletagmanager.com/gtag/js")
-      ) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript",
-          body: "window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };",
-        });
-        return;
-      }
-      await route.fulfill({ status: 204, body: "" });
-    },
-  );
+  await page.route(/^https:\/\//, async (route) => {
+    if (
+      route
+        .request()
+        .url()
+        .startsWith("https://www.googletagmanager.com/gtag/js")
+    ) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: "window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };",
+      });
+      return;
+    }
+    await route.fulfill({ status: 204, body: "" });
+  });
 };
 const openReport = async (page: Page, width: number) => {
   await stubAnalyticsRequests(page);
