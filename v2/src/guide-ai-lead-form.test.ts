@@ -140,6 +140,58 @@ describe("AI guide lead form", () => {
       "pain",
     );
   });
+
+  it("returns the bookingToken from an accepted lead response", async () => {
+    const token = "token-from-relay-0123456789abcdef";
+    const result = await postLead(
+      buildLeadFields(lead, pageUrl, "", sessionId),
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ result: "ok", bookingToken: token }), {
+            status: 200,
+          }),
+        ) as typeof fetch,
+    );
+    expect(result).toBe(token);
+  });
+
+  it("stores the bookingToken with the session and null when the relay gives none", async () => {
+    const withToken = { setItem: vi.fn() };
+    const handlerFor = (
+      storage: { setItem: ReturnType<typeof vi.fn> },
+      body: unknown,
+    ) =>
+      createSubmitHandler({
+        form: formFrom(lead),
+        errorElement: document.createElement("p"),
+        button: document.createElement("button"),
+        fetchImpl: vi
+          .fn()
+          .mockResolvedValue(
+            new Response(JSON.stringify(body), { status: 200 }),
+          ),
+        storage,
+        cryptoImpl: { randomUUID: () => sessionId },
+        location: {
+          origin: "https://uminoseisaku.com",
+          pathname: "/guide/ai/",
+          search: "",
+          assign: vi.fn(),
+        },
+      });
+    await handlerFor(withToken, { result: "ok", bookingToken: "token-abc" })({
+      preventDefault() {},
+    });
+    expect(JSON.parse(withToken.setItem.mock.calls[0][1])).toEqual(
+      expect.objectContaining({ bookingToken: "token-abc" }),
+    );
+    const repeated = { setItem: vi.fn() };
+    await handlerFor(repeated, { result: "ok" })({ preventDefault() {} });
+    expect(JSON.parse(repeated.setItem.mock.calls[0][1])).toEqual(
+      expect.objectContaining({ bookingToken: null }),
+    );
+  });
 });
 
 describe("AI guide lead page document", () => {

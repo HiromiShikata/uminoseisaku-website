@@ -82,6 +82,9 @@ export async function readRelayOutcome(r) {
   const o = await r.json();
   if (!o || o.result !== "ok")
     throw Error(`form submission was not accepted: ${String(o?.reason)}`);
+  return typeof o.bookingToken === "string" && o.bookingToken
+    ? o.bookingToken
+    : null;
 }
 export function postLead(fields, fetchImpl) {
   const c = new AbortController(),
@@ -163,8 +166,9 @@ export function createSubmitHandler({
       return;
     }
     button.disabled = true;
+    let bookingToken;
     try {
-      await postLead(fields, fetchImpl);
+      bookingToken = await postLead(fields, fetchImpl);
     } catch (e) {
       button.disabled = false;
       showLeadSendFailure(errorElement, data);
@@ -176,6 +180,7 @@ export function createSubmitHandler({
           ...data,
           sessionId,
           utm: parseUtm(location.search),
+          bookingToken: bookingToken ?? null,
         });
     } catch (e) {
       console.error(e);

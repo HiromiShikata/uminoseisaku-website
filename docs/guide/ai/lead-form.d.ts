@@ -29,7 +29,7 @@ export declare function buildLeadFields(
 export declare function postLead(
   fields: Record<string, string>,
   fetchImpl: typeof fetch,
-): Promise<void>;
+): Promise<string | null>;
 export declare function prefetchConsultationSlots(
   fetchImpl: typeof fetch,
   storage: { setItem(key: string, value: string): void },

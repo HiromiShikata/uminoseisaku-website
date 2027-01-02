@@ -66,6 +66,7 @@ export function postConsultationBooking({ fetchImpl, session }, slot) {
       company: session.company,
       name: session.name,
       email: session.email,
+      bookingToken: session.bookingToken,
     }),
   }).then(async (response) => ({
     status: response.status,
@@ -386,7 +387,7 @@ export function initThanksPage({
     schedule,
   });
   const root = document.querySelector("main") || document.body;
-  if (!session) {
+  if (!session?.bookingToken) {
     appendFallback(root, DIRECT_VISIT_MESSAGE);
     return;
   }

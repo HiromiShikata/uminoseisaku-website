@@ -15,6 +15,7 @@ declare module "../../docs/guide/ai/thanks.js" {
       company: string;
       name: string;
       email: string;
+      bookingToken: string;
     };
   }): (slot: { start: string; end: string }) => Promise<unknown>;
 }
@@ -24,6 +25,7 @@ const session = {
   company: "テスト株式会社",
   name: "山田太郎",
   email: "taro@example.com",
+  bookingToken: "booking-token-for-test",
 };
 const slots = [
   { start: "2027-01-05T04:00:00.000Z", end: "2027-01-05T04:30:00.000Z" },
@@ -93,9 +95,35 @@ describe("AI guide thank-you booking", () => {
           company: session.company,
           name: session.name,
           email: session.email,
+          bookingToken: session.bookingToken,
         }),
       }),
     );
+  });
+
+  it("sends no booking request and shows the booking link when the application has no booking token", async () => {
+    const root = buildDom();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(response({ status: 200, slots }));
+    const { bookingToken: _omitted, ...withoutToken } = session;
+    initThanksPage({
+      document,
+      storage: {
+        getItem: vi.fn().mockReturnValue(JSON.stringify(withoutToken)),
+        setItem: vi.fn(),
+      },
+      fetchImpl: fetchMock,
+      clock: () => new Date("2027-01-01T00:00:00Z"),
+      search: "",
+      pageUrl: "https://uminoseisaku.com/guide/ai/thanks.html",
+      schedule: () => 0,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(root.querySelector("a")?.getAttribute("href")).toBe(
+      "https://calendar.app.google/ToZgJyJXy7GNN57M6",
+    );
+    expect(root.querySelectorAll("button.slot-button")).toHaveLength(0);
   });
 
   it.each([
