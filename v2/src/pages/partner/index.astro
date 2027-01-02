@@ -19,25 +19,26 @@ import "../../styles/document-page.css";
     <link href="style.css" rel="stylesheet" type="text/css" />
     <link rel="shortcut icon" href="../../favicon.ico" />
   </Fragment>
-  <main class="pr-container">
+  <main>
     <section class="pr-hero">
       <h1>紹介パートナー・代理店の募集</h1>
       <p>
         システム開発、セキュリティ改善、AI 導入のご相談をお持ちのお客様を、海野制作株式会社にご紹介ください。ご契約に至った場合、成約金額の25%を紹介料としてお支払いします。
       </p>
       <ul class="pr-hero-points">
-        <li>紹介料: 成約金額（税別）の25%</li>
-        <li>登録料・月会費・ノルマ: なし</li>
-        <li>お願いすること: お客様のご紹介</li>
-        <li>募集の対象: 法人、個人事業主</li>
+        <li><span class="pr-label">紹介料</span><span class="pr-text">成約金額（税別）の25%</span></li>
+        <li><span class="pr-label">登録料・月会費・ノルマ</span><span class="pr-text">なし</span></li>
+        <li><span class="pr-label">お願いすること</span><span class="pr-text">お客様のご紹介</span></li>
+        <li><span class="pr-label">募集の対象</span><span class="pr-text">法人、個人事業主</span></li>
       </ul>
     </section>
+    <div class="pr-container">
     <section class="pr-section">
       <h2>対象のご相談</h2>
       <ul>
-        <li>システム開発: Webサービス、アプリ、生成AIを使ったシステムの開発。税別300万円以上のご契約が対象です。</li>
-        <li>セキュリティ改善: Webサービスやアプリの脆弱性の診断と修正、セキュリティの顧問契約。</li>
-        <li>AI 導入: 業務への AI 導入の顧問契約。</li>
+        <li><span class="pr-label">システム開発</span><span class="pr-text">Webサービス、アプリ、生成AIを使ったシステムの開発。税別300万円以上のご契約が対象です。</span></li>
+        <li><span class="pr-label">セキュリティ改善</span><span class="pr-text">Webサービスやアプリの脆弱性の診断と修正、セキュリティの顧問契約。</span></li>
+        <li><span class="pr-label">AI 導入</span><span class="pr-text">業務への AI 導入の顧問契約。</span></li>
       </ul>
     </section>
     <section class="pr-section">
@@ -51,16 +52,16 @@ import "../../styles/document-page.css";
         </thead>
         <tbody>
           <tr>
-            <td data-label="成約金額（万円、税別）">300</td>
-            <td data-label="紹介料（万円）">75</td>
+            <td>300</td>
+            <td>75</td>
           </tr>
           <tr>
-            <td data-label="成約金額（万円、税別）">500</td>
-            <td data-label="紹介料（万円）">125</td>
+            <td>500</td>
+            <td>125</td>
           </tr>
           <tr>
-            <td data-label="成約金額（万円、税別）">1,000</td>
-            <td data-label="紹介料（万円）">250</td>
+            <td>1,000</td>
+            <td>250</td>
           </tr>
         </tbody>
       </table>
@@ -70,46 +71,41 @@ import "../../styles/document-page.css";
     </section>
     <section class="pr-section">
       <h2>役割分担</h2>
-      <table class="pr-table pr-roles-table">
-        <thead>
-          <tr>
-            <th>紹介パートナー</th>
-            <th>海野制作株式会社</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td data-label="紹介パートナー">お客様の同意を得る</td>
-            <td data-label="海野制作株式会社">商談とお見積もり</td>
-          </tr>
-          <tr>
-            <td data-label="紹介パートナー">会社名、ご担当者の連絡先、ご相談の概要をメールで知らせる</td>
-            <td data-label="海野制作株式会社">お客様とのご契約</td>
-          </tr>
-          <tr>
-            <td data-label="紹介パートナー"></td>
-            <td data-label="海野制作株式会社">開発、納品、納品後の対応</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="pr-roles">
+        <div class="pr-role">
+          <h3>紹介パートナー</h3>
+          <ul>
+            <li>お客様の同意を得る</li>
+            <li>会社名、ご担当者の連絡先、ご相談の概要をメールで知らせる</li>
+          </ul>
+        </div>
+        <div class="pr-role">
+          <h3>海野制作株式会社</h3>
+          <ul>
+            <li>商談とお見積もり</li>
+            <li>お客様とのご契約</li>
+            <li>開発、納品、納品後の対応</li>
+          </ul>
+        </div>
+      </div>
     </section>
     <section class="pr-section">
       <h2>お申し込みからお支払いまで</h2>
       <ol>
-        <li>お申し込み: このページのフォームからお送りください。</li>
-        <li>契約: 紹介に関する業務提携契約書を、電子契約サービスのベクターサインで結びます。アカウントの登録と費用は不要です。</li>
-        <li>ご紹介: お客様の同意を得て、メールでお知らせください。対象になるかをお返事します。</li>
-        <li>商談とご契約: 当社がお客様とお話しし、ご契約まで進めます。</li>
-        <li>紹介料のお支払い: お客様との契約書を交わした月の月末で締め、翌月末にお支払いします。</li>
+        <li><span class="pr-label">お申し込み</span><span class="pr-text">このページのフォームからお送りください。</span></li>
+        <li><span class="pr-label">契約</span><span class="pr-text">紹介に関する業務提携契約書を、電子契約サービスのベクターサインで結びます。アカウントの登録と費用は不要です。</span></li>
+        <li><span class="pr-label">ご紹介</span><span class="pr-text">お客様の同意を得て、メールでお知らせください。対象になるかをお返事します。</span></li>
+        <li><span class="pr-label">商談とご契約</span><span class="pr-text">当社がお客様とお話しし、ご契約まで進めます。</span></li>
+        <li><span class="pr-label">紹介料のお支払い</span><span class="pr-text">お客様との契約書を交わした月の月末で締め、翌月末にお支払いします。</span></li>
       </ol>
     </section>
     <section class="pr-section">
       <h2>条件</h2>
       <ul>
-        <li>対象のご契約: ご紹介から3か月以内に結んだご契約</li>
-        <li>対象外のご紹介: 当社と既にお取引、商談、お問い合わせのあるお客様と、ほかの方から先にご紹介いただいたお客様</li>
-        <li>お客様へのご返金があったとき: 当社の返金保証でお客様に代金をお返しした場合も、紹介料をお返しいただく必要はありません。</li>
-        <li>その他の条件: お客様から代金のお支払いがない場合の紹介料の扱いなどは、紹介の前に結ぶ契約書で定めます。</li>
+        <li><span class="pr-label">対象のご契約</span><span class="pr-text">ご紹介から3か月以内に結んだご契約</span></li>
+        <li><span class="pr-label">対象外のご紹介</span><span class="pr-text">当社と既にお取引、商談、お問い合わせのあるお客様と、ほかの方から先にご紹介いただいたお客様</span></li>
+        <li><span class="pr-label">お客様へのご返金があったとき</span><span class="pr-text">当社の返金保証でお客様に代金をお返しした場合も、紹介料をお返しいただく必要はありません。</span></li>
+        <li><span class="pr-label">その他の条件</span><span class="pr-text">お客様から代金のお支払いがない場合の紹介料の扱いなどは、紹介の前に結ぶ契約書で定めます。</span></li>
       </ul>
     </section>
     <section class="pr-section">
@@ -171,6 +167,7 @@ import "../../styles/document-page.css";
         </p>
       </form>
     </section>
+    </div>
   </main>
   <script is:inline type="module" src="inquiry-form.js"></script>
 </BaseLayout>

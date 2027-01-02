@@ -25,8 +25,7 @@
 .pr-hero {
   background: var(--color-ink-900);
   color: var(--color-white);
-  margin: 0 -20px;
-  padding: 56px 28px;
+  padding: 56px max(28px, calc((100vw - 824px) / 2));
 }
 .pr-hero h1 {
   font-size: 30px;
@@ -38,23 +37,25 @@
   margin: 0 0 16px;
   color: var(--color-white);
 }
-.pr-hero a {
-  color: var(--color-white);
+.pr-hero-points,
+.pr-section ul,
+.pr-section ol {
+  margin-top: 0;
 }
-.pr-button {
-  display: inline-block;
-  background: var(--color-white);
-  color: var(--color-ink-900);
-  border: 0;
-  border-radius: 4px;
-  padding: 14px 28px;
-  font-size: 16px;
+.pr-hero-points li,
+.pr-section li {
+  margin-bottom: 12px;
+}
+.pr-label {
+  display: block;
   font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
 }
-.pr-hero a.pr-button {
-  color: var(--color-ink-900);
+.pr-text {
+  display: block;
+}
+.pr-hero-points .pr-label,
+.pr-hero-points .pr-text {
+  color: var(--color-white);
 }
 .pr-section {
   padding: 40px 0 0;
@@ -82,13 +83,39 @@
   background: var(--color-ink-900);
   color: var(--color-white);
 }
-.pr-pricing tbody tr:last-child th,
-.pr-pricing tbody tr:last-child td {
-  font-weight: 700;
-  background: var(--color-grey-50);
+.pr-fee-table th,
+.pr-fee-table td {
+  text-align: right;
 }
-.pr-section ol {
+.pr-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.pr-role {
+  border: 1px solid var(--color-grey-200);
+  padding: 20px;
+}
+.pr-role h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.pr-role ul {
+  margin: 0;
   padding-left: 1.5em;
+}
+.pr-role li {
+  margin-bottom: 8px;
+}
+.pr-faq dt {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.pr-faq dt:first-child {
+  margin-top: 0;
+}
+.pr-faq dd {
+  margin: 4px 0 0;
 }
 .pr-form {
   border: 1px solid var(--color-grey-200);
@@ -160,50 +187,18 @@
   color: var(--color-muted);
   font-weight: 600;
 }
-.pr-footer {
-  background: var(--color-grey-50);
-  text-align: center;
-  padding: 24px 16px;
-  font-size: 14px;
-}
-.pr-footer a {
-  margin: 0 10px;
-}
 @media (max-width: 600px) {
   .pr-hero {
-    margin: 0 -20px;
     padding: 40px 20px;
   }
   .pr-hero h1 {
     font-size: 24px;
   }
-  .pr-table,
-  .pr-table tbody,
-  .pr-table tr,
-  .pr-table td,
-  .pr-table th {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
+  .pr-roles {
+    grid-template-columns: 1fr;
   }
-  .pr-table thead {
-    display: none;
-  }
-  .pr-table tr {
-    border: 1px solid var(--color-grey-200);
-    margin-bottom: 12px;
-  }
-  .pr-table td,
-  .pr-table th {
-    border: 0;
-    padding: 8px 12px;
-  }
-  .pr-table td::before,
-  .pr-table th::before {
-    display: block;
-    font-weight: 600;
-  }
-  .pr-table td::before {
-    content: attr(data-label);
+  .pr-fee-table th,
+  .pr-fee-table td {
+    padding: 10px 8px;
   }
 }

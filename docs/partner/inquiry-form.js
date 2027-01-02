@@ -5,12 +5,12 @@ export const FORM_ID =
 export const RELAY_URL =
   "https://script.google.com/macros/s/AKfycbzrl9R462XH1-QRWkArmJ8YXPCNeqscDQF9_NBdRmA7CcRJO0qdcsUZPRdi5SIgdegC/exec?path=google-forms/submissions";
 export const ENTRY_IDS = {
-  company: "entry.PENDING_COMPANY",
-  name: "entry.PENDING_NAME",
-  email: "entry.PENDING_EMAIL",
-  phone: "entry.PENDING_PHONE",
-  detail: "entry.PENDING_DETAIL",
-  consent: "entry.PENDING_CONSENT",
+  company: "entry.1170325425",
+  name: "entry.940426816",
+  email: "entry.527380133",
+  phone: "entry.1524944636",
+  detail: "entry.2107954763",
+  consent: "entry.1351694189",
 };
 export const CONSENT_VALUE = "同意します";
 export const REQUEST_TIMEOUT_MS = 15000;
