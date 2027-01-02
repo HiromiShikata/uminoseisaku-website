@@ -216,14 +216,11 @@ test.describe("AI agent failures 2026 report page", () => {
     await openReport(page, 390);
     const monthChart = page.locator("[data-month-chart]");
     const summary = monthChart.locator("xpath=following-sibling::p[1]");
-    await expect(summary).toHaveText(expectedReport.lastQuarterSummary, {
-      exact: true,
-    });
+    await expect(summary).toHaveText(expectedReport.lastQuarterSummary);
     await expect(
       summary.locator("xpath=following-sibling::*[1]"),
     ).not.toHaveText(
       "そのうち、実際に起きた失敗か不具合を受けた修正が2,403件です。",
-      { exact: true },
     );
   });
 
@@ -264,11 +261,11 @@ test.describe("AI agent failures 2026 report page", () => {
       return [...document.querySelectorAll("hr, *")].filter((element) => {
         const isAfterContents = Boolean(
           contentsElement.compareDocumentPosition(element) &
-            Node.DOCUMENT_POSITION_FOLLOWING,
+          Node.DOCUMENT_POSITION_FOLLOWING,
         );
         const isBeforeHeading = Boolean(
           element.compareDocumentPosition(figuresHeading) &
-            Node.DOCUMENT_POSITION_FOLLOWING,
+          Node.DOCUMENT_POSITION_FOLLOWING,
         );
         if (!isAfterContents || !isBeforeHeading) return false;
         const style = getComputedStyle(element);
