@@ -3,70 +3,48 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import applicants from "../../data/ai-shain-applicants.json";
 import type { AiShainApplicant } from "../../types/ai-shain";
 import "../../styles/ai-shain.css";
+
 const people = applicants as AiShainApplicant[];
+const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 const humanMidpoint = (402011 + 462838) / 2;
 const aiMidpoint = (80000 + 95000) / 2;
 const aiBarPercent = (aiMidpoint / humanMidpoint) * 100;
-const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 ---
 
 <BaseLayout
-  title="AI社員の応募者一覧｜海野制作株式会社"
-  description="AI社員10人の履歴書と、任せられる仕事、料金をご紹介します。"
+  title="AI社員｜海野制作株式会社"
+  description="データ入力、経理、給与計算など10の職種の業務を、月額8万円からお引き受けするAI社員のサービスです。"
   ga4={true}
   bodyClass="ai-shain-page"
 >
-  <Fragment slot="head">
-    <meta property="og:title" content="AI社員の応募者一覧｜海野制作株式会社" />
-    <meta
-      property="og:description"
-      content="AI社員10人の履歴書と、任せられる仕事、料金をご紹介します。"
-    />
-    <meta
-      property="og:image"
-      content="https://uminoseisaku.com/ai-shain/ogp.jpg"
-    />
-    <meta property="og:type" content="website" />
-  </Fragment>
   <main class="ai-wrap">
     <section class="ai-hero" aria-labelledby="ai-title">
-      <div class="hero-copy">
-        <h1 id="ai-title">
-          社長、応募が
-          <br />
-          来ています。
-        </h1>
-        <p class="hero-lead">AI社員 10人。24時間、土日も働きます。</p>
-        <p class="hero-price">
-          月8万円から<span class="hero-tax">（税抜）</span>
+      <div>
+        <p class="hero-kicker">AI社員</p>
+        <h1 id="ai-title">社長、応募が来ています。</h1>
+        <p class="service-description">
+          データ入力、経理、給与計算など10の職種の業務を、月額8万円からお引き受けするAI社員のサービスです。
         </p>
-        <a class="ai-button" href="#applicants">
-          履歴書を見る
-        </a>
+        <p class="hero-lead">
+          10の職種の業務を、月額でお引き受けするAI社員のサービスです。
+        </p>
+        <p class="hero-price">月額8万円から（税抜）</p>
+        <div class="hero-actions">
+          <a class="ai-button" href="#applicants">
+            履歴書を見る（応募者の一覧へ）
+          </a>
+          <a class="ai-button secondary" href={reserveUrl}>
+            面接を予約する（予約ページへ）
+          </a>
+        </div>
       </div>
-      <a class="paper-stack" href="#applicants" aria-label="履歴書を見る">
-        {[
-          "data-entry",
-          "general-affairs",
-          "accounting",
-          "support",
-          "it-systems",
-        ]
-          .map((slug) => people.find((person) => person.slug === slug)!)
-          .map((person, index) => (
-            <img
-              src={`/ai-shain/${person.slug}.webp`}
-              alt=""
-              style={`--stack-index:${index}`}
-            />
-          ))}
-      </a>
     </section>
     <p class="fiction-note">
-      AI社員は架空のキャラクターです。実際の処理は、AIと人間のハイブリッドで行います。
+      AI社員は架空の人物です。実際の処理は、AIと人間のハイブリッドで行います。
     </p>
-    <section id="applicants" class="ai-section applicants-section">
-      <h2>応募者 10 人</h2>
+
+    <section id="applicants" class="ai-section">
+      <h2>応募者10人</h2>
       <div class="applicant-grid">
         {people.map((person) => (
           <a class="applicant-card" href={`/ai-shain/${person.slug}/`}>
@@ -78,25 +56,45 @@ const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
             <div class="card-details">
               <p class="role">{person.role}</p>
               <h3>{person.name}</h3>
-              <p class="catch">{person.catch}</p>
-              <p class="fee">
-                月{(person.monthlyFeeYen / 10000).toFixed(1).replace(".0", "")}
-                万円
-              </p>
+              <p>{person.specialty}</p>
+              <p class="fee">月{person.monthlyFeeYen / 10000}万円（税抜）</p>
             </div>
           </a>
         ))}
       </div>
     </section>
+
+    <section class="ai-section duties-section">
+      <h2>お引き受けする業務</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>職種</th>
+            <th>業務</th>
+            <th>貴社でご確認いただくこと</th>
+          </tr>
+        </thead>
+        <tbody>
+          {people.map((person) => (
+            <tr>
+              <th scope="row">{person.role}</th>
+              <td>{person.duties.map((duty) => duty.title).join("、")}</td>
+              <td>{person.humanCheck}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
     <section class="ai-section cost-section">
-      <h2>社員1人の、約5分の1</h2>
+      <h2>社員1人を雇用する費用の約5分の1</h2>
       <div
         class="cost-chart"
         role="img"
-        aria-label={`社員1人の会社の負担、月40万〜46万円。AI社員、月8万〜9.5万円。棒の長さの比は${aiBarPercent.toFixed(1)}パーセント。`}
+        aria-label="社員1人とAI社員の月額費用の比較"
       >
         <div class="cost-row">
-          <span>社員1人の会社の負担</span>
+          <span>社員1人</span>
           <strong>月40万〜46万円</strong>
           <div class="bar-track">
             <span class="bar human-bar"></span>
@@ -110,18 +108,19 @@ const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
           </div>
         </div>
       </div>
-      <p>席も交通費もいりません。</p>
+      <p>オフィスの席や交通費は不要です。</p>
       <p class="source-note">
-        社員は27歳、経験5年。給与、残業代、賞与、社会保険料、福利厚生、席、道具の合計。公的な統計と求人の賃金から当社が計算。棒は費用だけの比較で、仕事の量は比べていません。
+        社員は27歳、経験5年の場合です。給与、残業代、賞与、社会保険料、福利厚生、席、備品の合計を、公的な統計と求人の賃金から当社が計算しました。費用だけの比較で、仕事の量は比べていません。
       </p>
     </section>
+
     <section class="ai-section hours-section">
-      <h2>1件ずつ、休まず</h2>
+      <h2>24時間、土日祝も稼働</h2>
       <div class="hours-grid">
         <div class="hours-example">
           <h3>社員</h3>
-          <p>40時間</p>
-          <div class="hour-cells human-hours" aria-label="週40時間の勤務">
+          <p>週40時間</p>
+          <div class="hour-cells">
             {Array.from({ length: 168 }, (_, hour) => (
               <i
                 class:list={[
@@ -133,78 +132,95 @@ const reserveUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
                       hour % 24 < 17,
                   },
                 ]}
-              ></i>
+              />
             ))}
           </div>
         </div>
         <div class="hours-example">
           <h3>AI社員</h3>
-          <p>168時間</p>
-          <div class="hour-cells ai-hours" aria-label="週168時間稼働">
+          <p>週168時間</p>
+          <div class="hour-cells">
             {Array.from({ length: 168 }, () => (
-              <i class="hour-cell working"></i>
+              <i class="hour-cell working" />
             ))}
           </div>
         </div>
       </div>
-      <p>仕事を1件ずつ、順番に進めます。</p>
-      <p>判断が要るところは、人が確かめます。</p>
+      <p>業務は1件ずつ順番に進めます。判断が必要な点は、人が確認します。</p>
     </section>
+
     <section id="pricing" class="ai-section pricing-section">
       <h2>料金</h2>
-      <p class="limit-line">
-        AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3か月は半額。
-      </p>
-      <div class="pricing-table-wrap">
-        <table>
-          <thead>
+      <table>
+        <thead>
+          <tr>
+            <th>職種</th>
+            <th>月額（税抜）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {people.map((person) => (
             <tr>
-              <th>役割</th>
-              <th>
-                月額
-                <wbr />
-                <span class="tax-label">（税抜）</span>
+              <th scope="row">
+                <a href={`/ai-shain/${person.slug}/`}>{person.role}</a>
               </th>
-              <th>
-                ブースにご来場の方の
-                <wbr />
-                最初の<span class="pricing-period">3か月</span>
-                <wbr />
-                <span class="tax-label">（税抜）</span>
-              </th>
+              <td>{person.monthlyFeeYen.toLocaleString("ja-JP")}円</td>
             </tr>
-          </thead>
-          <tbody>
-            {people.map((person) => (
-              <tr>
-                <th scope="row">
-                  <a href={`/ai-shain/${person.slug}/`}>{person.role}</a>
-                </th>
-                <td>
-                  <strong>
-                    {person.monthlyFeeYen.toLocaleString("ja-JP")}円
-                  </strong>
-                </td>
-                <td>{(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul class="terms-list">
-        <li>終了は、前の月の末日までのご連絡で翌月から。</li>
-        <li>新しく始めるサービスです。お客様の事例は、これからです。</li>
-        <li>電話や商談など、人と話すことが中心の仕事はお受けしていません。</li>
-      </ul>
+          ))}
+        </tbody>
+      </table>
     </section>
+
+    <section class="ai-section flow-section">
+      <h2>ご利用の流れ</h2>
+      <ol>
+        <li>
+          <strong>面接</strong>
+          <span>
+            オンラインで30分。お任せいただく業務の内容を、当社の担当者が伺います。
+          </span>
+        </li>
+        <li>
+          <strong>業務と開始日の決定</strong>
+          <span>お任せいただく業務の範囲と、勤務開始日を決めます。</span>
+        </li>
+        <li>
+          <strong>勤務開始</strong>
+          <span>決めた日から業務を始めます。</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="ai-section faq-section">
+      <h2>よくある質問</h2>
+      <dl>
+        <div>
+          <dt>途中で解約できますか。</dt>
+          <dd>前月の末日までにご連絡いただければ、翌月から解約できます。</dd>
+        </div>
+        <div>
+          <dt>AIだけで業務を行うのですか。</dt>
+          <dd>実際の処理は、AIと人間のハイブリッドで行います。</dd>
+        </div>
+        <div>
+          <dt>電話や商談も任せられますか。</dt>
+          <dd>電話や商談など、会話が中心の業務はお引き受けしていません。</dd>
+        </div>
+        <div>
+          <dt>導入事例はありますか。</dt>
+          <dd>
+            新しいサービスのため、導入事例はまだありません。各職種の実技試験の結果を、履歴書に掲載しています。
+          </dd>
+        </div>
+      </dl>
+    </section>
+
     <section class="ai-cta">
-      <h2>まず、1人と面接しませんか。</h2>
+      <h2>面接のご予約</h2>
+      <p>オンラインで30分です。面接の後に契約の義務はありません。</p>
       <a class="ai-button" href={reserveUrl}>
         面接を予約する
       </a>
-      <p>
-        30分、オンライン。当社の担当がお話しします。お話だけで終わってもかまいません。働き始める日は、そこで決めます。
-      </p>
     </section>
   </main>
 </BaseLayout>

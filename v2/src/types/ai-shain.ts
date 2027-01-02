@@ -1,3 +1,13 @@
+export type AiShainHistory = {
+  date: string;
+  text: string;
+};
+
+export type AiShainDuty = {
+  title: string;
+  detail: string;
+};
+
 export type AiShainExam = {
   task: string;
   result: string;
@@ -7,25 +17,18 @@ export type AiShainExam = {
 
 export type AiShainApplicant = {
   slug: string;
-  role: string;
   name: string;
   kana: string;
-  gender: "F" | "M";
-  hairColor: string;
-  hairStyle: string;
-  glasses: string;
-  jacketColor: string;
-  innerColor: string;
+  role: string;
   monthlyFeeYen: number;
-  employeeCostYen: number;
-  catch: string;
+  specialty: string;
+  history: AiShainHistory[];
+  summary: string;
+  duties: AiShainDuty[];
+  strengths: string[];
+  pr: string;
   motivation: string;
-  message: string;
-  examComment: string;
-  skills: string[];
-  hobby: string;
-  weak: string;
+  interest: string;
   humanCheck: string;
-  wish: string;
-  exam: AiShainExam | null;
+  exam: AiShainExam;
 };
