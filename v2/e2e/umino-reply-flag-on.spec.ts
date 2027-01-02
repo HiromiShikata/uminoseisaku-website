@@ -51,12 +51,15 @@ for (const width of [375, 1440]) {
         }),
       );
       await page.locator('a[data-cta-id="umino-reply-apply"]').click();
-      const ctaEvents = await page.evaluate(() =>
-        (window.dataLayer || [])
+      const ctaEvents = await page.evaluate(() => {
+        const layer =
+          (window as unknown as { dataLayer?: ArrayLike<unknown>[] })
+            .dataLayer ?? [];
+        return layer
           .map((entry) => Array.from(entry))
           .filter((entry) => entry[0] === "event" && entry[1] === "cta_click")
-          .map((entry) => entry[2].cta_id),
-      );
+          .map((entry) => (entry[2] as { cta_id: string }).cta_id);
+      });
       expect(ctaEvents).toContain("umino-reply-apply");
     });
 
