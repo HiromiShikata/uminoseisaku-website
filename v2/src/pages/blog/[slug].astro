@@ -6,6 +6,9 @@ import { articleRoute, visibleArticles } from "../../article-collection";
 import { absoluteUrl } from "../../site-origin";
 import { articleJsonLd, breadcrumbJsonLd } from "../../social-head";
 import { formatArticleDate } from "../../article-schema";
+import { articleAuthorById, authorProfileHref } from "../../article-authors";
+import { AuthorByline } from "../../components/AuthorByline";
+import { ConsultationCallout } from "../../components/ConsultationCallout";
 import "../../styles/articles.css";
 
 export async function getStaticPaths() {
@@ -20,22 +23,50 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { Content } = await render(article);
 const url = absoluteUrl(articleRoute("blog", article.id));
+const author = articleAuthorById(article.data.author);
+const visibleBlogSlugs = visibleArticles(
+  await getCollection("blog"),
+  new Date(),
+  articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+).map((entry) => entry.id);
+const profileHref = author ? authorProfileHref(author, visibleBlogSlugs) : null;
+const pageTitle = author
+  ? `${article.data.title} | ${author.name} | 技術ブログ | 海野制作株式会社`
+  : `${article.data.title} | 技術ブログ | 海野制作株式会社`;
+const personJsonLd = author
+  ? {
+      name: author.name,
+      title: author.title,
+      profilePath: profileHref ?? undefined,
+    }
+  : undefined;
 ---
 
 <BaseLayout
-  title={`${article.data.title} | 技術ブログ | 海野制作株式会社`}
+  title={pageTitle}
   description={article.data.summary}
   ga4={true}
   ogType="article"
+  imagePath={article.data.image}
   jsonLd={[
-    articleJsonLd({ kind: "Article", headline: article.data.title, description: article.data.summary, url, publishDate: article.data.publishDate }),
+    articleJsonLd({ kind: "Article", headline: article.data.title, description: article.data.summary, url, publishDate: article.data.publishDate, imagePath: article.data.image, person: personJsonLd }),
     breadcrumbJsonLd([{ name: "ホーム", url: "/" }, { name: "技術ブログ", url: "/blog/" }, { name: article.data.title, url: articleRoute("blog", article.id) }]),
   ]}
 >
   <main class="article-detail-page">
     <article>
-      <header><h1>{article.data.title}</h1><time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate)}</time></header>
+      <header>
+        <h1>{article.data.title}</h1>
+        {author && <AuthorByline name={author.name} title={author.title} href={profileHref ?? undefined} />}
+        <time datetime={article.data.publishDate}>{formatArticleDate(article.data.publishDate)}</time>
+      </header>
+      {article.data.image && (
+        <figure class="article-image">
+          <img src={article.data.image} alt={article.data.imageAlt ?? ""} />
+        </figure>
+      )}
       <div data-article-body><Content /></div>
+      {author && <ConsultationCallout />}
       <nav class="article-navigation" aria-label="記事の導線">
         <a href="/blog/">技術ブログの一覧へ戻る</a>
       </nav>

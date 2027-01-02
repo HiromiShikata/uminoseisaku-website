@@ -47,6 +47,11 @@ Body text in Markdown.
 - Location: `v2/src/content/news/<slug>.md`
 - Output: `/news/<slug>/`, a row in `/news/` (kind: お知らせ), the sitemap, and the feed.
 - Fields: `title`, `summary`, `publishDate`.
+- Optional fields (blog only):
+  - `author`: an id registered in `v2/src/article-authors.ts`. An unregistered id fails the build. The author's name and title show under the title.
+  - `image`: a path under `/img/`, such as `/img/blog/<slug>.png`, whose file is in `docs/`. It shows before the body and sets `og:image`. The build fails when the file is missing.
+  - `imageAlt`: the alt text of `image`. It is required whenever `image` is set.
+- An article with `author` gets a consultation block after its body, with links to the advisory services section and to the 30-minute online consultation booking.
 - Sample file: use the press release sample above, with the same fields.
 
 ### Works

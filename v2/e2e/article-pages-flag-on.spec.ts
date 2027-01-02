@@ -146,3 +146,26 @@ test("renders public works and news articles without article layout overflow", a
     expect(layout.imageBlockGap).toBeGreaterThanOrEqual(8);
   }
 });
+
+test("sizes blog body h2 at 24px and h3 at 18px at phone and desktop widths", async ({
+  page,
+}) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/blog/fictional-author-blog/");
+    const headings = await page
+      .locator("[data-article-body] h2, [data-article-body] h3")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          tag: node.tagName,
+          fontSize: getComputedStyle(node).fontSize,
+        })),
+      );
+    expect(headings.map((heading) => heading.tag), `${width}px`).toEqual([
+      "H2",
+      "H3",
+    ]);
+    expect(headings[0].fontSize, `${width}px h2`).toBe("24px");
+    expect(headings[1].fontSize, `${width}px h3`).toBe("18px");
+  }
+});
