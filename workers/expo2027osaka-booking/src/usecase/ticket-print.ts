@@ -1,4 +1,5 @@
 import { issueTicketCode, maxTicketSerial } from "../domain/ticket-code.ts";
+import { recordTicketPrinted } from "./record-ticket-printed.ts";
 import { ticketValidSeconds, type TicketPrintJob } from "../domain/ticket-print-job.ts";
 import type { BookingDependencies } from "./booking-dependencies.ts";
 
@@ -38,14 +39,19 @@ export const fetchTicketPrintJob = async (deps: BookingDependencies, input: { jo
   return { kind: "issued", job, ticketCode, issuedAtEpochSeconds, serial };
 };
 
-export const confirmTicketPrintJob = async (deps: BookingDependencies, input: { jobToken: string; printResultCode: string }): Promise<{ kind: "recorded"; job: TicketPrintJob } | { kind: "not-found" }> => {
+export function confirmTicketPrintJob(deps: BookingDependencies, input: { jobToken: string; printResultCode: string; nowEpochMilliseconds: number }): Promise<{ kind: "recorded"; job: TicketPrintJob } | { kind: "not-found" }>;
+export function confirmTicketPrintJob(deps: BookingDependencies, input: { jobToken: string; printResultCode: string }): Promise<{ kind: "recorded"; job: TicketPrintJob } | { kind: "not-found" }>;
+export async function confirmTicketPrintJob(deps: BookingDependencies, input: { jobToken: string; printResultCode: string; nowEpochMilliseconds?: number }): Promise<{ kind: "recorded"; job: TicketPrintJob } | { kind: "not-found" }> {
   const current = deps.store.findTicketPrintJob(input.jobToken);
   if (current === null) return { kind: "not-found" };
   if (current.status === "printed" || current.status === "failed") return { kind: "recorded", job: current };
   const job = { ...current, status: input.printResultCode.startsWith("200") ? "printed" as const : "failed" as const, printResultCode: input.printResultCode };
   deps.store.updateTicketPrintJob(job);
+  if (job.status === "printed" && job.ticketCode !== null) {
+    await recordTicketPrinted(deps, { ticketText: job.ticketCode, printedAtEpochMilliseconds: input.nowEpochMilliseconds ?? deps.clock.nowEpochMilliseconds() });
+  }
   return { kind: "recorded", job };
-};
+}
 
 export const getTicketPrintStatus = async (deps: BookingDependencies, input: { nowEpochMilliseconds: number }): Promise<TicketPrintStatusView> => {
   const poll = deps.store.getPrinterPoll();

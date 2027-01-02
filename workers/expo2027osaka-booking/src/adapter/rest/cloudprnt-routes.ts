@@ -44,7 +44,7 @@ export async function handleCloudPrntRequest(request: Request, deps: BookingDepe
   if (request.method === "DELETE") {
     const token = url.searchParams.get("token");
     if (token === null || token.length === 0) return jsonResponse(400, { error: "invalid-input" });
-    const result = await confirmTicketPrintJob(deps, { jobToken: token, printResultCode: url.searchParams.get("code") ?? "" });
+    const result = await confirmTicketPrintJob(deps, { jobToken: token, printResultCode: url.searchParams.get("code") ?? "", nowEpochMilliseconds });
     return result.kind === "not-found" ? jsonResponse(404, { error: "not-found" }) : jsonResponse(200, { ok: true });
   }
   return jsonResponse(405, { error: "method-not-allowed" });
