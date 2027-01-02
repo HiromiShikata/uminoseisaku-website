@@ -85,6 +85,25 @@ const openReport = async (page: Page, width: number) => {
 };
 
 test.describe("AI agent failures 2026 report page", () => {
+  test("is reached by clicking the report link on the home page", async ({
+    page,
+  }) => {
+    await stubAnalyticsRequests(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page
+      .locator("#cases")
+      .getByRole("link", {
+        name: "AIエージェントの失敗事例と運用実績 2026年版",
+        exact: true,
+      })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${reportPath}$`));
+    await expect(
+      page.getByRole("heading", { level: 1, name: expectedReport.title }),
+    ).toBeVisible();
+  });
+
   test("serves corrected content, metadata, source date, and consultation link", async ({
     page,
   }) => {
@@ -116,7 +135,7 @@ test.describe("AI agent failures 2026 report page", () => {
     );
     await expect(
       page.getByText(
-        "開発で仕上げた変更の件数は、確認を終えて本体に取り込んだ変更（マージしたプルリクエスト）の数で、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。",
+        "開発で仕上げた変更の件数は、確認を終えて本体に取り込んだ変更（マージしたプルリクエスト）の数で、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。1日約70件は、2026年10月1日から12月30日までの約6,341件を91日で割った値です。導入前の1日約4〜5件は、集計した記録ではなく、当時の社内の認識による目安です。",
       ),
     ).toBeVisible();
     await expect(page.locator('meta[name="noindex"]')).toHaveCount(0);
