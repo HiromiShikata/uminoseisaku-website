@@ -176,12 +176,12 @@ describe("docs/index.html top page: approved mock content", () => {
     expect(document.body.textContent).toContain(sentence);
   });
 
-  it("shows three services and no individual price tables", () => {
+  it("shows four services and no individual price tables", () => {
     expect(
       Array.from(document.querySelectorAll("#services .service-grid h3")).map(
         (heading) => heading.textContent?.trim(),
       ),
-    ).toEqual(["顧問契約", "セキュリティ改善", "受託請負開発"]);
+    ).toEqual(["顧問契約", "セキュリティ改善", "受託請負開発", "AI社員"]);
     expect(document.querySelectorAll("table")).toHaveLength(0);
   });
 

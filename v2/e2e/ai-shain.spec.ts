@@ -34,7 +34,10 @@ test("a customer can discover the service and read every resume", async ({
     await expect(page.locator(".resume-paper")).not.toContainText(
       /AI博覧会|展示会|半額|割引/,
     );
-    await page.getByRole("link", { name: "一覧" }).click();
+    await page
+      .locator(".resume-actions")
+      .getByRole("link", { name: "一覧" })
+      .click();
     await expect(page).toHaveURL(/\/ai-shain\/$/);
     await expect(page.locator(".applicant-card")).toHaveCount(10);
   }
