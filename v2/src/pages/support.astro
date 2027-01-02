@@ -80,7 +80,20 @@ import "../styles/document-page.css";
     const searchParams = new URL(location.href).searchParams;
     const target = document.getElementById("md");
     const item = searchParams.get("item");
+    const allowedPaymentButtonIds = [
+      "HZH5GJDQSMAD6",
+      "LV4Z3YUQNWV6G",
+      "SKQRC2KDE3VQC",
+    ];
+    const requestedPaymentButtonId = searchParams.get("pbid");
     const markdownUrl = item ? `https://uminoseisaku.com/md/${item}.md` : null;
+    if (
+      target &&
+      requestedPaymentButtonId &&
+      allowedPaymentButtonIds.includes(requestedPaymentButtonId)
+    ) {
+      document.getElementById("pbid").value = requestedPaymentButtonId;
+    }
     if (target && markdownUrl) {
       fetch(markdownUrl)
         .then((response) => {
