@@ -1,5 +1,3 @@
-// Single source of the registered company values. Every page, the footer and the
-// structured data read these constants; do not type these values elsewhere.
 export const COMPANY_NAME_JA = "海野制作株式会社";
 export const COMPANY_NAME_EN = "Umino Seisaku Inc.";
 export const COMPANY_POSTAL_CODE = "〒107-0062";
