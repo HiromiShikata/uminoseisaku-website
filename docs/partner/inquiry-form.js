@@ -115,7 +115,7 @@ export function createSubmitHandler({
 
 if (typeof document !== "undefined") {
   const form = document.getElementById("partner-form");
-  if (form)
+  if (form) {
     form.addEventListener(
       "submit",
       createSubmitHandler({
@@ -126,4 +126,6 @@ if (typeof document !== "undefined") {
         fetchImpl: (...args) => window.fetch(...args),
       }),
     );
+    document.getElementById("partner-submit").disabled = false;
+  }
 }
