@@ -71,23 +71,31 @@ import "../../styles/document-page.css";
     </section>
     <section class="pr-section">
       <h2>役割分担</h2>
-      <div class="pr-roles">
-        <div class="pr-role">
-          <h3>紹介パートナー</h3>
-          <ul>
-            <li>お客様の同意を得る</li>
-            <li>会社名、ご担当者の連絡先、ご相談の概要をメールで知らせる</li>
-          </ul>
-        </div>
-        <div class="pr-role">
-          <h3>海野制作株式会社</h3>
-          <ul>
-            <li>商談とお見積もり</li>
-            <li>お客様とのご契約</li>
-            <li>開発、納品、納品後の対応</li>
-          </ul>
-        </div>
-      </div>
+      <table class="pr-table pr-roles-table">
+        <thead>
+          <tr>
+            <th>紹介パートナー</th>
+            <th>海野制作株式会社</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <ul>
+                <li>お客様の同意を得る</li>
+                <li>会社名、ご担当者の連絡先、ご相談の概要をメールで知らせる</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>商談とお見積もり</li>
+                <li>お客様とのご契約</li>
+                <li>開発、納品、納品後の対応</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </section>
     <section class="pr-section">
       <h2>お申し込みからお支払いまで</h2>
@@ -138,10 +146,10 @@ import "../../styles/document-page.css";
           メールアドレス <span>必須</span>
         </label>
         <input id="email" name="email" type="email" required />
-        <label for="phone">電話番号</label>
+        <label for="phone">電話番号 <span>任意</span></label>
         <input id="phone" name="phone" type="tel" />
         <label for="detail">
-          ご紹介いただけそうなお客様やご相談の内容
+          ご紹介いただけそうなお客様やご相談の内容 <span>任意</span>
         </label>
         <p class="pr-form-hint">お客様の会社名やお名前は書かずにお知らせください。</p>
         <textarea id="detail" name="detail"></textarea>
