@@ -296,3 +296,58 @@ describe("startExpoTracking code and side effects", () => {
     expect(window.location.href).toBe(initialLocation);
   });
 });
+
+describe("startExpoTracking failure logging", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("logs a rejected fetch with its event name and keeps the page working", async () => {
+    const error = new Error("fetch failed");
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    Object.defineProperty(navigator, "sendBeacon", {
+      configurable: true,
+      value: undefined,
+    });
+    const fetch = vi.fn().mockRejectedValue(error);
+
+    expect(() => {
+      startExpoTracking(createEnvironment("?c=k7m2p", fetch));
+      window.dispatchEvent(new Event("scroll"));
+    }).not.toThrow();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(consoleError).toHaveBeenCalledWith(
+      "expo2027osaka tracking failed",
+      "action",
+      error,
+    );
+  });
+
+  it("logs a throwing beacon with its event name and falls back without throwing", () => {
+    const error = new Error("beacon failed");
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    Object.defineProperty(navigator, "sendBeacon", {
+      configurable: true,
+      value: vi.fn(() => {
+        throw error;
+      }),
+    });
+
+    expect(() => {
+      startExpoTracking(createEnvironment("?c=k7m2p"));
+      window.dispatchEvent(new Event("scroll"));
+    }).not.toThrow();
+
+    expect(consoleError).toHaveBeenCalledWith(
+      "expo2027osaka tracking failed",
+      "action",
+      error,
+    );
+  });
+});
