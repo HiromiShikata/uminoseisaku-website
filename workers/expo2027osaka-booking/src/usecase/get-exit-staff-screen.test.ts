@@ -11,6 +11,7 @@ const confirmReservationAt = (deps: ReturnType<typeof createTestDependencies>["d
     reservation: {
       ...reservationInput(ticketCode),
       jstDate: "2027-01-13",
+      startsAtIso: reservedAtIso,
       reservedAtIso,
       benefitApplied,
       status: "pending",
