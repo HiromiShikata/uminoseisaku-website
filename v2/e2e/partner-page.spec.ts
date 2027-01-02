@@ -566,3 +566,27 @@ test("validates partner form and displays relay success and failure", async ({
   await expect(page.locator('input[name="consent"]')).toBeChecked();
   expect(failureRequests).toHaveLength(1);
 });
+
+test("keeps partner submission disabled until the form script loads", async ({
+  page,
+}) => {
+  const requests: Request[] = [];
+  await guardBrowserTraffic(page, requests);
+  let releaseScript!: () => void;
+  const scriptLoaded = new Promise<void>((resolve) => {
+    releaseScript = resolve;
+  });
+  await page.route(/inquiry-form\.js/, async (route) => {
+    await scriptLoaded;
+    await route.continue();
+  });
+  await page.goto("/partner/", { waitUntil: "commit" });
+  await expect(page.locator("#partner-submit")).toBeVisible();
+  await expect(page.locator("#partner-submit")).toBeDisabled();
+  releaseScript();
+  await expect(page.locator("#partner-submit")).toBeEnabled();
+  await fillForm(page);
+  await page.locator("#partner-submit").click();
+  await expect(page.locator("#partner-status")).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
