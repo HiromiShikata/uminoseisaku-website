@@ -27,8 +27,8 @@ describe("AI employee service pages", () => {
     const text = visibleText(await builtPage("ai-shain/index.html"));
     for (const phrase of [
       "AI社員｜海野制作株式会社",
-      "データ入力、経理、給与計算など10の職種の業務を、月額8万円からお引き受けするAI社員のサービスです。",
-      "社長、応募が来ています。",
+      "データ入力、経理、給与計算など10の職種の業務を、月額でお引き受けするAI社員のサービスです。",
+      "社長、応募が 来ています。",
       "月額8万円から（税抜）",
       "お引き受けする業務",
       "社員1人を雇用する費用の約5分の1",

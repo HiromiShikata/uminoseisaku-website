@@ -11,7 +11,7 @@ test("a customer can discover the service and read every resume", async ({
   await page.getByRole("link", { name: "AI社員のページを見る" }).click();
   await expect(page).toHaveURL(/\/ai-shain\/$/);
   await expect(
-    page.getByRole("heading", { name: "社長、応募が来ています。" }),
+    page.getByRole("heading", { name: /社長、応募が\s*来ています。/ }),
   ).toBeVisible();
   await expect(page.getByText("お引き受けする業務")).toBeVisible();
   await expect(page.getByText("ご利用の流れ")).toBeVisible();
@@ -35,5 +35,7 @@ test("a customer can discover the service and read every resume", async ({
       /AI博覧会|展示会|半額|割引/,
     );
     await page.getByRole("link", { name: "一覧" }).click();
+    await expect(page).toHaveURL(/\/ai-shain\/$/);
+    await expect(page.locator(".applicant-card")).toHaveCount(10);
   }
 });

@@ -23,10 +23,9 @@
   font-weight: 500;
   letter-spacing: 0.04em;
 }
-.hero-lead {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.8;
+.ai-hero h1 .nowrap {
+  display: inline-block;
+  white-space: nowrap;
 }
 .hero-price {
   margin: 22px 0 28px;
@@ -49,19 +48,19 @@
   justify-content: center;
   min-height: 48px;
   padding: 10px 20px;
-  border: 1px solid #111;
-  background: #111;
+  border: 1px solid #1b2a41;
+  background: #1b2a41;
   color: #fff;
   text-decoration: none;
 }
 .ai-button:hover,
 .ai-button:focus-visible {
   background: #fff;
-  color: #111;
+  color: #1b2a41;
 }
 .ai-button.secondary {
   background: #fff;
-  color: #111;
+  color: #1b2a41;
 }
 .fiction-note {
   margin: 12px 0 0;
@@ -142,6 +141,11 @@ td {
 th {
   font-weight: 500;
 }
+thead th,
+th[colspan] {
+  background: #f2f3f5;
+  font-weight: 600;
+}
 .duties-section table th:first-child {
   width: 16%;
 }
@@ -165,7 +169,7 @@ th {
 .bar {
   display: block;
   height: 100%;
-  background: #111;
+  background: #1b2a41;
 }
 .ai-bar {
   background: #777;
@@ -182,10 +186,6 @@ th {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 30px;
-}
-.hours-example {
-  border-top: 1px solid #111;
-  padding-top: 12px;
 }
 .hours-example h3,
 .hours-example p {
@@ -206,7 +206,7 @@ th {
   background: #eee;
 }
 .hour-cell.working {
-  background: #111;
+  background: #1b2a41;
 }
 .hours-section > p {
   line-height: 1.7;
@@ -244,6 +244,10 @@ th {
   padding: 16px 0;
   border-top: 1px solid #111;
   line-height: 1.7;
+}
+.faq-section dl > div:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .faq-section dt {
   font-weight: 600;
@@ -297,9 +301,18 @@ th {
   margin: 20px 0;
 }
 .identity-lines {
+  display: flex;
+  flex-direction: column;
   border: 1px solid #111;
 }
+.identity-lines > .resume-field,
+.identity-lines > .resume-meta {
+  flex: 1;
+}
 .resume-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   min-height: 42px;
   padding: 8px 10px;
   border-bottom: 1px solid #111;
@@ -337,20 +350,30 @@ th {
 }
 .resume-block {
   display: grid;
-  grid-template-columns: 145px 1fr;
+  grid-template-columns: 230px 1fr;
   gap: 18px;
   padding: 16px 0;
   border-top: 1px solid #111;
 }
-.resume-block h2,
-.resume-document-title h2 {
+.resume-block h2 {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+.resume-document-title h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 .resume-block p,
 .resume-block li {
   line-height: 1.8;
+}
+.resume-block p {
+  margin: 0;
 }
 .resume-block ul {
   margin: 0;
@@ -417,9 +440,6 @@ th {
   }
   .ai-hero {
     padding: 42px 0;
-  }
-  .hero-lead {
-    font-size: 16px;
   }
   .hero-actions {
     display: grid;
@@ -540,6 +560,40 @@ th {
   }
   .resume-block table th {
     width: 32%;
+  }
+  .full-block table th:first-child {
+    width: auto;
+    white-space: nowrap;
+  }
+  .resume-document-title h2 {
+    font-size: 28px;
+  }
+  .exam-block thead {
+    display: none;
+  }
+  .exam-block table,
+  .exam-block tbody,
+  .exam-block tr,
+  .exam-block td {
+    display: block;
+    width: auto;
+  }
+  .exam-block tr {
+    border-top: 1px solid #111;
+    padding: 6px 0;
+  }
+  .exam-block td {
+    padding: 3px 0;
+    border: 0;
+  }
+  .exam-block td:nth-child(1)::before {
+    content: "課題：";
+  }
+  .exam-block td:nth-child(2)::before {
+    content: "結果：";
+  }
+  .exam-block td:nth-child(3)::before {
+    content: "所要時間：";
   }
   .resume-actions nav {
     gap: 12px;
