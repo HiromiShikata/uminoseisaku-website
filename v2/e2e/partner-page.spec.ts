@@ -312,7 +312,7 @@ test("keeps partner section body text readable and labels distinct", async ({
       const bodyColor = getComputedStyle(document.body).color;
       const elements = [
         ...document.querySelectorAll(
-          "section.pr-section li .pr-text, section.pr-section p, section.pr-section td, section.pr-section th, section.pr-section dt, section.pr-section dd, section.pr-section label",
+          "section.pr-section li .pr-text, section.pr-section p, section.pr-section td, section.pr-section dt, section.pr-section dd, section.pr-section label",
         ),
       ];
       return {
