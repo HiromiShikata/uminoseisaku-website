@@ -2,279 +2,169 @@ import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import applicants from "./data/ai-shain-applicants.json";
-import type { AiShainApplicant } from "./types/ai-shain";
 
-const people = applicants as AiShainApplicant[];
-const root = resolve(import.meta.dirname, "../");
-const forbidden = ["大阪", "中小企業", "派遣", "無料"];
+const siteRoot = resolve(import.meta.dirname, "../..");
+const builtPage = (path: string) =>
+  readFile(resolve(siteRoot, "_site", path), "utf8");
+const visibleText = (html: string) =>
+  html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-describe("AI社員ページ", () => {
-  it("10人分の履歴書ルートを静的生成する", async () => {
-    const source = await readFile(
-      resolve(root, "src/pages/ai-shain/[slug]/index.astro"),
-      "utf8",
-    );
-    expect(people).toHaveLength(10);
-    expect(source).toContain("getStaticPaths");
-    expect(source).toContain("params: { slug: person.slug }");
-    for (const person of people) {
-      expect(
-        await readFile(
-          resolve(root, `../_site/ai-shain/${person.slug}/index.html`),
-          "utf8",
-        ),
-      ).toContain(person.name);
-    }
-    expect(
-      await readFile(resolve(root, "../_site/ai-shain/index.html"), "utf8"),
-    ).toContain("社長、応募が");
-    expect(
-      await readFile(resolve(root, "../_site/ai-shain/index.html"), "utf8"),
-    ).toContain("席も交通費もいりません。");
+const expectedApplicants = [
+  ["data-entry", "データ入力", "野々村 えま", 80000],
+  ["translation", "翻訳", "長谷部 玲", 80000],
+  ["general-affairs", "総務", "白川 航", 85000],
+  ["sales-admin", "営業事務", "三輪 朔", 80000],
+  ["ec", "ECサイト運営", "西尾 かな", 85000],
+  ["accounting", "経理", "八木澤 果歩", 90000],
+  ["payroll", "給与計算", "戸塚 直哉", 90000],
+  ["support", "カスタマーサポート", "森川 ひかり", 90000],
+  ["it-support", "ITサポート", "黒沢 慎", 90000],
+  ["it-systems", "情シス", "矢代 陸", 95000],
+] as const;
+
+describe("AI employee service pages", () => {
+  it("publishes a permanent service page with the approved customer-facing sections", async () => {
+    const text = visibleText(await builtPage("ai-shain/index.html"));
+    for (const phrase of [
+      "AI社員｜海野制作株式会社",
+      "データ入力、経理、給与計算など10の職種の業務を、月額8万円からお引き受けするAI社員のサービスです。",
+      "社長、応募が来ています。",
+      "月額8万円から（税抜）",
+      "お引き受けする業務",
+      "社員1人を雇用する費用の約5分の1",
+      "24時間、土日祝も稼働",
+      "料金",
+      "ご利用の流れ",
+      "よくある質問",
+      "面接のご予約",
+      "AI社員は架空の人物です。実際の処理は、AIと人間のハイブリッドで行います。",
+      "前月の末日までにご連絡いただければ、翌月から解約できます。",
+      "電話や商談など、会話が中心の業務はお引き受けしていません。",
+      "新しいサービスのため、導入事例はまだありません。各職種の実技試験の結果を、履歴書に掲載しています。",
+    ])
+      expect(text).toContain(phrase);
+    for (const forbidden of [
+      "AI博覧会",
+      "展示会",
+      "ブース",
+      "半額",
+      "割引",
+      "大阪の中小企業",
+      "無料",
+    ])
+      expect(text).not.toContain(forbidden);
   });
 
-  it("全員の履歴書に更新欄を出し、指定順で表示する", async () => {
-    const oldCatches = [
-      "同じ調子で、最後の1枚まで。",
-      "読む人の顔を思い浮かべて訳します。",
-      "足す前に、減らせるものを探します。",
-      "見積書は、出す前にもう一度読みます。",
-      "棚の乱れは、その日のうちに直します。",
-      "1円のずれも、理由が分かるまで。",
-      "締切の前の日には、終えていたい。",
-      "まず、お困りごとを一言にまとめます。",
-      "「たぶん大丈夫」を、確かめに行きます。",
-      "動いた後の片付けまでが、仕事です。",
+  it("renders the ten approved roles, names, prices, and links", async () => {
+    const html = await builtPage("ai-shain/index.html");
+    const document = new DOMParser().parseFromString(html, "text/html");
+    const cards = [
+      ...document.querySelectorAll<HTMLAnchorElement>(".applicant-card"),
     ];
-    const headings = [
-      "経歴",
-      "志望動機",
-      "自己PR",
-      "実技試験",
-      "できる仕事",
-      "確認をお願いしたいこと",
-      "好きなこと",
-      "ちょっと苦手なこと",
-      "希望月給",
-      "勤務時間",
-      "本人希望欄",
-    ];
-    for (const [index, person] of people.entries()) {
-      const built = await readFile(
-        resolve(root, `../_site/ai-shain/${person.slug}/index.html`),
-        "utf8",
+    expect(cards).toHaveLength(10);
+    expect(applicants).toHaveLength(10);
+    for (const [slug, role, name, fee] of expectedApplicants) {
+      const person = applicants.find((candidate) => candidate.slug === slug);
+      expect(person).toMatchObject({ slug, role, name, monthlyFeeYen: fee });
+      const card = document.querySelector<HTMLAnchorElement>(
+        `a[href="/ai-shain/${slug}/"]`,
       );
-      for (const value of [
-        person.motivation,
-        person.examComment,
-        person.weak,
-        person.wish,
-      ])
-        expect(built).toContain(value);
-      expect(built).toContain("経歴と人柄は、人物の設定です");
-      expect(built).not.toContain(oldCatches[index]);
-      expect(built).not.toContain("<h2>苦手なこと</h2>");
-      expect(built).not.toContain("席も交通費もいりません。");
-      const headingOrder = [...built.matchAll(/<h2>(.*?)<\/h2>/g)].map(
-        ([, heading]) => heading,
-      );
-      expect(headingOrder).toEqual(headings);
-      expect(built.indexOf("受けてみて")).toBeLessThan(
-        built.indexOf(`${person.slug}-exam.webp`),
-      );
+      expect(card).not.toBeNull();
+      expect(card?.textContent).toContain(role);
+      expect(card?.textContent).toContain(name);
+      expect(card?.textContent).toContain(`${fee / 10000}万円`);
+      expect(person).toHaveProperty("specialty");
+      expect(person).toHaveProperty("summary");
+      expect(person).toHaveProperty("duties");
+      expect(person).toHaveProperty("strengths");
+      expect(person).toHaveProperty("pr");
     }
   });
 
-  it("一覧、履歴書、料金表で月額が一致し、半額がちょうど半分", async () => {
-    const listing = await readFile(
-      resolve(root, "src/pages/ai-shain/index.astro"),
-      "utf8",
-    );
-    const resume = await readFile(
-      resolve(root, "src/pages/ai-shain/[slug]/index.astro"),
-      "utf8",
-    );
-    expect(listing).toContain("(person.monthlyFeeYen / 10000).toFixed(1)");
-    expect(listing).toContain("person.monthlyFeeYen.toLocaleString");
-    expect(resume).toContain(
-      "const monthlyFee = person.monthlyFeeYen.toLocaleString",
-    );
-    const builtListing = await readFile(
-      resolve(root, "../_site/ai-shain/index.html"),
-      "utf8",
-    );
-    const listingVisibleText = builtListing.replace(/<[^>]*>/g, "");
-    expect(listingVisibleText).toContain(
-      "AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3か月は半額。",
-    );
-    expect(listingVisibleText).toContain(
-      "ブースにご来場の方の最初の3か月（税抜）",
-    );
-    expect(listingVisibleText).not.toContain("会場でのご予約");
-    expect(listingVisibleText).not.toContain("会場でご予約の");
-    expect(listingVisibleText).not.toContain("先着10社");
-    expect(listingVisibleText).not.toContain(
-      "半額の対象は、AI博覧会 Osaka 2027（2027年1月20日、21日）",
-    );
-    expect(listingVisibleText).not.toContain(
-      "半額は最初の3か月です。4か月目からは月額の料金です。",
-    );
-    for (const person of people) {
-      expect(person.monthlyFeeYen % 2).toBe(0);
-      expect((person.monthlyFeeYen / 2) * 2).toBe(person.monthlyFeeYen);
-      expect(builtListing).toContain(
-        `${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円`,
-      );
-      expect(builtListing).toContain(
-        `${person.monthlyFeeYen.toLocaleString("ja-JP")}円`,
-      );
-      const builtResume = await readFile(
-        resolve(root, `../_site/ai-shain/${person.slug}/index.html`),
-        "utf8",
-      );
-      expect(builtResume).toContain(
-        `${person.monthlyFeeYen.toLocaleString("ja-JP")}円`,
-      );
-      const resumeVisibleText = builtResume.replace(/<[^>]*>/g, "");
-      expect(resumeVisibleText).toContain(
-        `AI博覧会 Osaka 2027の当社ブースにご来場の方のみ、最初の3か月は${(person.monthlyFeeYen / 2).toLocaleString("ja-JP")}円（税抜）`,
-      );
-      for (const oldPhrase of [
-        "展示会の会場でのご予約なら",
-        "先着10社",
-        "1社1人",
-        "条件は",
-        "料金の表",
-        "半額の対象は",
-        "4か月目からは",
-      ]) {
-        expect(resumeVisibleText).not.toContain(oldPhrase);
-      }
-      expect(builtResume).not.toContain('href="/ai-shain/#pricing"');
-    }
-  });
-
-  it("費用の棒の長さは中央値の比率", async () => {
-    const listing = await readFile(
-      resolve(root, "src/pages/ai-shain/index.astro"),
-      "utf8",
-    );
-    const human = (402011 + 462838) / 2;
-    const ai = (80000 + 95000) / 2;
-    const ratio = (ai / human) * 100;
-    expect(listing).toContain("const humanMidpoint = (402011 + 462838) / 2");
-    expect(listing).toContain("const aiMidpoint = (80000 + 95000) / 2");
-    expect(listing).toContain("width:${aiBarPercent}%");
-    expect(ratio).toBeCloseTo(20.2, 1);
-  });
-
-  it("画面文に禁止語を含まず、実技試験の有無と内容が反映される", async () => {
-    const listing = await readFile(
-      resolve(root, "src/pages/ai-shain/index.astro"),
-      "utf8",
-    );
-    const resume = await readFile(
-      resolve(root, "src/pages/ai-shain/[slug]/index.astro"),
-      "utf8",
-    );
-    const visible = `${listing}\n${resume}\n${JSON.stringify(people)}\n${await readFile(resolve(root, "../_site/ai-shain/index.html"), "utf8")}`;
-    for (const word of forbidden) expect(visible).not.toContain(word);
-    for (const person of people) {
-      const built = await readFile(
-        resolve(root, `../_site/ai-shain/${person.slug}/index.html`),
-        "utf8",
-      );
-      const note =
-        "違った7件は、これから払う請求書を支払い済みとしたものです。";
-      if (person.name === "八木澤 果歩") {
-        expect(built).toContain(note);
-        expect(built).toContain("金額とインボイスの登録番号は40件とも一致");
-      } else expect(built).not.toContain(note);
-      expect(built).toContain(person.hobby);
-      expect(built).toContain(person.catch);
-      if (person.exam) {
-        expect(built).toContain(person.exam.task);
-        expect(built).toContain(person.exam.result);
-        expect(built).toContain(person.exam.time);
-        expect(built).toContain(`${person.slug}-exam.webp`);
-      } else expect(built).not.toContain('class="resume-block exam-block"');
-    }
-    expect(resume).toContain("{person.exam &&");
-  });
-
-  it("実技試験の答案画像の代替テキストに依頼と結果を含める", async () => {
-    const resume = await readFile(
-      resolve(root, "src/pages/ai-shain/[slug]/index.astro"),
-      "utf8",
-    );
-    expect(resume).toContain(
-      "alt={`実技試験の答案。${person.exam.task}。${person.exam.result}`}",
-    );
-    for (const person of people) {
-      expect(person.exam).not.toBeNull();
-      const built = await readFile(
-        resolve(root, `../_site/ai-shain/${person.slug}/index.html`),
-        "utf8",
-      );
-      expect(built).toContain(
-        `alt="実技試験の答案。${person.exam!.task}。${person.exam!.result}"`,
-      );
-    }
-  });
-
-  it("社員の勤務時間は平日9時から17時の40時間", async () => {
-    const html = await readFile(
-      resolve(root, "../_site/ai-shain/index.html"),
-      "utf8",
-    );
-    const grid = html
-      .split('class="hour-cells human-hours"')[1]
-      .split("</div>")[0];
-    const cells = [...grid.matchAll(/<i class="([^"]+)"/g)].map((match) =>
-      match[1].includes("working"),
-    );
-    expect(cells).toHaveLength(168);
+  it("shows monthly-only pricing and the three-step service flow", async () => {
+    const html = await builtPage("ai-shain/index.html");
+    const document = new DOMParser().parseFromString(html, "text/html");
+    const pricing = document.querySelector("#pricing");
+    expect(pricing).not.toBeNull();
     expect(
-      cells
-        .map((active, index) => (active ? index : -1))
-        .filter((index) => index >= 0),
-    ).toEqual(
-      Array.from(
-        { length: 40 },
-        (_, index) => Math.floor(index / 8) * 24 + 9 + (index % 8),
+      [...pricing!.querySelectorAll("thead th")].map((cell) =>
+        cell.textContent?.trim(),
       ),
-    );
+    ).toEqual(["職種", "月額（税抜）"]);
+    expect(pricing!.querySelectorAll("tbody tr")).toHaveLength(10);
+    expect(pricing!.textContent).not.toMatch(/割引|半額|ブース|展示会/);
+    const text = visibleText(html);
+    for (const phrase of [
+      "オンラインで30分。お任せいただく業務の内容を、当社の担当者が伺います。",
+      "お任せいただく業務の範囲と、勤務開始日を決めます。",
+      "決めた日から業務を始めます。",
+    ])
+      expect(text).toContain(phrase);
   });
 
-  it("料金表の下に事例紹介の条件文を出さず、残る料金の条件文を出す", async () => {
-    const builtListing = await readFile(
-      resolve(root, "../_site/ai-shain/index.html"),
-      "utf8",
-    );
-    const visibleText = builtListing.replace(/<[^>]*>/g, "");
-    expect(visibleText).not.toContain("事例としてのご紹介が条件です。");
-    expect(visibleText).not.toContain(
-      "事例として、会社名、任せた役割、使う前と後の変化、ご感想を紹介します。",
-    );
-    expect(visibleText).not.toContain(
-      "半額は最初の3か月です。4か月目からは月額の料金です。",
-    );
-    expect(visibleText).toContain(
-      "終了は、前の月の末日までのご連絡で翌月から。",
-    );
-    expect(visibleText).toContain(
-      "新しく始めるサービスです。お客様の事例は、これからです。",
-    );
+  it("renders each resume in the approved Japanese resume and work-history format", async () => {
+    const expectedHeadings = [
+      "学歴・職歴",
+      "職務経歴書",
+      "職務要約",
+      "担当業務",
+      "活かせる経験・知識",
+      "自己PR",
+      "志望動機",
+      "実技試験の結果",
+      "貴社でご確認いただくこと",
+      "趣味・特技",
+      "本人希望記入欄",
+    ];
+    for (const [slug, role, name] of expectedApplicants) {
+      const html = await builtPage(`ai-shain/${slug}/index.html`);
+      const document = new DOMParser().parseFromString(html, "text/html");
+      const text = visibleText(html);
+      expect(text).toContain(name);
+      expect(text).toContain(role);
+      expect(text).toContain("満27歳");
+      expect(text).toContain("2027年1月現在");
+      expect(text).toContain(
+        "AI社員は架空の人物です。実際の処理は、AIと人間のハイブリッドで行います。",
+      );
+      expect(
+        [...document.querySelectorAll("h2")].map((heading) =>
+          heading.textContent?.trim(),
+        ),
+      ).toEqual(expectedHeadings);
+      expect(
+        document.querySelectorAll(".resume-paper table").length,
+      ).toBeGreaterThanOrEqual(3);
+      expect(text).not.toMatch(
+        /受けてみて|好きなこと|ちょっと苦手なこと|できる仕事/,
+      );
+      expect(text).not.toMatch(/AI博覧会|展示会|ブース|半額|割引/);
+    }
   });
 
-  it("幅400pxのレイアウトに横はみ出し防止の制約がある", async () => {
-    const css = await readFile(
-      resolve(root, "src/styles/ai-shain.css"),
-      "utf8",
+  it("keeps the approved exam results and discloses the human check boundary", async () => {
+    for (const [slug] of expectedApplicants) {
+      const person = applicants.find((candidate) => candidate.slug === slug)!;
+      const text = visibleText(await builtPage(`ai-shain/${slug}/index.html`));
+      expect(text).toContain(person.exam!.task);
+      expect(text).toContain(person.exam!.result);
+      expect(text).toContain(person.exam!.time);
+      expect(text).toContain(person.humanCheck);
+      expect(text).toContain(
+        "当社が作成した試験です。会社、人物、商品は架空です。AIのみで解答し、別のAIが採点しました。",
+      );
+    }
+  });
+
+  it("links the top-page Services section to the AI employee service", async () => {
+    const html = await builtPage("index.html");
+    const document = new DOMParser().parseFromString(html, "text/html");
+    const serviceLink = [
+      ...document.querySelectorAll<HTMLAnchorElement>("#services a"),
+    ].find((link) => link.textContent?.includes("AI社員のページを見る"));
+    expect(serviceLink?.getAttribute("href")).toBe("/ai-shain/");
+    expect(serviceLink?.closest("article")?.textContent).toContain(
+      "月額8万円から",
     );
-    expect(css).toContain("@media (max-width: 760px)");
-    expect(css).toContain("width: calc(100% - 32px)");
-    expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
-    expect(css).toContain("overflow-x: auto");
   });
 });
