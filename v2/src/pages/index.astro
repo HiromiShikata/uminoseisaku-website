@@ -10,10 +10,17 @@ import {
 } from "../social-head";
 import { absoluteUrl } from "../site-origin";
 import { topPageDevelopmentCasesEnabled } from "../../top-page-development-cases-flag.mjs";
+import {
+  aiAgentFailuresReportEnabled,
+  AI_AGENT_FAILURES_REPORT_ENABLED_ENV,
+} from "../../ai-agent-failures-report-flag.mjs";
 import { technologyCaseContent } from "../technology-case/rules";
 import { caseCardDetailHref, topTechnologyFields } from "../technology-case/views";
 
 const showTopPageDevelopmentCases = topPageDevelopmentCasesEnabled();
+const showAiAgentFailuresReport = aiAgentFailuresReportEnabled(
+  process.env[AI_AGENT_FAILURES_REPORT_ENABLED_ENV],
+);
 const techFields = topTechnologyFields(technologyCaseContent);
 
 const caseCardTitleHtml = (title: string): string => {
@@ -154,6 +161,9 @@ const caseCardTitleHtml = (title: string): string => {
         <h2>事例</h2>
       </div>
       <p class="section-link"><a href="/cases/">事例の一覧</a></p>
+      {showAiAgentFailuresReport && (
+        <p class="section-link"><a href="/report/ai-agent-failures-2026/">AIエージェントの失敗事例と運用実績 2026年版</a></p>
+      )}
       <div class="case-grid">
         <article class="case"><p class="meta">物流</p><h3 set:html={caseCardTitleHtml("ロジスティクスSaaS")}></h3><p>インフラ・バックエンド・フロントエンド開発</p><div class="tags"><span>TypeScript</span><span>Hono</span><span>React</span><span>AWS</span><span>GitHub Actions</span><span>Claude Code</span><span>その他</span></div><dl class="case-facts"><div><dt>対象</dt><dd>ロジスティクスSaaSスタートアップ シリーズC</dd></div><div><dt>対応</dt><dd>最大20のAIエージェントを同一コードベースで並行稼働させ、CI/CDとコードレビューを通じて変更を取り込む体制を構築。トランクベース開発、フィーチャーフラグ、E2Eテストを整備。FSBP・CIS v1.4・PCI DSS v4・NIST 800-53に基づき、AWSの全リージョンを継続的に自動監視する体制を構築。</dd></div><div><dt>成果</dt><dd>1日に取り込む変更が、手動で開発した4か月間の平均約3件から、AIエージェント導入後の平均約13件へ増え、開発の速さが約4倍に向上。営業担当者から「改善が追いきれないほど早い」との評価。</dd></div></dl></article>
         <article class="case"><p class="meta">医療</p><h3 set:html={caseCardTitleHtml("専門家マッチングサービス")}></h3><p>フルスタック・インフラ開発</p><div class="tags"><span>TypeScript</span><span>React</span><span>Python</span><span>Django</span><span>AWS</span><span>Terraform</span><span>Docker</span><span>PostgreSQL</span></div><dl class="case-facts"><div><dt>対象</dt><dd>医療分野の専門家マッチングサービス企業</dd></div><div><dt>課題</dt><dd>PDF生成に20秒以上かかり、同時生成ではタイムアウト。</dd></div><div><dt>対応</dt><dd>フォント処理をコンテナイメージのビルド時に移す設計へ変更。</dd></div><div><dt>成果</dt><dd>1件あたりの生成時間を20秒以上から2〜3秒へ短縮。同時生成時の30秒のタイムアウトも解消。</dd></div></dl></article>

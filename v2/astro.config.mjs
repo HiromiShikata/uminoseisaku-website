@@ -12,6 +12,10 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { enforcePrivatePageBuildPolicy } from "./private-pages-build-policy.mjs";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "./article-flag.mjs";
+import {
+  aiAgentFailuresReportEnabled,
+  AI_AGENT_FAILURES_REPORT_ENABLED_ENV,
+} from "./ai-agent-failures-report-flag.mjs";
 import { writeSitemapFromBuild } from "./sitemap-build.mjs";
 import { fillEmptyDescriptions } from "./meta-description-build.mjs";
 import { pageDescriptionFor } from "./page-descriptions.mjs";
@@ -98,6 +102,7 @@ const preserveIndexRoutes = {
         "lp-preview/thanks/download",
         "ma",
         "private/ma",
+        "report/ai-agent-failures-2026",
         "termux-app/open",
         "v2",
         "v2/support",
@@ -146,6 +151,16 @@ const preserveIndexRoutes = {
           await mkdir(dirname(target), { recursive: true });
           await rename(page.absolutePath, target);
         }
+      }
+      if (
+        !aiAgentFailuresReportEnabled(
+          process.env[AI_AGENT_FAILURES_REPORT_ENABLED_ENV],
+        )
+      ) {
+        await rm(join(dir.pathname, "report", "ai-agent-failures-2026"), {
+          force: true,
+          recursive: true,
+        });
       }
       const articlesEnabled = articlePagesEnabled(
         process.env[ARTICLES_ENABLED_ENV],

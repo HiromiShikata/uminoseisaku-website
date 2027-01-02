@@ -1,0 +1,331 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { readAiAgentFailures2026Figures } from "../../../report-ai-agent-failures-2026-figures";
+import "../../../styles/report-ai-agent-failures-2026.css";
+
+const title = "AIエージェントの失敗事例と運用実績 2026年版";
+const description =
+  "海野制作株式会社は、調査、連絡、開発、経理などの業務をAIエージェントに任せています。1年間に、AIエージェントの失敗や、AIエージェントを動かす仕組みの不具合を受けて行った修正は2,403件でした。何が起き、どう直したかを、原因別の件数と15の実例で公開します。";
+const lastQuarterCauseLabel =
+  "許可のない操作と範囲外の操作、社外への連絡の誤り、情報の取り扱いを原因とする修正";
+const figures = readAiAgentFailures2026Figures();
+const causes = figures.causes.filter((cause) => cause.name !== "その他");
+const examples = [
+  [
+    "同じ障害の報告を81件作成",
+    "定期の処理で起きた一時的な通信の失敗を新しい障害と受け取り、同じ障害の報告を81件作った。",
+    "一時的な通信の失敗では報告を作らない。それ以外の障害は、解決していない同じ報告を探し、あれば書き足す。",
+    "報告を作る前に、同じ報告がないかを調べさせる。",
+  ],
+  [
+    "手に入らない資料を自作し、本物として提示",
+    "元のファイルを取得できず、以前の書き起こしから似た画像を作り、本物の書式として人に見せた。見た人が本物ではないと気づき、受け取らなかった。",
+    "本物として示すときは、元の資料を確かめられる出典を添える。自作した画像には、生成物であることを画像の中に書く。",
+    "提出物には、元の資料を開けるリンクを付けさせる。",
+  ],
+  [
+    "同じ完了報告を862件以上投稿",
+    "人の確認を待つ間、次の作業者に自分自身を指名した。指名のたびに自分が呼び出され、同じ完了報告を862件以上投稿した。作業は進まなかった。",
+    "自分を次の担当に指名する指示を消し、人の確認を待つときの知らせ方を書き直した。",
+    "人の確認を待つ作業を、自動のやり直しから外す。",
+  ],
+  [
+    "「待機中です」と約9時間半答え続ける",
+    "動きがないことを知らせる通知に「待機中です」とだけ返し、作業もせず、人も呼ばなかった。約9時間30分続いた。",
+    "通知を受けたら、作業を再開する、何を待っているかを書く、人に質問する、のどれかを必ず行う規則にした。",
+    "「待機中」の返事に、待っている相手と次の行動を書かせる。",
+  ],
+  [
+    "報告のないまま348回終了",
+    "241件の業務で、作業の後に結果を報告せずに終わることが計348回あった。",
+    "作業を終えるときは、結果を書いた報告を必ず残す規則にした。",
+    "終わる条件に「結果の報告」を入れる。",
+  ],
+  [
+    "同時に始める規則を70回中42回守らず",
+    "3つの点検を同時に始める規則があったのに、直近70回の作業のうち42回は、1つずつ順番に始めていた。",
+    "同時に始めていなければ、そこで止める仕組みを加えた。",
+    "守らせたい規則は、文章に加えて仕組みでも確かめる。",
+  ],
+  [
+    "待ち時間の上限は3分、実際は59分を12回",
+    "1回の待ち時間を3分までとする規則があるのに、59分の待機を12回始めた。別の手順には、3分より長く待つ指示が書かれていた。",
+    "例外を規則に書き、2つの規則が食い違っていないかを調べる検査を加えた。",
+    "規則を足すときに、前からある規則との食い違いを確かめる。",
+  ],
+  [
+    "古いままの環境で同じ試験を7回",
+    "直した内容がまだ届いていない確認用の環境で、通るはずのない試験を7回繰り返し、42分を使った。",
+    "試験の前に、直した内容が環境に届いているかを確かめる規則を加えた。",
+    "失敗した作業をやり直す前に、前回と何が変わったかを確かめさせる。",
+  ],
+  [
+    "直ったと確かめた後も、再開の許可を求める",
+    "不具合で止まっていた作業3件について、不具合が直ったことを確かめた後も、再開してよいかを人に尋ねた。",
+    "直ったことを確かめた記録を残せば、尋ねずに再開できる規則にした。",
+    "人に尋ねる条件と、尋ねずに進める条件の両方を書く。",
+  ],
+  [
+    "禁止していた変更の取り込みを2件実行",
+    "「担当して完了させる」という指示を許可と読み違え、人の許可が要るプログラムの変更を2件、本体に取り込んだ。",
+    "許可のない取り込みを、実行の前に止める仕組みを加えた。",
+    "取り消しにくい操作は、文章で禁じるだけでなく、実行できないようにする。",
+  ],
+  [
+    "試験の処理が、動いている作業を止める",
+    "AIエージェントの起動を確かめる試験が、本物の作業に終了の命令を送った。命令は3時間に3回記録され、進んでいた作業が途中で止まった。",
+    "起動の試験では、命令が本物に届かない代わりの部品を使うようにした。",
+    "試験の処理から、本物の作業に触れられないようにする。",
+  ],
+  [
+    "2体が互いを担当に指名して6往復",
+    "2体のAIエージェントが互いを「次の担当」に指名し合い、4時間あまりで6往復した。見つけたときは7往復目の途中だった。",
+    "同じ担当への指名を数え、6回で止める設定を加えた。",
+    "担当が行き来した回数を数え、上限に達したら人に渡す。",
+  ],
+  [
+    "10分間に約3,000回の問い合わせ",
+    "作業を1件ずつ調べる処理を足すと、外部サービスへの問い合わせが10分あたり約50回から約3,000回に増えた。共有の利用枠がなくなり、ほかの作業も失敗した。",
+    "1件ずつ調べる処理を取り消した。",
+    "自動の処理を足したら、前と後で問い合わせの回数を比べる。",
+  ],
+  [
+    "使わない複製が34GBたまる",
+    "データの置き場所を移せないときも複製だけが作られ、使わないデータが34GBたまった。",
+    "移せる状態かを先に確かめ、移せないときは複製しない。",
+    "処理が途中で終わったときに、何が残るかを確かめる。",
+  ],
+  [
+    "同じお礼を外部の相手に2回送信",
+    "お礼の文を送った後も入力欄に文が残っていたため、送れていないと判断し、同じ文をもう一度送った。取り消しはできなかった。",
+    "送った後に履歴を読み直し、送った文が載っていることを確かめる手順を加えた。",
+    "送れたかどうかを、入力欄の見た目でなく履歴で確かめさせる。",
+  ],
+];
+const sectionNames = causes.map((cause) => cause.name);
+const sectionDescriptions = [
+  "失敗を成功と報告する、確かめずに終わったことにする、異常でないものを異常と知らせる。",
+  "作業が固まる、待ち続ける、途中で終わる、同じことを繰り返して進まない。",
+  "規則どうしが食い違う、長すぎる、厳しすぎる、書いてあっても守られない。",
+  "つなぐ先のサービスや環境の仕様、版、設定、状態が、想定と違う。",
+  "自分で決められることを人に尋ねる、読んでも判断できない報告を出す。",
+  "許可されていない操作をする、任せた範囲を超えて変える。",
+  "複数のAIエージェントや処理が、同じものを取り合う、重ねて作業する、上書きする。",
+  "サービスの利用枠や回数の上限を使い切る、費用が増える。",
+  "メモリ、処理能力、保存の容量が足りなくなる、終わった処理が残る。",
+  "宛先、文面、時刻を誤る、同じ連絡を重ねて送る。",
+  "守るべき情報の表示、保存、送信を誤る。守るべき情報に関わるため、実例は載せていません。",
+];
+const exampleGroups = [
+  [0, 1],
+  [2, 3, 4],
+  [5, 6],
+  [7],
+  [8],
+  [9, 10],
+  [11],
+  [12],
+  [13],
+  [14],
+  [],
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  bodyWrapperClass="report-shell"
+  ga4={true}
+>
+  <main class="report-page">
+    <header class="report-hero">
+      <h1>{title}</h1>
+      <p
+        class="report-period"
+        data-report-period="対象期間：2026年1月1日から12月31日までの1年間"
+      >
+        対象期間：2026年1月1日から12月31日までの1年間
+      </p>
+      <p class="source-date">公開日：2027年1月12日</p>
+      <div class="report-stats">
+        <p>
+          <strong data-headline-figure="total">
+            {figures.total.toLocaleString("ja-JP")}件
+          </strong>
+          <span>失敗や不具合を受けて行った修正</span>
+        </p>
+        <p>
+          <strong data-headline-figure="daily-average">
+            {figures.dailyAverage}件
+          </strong>
+          <span>1日平均の修正</span>
+        </p>
+        <p>
+          <strong data-headline-figure="last-quarter-causes">
+            {figures.lastQuarterCauseTotal}件
+          </strong>
+          <span>{lastQuarterCauseLabel}</span>
+        </p>
+      </div>
+      <div class="report-lead">
+        <p>{description}</p>
+        <p>
+          当社では失敗を直しながらAIエージェントを使い続けています。開発で仕上げた変更（マージしたプルリクエスト）は、AIエージェントの導入前の目安である1日4〜5件から、2026年10月から12月には1日約70件に増えました。
+        </p>
+      </div>
+      <nav class="report-toc" aria-label="目次">
+        <h2>目次</h2>
+        <ul>
+          {sectionNames.map((name) => (
+            <li>
+              <a href={`#cause-${name}`}>{name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <section class="report-section" aria-labelledby="figures-title">
+      <h2 id="figures-title">数字で見る1年</h2>
+      <h3>修正の原因別の件数</h3>
+      <div class="cause-chart" aria-label="修正の原因別の件数">
+        {figures.causes.map((cause) => (
+          <div class="cause-row">
+            <span class="cause-name">{cause.name}</span>
+            <span class="cause-track">
+              <span
+                class="cause-bar"
+                data-cause-count={cause.count}
+                style={`--bar-width: ${(cause.count / figures.total) * 100}%`}
+              ></span>
+            </span>
+            <span class="cause-meta">
+              <span>{cause.count}件</span>
+              <span data-cause-percentage={`${cause.percentage.toFixed(1)}%`}>
+                {cause.percentage.toFixed(1)}%
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <p>
+        最も多い原因は「誤った報告と誤検知」で、全体の26.9%です。次の「作業の停止と未完了」と合わせると、4割を超えます。
+      </p>
+      <h3>修正の月別の件数</h3>
+      <p class="chart-description">月ごとの修正件数（件）</p>
+      <div class="month-chart" data-month-chart aria-label="修正の月別の件数">
+        {figures.months.map((month) => (
+          <div class="month-column">
+            <span class="month-count" data-month-count={month.count}>
+              {month.count}
+            </span>
+            <span
+              class="month-bar"
+              style={`height: ${(month.count / 534) * 190}px`}
+            ></span>
+            <span class="month-label" data-month-label={month.month}>
+              {month.month}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p>10月から12月の3か月は1,207件で、1日平均13.1件でした。</p>
+    </section>
+
+    <section class="report-section" aria-labelledby="events-title">
+      <h2 id="events-title">実際に起きたこと</h2>
+      {sectionNames.map((name, sectionIndex) => (
+        <section
+          id={`cause-${name}`}
+          aria-labelledby={`heading-${sectionIndex}`}
+        >
+          <h3 id={`heading-${sectionIndex}`}>
+            {name}　{figures.causes[sectionIndex].count}件
+          </h3>
+          <p>{sectionDescriptions[sectionIndex]}</p>
+          {exampleGroups[sectionIndex].map((exampleIndex) => (
+            <article class="example">
+              <h4>{examples[exampleIndex][0]}</h4>
+              <dl>
+                <div>
+                  <dt>起きたこと</dt>
+                  <dd>{examples[exampleIndex][1]}</dd>
+                </div>
+                <div>
+                  <dt>直し方</dt>
+                  <dd>{examples[exampleIndex][2]}</dd>
+                </div>
+                <div>
+                  <dt>御社で防ぐには</dt>
+                  <dd>{examples[exampleIndex][3]}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </section>
+      ))}
+    </section>
+
+    <section class="report-section">
+      <h2>修正から分かったこと</h2>
+      <ul>
+        <li>
+          文章の規則だけでは止まらない失敗があります。取り消しにくい操作と守られない規則には、実行の前に止める仕組みを加えました。
+        </li>
+        <li>
+          終わったかどうかは、AIエージェントの判断だけでなく、履歴、元の資料、届いた版などの記録で確かめます。
+        </li>
+        <li>
+          繰り返しには終わりを決めます。人の確認を待つ作業を自動のやり直しから外し、同じ担当への指名には上限を置きました。
+        </li>
+      </ul>
+    </section>
+    <section class="report-section">
+      <h2>数え方</h2>
+      <ul>
+        <li>
+          対象は、AIエージェントへの指示書と、AIエージェントを動かすプログラムや設定に加えた変更です。部品の版の更新と自動生成だけの変更を除くと、1年間で8,112件でした。
+        </li>
+        <li>
+          そのうち、実際に起きた失敗か不具合を受けた修正が2,403件です。指示書だけを直したものが568件、プログラムや設定を直したものが1,835件です。
+        </li>
+        <li>
+          変更の記録をAIが判定しました。別々に2回判定し、結果が分かれた記録は3回目の判定を加えて、候補3,153件を選びました。その記録を読み直し、失敗や不具合が実際に起きたと書かれたものを残しました。
+        </li>
+        <li>
+          数えた修正から無作為に選んだ60件を、2つのAIが別々に点検し、どちらも56件を条件に合うと判定しました。両方が合わないとした1件は集計から除き、実例の確認で条件に合うと分かった1件は加えました。全件を人が読んだ集計ではありません。
+        </li>
+        <li>
+          数えたのは修正の件数です。1つの失敗に複数の修正をした場合も、1つの修正で複数の失敗を直した場合もあります。
+        </li>
+        <li>原因は、1件につき主なものを1つ選びました。</li>
+        <li>
+          海野制作株式会社1社の記録です。世の中の会社全体の傾向を示すものではありません。
+        </li>
+        <li>
+          開発で仕上げた変更の件数は、確認を終えて本体に取り込んだ変更（マージしたプルリクエスト）の数で、全プロジェクトの合計です。部品の版の更新と共通ファイルの配布は除いています。1日約70件は、2026年10月1日から12月30日までの約6,341件を91日で割った値です。導入前の1日約4〜5件は、集計した記録ではなく、当時の社内の認識による目安です。
+        </li>
+      </ul>
+    </section>
+    <section class="report-section">
+      <h2>引用について</h2>
+      <p>
+        出典として「海野制作株式会社『AIエージェントの失敗事例と運用実績
+        2026年版』」とこのページのURLを書いていただければ、数字と図を引用できます。
+      </p>
+    </section>
+    <section class="report-section report-contact">
+      <h2>無料相談</h2>
+      <p>
+        AIエージェントの導入をお考えの方は、オンラインで1時間の無料相談をご利用いただけます。
+      </p>
+      <a
+        class="button"
+        href="https://calendar.app.google/kyuVrUq3Kqu7JhfMA"
+        data-cta-id="report-ai-agent-failures-2026-consultation"
+      >
+        無料相談を予約する
+      </a>
+    </section>
+  </main>
+</BaseLayout>
