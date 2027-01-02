@@ -316,7 +316,7 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
     },
   );
 
-  it("removes an AI start after three active AI reservations but leaves human reservations unrelated", async () => {
+  it("removes an AI start after three active AI reservations and counts the human reservation toward the daily limit", async () => {
     const { deps, store } = createTestDependencies({
       config: {
         ...bookingConfig,
@@ -351,7 +351,7 @@ describe("listInterviewSlots lists AI interview slots separately", () => {
     reservationAt("HUMAN-SLOT-01", "human");
     const result = await listInterviewSlots(deps);
     expect(result.aiSlotStartsIso).not.toContain("2027-01-22T00:00:00.000Z");
-    expect(result.slotStartsIso).toContain("2027-01-22T01:00:00.000Z");
+    expect(result.slotStartsIso).not.toContain("2027-01-22T01:00:00.000Z");
   });
 
   it("returns no AI slots and reports disabled when AI interviews are disabled", async () => {
