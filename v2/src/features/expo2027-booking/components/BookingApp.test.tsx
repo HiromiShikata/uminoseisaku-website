@@ -79,4 +79,24 @@ describe("BookingApp", () => {
 
     expect(onApplicantSelect).toHaveBeenCalledWith("accounting");
   });
+
+  it.each([
+    { benefitStatus: "open" as const },
+    { benefitStatus: "expired" as const },
+  ])(
+    "shows the purpose paragraph with the tally notice when benefitStatus is $benefitStatus",
+    ({ benefitStatus }) => {
+      const { container } = render(
+        <BookingApp {...props("flow")} benefitStatus={benefitStatus} />,
+      );
+
+      const purpose = container.querySelector("p.purpose");
+      expect(purpose?.textContent).toBe(
+        "面接のご連絡と準備に使います。選ばれた役割は、会社名とお名前を除いた件数として集計し、公表することがあります。プライバシーポリシー",
+      );
+      expect(
+        purpose?.querySelector('a[href="/privacypolicy/"]'),
+      ).toBeInTheDocument();
+    },
+  );
 });

@@ -54,7 +54,7 @@ export const ReservationForm = ({
       />
     </label>
     <p className="purpose">
-      面接のご連絡と準備に使います。
+      面接のご連絡と準備に使います。選ばれた役割は、会社名とお名前を除いた件数として集計し、公表することがあります。
       <a href="/privacypolicy/">プライバシーポリシー</a>
     </p>
     <label id="consent-row" className="consent-row" hidden={!benefitOpen}>
