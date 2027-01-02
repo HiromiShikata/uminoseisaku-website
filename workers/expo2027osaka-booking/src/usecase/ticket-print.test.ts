@@ -53,15 +53,23 @@ describe("ticket print usecases", () => {
     await expect(verifyTicketCode(firstFetch.ticketCode, deps.ticketSigningKey)).resolves.toEqual({ ticketCode: firstFetch.ticketCode, serial: 1, issuedAtEpochSeconds: firstFetch.issuedAtEpochSeconds });
   });
 
-  it("offers an issued job only within the retry window and then marks it failed", async () => {
+  it("never offers a fetched job again and marks it failed when its confirmation does not arrive", async () => {
     const { deps } = createTestDependencies();
     const job = await requestTicketPrint(deps);
     await fetchTicketPrintJob(deps, { jobToken: job.jobToken, nowEpochMilliseconds: fixedNowEpochMilliseconds });
-    const withinWindow = await pollTicketPrinter(deps, { printerMac: "00:11:22:33:44:55", printerStatusCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 59_000 });
-    expect(withinWindow).toEqual({ jobReady: true, jobToken: job.jobToken });
-    const afterWindow = await pollTicketPrinter(deps, { printerMac: "00:11:22:33:44:55", printerStatusCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 61_000 });
-    expect(afterWindow).toEqual({ jobReady: false });
+    const repoll = await pollTicketPrinter(deps, { printerMac: "00:11:22:33:44:55", printerStatusCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 5_000 });
+    expect(repoll).toEqual({ jobReady: false });
+    await pollTicketPrinter(deps, { printerMac: "00:11:22:33:44:55", printerStatusCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 61_000 });
     expect(deps.store.findTicketPrintJob(job.jobToken)).toMatchObject({ status: "failed", printResultCode: "unconfirmed" });
+  });
+
+  it("records a 200 confirmation that arrives after the window as printed", async () => {
+    const { deps } = createTestDependencies();
+    const job = await requestTicketPrint(deps);
+    await fetchTicketPrintJob(deps, { jobToken: job.jobToken, nowEpochMilliseconds: fixedNowEpochMilliseconds });
+    await pollTicketPrinter(deps, { printerMac: "00:11:22:33:44:55", printerStatusCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 61_000 });
+    await confirmTicketPrintJob(deps, { jobToken: job.jobToken, printResultCode: "200 OK", nowEpochMilliseconds: fixedNowEpochMilliseconds + 62_000 });
+    expect(deps.store.findTicketPrintJob(job.jobToken)).toMatchObject({ status: "printed", printResultCode: "200 OK" });
   });
 
   it("does not fetch an issued job after its retry window has passed", async () => {
