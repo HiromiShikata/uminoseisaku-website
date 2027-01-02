@@ -405,5 +405,69 @@ describe.runIf(Boolean(process.env.UMINO_ARTICLES_ON_OUTPUT))(
       }
       expect(failures).toEqual([]);
     });
+
+    it("renders the author, heading image, Person JSON-LD, og:image, and both consultation links on an article with an author", () => {
+      const detail = readSiteFile("blog/fictional-author-blog/index.html");
+      expect(detail).toContain(
+        'og:image" content="https://uminoseisaku.com/img/umino-social-card.png"',
+      );
+      expect(detail).toMatch(
+        /<figure class="article-image">\s*<img src="\/img\/umino-social-card\.png" alt="架空の見本の画像"/,
+      );
+      const byline =
+        detail.match(/<p class="article-byline">[\s\S]*?<\/p>/)?.[0] ?? "";
+      expect(byline).toContain("志方裕美");
+      expect(byline).toContain("代表取締役");
+      const articleAuthors = jsonLdBlocks(detail)
+        .map((block) => JSON.parse(block) as Record<string, unknown>)
+        .filter((block) => block["@type"] === "Article")
+        .map((block) => block.author);
+      expect(articleAuthors).toEqual([
+        { "@type": "Person", name: "志方裕美", jobTitle: "代表取締役" },
+      ]);
+      expect(detail).toMatch(
+        /<aside[^>]*class="article-consultation"[\s\S]*?<\/aside>/,
+      );
+      expect(detail).toMatch(
+        /<a[^>]*href="\/#services"[^>]*data-cta-id="article_advisory_services"/,
+      );
+      expect(detail).toMatch(
+        /<a[^>]*href="https:\/\/calendar\.app\.google\/ToZgJyJXy7GNN57M6"[^>]*data-cta-id="article_consultation_booking"/,
+      );
+    });
+
+    it("omits the author link while the self-introduction article is not published", () => {
+      expect(
+        existsSync(resolve(siteRoot, "blog/hiromi-shikata/index.html")),
+      ).toBe(false);
+      const detail = readSiteFile("blog/fictional-author-blog/index.html");
+      expect(detail).not.toContain('href="/blog/hiromi-shikata/"');
+      const byline =
+        detail.match(/<p class="article-byline">[\s\S]*?<\/p>/)?.[0] ?? "";
+      expect(byline).not.toContain("<a");
+    });
+
+    it("leaves articles without an author or image free of the author markup and keeps the default social image", () => {
+      for (const path of [
+        "blog/fictional-sample-blog/index.html",
+        "works/fictional-sample-work/index.html",
+        "news/fictional-sample-news/index.html",
+      ]) {
+        const html = readSiteFile(path);
+        expect(html, path).not.toContain('<p class="article-byline">');
+        expect(html, path).not.toContain('<aside class="article-consultation"');
+        expect(html, path).not.toContain('<figure class="article-image">');
+        expect(html, path).toContain(
+          'og:image" content="https://uminoseisaku.com/img/umino-social-card.png"',
+        );
+        const articleAuthors = jsonLdBlocks(html)
+          .map((block) => JSON.parse(block) as Record<string, unknown>)
+          .filter((block) => block["@type"] === "Article")
+          .map((block) => block.author);
+        for (const author of articleAuthors) {
+          expect(author, path).toMatchObject({ "@type": "Organization" });
+        }
+      }
+    });
   },
 );
