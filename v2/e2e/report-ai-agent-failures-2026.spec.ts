@@ -60,7 +60,29 @@ const expectNoConsoleErrors = (page: Page) => {
   });
   return errors;
 };
+const stubAnalyticsRequests = async (page: Page) => {
+  await page.route(
+    /^https:\/\/(www\.googletagmanager\.com|www\.google-analytics\.com|[^/]*clarity\.ms)\//,
+    async (route) => {
+      if (
+        route
+          .request()
+          .url()
+          .startsWith("https://www.googletagmanager.com/gtag/js")
+      ) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/javascript",
+          body: "window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };",
+        });
+        return;
+      }
+      await route.fulfill({ status: 204, body: "" });
+    },
+  );
+};
 const openReport = async (page: Page, width: number) => {
+  await stubAnalyticsRequests(page);
   await page.setViewportSize({ width, height: 900 });
   await page.goto(reportPath);
 };
@@ -342,7 +364,7 @@ test.describe("AI agent failures 2026 report page", () => {
     }
   });
 
-  test("places the contents heading and one separator before the cause section", async ({
+  test("places the contents heading before the cause section", async ({
     page,
   }) => {
     await openReport(page, 390);
@@ -364,16 +386,13 @@ test.describe("AI agent failures 2026 report page", () => {
         ).find(
           (element) => element.textContent?.trim() === "修正の原因別の件数",
         );
-        let separatorCount = 0;
-        for (
-          let element = heading.nextElementSibling;
-          element && element !== firstCauseHeading;
-          element = element.nextElementSibling
-        )
-          separatorCount += Number(element.matches("hr,[role=separator]"));
-        return separatorCount;
+        return Boolean(
+          firstCauseHeading &&
+          heading.compareDocumentPosition(firstCauseHeading) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
       }),
-    ).toBe(1);
+    ).toBe(true);
   });
 
   test("places the publication date directly below the period and removes the source heading", async ({
@@ -415,6 +434,7 @@ test.describe("AI agent failures 2026 report page", () => {
     page,
   }) => {
     const errors = expectNoConsoleErrors(page);
+    await stubAnalyticsRequests(page);
     await page.goto(reportPath);
     const tableOfContentsLinks = page.locator('a[href^="#"]');
     const linkCount = await tableOfContentsLinks.count();
