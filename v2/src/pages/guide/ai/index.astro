@@ -168,3 +168,9 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   </main>
   <script is:inline type="module" src="lead-form.js"></script>
 </BaseLayout>
+
+<style is:global>
+  .contents-layout ol li {
+    word-break: auto-phrase;
+  }
+</style>
