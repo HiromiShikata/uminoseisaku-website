@@ -7,6 +7,7 @@ import type {
   ExpoReservationStore,
   InsertReservationOutcome,
 } from "../../usecase/ports.ts";
+import type { TicketPrintJob, TicketPrintJobStatus } from "../../domain/ticket-print-job.ts";
 
 type ReservationRow = {
   ticket_code: string;
@@ -20,6 +21,7 @@ type ReservationRow = {
   calendar_event_id: string | null;
   meet_url: string | null;
 };
+type TicketPrintJobRow = { job_token: string; status: TicketPrintJobStatus; requested_at_ms: number; serial: number | null; ticket_code: string | null; issued_at_seconds: number | null; print_result_code: string | null };
 
 export const createExpoReservationTables = (sql: SqlStorage): void => {
   sql.exec(`CREATE TABLE IF NOT EXISTS interview_reservations (
@@ -44,6 +46,11 @@ export const createExpoReservationTables = (sql: SqlStorage): void => {
     first_hour_iso TEXT NOT NULL,
     PRIMARY KEY (event_kind, ticket_code)
   )`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_print_jobs (job_token TEXT PRIMARY KEY, status TEXT NOT NULL, requested_at_ms INTEGER NOT NULL, serial INTEGER, ticket_code TEXT, issued_at_seconds INTEGER, print_result_code TEXT)`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_serial_counter (id INTEGER PRIMARY KEY CHECK (id = 1), next_serial INTEGER NOT NULL)`);
+  sql.exec("INSERT OR IGNORE INTO ticket_serial_counter (id, next_serial) VALUES (1, 1)");
+  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_printer_state (id INTEGER PRIMARY KEY CHECK (id = 1), last_poll_ms INTEGER, last_status_code TEXT, exit_staff_message TEXT NOT NULL)`);
+  sql.exec("INSERT OR IGNORE INTO ticket_printer_state (id, exit_staff_message) VALUES (1, '')");
 };
 
 const toReservation = (row: ReservationRow): InterviewReservation => ({
@@ -58,6 +65,7 @@ const toReservation = (row: ReservationRow): InterviewReservation => ({
   calendarEventId: row.calendar_event_id,
   meetUrl: row.meet_url,
 });
+const toTicketPrintJob = (row: TicketPrintJobRow): TicketPrintJob => ({ jobToken: row.job_token, status: row.status, requestedAtEpochMilliseconds: row.requested_at_ms, serial: row.serial, ticketCode: row.ticket_code, issuedAtEpochSeconds: row.issued_at_seconds, printResultCode: row.print_result_code });
 
 export const createDurableObjectExpoReservationStore = (input: {
   sql: SqlStorage;
@@ -179,5 +187,14 @@ export const createDurableObjectExpoReservationStore = (input: {
         )
         .toArray()
         .map((row) => ({ hourIso: row.first_hour_iso, kind: row.event_kind, count: row.event_count })),
+    insertTicketPrintJob: (job) => sql.exec("INSERT INTO ticket_print_jobs (job_token, status, requested_at_ms, serial, ticket_code, issued_at_seconds, print_result_code) VALUES (?, ?, ?, ?, ?, ?, ?)", job.jobToken, job.status, job.requestedAtEpochMilliseconds, job.serial, job.ticketCode, job.issuedAtEpochSeconds, job.printResultCode),
+    findTicketPrintJob: (jobToken) => { const found = rows("SELECT * FROM ticket_print_jobs WHERE job_token = ?", jobToken) as unknown as TicketPrintJobRow[]; return found.length === 0 ? null : toTicketPrintJob(found[0]); },
+    listTicketPrintJobs: () => (rows("SELECT * FROM ticket_print_jobs ORDER BY requested_at_ms ASC") as unknown as TicketPrintJobRow[]).map(toTicketPrintJob),
+    updateTicketPrintJob: (job) => sql.exec("UPDATE ticket_print_jobs SET status = ?, serial = ?, ticket_code = ?, issued_at_seconds = ?, print_result_code = ? WHERE job_token = ?", job.status, job.serial, job.ticketCode, job.issuedAtEpochSeconds, job.printResultCode, job.jobToken),
+    allocateTicketSerial: (maximumSerial) => runAtomically(() => { const found = sql.exec<{ next_serial: number }>("SELECT next_serial FROM ticket_serial_counter WHERE id = 1").toArray()[0].next_serial; if (found > maximumSerial) return null; sql.exec("UPDATE ticket_serial_counter SET next_serial = ? WHERE id = 1", found + 1); return found; }),
+    recordPrinterPoll: (input) => sql.exec("UPDATE ticket_printer_state SET last_poll_ms = ?, last_status_code = ? WHERE id = 1", input.printerLastPollEpochMilliseconds, input.printerLastStatusCode),
+    getPrinterPoll: () => { const row = sql.exec<{ last_poll_ms: number | null; last_status_code: string | null }>("SELECT last_poll_ms, last_status_code FROM ticket_printer_state WHERE id = 1").toArray()[0]; return { printerLastPollEpochMilliseconds: row.last_poll_ms, printerLastStatusCode: row.last_status_code }; },
+    saveExitStaffMessage: (message) => sql.exec("UPDATE ticket_printer_state SET exit_staff_message = ? WHERE id = 1", message),
+    getExitStaffMessage: () => sql.exec<{ exit_staff_message: string }>("SELECT exit_staff_message FROM ticket_printer_state WHERE id = 1").toArray()[0].exit_staff_message,
   };
 };

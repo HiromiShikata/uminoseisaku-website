@@ -1,0 +1,16 @@
+export type TicketPrintJobStatus = "queued" | "issued" | "printed" | "failed";
+
+export type TicketPrintJob = {
+  jobToken: string;
+  status: TicketPrintJobStatus;
+  requestedAtEpochMilliseconds: number;
+  serial: number | null;
+  ticketCode: string | null;
+  issuedAtEpochSeconds: number | null;
+  printResultCode: string | null;
+};
+
+export const ticketValidSeconds = 600;
+
+export const ticketBookingUrl = (ticketCode: string): string =>
+  `https://uminoseisaku.com/expo2027osaka/book/?ticket=${ticketCode}`;

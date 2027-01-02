@@ -7,6 +7,7 @@ import type {
   ExpoReservationStore,
   InsertReservationOutcome,
 } from "../../usecase/ports.ts";
+import type { TicketPrintJob } from "../../domain/ticket-print-job.ts";
 
 type StoredBenefitKey = { keyHash: string; ticketCode: string };
 type StoredHourlyEvent = { hourIso: string; kind: TicketHourlyEventKind; ticketCode: string };
@@ -17,6 +18,11 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
   const reservations = new Map<string, InterviewReservation>();
   const benefitKeys: StoredBenefitKey[] = [];
   const firstTicketEvents = new Map<string, StoredHourlyEvent>();
+  const printJobs = new Map<string, TicketPrintJob>();
+  let nextSerial = 1;
+  let printerLastPollEpochMilliseconds: number | null = null;
+  let printerLastStatusCode: string | null = null;
+  let exitStaffMessage = "";
 
   const benefitSeatsTaken = () =>
     [...reservations.values()].filter((reservation) => reservation.benefitApplied).length;
@@ -97,5 +103,22 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
       }
       return [...counts.values()];
     },
+    insertTicketPrintJob: (job) => { printJobs.set(job.jobToken, job); },
+    findTicketPrintJob: (jobToken) => printJobs.get(jobToken) ?? null,
+    listTicketPrintJobs: () => [...printJobs.values()],
+    updateTicketPrintJob: (job) => { printJobs.set(job.jobToken, job); },
+    allocateTicketSerial: (maximumSerial) => {
+      if (nextSerial > maximumSerial) return null;
+      const serial = nextSerial;
+      nextSerial += 1;
+      return serial;
+    },
+    recordPrinterPoll: (input) => {
+      printerLastPollEpochMilliseconds = input.printerLastPollEpochMilliseconds;
+      printerLastStatusCode = input.printerLastStatusCode;
+    },
+    getPrinterPoll: () => ({ printerLastPollEpochMilliseconds, printerLastStatusCode }),
+    saveExitStaffMessage: (message) => { exitStaffMessage = message; },
+    getExitStaffMessage: () => exitStaffMessage,
   };
 };

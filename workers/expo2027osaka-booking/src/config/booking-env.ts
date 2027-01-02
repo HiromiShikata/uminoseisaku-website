@@ -11,6 +11,8 @@ export type BookingEnv = {
   GOOGLE_OAUTH_REFRESH_TOKEN?: string;
   GOOGLE_OAUTH_TOKEN_ENDPOINT?: string;
   HOURLY_METRICS_READ_KEY?: string;
+  STAFF_ACCESS_KEY?: string;
+  CLOUDPRNT_BASIC_AUTH_PASSWORD?: string;
 };
 
 export const splitCommaList = (value: string | undefined): string[] =>

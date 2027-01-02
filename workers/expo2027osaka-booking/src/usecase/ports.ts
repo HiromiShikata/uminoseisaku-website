@@ -4,6 +4,7 @@ import type {
   TicketHourlyEventCount,
   TicketHourlyEventKind,
 } from "../domain/hourly-metrics.ts";
+import type { TicketPrintJob } from "../domain/ticket-print-job.ts";
 
 export class InterviewCalendarAuthError extends Error {
   constructor(readonly code: string) {
@@ -47,6 +48,15 @@ export type ExpoReservationStore = {
     ticketCode: string;
   }): void;
   countTicketHourlyEvents(): TicketHourlyEventCount[];
+  insertTicketPrintJob(job: TicketPrintJob): void;
+  findTicketPrintJob(jobToken: string): TicketPrintJob | null;
+  listTicketPrintJobs(): TicketPrintJob[];
+  updateTicketPrintJob(job: TicketPrintJob): void;
+  allocateTicketSerial(maximumSerial: number): number | null;
+  recordPrinterPoll(input: { printerLastPollEpochMilliseconds: number; printerLastStatusCode: string }): void;
+  getPrinterPoll(): { printerLastPollEpochMilliseconds: number | null; printerLastStatusCode: string | null };
+  saveExitStaffMessage(message: string): void;
+  getExitStaffMessage(): string;
 };
 
 export type CreateInterviewEventInput = {
