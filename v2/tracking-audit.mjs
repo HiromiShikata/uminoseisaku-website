@@ -4,6 +4,7 @@ import { servedPathFor } from "./served-routes.mjs";
 const ARTICLE_PAGE_PATTERN = /^(news|works|blog)\/[^/]+\/index\.html$/;
 const NOINDEX_PATTERN = /<meta\s+name="robots"\s+content="[^"]*noindex/i;
 const REDIRECT_PATTERN = /<meta\s+http-equiv="refresh"/i;
+const SITE_VERIFICATION_PATTERN = /^\s*google-site-verification:/i;
 const HTML_ELEMENT_PATTERN = /<html\b[^>]*>/i;
 const GA4_SCRIPT_PATTERN = /<script\b[^>]*\bsrc="\/js\/ga4-init\.js"/i;
 const ARTICLE_BODY_PATTERN = /\bdata-article-body\b/;
@@ -15,9 +16,11 @@ const htmlAttribute = (html, name) => {
   );
 };
 
-export function isProspectPage(relativePath, html, isProspectivePath) {
+export function isProspectPage(relativePath, html, classifyPath) {
   const normalized = relativePath.split(sep).join("/");
-  if (!isProspectivePath(servedPathFor(normalized))) return false;
+  const classification = classifyPath(servedPathFor(normalized));
+  if (classification.outcome !== "classified") return false;
+  if (!classification.context.forProspectiveCustomers) return false;
   if (REDIRECT_PATTERN.test(html)) return false;
   return !NOINDEX_PATTERN.test(html);
 }
@@ -25,9 +28,23 @@ export function isProspectPage(relativePath, html, isProspectivePath) {
 export function isArticlePage(relativePath) {
   return ARTICLE_PAGE_PATTERN.test(relativePath.split(sep).join("/"));
 }
-export function auditPageHtml(relativePath, html, isProspectivePath) {
+export function auditPageHtml(relativePath, html, classifyPath) {
   const violations = [];
-  if (isProspectPage(relativePath, html, isProspectivePath)) {
+  const classification = classifyPath(
+    servedPathFor(relativePath.split(sep).join("/")),
+  );
+  if (
+    classification.outcome === "unclassified" &&
+    !REDIRECT_PATTERN.test(html) &&
+    !SITE_VERIFICATION_PATTERN.test(html)
+  ) {
+    violations.push({
+      path: relativePath,
+      problem:
+        "page path is not classified in site-page.ts, so its measurement items cannot be checked",
+    });
+  }
+  if (isProspectPage(relativePath, html, classifyPath)) {
     if (!GA4_SCRIPT_PATTERN.test(html)) {
       violations.push({
         path: relativePath,
@@ -72,7 +89,7 @@ export async function listBuiltHtmlFiles(root) {
   return found.sort();
 }
 
-export async function auditBuiltSite(root, isProspectivePath) {
+export async function auditBuiltSite(root, classifyPath) {
   const violations = [];
   for (const fullPath of await listBuiltHtmlFiles(root)) {
     const relativePath = relative(root, fullPath).split(sep).join("/");
@@ -80,7 +97,7 @@ export async function auditBuiltSite(root, isProspectivePath) {
       ...auditPageHtml(
         relativePath,
         await readFile(fullPath, "utf8"),
-        isProspectivePath,
+        classifyPath,
       ),
     );
   }

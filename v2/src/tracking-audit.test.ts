@@ -2,10 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { auditBuiltSite, auditPageHtml } from "../tracking-audit.mjs";
-import { pageContextFor } from "./page-context";
+import { classifyPageContext } from "./page-context";
 
-const isProspectivePath = (path: string) =>
-  pageContextFor(path).forProspectiveCustomers;
+const classifyPath = (path: string) => classifyPageContext(path);
 
 const page = (
   htmlAttributes: string,
@@ -102,7 +101,34 @@ describe("tracking audit of built HTML", () => {
       name: "a blog article without the read marker fails",
       path: "blog/post/index.html",
       html: page('lang="ja" data-page-type="blog"', "<main></main>"),
-      problems: ["article read marker data-article-body is missing"],
+      problems: [
+        "page path is not classified in site-page.ts, so its measurement items cannot be checked",
+        "article read marker data-article-body is missing",
+      ],
+    },
+    {
+      name: "a built page whose path is not classified fails",
+      path: "new-feature/index.html",
+      html: complete,
+      problems: [
+        "page path is not classified in site-page.ts, so its measurement items cannot be checked",
+      ],
+    },
+    {
+      name: "an unclassified redirect page is not audited",
+      path: "moved/index.html",
+      html: page(
+        'lang="ja"',
+        '<meta http-equiv="refresh" content="0;url=/">',
+        '<script type="module" src="/js/ga4-init.js"></script>',
+      ),
+      problems: [],
+    },
+    {
+      name: "the site verification file is not audited",
+      path: "google8ac6c2c5c02c79f8.html",
+      html: "google-site-verification: google8ac6c2c5c02c79f8.html\n",
+      problems: [],
     },
   ];
 
@@ -111,11 +137,23 @@ describe("tracking audit of built HTML", () => {
       const problems = auditPageHtml(
         testCase.path,
         testCase.html,
-        isProspectivePath,
+        classifyPath,
       ).map((violation) => violation.problem);
       expect(problems).toEqual(testCase.problems);
     });
   }
+
+  it("names the unclassified path in its violation", () => {
+    expect(
+      auditPageHtml("new-feature/index.html", complete, classifyPath),
+    ).toEqual([
+      {
+        path: "new-feature/index.html",
+        problem:
+          "page path is not classified in site-page.ts, so its measurement items cannot be checked",
+      },
+    ]);
+  });
 });
 
 const siteOutput = process.env.UMINO_SITE_OUTPUT;
@@ -123,7 +161,7 @@ describe.skipIf(!siteOutput)("built site output", () => {
   it("every prospect page and article page carries its measurement items", async () => {
     const violations = await auditBuiltSite(
       resolve(process.cwd(), siteOutput ?? ""),
-      isProspectivePath,
+      classifyPath,
     );
     expect(violations).toEqual([]);
   });

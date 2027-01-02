@@ -16,17 +16,33 @@ function classifyServedPath(path: string) {
   return classification;
 }
 
-export function pageContextFor(path: string): PageContext {
+export type PageContextClassification =
+  | { outcome: "classified"; context: PageContext }
+  | { outcome: "unclassified"; language: SiteLanguageCode };
+
+export function classifyPageContext(path: string): PageContextClassification {
   const classification = classifyServedPath(path);
   if (classification.outcome === "classified") {
     return {
-      language: classification.language,
-      pageType: classification.page.pageType,
-      forProspectiveCustomers: classification.page.forProspectiveCustomers,
+      outcome: "classified",
+      context: {
+        language: classification.language,
+        pageType: classification.page.pageType,
+        forProspectiveCustomers: classification.page.forProspectiveCustomers,
+      },
     };
   }
   return {
+    outcome: "unclassified",
     language: splitLanguagePath(path).language,
+  };
+}
+
+export function pageContextFor(path: string): PageContext {
+  const classification = classifyPageContext(path);
+  if (classification.outcome === "classified") return classification.context;
+  return {
+    language: classification.language,
     pageType: undefined,
     forProspectiveCustomers: false,
   };
