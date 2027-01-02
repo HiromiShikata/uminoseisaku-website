@@ -117,4 +117,14 @@ describe("POST /api/staff/exit/screen-tickets", () => {
     expect(response.status).toBe(403);
     await expect(response.json()).resolves.toEqual({ error: "forbidden" });
   });
+
+  it("returns serial exhaustion without QR data", async () => {
+    const { deps } = createTestDependencies();
+    deps.store = { ...deps.store, allocateTicketSerial: () => null };
+    const response = await call(keyed(screenTicketPath), deps, { method: "POST" });
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body).toEqual({ error: "serial-exhausted" });
+    expect(body).not.toHaveProperty("qrPngDataUrl");
+  });
 });

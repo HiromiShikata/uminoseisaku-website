@@ -135,3 +135,15 @@ test("shows a QR on the staff screen for a ticket when paper cannot be used, one
   expect(second.src).not.toBe(first.src);
   expect(screenTicketRequests).toHaveLength(2);
 });
+
+test("shows a QR error when the screen ticket request fails", async ({ page }) => {
+  const { apiBaseUrl } = isolatedWorker;
+  await page.route("**/api/staff/exit/screen-tickets*", async (route) => {
+    await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "internal-error" }) });
+  });
+  await page.goto(`${apiBaseUrl}/staff/exit?key=${staffAccessKey}`);
+  await page.locator("#qr-button").click();
+  await expect(page.locator("#qr-error")).toHaveText("QRを出せませんでした");
+  await expect(page.locator("#qr-panel")).toBeHidden();
+  await expect(page.locator("#qr-button")).toBeEnabled();
+});
