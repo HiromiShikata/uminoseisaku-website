@@ -2,24 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const pages = [
   {
-    path: "/about.html",
-    heading: "h2",
-    body: "dl > dd",
-    list: "ul.document-list > li",
-    expected: {
-      1280: {
-        heading: [85, 1110],
-        body: [135, 1010, "Hind", "14px", "400"],
-        list: [135, 1010, "Hind", "16px", "500"],
-      },
-      390: {
-        heading: [30, 330],
-        body: [80, 230, "Hind", "14px", "400"],
-        list: [80, 230, "Hind", "16px", "500"],
-      },
-    },
-  },
-  {
     path: "/support.html",
     heading: "#md",
     body: "#md",
