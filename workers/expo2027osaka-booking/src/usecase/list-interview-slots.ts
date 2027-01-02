@@ -29,15 +29,13 @@ export const listInterviewSlots = async (
   const active = deps.store.listActiveReservations();
   const humanActive = active.filter((reservation) => (reservation.interviewKind ?? "human") === "human");
   const aiActive = active.filter((reservation) => reservation.interviewKind === "ai");
-  const aiStarts = new Set(aiActive.map((reservation) => reservation.startsAtIso));
-  const humanForDailyLimit = humanActive.filter((reservation) => !aiStarts.has(reservation.startsAtIso));
   const window = bookableWindowEpochMilliseconds(deps.config);
   const busy = candidates.length === 0
     ? []
     : await deps.calendar.listBusyIntervals(window.fromEpochMilliseconds, window.toEpochMilliseconds);
   const takenStarts = new Set(humanActive.map((reservation) => Date.parse(reservation.startsAtIso)));
   const countByJstDate = new Map<string, number>();
-  for (const reservation of humanForDailyLimit) {
+  for (const reservation of humanActive) {
     countByJstDate.set(
       reservation.jstDate,
       (countByJstDate.get(reservation.jstDate) ?? 0) + 1,

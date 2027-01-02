@@ -243,7 +243,10 @@ export const useInterviewBooking = ({
       setSelectedStartsAt(null);
     },
     onTimeSelect: setSelectedStartsAt,
-    onInterviewKindChange: setInterviewKind,
+    onInterviewKindChange: (kind) => {
+      setInterviewKind(kind);
+      setSelectedStartsAt(null);
+    },
     onShowAllDays: () => setShowAllDays(true),
     onConsentChange: setConsent,
     onSubmit: handleSubmit,
