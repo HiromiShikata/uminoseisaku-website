@@ -7,7 +7,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { getCollection } from "astro:content";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../article-flag";
-import { visibleArticles } from "../article-collection";
+import { listedArticles, visibleArticles } from "../article-collection";
 import {
   jsonLdHtml,
   socialTags,
@@ -47,7 +47,7 @@ const publicWorks =
   visibleArticles(await getCollection("works"), buildTime, articlesEnabled)
     .length > 0;
 const publicNews =
-  visibleArticles(await getCollection("news"), buildTime, articlesEnabled)
+  listedArticles(await getCollection("news"), buildTime, articlesEnabled)
     .length > 0;
 const canonicalPath =
   Astro.url.pathname === "/index.html"
@@ -347,12 +347,9 @@ const pageJsonLd = articlesEnabled
     background: var(--color-page-background);
   }
   body.lp-thanks-page .card {
-    box-shadow: 0 10px 30px
-      color-mix(in srgb, var(--color-ink-900) 18%, transparent);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink-900) 18%, transparent);
   }
-  body.expo-page {
-    background: var(--color-grey-50);
-  }
+  body.expo-page { background: var(--color-grey-50); }
   @media (max-width: 760px) {
     body.giveaway-page main {
       padding: 34px 0 56px;
