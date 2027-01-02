@@ -23,8 +23,8 @@ export const bookingConfig: InterviewBookingConfig = {
   lastBookableDayJst: "2027-02-19",
   excludedDaysJst: ["2027-02-11"],
   pendingReservationTimeoutSeconds: 120,
-  aiOpeningHourJst: 9,
-  aiClosingHourJst: 21,
+  aiOpeningHourJst: 0,
+  aiClosingHourJst: 24,
   aiConcurrentLimit: 3,
   aiInterviewEnabled: false,
 };
