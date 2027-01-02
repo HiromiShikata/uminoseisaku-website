@@ -206,6 +206,25 @@ describe("createSubmitHandler", () => {
     expect(dom.statusElement.hidden).toBe(true);
   });
 
+  it.each(["company", "name", "email"])(
+    "rejects whitespace-only %s with an error and keeps the input",
+    async (field) => {
+      const dom = setUpForm();
+      const whitespace = "   ";
+      dom.fill({ ...validForm, [field]: whitespace, consent: true });
+      const fetchImpl = vi.fn(async () => acceptedResponse());
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      await submit(dom, fetchImpl);
+      expect(fetchImpl).not.toHaveBeenCalled();
+      expect(dom.errorElement.hidden).toBe(false);
+      expect(dom.statusElement.hidden).toBe(true);
+      expect(dom.button.disabled).toBe(false);
+      expect(
+        (dom.form.elements.namedItem(field) as HTMLInputElement).value,
+      ).toBe(whitespace);
+    },
+  );
+
   it("sends nothing when the consent box is not checked", async () => {
     const dom = setUpForm();
     dom.fill({ ...validForm, consent: false });
