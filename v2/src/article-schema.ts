@@ -31,7 +31,6 @@ export const articleSchema = z
   })
   .strict();
 
-// Blog-only optional fields. Other kinds keep the strict articleSchema unchanged.
 export function createBlogArticleSchema(options: {
   authorIds: readonly string[];
   imageExists: (imagePath: string) => boolean;
@@ -78,7 +77,6 @@ export function createBlogArticleSchema(options: {
     });
 }
 
-// Astro publicDir is ../docs relative to the v2 root, where the build runs.
 const publicRoot = resolve(process.cwd(), "../docs");
 
 export const blogArticleSchema = createBlogArticleSchema({

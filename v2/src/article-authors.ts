@@ -7,7 +7,6 @@ export type ArticleAuthor = {
   profileSlug: string | null;
 };
 
-// Single registry of blog authors. An article's `author` must be one of these ids.
 export const articleAuthors: readonly ArticleAuthor[] = [
   {
     id: "hiromi-shikata",
@@ -27,7 +26,6 @@ export function articleAuthorById(
   return articleAuthors.find((author) => author.id === id);
 }
 
-// The author's name links to the self-introduction article only while that article is public.
 export function authorProfileHref(
   author: ArticleAuthor,
   visibleBlogSlugs: readonly string[],
