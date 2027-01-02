@@ -9,6 +9,12 @@ import {
   websiteJsonLd,
 } from "../social-head";
 import { absoluteUrl } from "../site-origin";
+import {
+  COMPANY_HEAD_OFFICE_ADDRESS,
+  COMPANY_HQ_EMAIL,
+  COMPANY_PHONE_DISPLAY,
+  COMPANY_POSTAL_CODE,
+} from "../company-identity";
 import { topPageDevelopmentCasesEnabled } from "../../top-page-development-cases-flag.mjs";
 import { technologyCaseContent } from "../technology-case/rules";
 import { caseCardDetailHref, topTechnologyFields } from "../technology-case/views";
@@ -845,9 +851,9 @@ const caseCardTitleHtml = (title: string): string => {
           <h2>会社概要</h2>
           <p class="company-name">海野制作株式会社</p>
           <p>創業 2011年10月（創業16年目）</p>
-          <p>本店：南青山</p>
-          <p>本店電話：+81 50 5354 8192</p>
-          <p>本店メール：hq@uminoseisaku.com</p>
+          <p>本店：{COMPANY_POSTAL_CODE} {COMPANY_HEAD_OFFICE_ADDRESS}</p>
+          <p>本店電話：{COMPANY_PHONE_DISPLAY}</p>
+          <p>本店メール：{COMPANY_HQ_EMAIL}</p>
           <p>運営：六本木</p>
           <p>運営メール：operation@uminoseisaku.com</p>
         </div>

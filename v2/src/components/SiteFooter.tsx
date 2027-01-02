@@ -1,3 +1,9 @@
+import {
+  COMPANY_HEAD_OFFICE_ADDRESS,
+  COMPANY_NAME_JA,
+  COMPANY_POSTAL_CODE,
+} from "../company-identity";
+
 export type SiteFooterLink = { label: string; href: string };
 
 export type SiteFooterProps = {
@@ -8,7 +14,7 @@ export type SiteFooterProps = {
 
 const defaultFooterLinks: SiteFooterLink[] = [
   {
-    label: "Subscribe to Our Newsletter",
+    label: "メールマガジンの登録",
     href: "mailto:subscribe-request@uminoseisaku.com?subject=Subscribe%20to%20Our%20Newsletter&body=Please%20send%20this%20email%20to%20the%20subscription.%0D%0AThank%20you.",
   },
   { label: "プライバシーポリシー", href: "/privacypolicy.html" },
@@ -29,7 +35,7 @@ export function SiteFooter({
   ];
   return (
     <footer className="site-footer">
-      <img src="/img/umino-logo-ja.svg" alt="海野制作株式会社" />
+      <img src="/img/umino-logo-ja-reverse.svg" alt={COMPANY_NAME_JA} />
       <nav className="footer-links" aria-label="補助リンク">
         {visibleFooterLinks.map((item) => (
           <a
@@ -44,11 +50,12 @@ export function SiteFooter({
         ))}
       </nav>
       <address className="footer-company">
-        <span>海野制作株式会社</span>
-        <span>東京都港区南青山２丁目２－１５</span>
-        <span>ＷＩＮ青山５３１</span>
+        <span>{COMPANY_NAME_JA}</span>
+        <span>
+          {COMPANY_POSTAL_CODE} {COMPANY_HEAD_OFFICE_ADDRESS}
+        </span>
       </address>
-      <span>© 海野制作株式会社</span>
+      <span>© {COMPANY_NAME_JA}</span>
     </footer>
   );
 }

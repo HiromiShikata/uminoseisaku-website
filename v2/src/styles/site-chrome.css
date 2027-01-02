@@ -157,7 +157,6 @@ body:has(#contact) > .site-footer {
 }
 
 .site-footer img {
-  filter: brightness(0) invert(1);
   height: 32px;
   width: auto;
 }

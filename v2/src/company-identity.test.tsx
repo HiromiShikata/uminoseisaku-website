@@ -9,7 +9,7 @@ import { ORGANIZATION_LOGO_PATH, organizationJsonLd } from "./social-head";
 const docsDirectory = resolve(import.meta.dirname, "../../docs");
 const registeredName = "海野制作株式会社";
 const registeredHeadOfficeAddress =
-  "東京都港区南青山２丁目２－１５ＷＩＮ青山５３１";
+  "〒107-0062 東京都港区南青山2-2-15 WIN青山531";
 const approvedLogoSize = { width: 3392, height: 512 };
 
 describe("company identity on every page", () => {
@@ -19,6 +19,8 @@ describe("company identity on every page", () => {
     expect(markup.replace(/<[^>]+>/g, "")).toContain(
       registeredHeadOfficeAddress,
     );
+    expect(markup).toContain('src="/img/umino-logo-ja-reverse.svg"');
+    expect(markup).not.toMatch(/class="[^"]*site-footer/);
   });
 
   it("points the organization logo at the approved logo file", () => {
@@ -31,6 +33,16 @@ describe("company identity on every page", () => {
     const json = organizationJsonLd();
     expect(json.logo).toBe(`https://uminoseisaku.com${ORGANIZATION_LOGO_PATH}`);
     expect(json.name).toBe(registeredName);
+  });
+
+  it("serves an apple-touch-icon at 180 px", () => {
+    const icon = PNG.sync.read(
+      readFileSync(resolve(docsDirectory, "apple-touch-icon.png")),
+    );
+    expect({ width: icon.width, height: icon.height }).toEqual({
+      width: 180,
+      height: 180,
+    });
   });
 
   it("serves a favicon.ico with the approved symbol", () => {
