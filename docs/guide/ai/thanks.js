@@ -1,5 +1,6 @@
 import {
   ENTRY_IDS,
+  FORM_ID,
   SESSION_STORAGE_KEY,
   SLOTS_STORAGE_KEY,
   SURVEY_RECORD_TYPE,
@@ -274,7 +275,7 @@ export function createSurveyChangeHandler({
         const response = await fetchImpl(RELAY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: JSON.stringify({ formId: "survey", fields }),
+          body: JSON.stringify({ formId: FORM_ID, fields }),
           signal: controller.signal,
         });
         if (!response.ok)
