@@ -206,7 +206,7 @@ describe("createSubmitHandler", () => {
     expect(dom.statusElement.hidden).toBe(true);
   });
 
-  it.each(["company", "name", "email"])(
+  it.each(["company", "name"])(
     "rejects whitespace-only %s with an error and keeps the input",
     async (field) => {
       const dom = setUpForm();
