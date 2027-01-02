@@ -13,7 +13,7 @@ export const articleAuthors: readonly ArticleAuthor[] = [
     id: "hiromi-shikata",
     name: "志方裕美",
     title: "代表取締役",
-    profileSlug: null,
+    profileSlug: "hiromi-shikata",
   },
 ];
 

@@ -51,7 +51,16 @@ export function createBlogArticleSchema(options: {
       imageAlt: z.string().trim().min(1).optional(),
     })
     .superRefine((article, context) => {
-      if (article.image === undefined) return;
+      if (article.image === undefined) {
+        if (article.imageAlt !== undefined) {
+          context.addIssue({
+            code: "custom",
+            path: ["image"],
+            message: "image is required when imageAlt is set",
+          });
+        }
+        return;
+      }
       if (article.imageAlt === undefined) {
         context.addIssue({
           code: "custom",
