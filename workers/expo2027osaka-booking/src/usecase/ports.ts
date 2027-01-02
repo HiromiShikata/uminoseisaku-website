@@ -41,7 +41,7 @@ export type ExpoReservationStore = {
   }): void;
   releasePendingReservation(ticketCode: string): void;
   releaseStalePendingReservations(cutoffIso: string): void;
-  recordTicketHourlyEvent(input: {
+  recordTicketFirstEvent(input: {
     hourIso: string;
     kind: TicketHourlyEventKind;
     ticketCode: string;

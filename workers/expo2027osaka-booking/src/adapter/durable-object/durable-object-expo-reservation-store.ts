@@ -38,11 +38,11 @@ export const createExpoReservationTables = (sql: SqlStorage): void => {
     key_hash TEXT PRIMARY KEY,
     ticket_code TEXT NOT NULL
   )`);
-  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_hourly_events (
-    hour_iso TEXT NOT NULL,
+  sql.exec(`CREATE TABLE IF NOT EXISTS ticket_first_events (
     event_kind TEXT NOT NULL,
     ticket_code TEXT NOT NULL,
-    PRIMARY KEY (hour_iso, event_kind, ticket_code)
+    first_hour_iso TEXT NOT NULL,
+    PRIMARY KEY (event_kind, ticket_code)
   )`);
 };
 
@@ -164,20 +164,20 @@ export const createDurableObjectExpoReservationStore = (input: {
         sql.exec("DELETE FROM interview_reservations WHERE ticket_code = ?", ticketCode);
       });
     },
-    recordTicketHourlyEvent: ({ hourIso, kind, ticketCode }) => {
+    recordTicketFirstEvent: ({ hourIso, kind, ticketCode }) => {
       sql.exec(
-        "INSERT OR IGNORE INTO ticket_hourly_events (hour_iso, event_kind, ticket_code) VALUES (?, ?, ?)",
-        hourIso,
+        "INSERT OR IGNORE INTO ticket_first_events (event_kind, ticket_code, first_hour_iso) VALUES (?, ?, ?)",
         kind,
         ticketCode,
+        hourIso,
       );
     },
     countTicketHourlyEvents: (): TicketHourlyEventCount[] =>
       sql
-        .exec<{ hour_iso: string; event_kind: TicketHourlyEventKind; event_count: number }>(
-          "SELECT hour_iso, event_kind, COUNT(*) AS event_count FROM ticket_hourly_events GROUP BY hour_iso, event_kind",
+        .exec<{ first_hour_iso: string; event_kind: TicketHourlyEventKind; event_count: number }>(
+          "SELECT first_hour_iso, event_kind, COUNT(*) AS event_count FROM ticket_first_events GROUP BY first_hour_iso, event_kind",
         )
         .toArray()
-        .map((row) => ({ hourIso: row.hour_iso, kind: row.event_kind, count: row.event_count })),
+        .map((row) => ({ hourIso: row.first_hour_iso, kind: row.event_kind, count: row.event_count })),
   };
 };

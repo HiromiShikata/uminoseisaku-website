@@ -23,11 +23,17 @@ export const getTicketStatus = async (
 ): Promise<TicketStatusResult> => {
   const ticket = await verifyTicketCode(ticketText, deps.ticketSigningKey);
   if (ticket === null) return { kind: "invalid" };
-  deps.store.recordTicketHourlyEvent({
-    hourIso: hourIsoOf(deps.clock.nowEpochMilliseconds()),
-    kind: "qr-opened",
-    ticketCode: ticket.ticketCode,
-  });
+  try {
+    deps.store.recordTicketFirstEvent({
+      hourIso: hourIsoOf(deps.clock.nowEpochMilliseconds()),
+      kind: "qr-opened",
+      ticketCode: ticket.ticketCode,
+    });
+  } catch (error) {
+    console.error(
+      `ticket QR-open event not recorded: ${error instanceof Error ? error.message : "unknown error"}`,
+    );
+  }
   deps.store.releaseStalePendingReservations(
     pendingCutoffIso(deps.clock.nowEpochMilliseconds(), deps.config),
   );

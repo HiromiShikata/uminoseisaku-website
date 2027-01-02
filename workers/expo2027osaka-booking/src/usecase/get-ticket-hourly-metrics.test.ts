@@ -8,6 +8,7 @@ import {
 } from "../test-support/booking-fixture.ts";
 import { getTicketHourlyMetrics } from "./get-ticket-hourly-metrics.ts";
 import { getTicketStatus } from "./get-ticket-status.ts";
+import type { BookingDependencies } from "./booking-dependencies.ts";
 
 const hourOfFixedNow = "2027-01-13T00:00:00.000Z";
 
@@ -68,6 +69,23 @@ describe("getTicketHourlyMetrics", () => {
     const metrics = getTicketHourlyMetrics(deps);
     expect(metrics.hours).toEqual([
       { hourIso: hourOfFixedNow, printed: 0, qrOpened: 0, reservedBenefit: 1, reservedRegular: 1 },
+    ]);
+  });
+});
+
+describe("a ticket counts only in the hour of its first QR open", () => {
+  it("an open in a later hour adds nothing, so the hourly sum never counts one ticket twice", async () => {
+    const { deps } = createTestDependencies();
+    const ticket = await ticketIssuedSecondsAgo(60);
+    await getTicketStatus(deps, ticket);
+    const laterDeps: BookingDependencies = {
+      ...deps,
+      clock: { nowEpochMilliseconds: () => Date.parse("2027-01-13T01:20:00.000Z") },
+    };
+    await getTicketStatus(laterDeps, ticket);
+    const metrics = getTicketHourlyMetrics(deps);
+    expect(metrics.hours).toEqual([
+      { hourIso: hourOfFixedNow, printed: 0, qrOpened: 1, reservedBenefit: 0, reservedRegular: 0 },
     ]);
   });
 });

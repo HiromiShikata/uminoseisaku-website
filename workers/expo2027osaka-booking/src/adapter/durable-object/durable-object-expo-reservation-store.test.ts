@@ -27,7 +27,7 @@ const createStore = (database: DatabaseSync) =>
 describe("durable object store counts ticket hourly events", () => {
   it.each([
     {
-      name: "a repeated ticket in one hour and kind counts once, other kinds and hours count separately",
+      name: "a ticket counts only in the hour of its first event per kind, other tickets and kinds count separately",
       events: [
         { hourIso: "2027-01-13T10:00:00.000Z", kind: "printed" as const, ticketCode: "AAAA1111BBBB2222" },
         { hourIso: "2027-01-13T10:00:00.000Z", kind: "printed" as const, ticketCode: "AAAA1111BBBB2222" },
@@ -38,14 +38,13 @@ describe("durable object store counts ticket hourly events", () => {
       expected: [
         { hourIso: "2027-01-13T10:00:00.000Z", kind: "printed", count: 2 },
         { hourIso: "2027-01-13T10:00:00.000Z", kind: "qr-opened", count: 1 },
-        { hourIso: "2027-01-13T11:00:00.000Z", kind: "printed", count: 1 },
       ],
     },
   ])("$name", ({ events, expected }) => {
     const database = new DatabaseSync(":memory:");
     createExpoReservationTables(createSqlStorage(database));
     const store = createStore(database);
-    for (const event of events) store.recordTicketHourlyEvent(event);
+    for (const event of events) store.recordTicketFirstEvent(event);
     expect(store.countTicketHourlyEvents()).toEqual(expected);
   });
 
@@ -54,7 +53,7 @@ describe("durable object store counts ticket hourly events", () => {
     const sql = createSqlStorage(database);
     createExpoReservationTables(sql);
     const store = createStore(database);
-    store.recordTicketHourlyEvent({
+    store.recordTicketFirstEvent({
       hourIso: "2027-01-13T10:00:00.000Z",
       kind: "printed",
       ticketCode: "AAAA1111BBBB2222",
