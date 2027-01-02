@@ -22,12 +22,12 @@ const bookableDayKeys = (): string[] => {
   const keys: string[] = [];
   for (
     let midnight = Date.parse("2027-01-22T00:00:00.000Z");
-    midnight <= Date.parse("2027-02-19T00:00:00.000Z");
+    midnight <= Date.parse("2027-03-05T00:00:00.000Z");
     midnight += millisecondsPerDay
   ) {
     const weekday = new Date(midnight).getUTCDay();
     const key = new Date(midnight).toISOString().slice(0, 10);
-    if (weekday !== 0 && weekday !== 6 && key !== "2027-02-11") keys.push(key);
+    if (weekday !== 0 && weekday !== 6 && key !== "2027-02-11" && key !== "2027-02-23") keys.push(key);
   }
   return keys;
 };
@@ -78,7 +78,12 @@ describe("listInterviewSlots offers only bookable days", () => {
     { dayKey: "2027-02-12", offered: true },
     { dayKey: "2027-02-19", offered: true },
     { dayKey: "2027-02-20", offered: false },
-    { dayKey: "2027-02-22", offered: false },
+    { dayKey: "2027-02-22", offered: true },
+    { dayKey: "2027-02-23", offered: false },
+    { dayKey: "2027-02-24", offered: true },
+    { dayKey: "2027-03-05", offered: true },
+    { dayKey: "2027-03-06", offered: false },
+    { dayKey: "2027-03-08", offered: false },
   ])("$dayKey offered: $offered", async ({ dayKey, offered }) => {
     const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: beforeBookableWindowEpochMilliseconds });
     expect((await offeredSlotDayKeys(deps)).includes(dayKey)).toBe(offered);
@@ -100,7 +105,7 @@ describe("listInterviewSlots offers only bookable days", () => {
   });
 
   it("offers nothing when the clock is after the last bookable day", async () => {
-    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: Date.parse("2027-02-19T15:00:00.000Z") });
+    const { deps } = createTestDependencies({ config: bookingConfig, nowEpochMilliseconds: Date.parse("2027-03-05T15:00:00.000Z") });
     expect(await listInterviewSlots(deps)).toMatchObject({ slotStartsIso: [] });
   });
 });
@@ -112,7 +117,7 @@ describe("listInterviewSlots asks the calendar for busy time over the bookable w
     expect(calendar.busyQueries).toEqual([
       {
         fromEpochMilliseconds: Date.parse("2027-01-21T15:00:00.000Z"),
-        toEpochMilliseconds: Date.parse("2027-02-19T15:00:00.000Z"),
+        toEpochMilliseconds: Date.parse("2027-03-05T15:00:00.000Z"),
       },
     ]);
   });
@@ -205,6 +210,13 @@ describe("listInterviewSlots ignores a pending reservation older than 120 second
 });
 
 describe("listInterviewSlots at the start of the booking period with an empty calendar", () => {
+  it("offers every bookable day of the booking period with an empty calendar", async () => {
+    const { deps } = createTestDependencies({
+      config: bookingConfig,
+      nowEpochMilliseconds: Date.parse("2026-12-30T00:00:00+09:00"),
+    });
+    expect(new Set(await offeredSlotDayKeys(deps)).size).toBe(29);
+  });
   it("offers the first five bookable days from 2027-01-22 under the default booking configuration", async () => {
     const { deps } = createTestDependencies({
       config: bookingConfig,

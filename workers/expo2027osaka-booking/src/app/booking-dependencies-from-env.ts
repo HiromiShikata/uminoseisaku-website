@@ -19,8 +19,8 @@ export const bookingConfig: InterviewBookingConfig = {
   benefitLimit: 10,
   benefitWindowSeconds: 10 * 60,
   firstBookableDayJst: "2027-01-22",
-  lastBookableDayJst: "2027-02-19",
-  excludedDaysJst: ["2027-02-11"],
+  lastBookableDayJst: "2027-03-05",
+  excludedDaysJst: ["2027-02-11", "2027-02-23"],
   pendingReservationTimeoutSeconds: 120,
 };
 
