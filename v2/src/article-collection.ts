@@ -1,5 +1,8 @@
 import { isPublicOnDate } from "./publication";
 
+export const articleKinds = ["news", "press", "works", "blog"] as const;
+export type ArticleKind = (typeof articleKinds)[number];
+
 export function publicArticlesOn<T extends { data: { publishDate: string } }>(
   entries: readonly T[],
   now: Date,
@@ -19,6 +22,6 @@ export function visibleArticles<T extends { data: { publishDate: string } }>(
   return enabled ? publicArticlesOn(entries, now) : [];
 }
 
-export function articleRoute(kind: "works" | "news", slug: string): string {
+export function articleRoute(kind: ArticleKind, slug: string): string {
   return `/${kind}/${slug}/`;
 }

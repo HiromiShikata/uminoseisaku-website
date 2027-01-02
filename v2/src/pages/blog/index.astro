@@ -1,0 +1,56 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ArticleList } from "../../components/ArticleList";
+import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
+import { visibleArticles, articleRoute } from "../../article-collection";
+import { breadcrumbJsonLd, webPageJsonLd } from "../../social-head";
+import { absoluteUrl } from "../../site-origin";
+import "../../styles/articles.css";
+
+const pageTitle = "技術ブログ | 海野制作株式会社";
+const pageDescription = "海野制作株式会社の技術ブログの一覧です。";
+
+const posts = visibleArticles(
+  await getCollection("blog"),
+  new Date(),
+  articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
+).map((article) => ({
+  kind: "blog" as const,
+  id: article.id,
+  title: article.data.title,
+  publishDate: article.data.publishDate,
+  url: articleRoute("blog", article.id),
+}));
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  ga4={true}
+  jsonLd={[
+    webPageJsonLd({
+      name: pageTitle,
+      description: pageDescription,
+      url: absoluteUrl("/blog/"),
+    }),
+    breadcrumbJsonLd([
+      { name: "ホーム", url: "/" },
+      { name: "技術ブログ", url: "/blog/" },
+    ]),
+  ]}
+>
+  <main
+    class="article-list-page"
+    data-article-list-state={posts.length === 0 ? "empty" : "populated"}
+  >
+    <header>
+      <h1>技術ブログ</h1>
+    </header>
+    {posts.length === 0 ? (
+      <p>現在、公開中の記事はありません。</p>
+    ) : (
+      <ArticleList items={posts} />
+    )}
+  </main>
+</BaseLayout>

@@ -1,21 +1,35 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { visibleArticles } from "../../article-collection";
+import { ArticleList } from "../../components/ArticleList";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../../article-flag";
+import { articleKindLabels, kindsPresent, newsListing } from "../../article-listing";
 import { breadcrumbJsonLd, webPageJsonLd } from "../../social-head";
 import { absoluteUrl } from "../../site-origin";
-import { formatArticleDate } from "../../article-schema";
 import "../../styles/articles.css";
 
 const pageTitle = "ニュース | 海野制作株式会社";
-const pageDescription = "海野制作株式会社からのお知らせです。";
+const pageDescription = "海野制作株式会社からのお知らせ、プレスリリース、実績、技術ブログの一覧です。";
 
-const articles = visibleArticles(
-  await getCollection("news"),
+const rows = newsListing(
+  {
+    news: await getCollection("news"),
+    press: await getCollection("press"),
+    works: await getCollection("works"),
+    blog: await getCollection("blog"),
+  },
   new Date(),
   articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]),
 );
+const kinds = kindsPresent(rows);
+const filters = [
+  { label: "すべて", href: "/news/", kind: "" },
+  ...kinds.map((kind) => ({
+    label: articleKindLabels[kind],
+    href: `/news/?kind=${kind}`,
+    kind,
+  })),
+];
 ---
 
 <BaseLayout
@@ -36,27 +50,38 @@ const articles = visibleArticles(
 >
   <main
     class="article-list-page"
-    data-article-list-state={articles.length === 0 ? "empty" : "populated"}
+    data-article-list-state={rows.length === 0 ? "empty" : "populated"}
   >
     <header>
       <h1>ニュース</h1>
+      <p>お知らせ、プレスリリース、実績、技術ブログを新しい順に並べています。</p>
     </header>
-    {articles.length === 0 ? (
+    {rows.length === 0 ? (
       <p>現在、公開中のニュースはありません。</p>
     ) : (
-      <ul class="article-list">
-        {articles.map((article) => (
-          <li>
-            <a href={`/news/${article.id}/`}>
-              <h2>{article.data.title}</h2>
+      <>
+        <nav class="article-kind-filter" aria-label="種類で絞り込む">
+          {filters.map((filter) => (
+            <a href={filter.href} data-kind-filter={filter.kind}>
+              {filter.label}
             </a>
-            <time datetime={article.data.publishDate}>
-              {formatArticleDate(article.data.publishDate)}
-            </time>
-            <p>{article.data.summary}</p>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </nav>
+        <ArticleList items={rows} showKind={true} />
+        <script>
+          const kinds = ["news", "press", "works", "blog"];
+          const kind = new URLSearchParams(location.search).get("kind");
+          const rows = [...document.querySelectorAll<HTMLElement>("[data-article-kind]")];
+          const selected = kinds.includes(kind ?? "") && rows.some((row) => row.dataset.articleKind === kind) ? kind : "";
+          for (const row of rows) {
+            row.hidden = selected !== "" && row.dataset.articleKind !== selected;
+          }
+          for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-kind-filter]")) {
+            if (link.dataset.kindFilter === selected) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          }
+        </script>
+      </>
     )}
   </main>
 </BaseLayout>

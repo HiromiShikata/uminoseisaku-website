@@ -9,32 +9,27 @@ type ArticleFeedEntry = {
   data: { title: string; summary: string; publishDate: string };
 };
 
+const kinds = ["works", "news", "press", "blog"] as const;
+
 export async function GET() {
   const now = new Date();
   const enabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
-  const works = enabled
-    ? publicArticlesOn(
-        (await getCollection("works")) as ArticleFeedEntry[],
-        now,
-      )
-    : ([] as ArticleFeedEntry[]);
-  const news = enabled
-    ? publicArticlesOn((await getCollection("news")) as ArticleFeedEntry[], now)
-    : ([] as ArticleFeedEntry[]);
-  const items = [
-    ...works.map((article) => ({
-      title: article.data.title,
-      description: article.data.summary,
-      publishDate: article.data.publishDate,
-      url: absoluteUrl(articleRoute("works", article.id)),
-    })),
-    ...news.map((article) => ({
-      title: article.data.title,
-      description: article.data.summary,
-      publishDate: article.data.publishDate,
-      url: absoluteUrl(articleRoute("news", article.id)),
-    })),
-  ];
+  const collections = {
+    works: (await getCollection("works")) as ArticleFeedEntry[],
+    news: (await getCollection("news")) as ArticleFeedEntry[],
+    press: (await getCollection("press")) as ArticleFeedEntry[],
+    blog: (await getCollection("blog")) as ArticleFeedEntry[],
+  };
+  const items = kinds.flatMap((kind) =>
+    enabled
+      ? publicArticlesOn(collections[kind], now).map((article) => ({
+          title: article.data.title,
+          description: article.data.summary,
+          publishDate: article.data.publishDate,
+          url: absoluteUrl(articleRoute(kind, article.id)),
+        }))
+      : [],
+  );
   return new Response(
     buildRssXml({
       title: "海野制作株式会社",
