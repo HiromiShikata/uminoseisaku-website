@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { handleStaffExitRequest } from "./staff-exit-routes.ts";
+import { createTestDependencies, fixedNowEpochMilliseconds } from "../../test-support/booking-fixture.ts";
+
+const base = "https://example.test";
+const key = "test-staff-key";
+const route = (path: string, init: RequestInit = {}) => new Request(`${base}${path}`, init);
+const keyed = (path: string) => `${path}${path.includes("?") ? "&" : "?"}key=${key}`;
+
+const call = (path: string, deps: Parameters<typeof handleStaffExitRequest>[1], init: RequestInit = {}) => handleStaffExitRequest(route(path, init), deps, fixedNowEpochMilliseconds);
+
+describe("handleStaffExitRequest", () => {
+  it.each([
+    { name: "missing key", path: "/staff/exit", status: 403 },
+    { name: "wrong key", path: "/staff/exit?key=wrong", status: 403 },
+  ])("returns forbidden for $name", async ({ path, status }) => {
+    const { deps } = createTestDependencies();
+    const response = await call(path, deps);
+    expect(response.status).toBe(status);
+    await expect(response.json()).resolves.toEqual({ error: "forbidden" });
+  });
+
+  it("returns not-configured when the staff key is empty", async () => {
+    const { deps } = createTestDependencies();
+    deps.staffAccessKey = "";
+    const response = await call("/staff/exit", deps);
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ error: "not-configured" });
+  });
+
+  it("serves the staff page and queues a ticket", async () => {
+    const { deps } = createTestDependencies();
+    const page = await call(keyed("/staff/exit"), deps);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("Content-Type")).toContain("text/html");
+    expect(await page.text()).toMatch(/\S/);
+    const queued = await call(keyed("/api/staff/exit/ticket-prints"), deps, { method: "POST" });
+    expect(queued.status).toBe(201);
+    await expect(queued.json()).resolves.toMatchObject({ jobToken: "job-token-1", status: "queued" });
+  });
+
+  it("returns status data with the staff message and handles message length boundaries", async () => {
+    const { deps } = createTestDependencies();
+    const saved = await call(keyed("/api/staff/exit/message"), deps, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: ` ${"a".repeat(60)} ` }) });
+    expect(saved.status).toBe(200);
+    await expect(saved.json()).resolves.toEqual({ message: "a".repeat(60) });
+    const status = await call(keyed("/api/staff/exit/status"), deps);
+    expect(status.status).toBe(200);
+    await expect(status.json()).resolves.toMatchObject({ exitStaffMessage: "a".repeat(60), queuedCount: 0, recentJobs: [] });
+    const tooLong = await call(keyed("/api/staff/exit/message"), deps, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "b".repeat(61) }) });
+    expect(tooLong.status).toBe(400);
+    await expect(tooLong.json()).resolves.toEqual({ error: "message-too-long" });
+  });
+
+  it("returns 404 for an unrelated path", async () => {
+    const { deps } = createTestDependencies();
+    const response = await call(keyed("/api/other"), deps);
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: "not-found" });
+  });
+});
