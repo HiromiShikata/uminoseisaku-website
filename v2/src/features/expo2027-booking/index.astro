@@ -4,15 +4,15 @@ import BookingPage from "./BookingPage";
 import type { Applicant } from "./types";
 import applicants from "./applicants.json";
 import accounting from "./photos/accounting.webp";
+import dataAnalysis from "./photos/data-analysis.webp";
 import dataEntry from "./photos/data-entry.webp";
 import ec from "./photos/ec.webp";
-import generalAffairs from "./photos/general-affairs.webp";
-import itSupport from "./photos/it-support.webp";
-import itSystems from "./photos/it-systems.webp";
+import engineering from "./photos/engineering.webp";
 import payroll from "./photos/payroll.webp";
-import salesAdmin from "./photos/sales-admin.webp";
 import support from "./photos/support.webp";
+import testing from "./photos/testing.webp";
 import translation from "./photos/translation.webp";
+import webDesign from "./photos/web-design.webp";
 import {
   expo2027BookingApiDefault,
   resolveBookingApiBase,
@@ -36,15 +36,15 @@ const bookingApiBase = resolveBookingApiBase(
 const fallbackBookingUrl = "https://calendar.app.google/ToZgJyJXy7GNN57M6";
 const photos = {
   accounting: accounting.src,
+  "data-analysis": dataAnalysis.src,
   "data-entry": dataEntry.src,
   ec: ec.src,
-  "general-affairs": generalAffairs.src,
-  "it-support": itSupport.src,
-  "it-systems": itSystems.src,
+  engineering: engineering.src,
   payroll: payroll.src,
-  "sales-admin": salesAdmin.src,
   support: support.src,
+  testing: testing.src,
   translation: translation.src,
+  "web-design": webDesign.src,
 };
 ---
 

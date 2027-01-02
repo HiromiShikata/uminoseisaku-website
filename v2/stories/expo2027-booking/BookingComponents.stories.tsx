@@ -65,7 +65,7 @@ export const ApplicantGridStory: StoryObj = {
       photos={{
         translation: placeholderImage,
         "customer-support": placeholderImage,
-        "it-systems": placeholderImage,
+        engineering: placeholderImage,
       }}
       selectedSlug={null}
       benefitOpen

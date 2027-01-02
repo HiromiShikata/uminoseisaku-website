@@ -17,8 +17,8 @@ export const placeholderApplicants = [
     monthlyFeeYen: 90000,
   },
   {
-    slug: "it-systems",
-    role: "情シス",
+    slug: "engineering",
+    role: "プログラマーエンジニア",
     name: "中村 りょう",
     catch: "数字と事実を、丁寧に整えます。",
     monthlyFeeYen: 95000,
@@ -28,5 +28,5 @@ export const placeholderApplicants = [
 export const placeholderPhotos = {
   translation: placeholderImage,
   "customer-support": placeholderImage,
-  "it-systems": placeholderImage,
+  engineering: placeholderImage,
 };
