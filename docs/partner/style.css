@@ -67,9 +67,14 @@
 .pr-text {
   display: block;
 }
-.partner-page .pr-section :is(li, p, td, th, dt, dd, label, .pr-text, .pr-form-hint) {
+.partner-page .pr-section :is(li, p, td, dt, dd, .pr-text, .pr-form-hint) {
   color: var(--color-text);
   font-size: 16px;
+}
+.partner-page .pr-section .pr-label {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
 }
 .pr-hero-points .pr-label,
 .pr-hero-points .pr-text {
