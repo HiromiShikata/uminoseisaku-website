@@ -7,7 +7,7 @@ import { renderTicketLabelPng } from "./ticket-label-png.ts";
 
 const bookingUrl = "https://uminoseisaku.com/expo2027osaka/book/?ticket=";
 
-const rgba = (data: Uint8Array, channels: number): Uint8ClampedArray => {
+const rgba = (data: Uint8Array | Uint8ClampedArray | Uint16Array, channels: number): Uint8ClampedArray => {
   const output = new Uint8ClampedArray((data.length / channels) * 4);
   for (let index = 0, pixel = 0; index < data.length; index += channels, pixel += 4) {
     output[pixel] = data[index];

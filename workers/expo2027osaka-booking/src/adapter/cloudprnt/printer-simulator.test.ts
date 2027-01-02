@@ -8,7 +8,7 @@ import { createTestDependencies, fixedNowEpochMilliseconds } from "../../test-su
 const base = "https://example.test";
 const key = "test-staff-key";
 const printerAuth = `Basic ${btoa("printer:test-printer-password")}`;
-const rgba = (data: Uint8Array, channels: number): Uint8ClampedArray => {
+const rgba = (data: Uint8Array | Uint8ClampedArray | Uint16Array, channels: number): Uint8ClampedArray => {
   const output = new Uint8ClampedArray((data.length / channels) * 4);
   for (let index = 0, pixel = 0; index < data.length; index += channels, pixel += 4) {
     output[pixel] = data[index];
@@ -30,7 +30,7 @@ describe("printer simulator", () => {
     expect(queued.status).toBe(201);
     const queuedJob = await queued.json() as { jobToken: string };
     const printerStatus = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { method: "POST", headers: { Authorization: printerAuth, "Content-Type": "application/json" }, body: JSON.stringify({ printerMAC: "00:11:22:33:44:55", statusCode: "201 Output Paper Taken" }) }), deps, fixedNowEpochMilliseconds);
-    const ready = await printerStatus.json() as { jobToken: string };
+    const ready = await printerStatus.json() as { jobReady: boolean; jobToken: string };
     expect(ready.jobReady).toBe(true);
     expect(ready.jobToken).toBe(queuedJob.jobToken);
     const imageResponse = await handleCloudPrntRequest(new Request(`${base}/cloudprnt?type=image/png&mac=00:11:22:33:44:55&token=${ready.jobToken}`, { headers: { Authorization: printerAuth } }), deps, fixedNowEpochMilliseconds);
@@ -53,11 +53,13 @@ describe("printer simulator", () => {
     deps = fixture.deps;
     await staff("/api/staff/exit/ticket-prints", { method: "POST" });
     const first = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { method: "POST", headers: { Authorization: printerAuth, "Content-Type": "application/json" }, body: JSON.stringify({ printerMAC: "00:11:22:33:44:55", statusCode: "201 Output Paper Taken" }) }), deps, fixedNowEpochMilliseconds);
-    expect((await first.json()).jobReady).toBe(true);
+    const firstData = await first.json() as { jobReady: boolean };
+    expect(firstData.jobReady).toBe(true);
     await staff("/api/staff/exit/ticket-prints", { method: "POST" });
     const held = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { method: "POST", headers: { Authorization: printerAuth, "Content-Type": "application/json" }, body: JSON.stringify({ printerMAC: "00:11:22:33:44:55", statusCode: "221 Output Paper Present" }) }), deps, fixedNowEpochMilliseconds + 1000);
     expect(await held.json()).toEqual({ jobReady: false });
     const free = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { method: "POST", headers: { Authorization: printerAuth, "Content-Type": "application/json" }, body: JSON.stringify({ printerMAC: "00:11:22:33:44:55", statusCode: "201 Output Paper Taken" }) }), deps, fixedNowEpochMilliseconds + 2000);
-    expect((await free.json()).jobReady).toBe(true);
+    const freeData = await free.json() as { jobReady: boolean };
+    expect(freeData.jobReady).toBe(true);
   });
 });

@@ -15,7 +15,7 @@ describe("handleCloudPrntRequest", () => {
     { name: "wrong password", headers: { Authorization: `Basic ${btoa("printer:wrong-password")}` }, status: 401 },
   ])("rejects $name with a challenge", async ({ headers, status }) => {
     const { deps } = createTestDependencies();
-    const response = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { headers }), deps, fixedNowEpochMilliseconds);
+    const response = await handleCloudPrntRequest(new Request(`${base}/cloudprnt`, { headers: { ...(headers.Authorization === undefined ? {} : { Authorization: headers.Authorization }) } }), deps, fixedNowEpochMilliseconds);
     expect(response.status).toBe(status);
     expect(response.headers.get("WWW-Authenticate")).toBe('Basic realm="cloudprnt"');
   });
