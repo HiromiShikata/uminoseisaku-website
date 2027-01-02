@@ -67,7 +67,7 @@
 .pr-text {
   display: block;
 }
-.partner-page .pr-section :is(li, p, td, dt, dd, .pr-text, .pr-form-hint) {
+.partner-page .pr-section :is(li, p, td, dt, dd, label, .pr-text, .pr-form-hint) {
   color: var(--color-text);
   font-size: 16px;
 }
