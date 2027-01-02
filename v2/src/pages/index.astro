@@ -10,6 +10,11 @@ import {
 } from "../social-head";
 import { absoluteUrl } from "../site-origin";
 import {
+  COMPANY_FOUNDED_AT,
+  COMPANY_FOUNDING_YEAR_LABEL,
+  COMPANY_NAME_JA,
+} from "../company-identity";
+import {
   COMPANY_HEAD_OFFICE_ADDRESS,
   COMPANY_HQ_EMAIL,
   COMPANY_PHONE_DISPLAY,
@@ -61,7 +66,7 @@ const caseCardTitleHtml = (title: string): string => {
           <wbr />
           支援します。
         </h1>
-        <p class="company-line">海野制作株式会社　創業16年目</p>
+        <p class="company-line">{COMPANY_NAME_JA}　{COMPANY_FOUNDING_YEAR_LABEL}</p>
         <a class="button light" href="mailto:contact@uminoseisaku.com">
           相談する <span>↗</span>
         </a>
@@ -849,8 +854,8 @@ const caseCardTitleHtml = (title: string): string => {
         <div>
           <p class="kicker">会社</p>
           <h2>会社概要</h2>
-          <p class="company-name">海野制作株式会社</p>
-          <p>創業 2011年10月（創業16年目）</p>
+          <p class="company-name">{COMPANY_NAME_JA}</p>
+          <p>創業 {COMPANY_FOUNDED_AT}（{COMPANY_FOUNDING_YEAR_LABEL}）</p>
           <p>本店：{COMPANY_POSTAL_CODE} {COMPANY_HEAD_OFFICE_ADDRESS}</p>
           <p>本店電話：{COMPANY_PHONE_DISPLAY}</p>
           <p>本店メール：{COMPANY_HQ_EMAIL}</p>
