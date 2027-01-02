@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+import { decode } from "fast-png";
+import jsQR from "jsqr";
 import { startIsolatedBookingWorker, type IsolatedBookingWorker } from "./isolated-booking-worker.ts";
 
 const printerMac = "00:11:22:33:44:55";
@@ -104,4 +106,32 @@ test("shows the printer not responding after the silence limit", async ({ page }
   await expect(page.locator("#printer-banner")).toHaveText("プリンタ応答あり");
   await page.waitForTimeout(35_000);
   await expect(page.locator("#printer-banner")).toHaveText("プリンタが応答していません");
+});
+
+test("shows a QR on the staff screen for a ticket when paper cannot be used, one code per press, and the QR opens the booking page", async ({ page }) => {
+  const { apiBaseUrl } = isolatedWorker;
+  const screenTicketRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes("/api/staff/exit/screen-tickets")) screenTicketRequests.push(request.url());
+  });
+  await page.goto(`${apiBaseUrl}/staff/exit?key=${staffAccessKey}`);
+  const readQrText = async (): Promise<{ src: string; text: string }> => {
+    const src = (await page.locator("#qr-image").getAttribute("src")) ?? "";
+    const base64 = src.replace("data:image/png;base64,", "");
+    const image = decode(Uint8Array.from(Buffer.from(base64, "base64")));
+    return { src, text: jsQR(new Uint8ClampedArray(image.data), image.width, image.height)?.data ?? "" };
+  };
+  await page.locator("#qr-button").dblclick();
+  await expect(page.locator("#qr-panel")).toBeVisible();
+  await expect(page.locator("#qr-expiry")).toHaveText(/^\d{2}:\d{2}まで$/);
+  expect(screenTicketRequests).toHaveLength(1);
+  const first = await readQrText();
+  expect(first.text).toMatch(/^https:\/\/uminoseisaku\.com\/expo2027osaka\/book\/\?ticket=[0-9A-HJKMNPQRSTVWXYZ]{19}$/);
+  await page.locator("#qr-close").click();
+  await expect(page.locator("#qr-panel")).toBeHidden();
+  await page.locator("#qr-button").click();
+  await expect(page.locator("#qr-panel")).toBeVisible();
+  const second = await readQrText();
+  expect(second.src).not.toBe(first.src);
+  expect(screenTicketRequests).toHaveLength(2);
 });
