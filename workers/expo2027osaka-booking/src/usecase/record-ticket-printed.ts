@@ -13,7 +13,7 @@ export const recordTicketPrinted = async (
   const ticket = await verifyTicketCode(input.ticketText, deps.ticketSigningKey);
   if (ticket === null) return { kind: "invalid-ticket" };
   const hourIso = hourIsoOf(input.printedAtEpochMilliseconds);
-  deps.store.recordTicketHourlyEvent({
+  deps.store.recordTicketFirstEvent({
     hourIso,
     kind: "printed",
     ticketCode: ticket.ticketCode,

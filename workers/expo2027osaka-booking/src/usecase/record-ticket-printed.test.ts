@@ -21,13 +21,12 @@ describe("recordTicketPrinted counts a printed ticket once per UTC hour", () => 
       expectedCounts: [{ hourIso: "2027-01-13T10:00:00.000Z", kind: "printed", count: 1 }],
     },
     {
-      name: "the same ticket printed in two hours counts in each hour",
+      name: "the same ticket printed in two hours counts only in its first hour",
       printedAtIso: "2027-01-13T10:05:00.000Z",
       repeatAtIso: "2027-01-13T11:05:00.000Z",
       expectedOutcomeKind: "recorded",
       expectedCounts: [
         { hourIso: "2027-01-13T10:00:00.000Z", kind: "printed", count: 1 },
-        { hourIso: "2027-01-13T11:00:00.000Z", kind: "printed", count: 1 },
       ],
     },
   ])("$name", async ({ printedAtIso, repeatAtIso, expectedOutcomeKind, expectedCounts }) => {

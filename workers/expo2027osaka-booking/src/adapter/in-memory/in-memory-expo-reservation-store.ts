@@ -16,7 +16,7 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
 } => {
   const reservations = new Map<string, InterviewReservation>();
   const benefitKeys: StoredBenefitKey[] = [];
-  const hourlyEvents = new Map<string, StoredHourlyEvent>();
+  const firstTicketEvents = new Map<string, StoredHourlyEvent>();
 
   const benefitSeatsTaken = () =>
     [...reservations.values()].filter((reservation) => reservation.benefitApplied).length;
@@ -80,12 +80,13 @@ export const createInMemoryExpoReservationStore = (): ExpoReservationStore & {
         if (benefitKeys[index].ticketCode === ticketCode) benefitKeys.splice(index, 1);
       }
     },
-    recordTicketHourlyEvent: ({ hourIso, kind, ticketCode }) => {
-      hourlyEvents.set(`${hourIso}|${kind}|${ticketCode}`, { hourIso, kind, ticketCode });
+    recordTicketFirstEvent: ({ hourIso, kind, ticketCode }) => {
+      const key = `${kind}|${ticketCode}`;
+      if (!firstTicketEvents.has(key)) firstTicketEvents.set(key, { hourIso, kind, ticketCode });
     },
     countTicketHourlyEvents: () => {
       const counts = new Map<string, TicketHourlyEventCount>();
-      for (const event of hourlyEvents.values()) {
+      for (const event of firstTicketEvents.values()) {
         const key = `${event.hourIso}|${event.kind}`;
         const current = counts.get(key);
         if (current === undefined) {
