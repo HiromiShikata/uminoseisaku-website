@@ -14,5 +14,8 @@ export const COMPANY_PHONE_DISPLAY = "050-5354-8192";
 export const COMPANY_PHONE_INTERNATIONAL = "+81-50-5354-8192";
 export const COMPANY_BUSINESS_HOURS = "日本時間 9:00〜22:00";
 export const COMPANY_MAIN_BANK = "みずほ銀行";
-export const COMPANY_MAJOR_CLIENTS = ["geechs Inc.", "aimfactory Inc."] as const;
+export const COMPANY_MAJOR_CLIENTS = [
+  "geechs Inc.",
+  "aimfactory Inc.",
+] as const;
 export const COMPANY_HQ_EMAIL = "hq@uminoseisaku.com";
