@@ -2,11 +2,17 @@ import { getCollection } from "astro:content";
 import { articleRoute, publicArticlesOn } from "../article-collection";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../article-flag";
 import { buildRssXml } from "../article-feed";
+import { articleLanguage } from "../article-schema";
 import { absoluteUrl } from "../site-origin";
 
 type ArticleFeedEntry = {
   id: string;
-  data: { title: string; summary: string; publishDate: string };
+  data: {
+    title: string;
+    summary: string;
+    publishDate: string;
+    lang?: "ja" | "en";
+  };
 };
 
 export async function GET() {
@@ -19,7 +25,10 @@ export async function GET() {
       )
     : ([] as ArticleFeedEntry[]);
   const news = enabled
-    ? publicArticlesOn((await getCollection("news")) as ArticleFeedEntry[], now)
+    ? publicArticlesOn(
+        (await getCollection("news")) as ArticleFeedEntry[],
+        now,
+      ).filter((article) => articleLanguage(article.data) === "ja")
     : ([] as ArticleFeedEntry[]);
   const items = [
     ...works.map((article) => ({

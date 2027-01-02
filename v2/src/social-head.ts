@@ -10,6 +10,7 @@ export function socialTags(input: {
   url: string;
   type: "website" | "article";
   imagePath?: string;
+  locale?: "ja_JP" | "en_US";
 }): Record<string, string> {
   const image = absoluteUrl(input.imagePath ?? DEFAULT_SOCIAL_IMAGE_PATH);
   return {
@@ -19,7 +20,7 @@ export function socialTags(input: {
     "og:type": input.type,
     "og:image": image,
     "og:site_name": "海野制作株式会社",
-    "og:locale": "ja_JP",
+    "og:locale": input.locale ?? "ja_JP",
     "twitter:card": "summary_large_image",
     "twitter:title": input.title,
     "twitter:description": input.description,
@@ -51,6 +52,7 @@ export function webPageJsonLd(input: {
   name: string;
   description: string;
   url: string;
+  inLanguage?: "ja" | "en";
 }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -58,7 +60,7 @@ export function webPageJsonLd(input: {
     name: input.name,
     description: input.description,
     url: input.url,
-    inLanguage: "ja",
+    inLanguage: input.inLanguage ?? "ja",
     isPartOf: { "@type": "WebSite", url: SITE_ORIGIN },
   };
 }
@@ -76,6 +78,7 @@ export function articleJsonLd(input: {
   description: string;
   url: string;
   publishDate: string;
+  inLanguage?: "ja" | "en";
 }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -84,6 +87,7 @@ export function articleJsonLd(input: {
     description: input.description,
     url: input.url,
     datePublished: `${input.publishDate}T00:00:00+09:00`,
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     mainEntityOfPage: input.url,
     image: absoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH),
     author: organization,

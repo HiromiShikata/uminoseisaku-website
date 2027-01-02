@@ -7,7 +7,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { getCollection } from "astro:content";
 import { articlePagesEnabled, ARTICLES_ENABLED_ENV } from "../article-flag";
-import { visibleArticles } from "../article-collection";
+import { listedArticles, visibleArticles } from "../article-collection";
 import {
   jsonLdHtml,
   socialTags,
@@ -28,6 +28,7 @@ type Props = {
   bodyWrapperClass?: string;
   jsonLd?: Record<string, unknown>[];
   ogType?: "website" | "article";
+  lang?: "ja" | "en";
 };
 
 const {
@@ -38,6 +39,7 @@ const {
   bodyClass = "",
   bodyWrapperClass = "",
   ogType = "website",
+  lang = "ja",
 } = Astro.props;
 const buildTime = new Date();
 const articlesEnabled = articlePagesEnabled(process.env[ARTICLES_ENABLED_ENV]);
@@ -45,7 +47,7 @@ const publicWorks =
   visibleArticles(await getCollection("works"), buildTime, articlesEnabled)
     .length > 0;
 const publicNews =
-  visibleArticles(await getCollection("news"), buildTime, articlesEnabled)
+  listedArticles(await getCollection("news"), buildTime, articlesEnabled)
     .length > 0;
 const canonicalPath =
   Astro.url.pathname === "/index.html"
@@ -58,16 +60,27 @@ const canonicalPath =
           ? Astro.url.pathname
           : `${Astro.url.pathname}/`;
 const pageUrl = absoluteUrl(canonicalPath);
-const metadata = socialTags({ title, description, url: pageUrl, type: ogType });
+const metadata = socialTags({
+  title,
+  description,
+  url: pageUrl,
+  type: ogType,
+  locale: lang === "en" ? "en_US" : "ja_JP",
+});
 const pageJsonLd = articlesEnabled
   ? (Astro.props.jsonLd ?? [
-      webPageJsonLd({ name: title, description, url: pageUrl }),
+      webPageJsonLd({
+        name: title,
+        description,
+        url: pageUrl,
+        inLanguage: lang,
+      }),
     ])
   : [];
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
