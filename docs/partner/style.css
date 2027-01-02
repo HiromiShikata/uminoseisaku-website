@@ -152,6 +152,12 @@
   line-height: 1.4;
   vertical-align: middle;
 }
+.pr-form label span.pr-optional {
+  background: var(--color-white);
+  color: var(--color-ink-900);
+  border: 1px solid var(--color-grey-200);
+  padding: 0 4px;
+}
 .pr-form input[type="text"],
 .pr-form input[type="email"],
 .pr-form input[type="tel"],
