@@ -392,6 +392,7 @@ test("validates partner form and displays relay success and failure", async ({
   await fillForm(page);
   await page.locator("#partner-submit").scrollIntoViewIfNeeded();
   await page.locator("#partner-submit").click();
+  await expect(page.locator("#partner-status")).toBeVisible();
   await expect(page.locator("#partner-status")).toContainText(successText);
   await expect(page.locator("#partner-error")).toBeHidden();
   expect(requests).toHaveLength(1);
@@ -407,6 +408,7 @@ test("validates partner form and displays relay success and failure", async ({
   await page.locator('input[name="company"]').fill("Retained Company");
   await page.locator("#partner-submit").scrollIntoViewIfNeeded();
   await page.locator("#partner-submit").click();
+  await expect(page.locator("#partner-error")).toBeVisible();
   await expect(page.locator("#partner-error")).toContainText(errorText);
   await expect(page.locator("#partner-submit")).toBeEnabled();
   await expect(page.locator('input[name="company"]')).toHaveValue(
