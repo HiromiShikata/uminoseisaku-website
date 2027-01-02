@@ -93,6 +93,7 @@ export function createSubmitHandler({
       });
     } catch (error) {
       console.error(error);
+      errorElement.hidden = false;
       return;
     }
     inFlight = true;
