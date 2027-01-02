@@ -62,8 +62,8 @@ describe("handleStaffExitRequest", () => {
 
 it("returns the exit screen in status data while preserving existing status fields", async () => {
   const { deps, store } = createTestDependencies();
-  store.recordTicketHourlyEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "printed", ticketCode: "ticket-printed" });
-  store.recordTicketHourlyEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "qr-opened", ticketCode: "ticket-qr" });
+  store.recordTicketFirstEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "printed", ticketCode: "ticket-printed" });
+  store.recordTicketFirstEvent({ hourIso: "2027-01-13T00:00:00.000Z", kind: "qr-opened", ticketCode: "ticket-qr" });
   const response = await call(keyed("/api/staff/exit/status"), deps);
 
   expect(response.status).toBe(200);

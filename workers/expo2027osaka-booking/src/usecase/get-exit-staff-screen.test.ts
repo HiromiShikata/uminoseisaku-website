@@ -27,8 +27,8 @@ const confirmReservationAt = (deps: ReturnType<typeof createTestDependencies>["d
 describe("getExitStaffScreen", () => {
   it("returns current-hour printed, QR-opened and reserved counts", async () => {
     const { deps, store } = createTestDependencies();
-    store.recordTicketHourlyEvent({ hourIso: currentHour, kind: "printed", ticketCode: "ticket-printed" });
-    store.recordTicketHourlyEvent({ hourIso: currentHour, kind: "qr-opened", ticketCode: "ticket-qr" });
+    store.recordTicketFirstEvent({ hourIso: currentHour, kind: "printed", ticketCode: "ticket-printed" });
+    store.recordTicketFirstEvent({ hourIso: currentHour, kind: "qr-opened", ticketCode: "ticket-qr" });
     confirmReservationAt(deps, "ticket-benefit", "2027-01-13T00:10:00.000Z", true);
     confirmReservationAt(deps, "ticket-regular", "2027-01-13T00:20:00.000Z", false);
 
@@ -46,7 +46,7 @@ describe("getExitStaffScreen", () => {
 
   it("returns previous-hour counts and zero-fills missing hours", async () => {
     const { deps, store } = createTestDependencies();
-    store.recordTicketHourlyEvent({ hourIso: previousHour, kind: "printed", ticketCode: "ticket-previous" });
+    store.recordTicketFirstEvent({ hourIso: previousHour, kind: "printed", ticketCode: "ticket-previous" });
 
     const screen = await getExitStaffScreen(deps, { nowEpochMilliseconds: fixedNowEpochMilliseconds });
 
