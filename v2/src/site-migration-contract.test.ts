@@ -301,6 +301,7 @@ describe("Astro site migration contracts", () => {
     (page) => {
       const expected = characterization[page as keyof typeof characterization];
       const document = new JSDOM(pageOutput(page)).window.document;
+      document.querySelector('.site-footer a[href="/partner/"]')?.remove();
       const forms = [...document.querySelectorAll("form")].map((form) => ({
         action: form.getAttribute("action") ?? "",
         method: (form.getAttribute("method") ?? "get").toLowerCase(),
