@@ -93,8 +93,7 @@ describe("buildTrackingBody", () => {
     {
       code: "k7m2p",
       event: "register" as const,
-      expected:
-        '{"page":"expo2027osaka","code":"k7m2p","event":"register"}',
+      expected: '{"page":"expo2027osaka","code":"k7m2p","event":"register"}',
     },
   ])("serializes $event with code $code", ({ code, event, expected }) => {
     expect(buildTrackingBody(code, event)).toBe(expected);
@@ -118,32 +117,29 @@ describe("startExpoTracking transport", () => {
       sendBeacon: vi.fn().mockReturnValue(false),
       expectedFetchCalls: 1,
     },
-  ])(
-    "uses $name for an action event",
-    ({ sendBeacon, expectedFetchCalls }) => {
-      const fetch = vi.fn().mockResolvedValue({ ok: true });
-      Object.defineProperty(navigator, "sendBeacon", {
-        configurable: true,
-        value: sendBeacon,
+  ])("uses $name for an action event", ({ sendBeacon, expectedFetchCalls }) => {
+    const fetch = vi.fn().mockResolvedValue({ ok: true });
+    Object.defineProperty(navigator, "sendBeacon", {
+      configurable: true,
+      value: sendBeacon,
+    });
+
+    startExpoTracking(createEnvironment("?c=k7m2p", fetch));
+    window.dispatchEvent(new Event("scroll"));
+
+    const body = buildTrackingBody("k7m2p", "action");
+    if (sendBeacon) {
+      expect(sendBeacon).toHaveBeenCalledWith(TRACKING_ENDPOINT, body);
+    }
+    expect(fetch).toHaveBeenCalledTimes(expectedFetchCalls);
+    if (expectedFetchCalls > 0) {
+      expect(fetch).toHaveBeenCalledWith(TRACKING_ENDPOINT, {
+        method: "POST",
+        body,
+        keepalive: true,
       });
-
-      startExpoTracking(createEnvironment("?c=k7m2p", fetch));
-      window.dispatchEvent(new Event("scroll"));
-
-      const body = buildTrackingBody("k7m2p", "action");
-      if (sendBeacon) {
-        expect(sendBeacon).toHaveBeenCalledWith(TRACKING_ENDPOINT, body);
-      }
-      expect(fetch).toHaveBeenCalledTimes(expectedFetchCalls);
-      if (expectedFetchCalls > 0) {
-        expect(fetch).toHaveBeenCalledWith(TRACKING_ENDPOINT, {
-          method: "POST",
-          body,
-          keepalive: true,
-        });
-      }
-    },
-  );
+    }
+  });
 
   it("does not throw or create an unhandled rejection when either transport fails", async () => {
     const unhandledRejections: unknown[] = [];
@@ -236,7 +232,10 @@ describe("startExpoTracking register event", () => {
   it.each([
     {
       name: "left clicks",
-      events: [new MouseEvent("click", { button: 0 }), new MouseEvent("click", { button: 0 })],
+      events: [
+        new MouseEvent("click", { button: 0 }),
+        new MouseEvent("click", { button: 0 }),
+      ],
       expectedCount: 2,
     },
     {
@@ -254,7 +253,9 @@ describe("startExpoTracking register event", () => {
     for (const event of events) registerButton.dispatchEvent(event);
 
     expect(fetch).toHaveBeenCalledTimes(expectedCount);
-    expect(fetch.mock.calls.map(([, options]) => (options as RequestInit).body)).toEqual(
+    expect(
+      fetch.mock.calls.map(([, options]) => (options as RequestInit).body),
+    ).toEqual(
       Array(expectedCount).fill(buildTrackingBody("k7m2p", "register")),
     );
   });
@@ -271,7 +272,9 @@ describe("startExpoTracking code and side effects", () => {
     window.dispatchEvent(new Event("scroll"));
     registerButton.click();
 
-    expect(fetch.mock.calls.map(([, options]) => (options as RequestInit).body)).toEqual([
+    expect(
+      fetch.mock.calls.map(([, options]) => (options as RequestInit).body),
+    ).toEqual([
       buildTrackingBody(null, "action"),
       buildTrackingBody(null, "register"),
     ]);
